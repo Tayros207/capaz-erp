@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MiDiaDto, TarjetaDeMiDia } from '@capaz/shared';
-import { avisosDeFuentes, avisoDeAccion, textoSinWhatsapp, enlaceDeWhatsapp, enLista, estaAlDia, fechaLarga, fuentesConFalla, fuentesRecortadas, hayMensajesDeCobro, sinTarjeta, textoDeResumen, TONO_DE_URGENCIA, TITULO_DE_GRUPO } from './mi-dia-logica.ts';
+import { filtrosDisponibles, gruposFiltrados, avisosDeFuentes, avisoDeAccion, textoSinWhatsapp, enlaceDeWhatsapp, enLista, estaAlDia, fechaLarga, fuentesConFalla, fuentesRecortadas, hayMensajesDeCobro, sinTarjeta, textoDeResumen, TONO_DE_URGENCIA, TITULO_DE_GRUPO } from './mi-dia-logica.ts';
 
 const t = (o: Partial<TarjetaDeMiDia> & { clave: string }): TarjetaDeMiDia => ({
   grupo: 'entrega', urgencia: 'hoy', titulo: 'T', detalle: 'D', fecha: null, montoCentimos: null, cliente: null, entidad: { tipo: 'pedido', id: o.clave, codigo: 'PED-1' },
@@ -95,5 +95,29 @@ describe('WhatsApp y cobros', () => {
   it('sin enlace de WhatsApp, la recompra manda a agregar el teléfono en la ficha', () => {
     expect(textoSinWhatsapp('recompra')).toBe('Este cliente no tiene teléfono guardado: agrégalo en su ficha para abrir WhatsApp.');
     expect(textoSinWhatsapp('cobro')).toMatch(/celular válido/);
+  });
+});
+
+describe('filtros de «Mi día»', () => {
+  const tarjeta = (clave: string, grupo: string) => ({ clave, grupo });
+  const dia = {
+    grupos: [
+      { clave: 'atrasado', tarjetas: [tarjeta('a', 'entrega'), tarjeta('b', 'cobro')] },
+      { clave: 'por_aprobar', tarjetas: [tarjeta('c', 'aprobacion')] },
+    ],
+  } as unknown as Parameters<typeof gruposFiltrados>[0];
+
+  it('deja solo las tarjetas del filtro y quita los grupos vacíos', () => {
+    expect(gruposFiltrados(dia, 'dinero').map((g) => [g.clave, g.tarjetas.map((t) => t.clave)])).toEqual([['atrasado', ['b']]]);
+    expect(gruposFiltrados(dia, 'todo')).toHaveLength(2);
+  });
+
+  it('ofrece solo los filtros con algo, con su cuenta', () => {
+    expect(filtrosDisponibles(dia).map((f) => [f.clave, f.cuantas])).toEqual([['todo', 3], ['entregas', 1], ['dinero', 1], ['aprobar', 1]]);
+  });
+
+  it('no ofrece filtros si todo es de la misma clase', () => {
+    const soloEntregas = { grupos: [{ clave: 'hoy', tarjetas: [tarjeta('a', 'entrega')] }] } as unknown as Parameters<typeof gruposFiltrados>[0];
+    expect(filtrosDisponibles(soloEntregas)).toEqual([]);
   });
 });

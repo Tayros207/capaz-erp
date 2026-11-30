@@ -4,7 +4,7 @@ import { unir } from '../unir.ts';
 
 export type AccionDeMenu = { etiqueta: string; onSeleccionar: () => void; peligro?: boolean; deshabilitada?: boolean };
 
-type Props = { acciones: AccionDeMenu[]; etiqueta: string };
+type Props = { acciones: AccionDeMenu[]; etiqueta: string; /** Palabra a la vista junto al icono (en las fichas, «Más»). */ texto?: string };
 
 function ItemDeMenu({ accion: a, alElegir }: { accion: AccionDeMenu; alElegir: () => void }) {
   return (
@@ -27,7 +27,7 @@ function ItemDeMenu({ accion: a, alElegir }: { accion: AccionDeMenu; alElegir: (
 }
 
 /** Menú con `popover` nativo: Escape y el clic fuera lo cierran sin código propio. */
-export function MenuDeAcciones({ acciones, etiqueta }: Props) {
+export function MenuDeAcciones({ acciones, etiqueta, texto }: Props) {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLSpanElement>(null);
@@ -55,7 +55,7 @@ export function MenuDeAcciones({ acciones, etiqueta }: Props) {
   return (
     <>
       <span ref={disparador} className="inline-flex">
-        <Boton variante="secundario" icono="menu" aria-label={etiqueta} title={etiqueta} aria-haspopup="menu" popoverTarget={id} />
+        <Boton variante="secundario" icono="menu" aria-label={etiqueta} title={etiqueta} aria-haspopup="menu" popoverTarget={id}>{texto}</Boton>
       </span>
       <div
         ref={menu}

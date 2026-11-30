@@ -11,6 +11,8 @@ import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.t
 import { Lista } from '../../shared/ui/datos/lista.tsx';
 import { MenuDeAcciones, type AccionDeMenu } from '../../shared/ui/datos/menu-de-acciones.tsx';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
+import { SiguientePaso } from '../../shared/ui/siguiente-paso.tsx';
+import { QUE_SIGUE_DE_COTIZACION } from './que-sigue.ts';
 import { ResumenDelCuadro } from './cuadro/resumen-del-cuadro.tsx';
 import { refrescarCotizador, resolverAccion } from './acciones.ts';
 import { enviarPorWhatsApp, usePermisosDeCotizaciones } from './acciones-cotizacion.ts';
@@ -137,17 +139,19 @@ function Contenido({ c }: { c: CotizacionCompletaDto }) {
       <EncabezadoDePagina
         titulo={c.titulo}
         migas={[{ texto: 'Cotizaciones', a: '/m/cotizador/cotizaciones' }, { texto: c.codigo }]}
-        accionPrincipal={principal}
         accionesSecundarias={
           <>
             <InsigniaDeCotizacion estado={c.estado} />
-            {aceptarAparte ? <Boton onClick={() => setHoja('aceptar')}>Aceptar</Boton> : null}
             {visibles.has('editar') ? <Boton onClick={() => setHoja('editar')}>Editar</Boton> : null}
-            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones de la cotización" acciones={acciones} /> : null}
+            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones de la cotización" texto="Más" acciones={acciones} /> : null}
           </>
         }
       />
       <AvisoDePrecios avisos={avisos} />
+      <SiguientePaso {...QUE_SIGUE_DE_COTIZACION[c.estado]}>
+        {principal}
+        {aceptarAparte ? <Boton onClick={() => setHoja('aceptar')}>Aceptar</Boton> : null}
+      </SiguientePaso>
       {c.estado === 'emitida' || c.estado === 'enviada' ? (
         <CajaEmitida codigo={c.codigo} puedeEnlace={permisos.emitir} puedeNuevaVersion={visibles.has('nueva_version')} alImprimir={() => void navegar(rutaDeDocumento(c.id))} alEnlace={() => setHoja('enlace')} alNuevaVersion={() => void simple(() => nuevaVersion(c.id), 'Nueva versión creada como borrador.')} />
       ) : null}

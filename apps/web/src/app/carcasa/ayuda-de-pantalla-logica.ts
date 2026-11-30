@@ -1,0 +1,26 @@
+// Para qué sirve cada pantalla y qué se hace en ella, en palabras de todos los días. Solo las pantallas de entrada de cada
+// área (ruta exacta): las fichas y formularios ya se explican solos.
+
+export const AYUDA_DE_PANTALLA: Record<string, string> = {
+  '/bandeja': 'Aquí espera lo que el sistema preparó por ti (un cobro, un gasto, una entrada de material). Ábrelo, revísalo y aprueba o descarta: nada se aplica solo.',
+  '/clientes': 'Las personas y empresas a las que vendes o compras. Toca una para ver sus datos, sus pedidos y lo que te debe.',
+  '/productos': 'Lo que vendes, con su precio. Al guardarlo aquí, aparece solo al hacer un pedido o una cotización.',
+  '/precios': 'Para no cobrar distinto sin querer: busca un cliente y un producto y mira cuánto le cobraste la última vez.',
+  '/m/ordenes': 'Cada trabajo que te encargan. Crea el pedido, márcalo cuando esté listo y cuando lo entregues.',
+  '/m/ordenes/tablero': 'Tus pedidos ordenados por etapa, para ver de un vistazo qué falta hacer.',
+  '/m/ordenes/entregas': 'Qué hay que entregar y cuándo.',
+  '/m/cotizador': 'Calcula cuánto cobrar: elige el producto y la cantidad, y guarda o envía la cotización al cliente.',
+  '/m/cotizador/cotizaciones': 'Las cotizaciones que ya hiciste. Si el cliente acepta, ábrela para convertirla en pedido.',
+  '/m/crm': 'Las ventas que todavía no cierras. Anota a quién llamar y cuándo, para que no se te pase.',
+  '/m/registro/movimientos': 'Todo el dinero que entra y sale. Usa «Nuevo ingreso» cuando te paguen y «Nuevo egreso» cuando pagues.',
+  '/m/registro/por-cobrar': 'Quién te debe y cuánto. Cuando te paguen, pulsa «Cobrar» en su fila.',
+  '/m/registro/por-pagar': 'Lo que debes y cuándo vence. Cuando pagues, pulsa «Pagar» en su fila.',
+  '/m/registro/caja': 'Cuánto entró y salió en el día, para cuadrar la caja antes de cerrar.',
+  '/m/compras': 'Lo que pides a tus proveedores. Marca «recibido» cuando llegue la mercadería.',
+  '/m/insumos': 'Cuánto material te queda. Te avisa lo que está por acabarse.',
+  '/m/produccion': 'Las órdenes de trabajo del taller: qué se está haciendo y qué sigue.',
+  '/m/personal': 'Tu equipo: asistencia, adelantos y vacaciones.',
+  '/m/reportes': 'Cómo va el negocio: ventas, cobros y gastos en gráficos.',
+};
+
+export const ayudaDe = (ruta: string): string | null => AYUDA_DE_PANTALLA[ruta.replace(/(.)\/+$/, '$1')] ?? null;

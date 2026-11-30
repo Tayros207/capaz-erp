@@ -6,6 +6,7 @@ import { formatearFechaHora } from '../../shared/formato/fechas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
 import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
+import { SiguientePaso } from '../../shared/ui/siguiente-paso.tsx';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { notificar } from '../../shared/ui/notificar.ts';
 import { aprobarBorrador, corregirBorrador, datosOError, descartarBorrador, verBorrador } from './api.ts';
@@ -20,6 +21,7 @@ import {
   clavesCorregidas,
   esObjetoPlano,
   filasDeArgumentos,
+  filasParaLeer,
   formularioDeCorreccion,
   hayCambios,
   mensajeDeRechazo,
@@ -173,20 +175,20 @@ export function PantallaBorrador() {
     );
   }
 
-  const filas = filasDeArgumentos(b.args);
+  const filas = filasParaLeer(b.args);
+  // Sin filas que leer no es lo mismo que sin datos: una propuesta puede traer solo códigos internos.
+  const sinDatos = filasDeArgumentos(b.args).length === 0;
   const corregidas = clavesCorregidas(b.args, b.argsOriginales);
 
   return (
     <div className="flex flex-col gap-4 pb-28 sm:pb-0">
       <EncabezadoDePagina titulo={b.resumen || titularDeHerramienta(b.herramienta)} migas={[{ texto: 'Bandeja', a: '/bandeja' }, { texto: 'Borrador' }]} />
       <InsigniasDeBorrador b={b} />
+      {pendiente ? <SiguientePaso tono="aviso" titulo="Revisa antes de aprobar" texto="Si está bien, pulsa «Aprobar» y queda anotado. Si algo está mal, «Corregir». Si no corresponde, «Descartar». Nada se hace hasta que decidas." /> : null}
 
       <section aria-labelledby="propone" className="rounded-tarjeta border border-borde bg-superficie">
         <h2 id="propone" className="border-b border-borde px-4 py-2 font-titulo text-base font-semibold">Lo que propone</h2>
         <div className="flex flex-col gap-4 p-4">
-          <p className="text-texto-suave">
-            Operación: <strong className="text-texto">{titularDeHerramienta(b.herramienta)}</strong> · módulo {b.modulo}
-          </p>
           {editando && esObjetoPlano(b.args) ? (
             <form
               id="corregir"
@@ -214,16 +216,16 @@ export function PantallaBorrador() {
               ))}
             </dl>
           ) : (
-            <p className="text-texto-suave">Este borrador no trae datos todavía. Corrígelo antes de aprobar.</p>
+            <p className="text-texto-suave">{sinDatos ? 'Este borrador no trae datos todavía. Corrígelo antes de aprobar.' : 'Lo que se va a hacer es lo que dice el título.'}</p>
           )}
         </div>
       </section>
 
       <section aria-labelledby="origen" className="rounded-tarjeta border border-borde bg-superficie">
-        <h2 id="origen" className="border-b border-borde px-4 py-2 font-titulo text-base font-semibold">Origen y trazabilidad</h2>
+        <h2 id="origen" className="border-b border-borde px-4 py-2 font-titulo text-base font-semibold">De dónde salió</h2>
         <dl className="grid gap-3 p-4 sm:grid-cols-2">
           <Dato etiqueta="Propuesto" valor={formatearFechaHora(b.propuestoEn)} corregido={false} />
-          <Dato etiqueta="Referencia del origen" valor={b.origenRef ?? '—'} corregido={false} />
+          {b.origenRef ? <Dato etiqueta="Referencia" valor={b.origenRef} corregido={false} /> : null}
           {b.estado !== 'pendiente' && b.resueltoEn ? <Dato etiqueta="Resuelto" valor={formatearFechaHora(b.resueltoEn)} corregido={false} /> : null}
           {b.motivoDescarte ? <Dato etiqueta="Motivo del descarte" valor={b.motivoDescarte} corregido={false} /> : null}
         </dl>

@@ -8,6 +8,8 @@ export type Columna<T> = {
   /** Con este valor la columna se puede ordenar. */
   valorDeOrden?: (fila: T) => Comparable;
   alinear?: 'izquierda' | 'derecha';
+  /** Fechas, códigos y documentos: nunca se parten en dos líneas (los montos, alineados a la derecha, ya no lo hacen). */
+  sinCorte?: boolean;
   /** Identifica la fila: cabecera de fila en la tabla y título de la tarjeta. Una sola por lista. */
   principal?: boolean;
 };

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 import { Insignia, type TonoDeInsignia } from '../../shared/ui/insignia.tsx';
 import { unir } from '../../shared/ui/unir.ts';
+import { SUAVE_DE_ACENTO } from './acento.ts';
 import { IconoMenu } from './iconos-menu.tsx';
 import { InsigniaDePendientes } from './insignia-de-pendientes.tsx';
 import type { EstadoDeItem, ItemDeMenu, MenuDeYo } from './menu.ts';
@@ -35,9 +36,12 @@ function Fila({ item, modo, alNavegar, pendientes }: { item: ItemDeMenu; modo: M
     return (
       <NavLink to={item.ruta} onClick={alNavegar} title={conTitulo ? item.nombre : undefined}
         className={({ isActive }) => unir(base, 'hover:bg-lateral-activo/60', isActive && 'bg-lateral-activo font-medium text-lateral-activo-texto')}>
-        <IconoMenu nombre={item.icono} />
-        <span className={unir('flex min-w-0 flex-1 flex-col', SOLO_LECTORES[modo])}>
+        <span className={unir('grid size-7 shrink-0 place-items-center rounded-control', SUAVE_DE_ACENTO[item.acento] ?? SUAVE_DE_ACENTO.gris)}>
+          <IconoMenu nombre={item.icono} />
+        </span>
+        <span className={unir('flex min-w-0 flex-1 flex-col py-1 leading-tight', SOLO_LECTORES[modo])}>
           <span className="truncate">{item.nombre}</span>
+          {item.ayuda ? <span className="truncate text-xs font-normal text-lateral-suave">{item.ayuda}</span> : null}
           {item.etiqueta ? <span className="truncate text-xs font-normal text-lateral-suave">{item.etiqueta}</span> : null}
         </span>
         {item.clave === 'bandeja' ? <InsigniaDePendientes cantidad={pendientes} className={SOBRE_ICONO[modo]} /> : null}
@@ -73,12 +77,33 @@ function Grupo({ titulo, items, modo, alNavegar, pendientes }: { titulo?: string
   );
 }
 
+function PorSolicitar({ items, modo }: { items: ItemDeMenu[]; modo: ModoDeMenu }) {
+  if (items.length === 0) return null;
+  return (
+    // Con el menú reducido a iconos no hay sitio para explicarlos.
+    <details className={unir('pt-3', OCULTO[modo])}>
+      <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-2.5 text-sm text-lateral-suave select-none hover:bg-lateral-activo/60">
+        Más módulos ({items.length})
+      </summary>
+      <div className="flex flex-col gap-0.5 pt-1">
+        {items.map((i) => <Fila key={i.clave} item={i} modo={modo} pendientes={0} />)}
+      </div>
+    </details>
+  );
+}
+
 /** Todo el menú: núcleo, familias y ajustes. Lo usan la barra lateral y la hoja «Más» del móvil. */
 export function ListaDeMenu({ menu, modo, alNavegar, pendientes = 0 }: Props) {
   return (
     <>
       <Grupo items={menu.nucleo} modo={modo} alNavegar={alNavegar} pendientes={pendientes} />
-      {menu.familias.map((f) => <Grupo key={f.familia} titulo={f.nombre} items={f.items} modo={modo} alNavegar={alNavegar} pendientes={pendientes} />)}
+      {menu.familias.map((f) => {
+        // En el menú va lo que se puede abrir (o está por llegar). Lo no asignado sigue en Inicio › «Todos tus módulos»;
+        // lo que se puede solicitar se junta abajo, plegado.
+        const items = f.items.filter((i) => i.estado !== 'bloqueado');
+        return items.length === 0 && f.items.length > 0 ? null : <Grupo key={f.familia} titulo={f.nombre} items={items} modo={modo} alNavegar={alNavegar} pendientes={pendientes} />;
+      })}
+      <PorSolicitar items={menu.familias.flatMap((f) => f.items).filter((i) => i.accion !== null)} modo={modo} />
       <Grupo titulo="Ajustes" items={menu.ajustes} modo={modo} alNavegar={alNavegar} pendientes={pendientes} />
       {menu.operador?.length ? <Grupo titulo="Operador" items={menu.operador} modo={modo} alNavegar={alNavegar} pendientes={pendientes} /> : null}
     </>

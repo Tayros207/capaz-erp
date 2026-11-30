@@ -26,6 +26,8 @@ type Props = {
   error?: string;
   /** Pedido entregado: solo se tocan precio, importe e IGV; lo demás queda fijo. */
   soloPrecio?: boolean;
+  /** El pedido nuevo ya pregunta «¿Qué te pide?»: se omite el rótulo «Detalle». */
+  sinTitulo?: boolean;
   alCambiar: (lineas: LineaDeFormulario[]) => void;
 };
 
@@ -97,7 +99,7 @@ function BuscadorDeCatalogo({ alElegir, alCerrar }: { alElegir: (p: ProductoDto)
 }
 
 /** Las filas del pedido en línea (con sus totales): lo último que se escribe, precio o importe, manda. */
-export function FilasDePedido({ lineas, igvPorcentaje, clienteId, errores = {}, error, soloPrecio = false, alCambiar }: Props) {
+export function FilasDePedido({ lineas, igvPorcentaje, clienteId, errores = {}, error, soloPrecio = false, sinTitulo = false, alCambiar }: Props) {
   const raiz = useRef<HTMLDivElement>(null);
   const foco = useRef<string | null>(null);
   const [catalogo, setCatalogo] = useState(false);
@@ -120,7 +122,7 @@ export function FilasDePedido({ lineas, igvPorcentaje, clienteId, errores = {}, 
 
   return (
     <section aria-label="Detalle del pedido" className="flex flex-col gap-3">
-      <h2 className="font-titulo font-semibold text-texto">Detalle</h2>
+      {sinTitulo ? null : <h2 className="font-titulo font-semibold text-texto">Detalle</h2>}
       <div ref={raiz} className="flex flex-col gap-3">
         <div aria-hidden="true" className={unir(COLUMNAS, 'hidden border-b border-borde pb-2 text-sm font-medium text-texto-suave')}>
           <span>N.º</span><span>Descripción</span><span className="text-right">Cantidad</span><span>Unidad</span><span className="text-right">P. unitario</span><span className="text-right">Importe</span>{conIgv ? <span className="text-center">IGV</span> : null}<span />

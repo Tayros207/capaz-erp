@@ -17,6 +17,7 @@ import { CLAVE_REGISTRO } from './claves.ts';
 import { DetalleDeMovimiento } from './detalle-de-movimiento.tsx';
 import { HojaDeMovimiento } from './hoja-movimiento.tsx';
 import { HojaDeTransferencia } from './hoja-transferencia.tsx';
+import { useAbrirPorEnlace } from '../../shared/rutas/use-abrir-por-enlace.ts';
 import { argumentosDeListado, errorDeRango, ETIQUETA_DE_ESTADO_DE_LISTADO, FILTROS_VACIOS, formatearDia, montoConSigno, puedeTransferir, type FiltrosDeMovimientos, type TipoDeMovimiento } from './logica.ts';
 import { useCuentas, usePuedeEditar } from './use-registro.ts';
 
@@ -29,8 +30,8 @@ export function Monto({ m }: { m: MovimientoDto }) {
 }
 
 const COLUMNAS: Array<Columna<MovimientoDto>> = [
-  { id: 'fecha', titulo: 'Fecha', celda: (m) => formatearDia(m.fecha) },
-  { id: 'codigo', titulo: 'Código', celda: (m) => m.codigo },
+  { id: 'fecha', titulo: 'Fecha', sinCorte: true, celda: (m) => formatearDia(m.fecha) },
+  { id: 'codigo', titulo: 'Código', sinCorte: true, celda: (m) => m.codigo },
   {
     id: 'detalle',
     titulo: 'Detalle',
@@ -54,6 +55,8 @@ export function PantallaMovimientos({ papelera = false }: { papelera?: boolean }
   const [nuevo, setNuevo] = useState<TipoDeMovimiento | null>(null);
   const [transfiriendo, setTransfiriendo] = useState(false);
   const rangoMalo = errorDeRango(filtros);
+  // Espera a las cuentas: la hoja elige la principal al montarse y, si aún no llegaron, quedaría «Sin cuenta».
+  useAbrirPorEnlace(['ingreso', 'egreso'], puedeEditar && !papelera && !cuentas.isPending, (v) => setNuevo(v as TipoDeMovimiento));
   const cambiar = (c: Partial<FiltrosDeMovimientos>) => setFiltros((f) => ({ ...f, ...c }));
 
   const lista = useInfiniteQuery({

@@ -5,6 +5,7 @@ import {
   clavesCorregidas,
   etiquetaDeCampo,
   filasDeArgumentos,
+  filasParaLeer,
   formularioDeCorreccion,
   hayCambios,
   mensajeDeRechazoAlAprobar,
@@ -130,5 +131,16 @@ describe('pedido: líneas y etiquetas', () => {
     expect(etiquetaDeArgumento('clienteId')).toBe('Cliente');
     expect(etiquetaDeArgumento('lineas')).toBe('Líneas');
     expect(etiquetaDeArgumento('entregaEl')).toBe('Entrega');
+  });
+});
+
+describe('lo que se lee antes de aprobar', () => {
+  it('no enseña códigos internos ni cómo se capturó, y pone tildes y mayúsculas', () => {
+    const filas = filasParaLeer({ tipo: 'egreso', origen: 'teclado', categoriaId: '01a1e543-ca4b-7a46-9df8-73847e4d4426', descripcion: 'Luz', montoCentimos: 18000 });
+    expect(filas.map((f) => [f.etiqueta, f.valor])).toEqual([['Tipo', 'Egreso'], ['Descripción', 'Luz'], ['Monto', 'S/ 180.00']]);
+  });
+
+  it('conserva el cliente, que la pantalla muestra con su nombre', () => {
+    expect(filasParaLeer({ clienteId: '01a1e543-ca4b-7a46-9df8-73847e4d4426' }).map((f) => f.clave)).toEqual(['clienteId']);
   });
 });

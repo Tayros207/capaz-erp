@@ -9,6 +9,8 @@ import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.t
 import { MenuDeAcciones, type AccionDeMenu } from '../../shared/ui/datos/menu-de-acciones.tsx';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { notificar } from '../../shared/ui/notificar.ts';
+import { SiguientePaso } from '../../shared/ui/siguiente-paso.tsx';
+import { QUE_SIGUE_DE_COMPRA } from './que-sigue.ts';
 import { cancelar, enviar, refrescarCompras, usePermisosDeCompras } from './acciones.ts';
 import { verCompra } from './api.ts';
 import { CLAVE_COMPRAS } from './claves.ts';
@@ -61,15 +63,17 @@ function Contenido({ compra }: { compra: CompraCompletaDto }) {
       <EncabezadoDePagina
         titulo={compra.numero === null ? `Orden a ${compra.proveedorNombre}` : compra.codigo}
         migas={[{ texto: 'Órdenes de compra', a: '/m/compras' }, { texto: compra.codigo }]}
-        accionPrincipal={principal ? <Boton variante="primario" cargando={ocupado} onClick={() => void darPaso()}>{principal.texto}</Boton> : undefined}
         accionesSecundarias={
           <>
             <InsigniasDeCompra compra={compra} />
             {editable ? <Boton cargando={ocupado} disabled={!borrador.hayCambios} onClick={() => void guardarCambios()}>Guardar cambios</Boton> : null}
-            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones de la orden" acciones={acciones} /> : null}
+            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones de la orden" texto="Más" acciones={acciones} /> : null}
           </>
         }
       />
+      <SiguientePaso {...QUE_SIGUE_DE_COMPRA[compra.estado]}>
+        {principal ? <Boton variante="primario" tamano="grande" cargando={ocupado} onClick={() => void darPaso()}>{principal.texto}</Boton> : null}
+      </SiguientePaso>
       {compra.estado === 'cancelada' ? null : <BarraDeEstado pasos={PASOS_DE_COMPRA} actual={pasoActual(compra.estado)} etiqueta="Estado de la orden de compra" />}
       {borrador.aviso ? <p role="alert" className="text-sm font-medium text-peligro">{borrador.aviso}</p> : null}
       {editable ? (

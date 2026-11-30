@@ -7,6 +7,7 @@ import { esAtajoDelAgente } from '../../core/agente/logica-lanzador.ts';
 import { puedeDictar } from '../../core/agente/logica-panel.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
 import { notificar } from '../../shared/ui/notificar.ts';
+import { AyudaDePantalla } from './ayuda-de-pantalla.tsx';
 import { BarraInferior } from './barra-inferior.tsx';
 import { BarraSuperior } from './barra-superior.tsx';
 import { MenuLateral } from './menu-lateral.tsx';
@@ -91,13 +92,13 @@ export function Carcasa() {
         alPlegar={() => { guardarPlegado(!plegado); setPlegado(!plegado); }} alSalir={() => void salir()} alBuscar={() => setPaleta(true)} />
       <div className="flex">
         <MenuLateral menu={menu} plegado={plegado} pendientes={pendientes} />
-        <main id="contenido" className="min-w-0 flex-1 px-4 pt-4 pb-24 md:px-6 md:pb-8">
-          {aviso ? null : <Outlet />}
+        <main id="contenido" className="min-w-0 flex-1 px-4 pt-4 pb-24 md:px-6">
+          {aviso ? null : <><AyudaDePantalla ruta={pathname} /><Outlet /></>}
         </main>
       </div>
       <PaletaDeComandos menu={menu} abierta={paleta} alCambiar={setPaleta} puedeVerClientes={menu.nucleo.some((i) => i.clave === 'clientes' && i.ruta !== null)} />
       <BarraInferior menu={menu} alSalir={() => void salir()} pendientes={pendientes} />
-      <LanzadorDelAgente abierto={agente} alAbrir={() => { setAgente(true); setAgenteCargado(true); }} />
+      <LanzadorDelAgente conLetrero={pathname === '/inicio'} abierto={agente} alAbrir={() => { setAgente(true); setAgenteCargado(true); }} />
       {agenteCargado ? (
         <Suspense fallback={null}>
           <PanelDelAgente abierto={agente} alCerrar={() => setAgente(false)} migas={migasDeRuta(menu, pathname)} puedeDictar={puedeDictar(yo)} />

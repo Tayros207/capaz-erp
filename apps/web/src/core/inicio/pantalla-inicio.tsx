@@ -1,25 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
+import { FONDO_DE_ACENTO } from '../../app/carcasa/acento.ts';
 import { menuDesdeYo, type ItemDeMenu } from '../../app/carcasa/menu.ts';
 import { IconoMenu } from '../../app/carcasa/iconos-menu.tsx';
 import { TONO_DE_ESTADO } from '../../app/carcasa/lista-de-menu.tsx';
 import { solicitarModulo } from '../../app/carcasa/solicitar.ts';
-import { puedeEscribirEn } from '../../shared/sesion/acceso.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { unir } from '../../shared/ui/unir.ts';
-import { LineaDeMedicion } from '../captura/linea-de-medicion.tsx';
+import { AccionesDeInicio } from './acciones-de-inicio.tsx';
 import { PantallaMiDia } from './pantalla-mi-dia.tsx';
 
-const COLOR_ACENTO: Record<string, string> = {
-  esmeralda: 'bg-acento-esmeralda', cian: 'bg-acento-cian', ambar: 'bg-acento-ambar', rosa: 'bg-acento-rosa', gris: 'bg-acento-gris',
-};
+// Solo la ve una empresa que recién empieza: no pesa en la primera carga de las demás.
+const PrimerosPasos = lazy(() => import('./primeros-pasos.tsx').then((m) => ({ default: m.PrimerosPasos })));
 
 function Tarjeta({ item }: { item: ItemDeMenu }) {
   const bloqueado = item.ruta === null;
   const cuerpo = (
     <>
-      <span className={unir('grid size-11 shrink-0 place-items-center rounded-tarjeta text-texto-inverso shadow-tarjeta', COLOR_ACENTO[item.acento] ?? 'bg-acento-gris', bloqueado && 'opacity-50')}>
+      <span className={unir('grid size-11 shrink-0 place-items-center rounded-tarjeta text-texto-inverso shadow-tarjeta', FONDO_DE_ACENTO[item.acento] ?? 'bg-acento-gris', bloqueado && 'opacity-50')}>
         <IconoMenu nombre={bloqueado ? 'candado' : item.icono} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -43,18 +43,7 @@ function Tarjeta({ item }: { item: ItemDeMenu }) {
   );
 }
 
-/** Acceso rápido al dictado, con la medición del mes (dictados, porcentaje sin corregir y tiempo). */
-function TarjetaDeDictado() {
-  return (
-    <Link to="/dictar" className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-4 shadow-tarjeta transition duration-150 hover:-translate-y-0.5 hover:border-borde-fuerte hover:shadow-elevada">
-      <span className="font-semibold text-texto">Dictar un registro</span>
-      <span className="text-sm text-texto-suave">Escribe o di lo que pasó y apruébalo con un clic.</span>
-      <LineaDeMedicion alineacion="izquierda" />
-    </Link>
-  );
-}
-
-/** `/inicio`: «Mi día» (lo que hay que atender hoy) y, debajo, las familias del menú como «Tus módulos». */
+/** `/inicio`: qué quiero hacer, cómo va el día y qué hay que atender; al pie, los módulos (también están en el menú). */
 export function PantallaInicio() {
   const yo = useYo();
   if (!yo?.empresa) return null;
@@ -62,23 +51,27 @@ export function PantallaInicio() {
   const primerNombre = yo.usuario.nombre.trim().split(/\s+/)[0] ?? '';
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PantallaMiDia empresa={yo.empresa.nombre} saludo={`Hola, ${primerNombre}`} />
-      <section aria-labelledby="tus-modulos" className="flex flex-col gap-4">
-        <h2 id="tus-modulos" className="font-titulo text-xl font-semibold text-texto">Tus módulos</h2>
-        {puedeEscribirEn(yo, 'registro') ? <TarjetaDeDictado /> : null}
-        {menu.familias.map((f) => (
-          <section key={f.familia} aria-labelledby={`fam-${f.familia}`} className="flex flex-col gap-2">
-            <h3 id={`fam-${f.familia}`} className="font-titulo text-sm font-semibold tracking-wide text-texto-suave uppercase">{f.nombre}</h3>
-            {f.items.length === 0 ? (
-              <p className="rounded-tarjeta border border-dashed border-borde-fuerte p-3 text-sm text-texto-suave">Sin módulos disponibles todavía.</p>
-            ) : (
-              <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
-                {f.items.map((i) => <li key={i.clave} className="flex *:flex-1"><Tarjeta item={i} /></li>)}
-              </ul>
-            )}
-          </section>
-        ))}
-      </section>
+      <PantallaMiDia empresa={yo.empresa.nombre} saludo={`Hola, ${primerNombre}`}>
+        <Suspense fallback={null}><PrimerosPasos key={yo.empresa.id} yo={yo} /></Suspense>
+        <AccionesDeInicio yo={yo} />
+      </PantallaMiDia>
+      <details className="group rounded-tarjeta border border-borde bg-superficie p-4 shadow-sutil">
+        <summary className="cursor-pointer rounded-chip font-titulo text-lg font-semibold text-texto select-none">Todos tus módulos</summary>
+        <div className="mt-4 flex flex-col gap-4">
+          {menu.familias.map((f) => (
+            <section key={f.familia} aria-labelledby={`fam-${f.familia}`} className="flex flex-col gap-2">
+              <h3 id={`fam-${f.familia}`} className="font-titulo text-sm font-semibold tracking-wide text-texto-suave uppercase">{f.nombre}</h3>
+              {f.items.length === 0 ? (
+                <p className="rounded-tarjeta border border-dashed border-borde-fuerte p-3 text-sm text-texto-suave">Sin módulos disponibles todavía.</p>
+              ) : (
+                <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+                  {f.items.map((i) => <li key={i.clave} className="flex *:flex-1"><Tarjeta item={i} /></li>)}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

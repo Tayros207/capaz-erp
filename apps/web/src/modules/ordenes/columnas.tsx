@@ -6,9 +6,9 @@ import { InsigniasDePedido } from './marco.tsx';
 
 /** Columnas de un pedido en la lista y en las entregas. */
 export const COLUMNAS_DE_PEDIDOS: Array<Columna<PedidoDto>> = [
-  { id: 'codigo', titulo: 'Pedido', principal: true, celda: (p) => p.codigo },
+  { id: 'codigo', titulo: 'Pedido', principal: true, sinCorte: true, celda: (p) => p.codigo },
   { id: 'cliente', titulo: 'Cliente', celda: (p) => p.clienteNombre },
-  { id: 'entrega', titulo: 'Entrega', celda: (p) => formatearDia(p.entregaEl) },
+  { id: 'entrega', titulo: 'Entrega', sinCorte: true, celda: (p) => formatearDia(p.entregaEl) },
   { id: 'estado', titulo: 'Estado', celda: (p) => <InsigniasDePedido pedido={p} /> },
   { id: 'total', titulo: 'Total', alinear: 'derecha', celda: (p) => formatearSoles(p.totalCentimos) },
 ];

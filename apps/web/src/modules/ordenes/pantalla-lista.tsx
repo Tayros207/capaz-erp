@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
-import { CampoSelect } from '../../shared/ui/campo-select.tsx';
+import { ChipsDeFiltro } from '../../shared/ui/chips-de-filtro.tsx';
 import { CargarMas } from '../../shared/ui/datos/cargar-mas.tsx';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
 import { Lista } from '../../shared/ui/datos/lista.tsx';
@@ -56,19 +56,9 @@ export function PantallaPedidos() {
     <div className="flex flex-col gap-4">
       <EncabezadoDePagina titulo="Pedidos" accionPrincipal={nuevo} accionesSecundarias={esDuenio ? <Boton variante="secundario" onClick={() => void navegar('/m/ordenes/importar-historial')}>Importar historial</Boton> : undefined} />
       <SeccionesDePedidos />
-      <div className="grid gap-3 sm:grid-cols-[14rem_14rem]">
-        <CampoSelect etiqueta="Mostrar" value={estado} onChange={(e) => { setEstado(e.target.value as FiltroDeEstado); setSeleccion(new Set()); }}>
-          {FILTROS.map((f) => (
-            <option key={f} value={f}>{etiquetaDeFiltro(f)}</option>
-          ))}
-        </CampoSelect>
-        {cobros ? (
-          <CampoSelect etiqueta="Cobro" value={cobro} onChange={(e) => { setCobro(e.target.value as FiltroDeCobro); setSeleccion(new Set()); }}>
-            {FILTROS_DE_COBRO.map((f) => (
-              <option key={f} value={f}>{ETIQUETA_DE_FILTRO_DE_COBRO[f]}</option>
-            ))}
-          </CampoSelect>
-        ) : null}
+      <div className="flex flex-col gap-2">
+        <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={(v) => { setEstado(v); setSeleccion(new Set()); }} opciones={FILTROS.map((f) => ({ valor: f, texto: etiquetaDeFiltro(f) }))} />
+        {cobros ? <ChipsDeFiltro etiqueta="Cobro" valor={cobro} alCambiar={(v) => { setCobro(v); setSeleccion(new Set()); }} opciones={FILTROS_DE_COBRO.map((f) => ({ valor: f, texto: ETIQUETA_DE_FILTRO_DE_COBRO[f] }))} /> : null}
       </div>
       {seleccion.size > 0 ? (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-borde bg-superficie p-3">

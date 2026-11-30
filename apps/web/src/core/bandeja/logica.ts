@@ -122,6 +122,19 @@ export function filasDeArgumentos(args: unknown): FilaDeArgumento[] {
   return Object.entries(args).map(([clave, valor]) => ({ clave, etiqueta: etiquetaDeArgumento(clave), valor: valorDeArgumento(clave, valor) }));
 }
 
+const CODIGO_INTERNO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NOMBRES_PARA_LEER: Record<string, string> = { descripcion: 'Descripción', categoria: 'Categoría', medioDePago: 'Medio de pago', telefono: 'Teléfono' };
+
+/**
+ * Las filas para quien solo va a decidir: sin identificadores internos (no le dicen nada) ni cómo se capturó, con tildes
+ * y con la primera letra en mayúscula. El cliente se queda porque la pantalla pone su nombre. Corregir sigue mostrando todo.
+ */
+export function filasParaLeer(args: unknown): FilaDeArgumento[] {
+  return filasDeArgumentos(args)
+    .filter((f) => f.clave === 'clienteId' || (f.clave !== 'origen' && !CODIGO_INTERNO.test(f.valor)))
+    .map((f) => ({ ...f, etiqueta: NOMBRES_PARA_LEER[f.clave] ?? f.etiqueta, valor: f.clave === 'tipo' ? f.valor.charAt(0).toLocaleUpperCase('es') + f.valor.slice(1).replaceAll('_', ' ') : f.valor }));
+}
+
 /** Claves cuyo valor cambió respecto de lo que propuso el origen (para marcar lo corregido). */
 export function clavesCorregidas(args: unknown, originales: unknown): Set<string> {
   const a = esObjetoPlano(args) ? args : {};

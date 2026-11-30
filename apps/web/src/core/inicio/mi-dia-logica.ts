@@ -107,3 +107,32 @@ export const textoSinWhatsapp = (grupo: TarjetaDeMiDia['grupo']): string =>
 
 /** ¿Hay algún mensaje de cobro en el panel? (para avisar si salen sin el nombre de la empresa). */
 export const hayMensajesDeCobro = (m: MiDiaDto): boolean => m.grupos.some((g) => g.tarjetas.some((t) => t.mensaje !== null));
+
+/** De qué va cada tarjeta, para filtrar «Mi día» sin leerlas todas. */
+export const FILTROS_DE_MI_DIA = [
+  { clave: 'todo', texto: 'Todo', grupos: null },
+  { clave: 'entregas', texto: 'Entregas', grupos: ['entrega'] },
+  { clave: 'dinero', texto: 'Cobros y pagos', grupos: ['cobro', 'adelanto'] },
+  { clave: 'clientes', texto: 'Llamadas y clientes', grupos: ['seguimiento', 'recompra'] },
+  { clave: 'inventario', texto: 'Inventario', grupos: ['inventario'] },
+  { clave: 'aprobar', texto: 'Por aprobar', grupos: ['aprobacion'] },
+] as const satisfies ReadonlyArray<{ clave: string; texto: string; grupos: ReadonlyArray<TarjetaDeMiDia['grupo']> | null }>;
+
+export type FiltroDeMiDia = (typeof FILTROS_DE_MI_DIA)[number]['clave'];
+
+const admite = (filtro: FiltroDeMiDia, t: Pick<TarjetaDeMiDia, 'grupo'>) => {
+  const grupos: readonly string[] | null = FILTROS_DE_MI_DIA.find((f) => f.clave === filtro)?.grupos ?? null;
+  return grupos === null || grupos.includes(t.grupo);
+};
+
+/** Los grupos del panel con solo lo del filtro; los que quedan vacíos no se muestran. */
+export function gruposFiltrados(m: MiDiaDto, filtro: FiltroDeMiDia): MiDiaDto['grupos'] {
+  return m.grupos.map((g) => ({ ...g, tarjetas: g.tarjetas.filter((t) => admite(filtro, t)) })).filter((g) => g.tarjetas.length > 0);
+}
+
+/** Los filtros que vale la pena ofrecer (los que tienen algo), con su cuenta; con una sola clase de pendiente no se ofrece ninguno. */
+export function filtrosDisponibles(m: MiDiaDto): Array<{ clave: FiltroDeMiDia; texto: string; cuantas: number }> {
+  const todas = m.grupos.flatMap((g) => g.tarjetas);
+  const conAlgo = FILTROS_DE_MI_DIA.map((f) => ({ clave: f.clave, texto: f.texto, cuantas: todas.filter((t) => admite(f.clave, t)).length })).filter((f) => f.cuantas > 0);
+  return conAlgo.length > 2 ? conAlgo : [];
+}

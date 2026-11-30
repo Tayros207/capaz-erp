@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { ListaDePrecioDto, ProductoCotizableDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
@@ -45,9 +45,8 @@ export function PantallaRapida() {
 
   return (
     <div className="flex flex-col gap-4">
-      <EncabezadoDePagina titulo="Cotización rápida" />
+      <EncabezadoDePagina titulo="Cotizar" />
       <SeccionesDelCotizador />
-      {editar ? <p className="text-sm text-texto-suave">¿Un trabajo con varias partes? <Link to="/m/cotizador/cuadro/nuevo" className="font-medium text-accion underline-offset-2 hover:underline">Cotizar por partes</Link></p> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectorDeRegistro
           etiqueta="Producto"

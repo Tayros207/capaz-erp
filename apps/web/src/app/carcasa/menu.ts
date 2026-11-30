@@ -22,6 +22,8 @@ export type ItemDeMenu = {
   nota: string;
   accion: AccionDeItem | null;
   descripcion: string;
+  /** Qué es, en palabras de todos los días: va bajo el nombre para quien recién empieza. */
+  ayuda?: string;
 };
 
 export type FamiliaDeMenu = { familia: Familia; nombre: string; items: ItemDeMenu[] };
@@ -30,16 +32,25 @@ export type MenuDeYo = { nucleo: ItemDeMenu[]; familias: FamiliaDeMenu[]; ajuste
 
 export const RUTA_DE_MODULO = (codigo: string) => `/m/${codigo}`;
 
-const fijo = (clave: string, nombre: string, ruta: string, icono: string, descripcion: string): ItemDeMenu => ({
-  clave, nombre, ruta, icono, acento: 'esmeralda', estado: 'entra', etiqueta: '', nota: '', accion: null, descripcion,
+const fijo = (clave: string, nombre: string, ruta: string, icono: string, descripcion: string, acento = 'gris', ayuda?: string): ItemDeMenu => ({
+  clave, nombre, ruta, icono, acento, estado: 'entra', etiqueta: '', nota: '', accion: null, descripcion, ...(ayuda && { ayuda }),
 });
 
+/** Los nombres que no se entienden solos llevan su traducción debajo (el nombre no cambia: se usa en todo el sistema). */
+export const AYUDA_DE_MODULO: Record<string, string> = {
+  registro: 'Dinero que entra y sale',
+  crm: 'Ventas por cerrar',
+  cotizador: 'Calcular precios',
+  insumos: 'Materiales y stock',
+  ordenes: 'Trabajos y entregas',
+};
+
 export const NUCLEO: readonly ItemDeMenu[] = [
-  fijo('inicio', 'Inicio', '/inicio', 'inicio', 'Resumen de tu empresa'),
-  fijo('bandeja', 'Bandeja', '/bandeja', 'bandeja', 'Lo que espera tu aprobación'),
-  fijo('clientes', 'Clientes', '/clientes', 'clientes', 'Tus clientes y contactos'),
-  fijo('productos', 'Productos', '/productos', 'productos', 'Lo que vendes'),
-  fijo('precios', 'Precios', '/precios', 'precios', 'Precio anterior: ¿cuánto le cobramos la última vez?'),
+  fijo('inicio', 'Inicio', '/inicio', 'inicio', 'Resumen de tu empresa', 'esmeralda'),
+  fijo('bandeja', 'Bandeja', '/bandeja', 'bandeja', 'Lo que espera tu aprobación', 'ambar', 'Por aprobar'),
+  fijo('clientes', 'Clientes', '/clientes', 'clientes', 'Tus clientes y contactos', 'cian'),
+  fijo('productos', 'Productos', '/productos', 'productos', 'Lo que vendes', 'rosa'),
+  fijo('precios', 'Precios', '/precios', 'precios', 'Precio anterior: ¿cuánto le cobramos la última vez?', 'gris', 'Cuánto cobraste antes'),
 ];
 
 export const AJUSTES: readonly ItemDeMenu[] = [
@@ -62,6 +73,7 @@ const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : vari
 export function itemDeModulo(m: ModuloDeYo): ItemDeMenu {
   const base = {
     clave: `modulo-${m.codigo}`, nombre: m.nombre, icono: m.icono || m.codigo, acento: m.acento, descripcion: m.descripcion,
+    ...(AYUDA_DE_MODULO[m.codigo] && { ayuda: AYUDA_DE_MODULO[m.codigo] }),
   };
   const ruta = RUTA_DE_MODULO(m.codigo);
   if (m.enConstruccion) {
@@ -87,7 +99,6 @@ export function itemDeModulo(m: ModuloDeYo): ItemDeMenu {
   }
 }
 
-/** ¿Este item se puede abrir? */
 /** «1», «12», «99+»: lo que dice la insignia de pendientes; vacío si no hay ninguno. */
 export function textoDeInsignia(n: number): string {
   if (n <= 0) return '';

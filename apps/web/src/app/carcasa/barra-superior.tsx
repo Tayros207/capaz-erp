@@ -6,6 +6,7 @@ import { puedeEscribirEn } from '../../shared/sesion/acceso.ts';
 import { useTema } from '../../shared/estilos/use-tema.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Icono } from '../../shared/ui/icono.tsx';
+import { BotonNuevo } from './boton-nuevo.tsx';
 import { IconoMenu } from './iconos-menu.tsx';
 import { SelectorDeEmpresa } from './selector-empresa.tsx';
 import { IndicadorDeGuardado } from '../../shared/api/llamador/indicador-de-guardado.tsx';
@@ -24,10 +25,11 @@ export function BarraSuperior({ yo, migas, plegado, alPlegar, alSalir, alBuscar 
   const oscuro = tema === 'oscuro';
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-borde bg-superficie/85 px-3 backdrop-blur md:px-4">
-      <Boton variante="fantasma" aria-label={plegado ? 'Expandir el menú' : 'Plegar el menú'} aria-pressed={plegado}
-        className="hidden lg:inline-flex" onClick={alPlegar}>
-        <IconoMenu nombre="panel-izquierda" />
-      </Boton>
+      <span className="hidden lg:contents">
+        <Boton variante="fantasma" aria-label={plegado ? 'Expandir el menú' : 'Plegar el menú'} aria-pressed={plegado} onClick={alPlegar}>
+          <IconoMenu nombre="panel-izquierda" />
+        </Boton>
+      </span>
       <Link to="/inicio" className="flex min-h-(--alto-control) items-center gap-2 rounded-control px-1 font-titulo text-base font-semibold tracking-tight text-texto">
         <span aria-hidden="true" className="grid size-7 place-items-center rounded-control bg-accion text-sm text-accion-texto shadow-sutil">C</span>
         <span className="hidden sm:inline">Capaz</span>
@@ -48,9 +50,10 @@ export function BarraSuperior({ yo, migas, plegado, alPlegar, alSalir, alBuscar 
       </button>
       <div className="ml-auto flex min-w-0 items-center gap-1 md:ml-0">
         <Boton variante="fantasma" icono="buscar" aria-label="Buscar" className="md:hidden" onClick={alBuscar} />
+        <BotonNuevo yo={yo} />
         {puedeEscribirEn(yo, 'registro') ? (
           <Link to="/dictar" aria-label="Dictar un registro"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-borde px-2.5 text-sm text-texto hover:border-borde-fuerte hover:bg-superficie-alta">
+            className="hidden min-h-9 items-center gap-1.5 rounded-control border border-borde px-2.5 sm:inline-flex text-sm text-texto hover:border-borde-fuerte hover:bg-superficie-alta">
             <Mic aria-hidden className="size-4" strokeWidth={1.75} />
             <span className="hidden sm:inline">Dictar</span>
           </Link>

@@ -10,11 +10,40 @@ const CLASES = [
   'motion-safe:animate-[asistente-entra_320ms_cubic-bezier(0.2,0.8,0.2,1)_both]',
 ].join(' ');
 
-export function LanzadorDelAgente({ abierto, alAbrir }: { abierto: boolean; alAbrir: () => void }): ReactNode {
+const LETRERO = 'fixed right-4 z-30 cursor-pointer rounded-full border border-borde bg-superficie px-3.5 py-2 text-sm font-semibold text-texto shadow-elevada bottom-[calc(env(safe-area-inset-bottom,0px)+8rem)] md:right-6 md:bottom-24 print:hidden';
+
+const VISTO = 'capaz-asistente-visto';
+
+function yaLoConoce(): boolean {
+  try {
+    return localStorage.getItem(VISTO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function recordar() {
+  try {
+    localStorage.setItem(VISTO, '1');
+  } catch {
+    // sin almacenamiento el letrero vuelve a salir; no pasa nada
+  }
+}
+
+/** `conLetrero`: quien no sabe qué es el orbe lo lee al lado; deja de salir en cuanto lo abre. */
+export function LanzadorDelAgente({ abierto, alAbrir, conLetrero = false }: { abierto: boolean; alAbrir: () => void; conLetrero?: boolean }): ReactNode {
   if (abierto) return null;
+  const abrir = () => { recordar(); alAbrir(); };
   return (
-    <button type="button" onClick={alAbrir} className={CLASES} aria-label="Abrir el asistente" aria-haspopup="dialog" aria-expanded={abierto} title="Asistente (Ctrl+J)">
-      <OrbeDelAsistente tamano="size-14" />
-    </button>
+    <>
+      {conLetrero && !yaLoConoce() ? (
+        <button type="button" onClick={abrir} tabIndex={-1} aria-hidden="true" className={LETRERO}>
+          ¿Te ayudo? Pregúntame
+        </button>
+      ) : null}
+      <button type="button" onClick={abrir} className={CLASES} aria-label="Abrir el asistente" aria-haspopup="dialog" aria-expanded={abierto} title="Asistente (Ctrl+J)">
+        <OrbeDelAsistente tamano="size-14" />
+      </button>
+    </>
   );
 }

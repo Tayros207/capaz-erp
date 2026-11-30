@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { llamar } from '../../shared/api/herramientas.ts';
@@ -7,8 +8,9 @@ import { CLAVE_DATOS_DE_EMPRESA } from '../../shared/impresion/usar-datos-de-emp
 import { useYo } from '../../shared/sesion/use-yo.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
-import { avisosDeFuentes, enLista, estaAlDia, fechaLarga, fuentesConFalla, fuentesRecortadas, hayMensajesDeCobro, hayPendientes, textoDeResumen, TITULO_DE_GRUPO } from './mi-dia-logica.ts';
-import { TarjetaDeMiDiaVista } from './tarjeta-mi-dia.tsx';
+import { avisosDeFuentes, enLista, estaAlDia, fechaLarga, fuentesConFalla, fuentesRecortadas, hayMensajesDeCobro, hayPendientes, textoDeResumen } from './mi-dia-logica.ts';
+import { CifrasDeMiDia } from './cifras-de-mi-dia.tsx';
+import { PendientesDeMiDia } from './pendientes-de-mi-dia.tsx';
 import { CLAVE_MI_DIA } from './use-accion-de-mi-dia.ts';
 
 function Cargando() {
@@ -83,8 +85,11 @@ function AvisoDeRazonSocial({ hayCobros }: { hayCobros: boolean }) {
   );
 }
 
-/** «Mi día»: lo que hay que atender hoy, agrupado por urgencia. Solo lectura; nada se envía ni se cobra solo. */
-export function PantallaMiDia({ empresa, saludo }: { empresa: string; saludo: string }) {
+/**
+ * «Mi día»: lo que hay que atender hoy, agrupado por urgencia. Solo lectura; nada se envía ni se cobra solo.
+ * `children` va entre el saludo y las cifras (los accesos a las tareas de cada día).
+ */
+export function PantallaMiDia({ empresa, saludo, children }: { empresa: string; saludo: string; children?: ReactNode }) {
   const q = useQuery({ queryKey: CLAVE_MI_DIA, staleTime: 60_000, queryFn: async () => datosOError(await llamar('mi_dia_ver', {})) });
   const m = q.data;
   const resumen = m ? textoDeResumen(m.resumen) : '';
@@ -96,20 +101,20 @@ export function PantallaMiDia({ empresa, saludo }: { empresa: string; saludo: st
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-sm font-medium tracking-wide text-texto-suave uppercase">{empresa}</p>
-          <h1 id="mi-dia" tabIndex={-1} className="font-titulo text-3xl font-semibold text-texto focus:outline-none">Mi día</h1>
+          <h1 id="mi-dia" tabIndex={-1} className="font-titulo text-3xl font-semibold text-texto focus:outline-none">{saludo} 👋</h1>
           <p className="text-texto-suave">
-            {saludo}
-            {m ? <> · <span className="inline-block first-letter:uppercase">{fechaLarga(m.fecha)}</span></> : null}
+            {m ? <span className="inline-block first-letter:uppercase">{fechaLarga(m.fecha)}</span> : 'Mi día'}
           </p>
-          {m ? <p className="font-medium text-texto tabular-nums" aria-live="polite">{resumen || (estaAlDia(m) ? 'Todo al día' : '')}</p> : null}
-          {/* Lo por aprobar de un pedido u orden que ya tiene tarjeta va como nota en ella: la Bandeja los muestra todos. */}
-          {m && m.resumen.porAprobar > 0 ? <Link to="/bandeja" className="self-start rounded-chip text-sm font-medium text-accion underline">Revisar lo por aprobar en la Bandeja</Link> : null}
+          <p className="sr-only" aria-live="polite">{resumen || (m && estaAlDia(m) ? 'Todo al día' : '')}</p>
         </div>
         <Boton onClick={() => void q.refetch()} cargando={q.isFetching && !q.isPending} aria-label="Actualizar Mi día">
           <RefreshCw aria-hidden className="size-4" />
           Actualizar
         </Boton>
       </header>
+      {children}
+      {m ? <CifrasDeMiDia resumen={m.resumen} /> : null}
+      {m && hayPendientes(m) ? <h2 className="mt-2 font-titulo text-lg font-semibold text-texto">Mi día: tus pendientes</h2> : null}
       {q.isPending ? <Cargando /> : null}
       {q.isError && !m ? <ConError reintentar={() => void q.refetch()} reintentando={q.isFetching} /> : null}
       {q.isError && m ? <p role="alert" className="rounded-control border border-aviso/30 bg-aviso/5 px-3 py-2 text-sm text-texto">No pudimos actualizar; esto es lo último que cargó.</p> : null}
@@ -122,17 +127,7 @@ export function PantallaMiDia({ empresa, saludo }: { empresa: string; saludo: st
       {m ? <AvisoDeRazonSocial hayCobros={hayMensajesDeCobro(m)} /> : null}
       {m && estaAlDia(m) ? <TodoAlDia /> : null}
       {m && !hayPendientes(m) && fallas.length > 0 ? <p className="text-sm text-texto-suave">En lo que sí pudimos revisar no hay nada pendiente.</p> : null}
-      {m?.grupos.map((g) => (
-        <section key={g.clave} aria-labelledby={`mi-dia-${g.clave}`} className="flex flex-col gap-2">
-          <h2 id={`mi-dia-${g.clave}`} className="flex items-center gap-2 font-titulo text-sm font-semibold tracking-wide text-texto-suave uppercase">
-            {TITULO_DE_GRUPO[g.clave]}
-            <span className="rounded-chip bg-superficie-alta px-1.5 py-0.5 text-xs text-texto tabular-nums">{g.tarjetas.length}</span>
-          </h2>
-          <ul className="grid list-none gap-3 p-0 md:grid-cols-2">
-            {g.tarjetas.map((t) => <li key={t.clave} className="min-w-0"><TarjetaDeMiDiaVista t={t} /></li>)}
-          </ul>
-        </section>
-      ))}
+      {m && hayPendientes(m) ? <PendientesDeMiDia m={m} /> : null}
       {avisos.length > 0 ? <p className="text-xs text-texto-suave">Sin datos de {enLista(avisos)}: no tienes acceso a {avisos.length === 1 ? 'ese módulo' : 'esos módulos'}.</p> : null}
     </section>
   );

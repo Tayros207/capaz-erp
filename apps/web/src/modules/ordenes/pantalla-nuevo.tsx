@@ -10,11 +10,13 @@ import { enviarPorWhatsApp } from './acciones-documentos.ts';
 import { usePermisosDePedidos } from './acciones.ts';
 import { verPedido } from './api.ts';
 import { AvisoDeConfirmacion } from './aviso-de-confirmacion.tsx';
+import { BarraDeGuardar } from './barra-de-guardar.tsx';
 import { BloqueDePago } from './bloque-pago.tsx';
 import { CLAVE_PEDIDOS } from './claves.ts';
 import { TITULO_DE_DOCUMENTO } from './documentos.ts';
 import { FormularioPedido } from './formulario-pedido.tsx';
 import { LineasDePedido } from './lineas-de-pedido.tsx';
+import { loQueFalta } from './lo-que-falta.ts';
 import { formatearDia, formularioDesde } from './logica.ts';
 import { Cargando } from './marco.tsx';
 import { useHojaDePedido, type Confirmado } from './use-hoja-de-pedido.ts';
@@ -82,21 +84,31 @@ export function PantallaNuevoPedido() {
     );
   }
   if (h.confirmado) return <Confirmada r={h.confirmado} alNuevo={h.nuevaHoja} />;
+  return <HojaNueva h={h} alCancelar={() => void navegar('/m/ordenes')} />;
+}
+
+/** La hoja en cuatro pasos; la barra de abajo dice cuánto va, qué falta y guarda. */
+function HojaNueva({ h, alCancelar }: { h: ReturnType<typeof useHojaDePedido>; alCancelar: () => void }) {
+  const faltaPago = h.pago.visible && h.pago.habilitado && !h.pago.pago.modo;
   return (
     // Sin botón de envío dentro del formulario: Enter en un campo nunca confirma el pedido sin querer.
-    <form noValidate className="flex flex-col gap-6" onSubmit={(ev) => ev.preventDefault()}>
+    <form noValidate className="flex flex-col gap-8" onSubmit={(ev) => ev.preventDefault()}>
       <EncabezadoDePagina titulo="Nuevo pedido" migas={MIGAS} />
       <FormularioPedido valor={h.form} errores={h.errores} fecha={h.hoy} alCambiar={h.cambiar} />
       {h.pago.visible ? (
-        <BloqueDePago habilitado={h.pago.habilitado} totalCentimos={h.totalCentimos} hoy={h.hoy} pago={h.pago.pago} errores={h.pago.errores} cuentas={h.pago.cuentas} cargandoCuentas={h.pago.cargandoCuentas} alCambiar={h.pago.cambiar} />
+        <BloqueDePago numero={4} habilitado={h.pago.habilitado} totalCentimos={h.totalCentimos} hoy={h.hoy} pago={h.pago.pago} errores={h.pago.errores} cuentas={h.pago.cuentas} cargandoCuentas={h.pago.cargandoCuentas} alCambiar={h.pago.cambiar} />
       ) : null}
       <AvisoDeMontoMinimo totalCentimos={h.totalCentimos} />
-      {h.aviso ? <p role="alert" className="text-sm font-medium text-peligro">{h.aviso}</p> : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Boton variante="fantasma" disabled={h.enviando} onClick={() => void navegar('/m/ordenes')}>Cancelar</Boton>
-        <Boton disabled={h.enviando} onClick={() => void h.guardarBorrador()}>Guardar borrador</Boton>
-        <Boton variante="primario" cargando={h.enviando} onClick={() => void h.confirmar()}>{h.pago.textoDeConfirmar}</Boton>
-      </div>
+      <BarraDeGuardar
+        totalCentimos={h.totalCentimos}
+        falta={loQueFalta(h.form, h.hoy, faltaPago)}
+        aviso={h.aviso}
+        enviando={h.enviando}
+        textoDeConfirmar={h.pago.textoDeConfirmar}
+        alCancelar={alCancelar}
+        alGuardar={() => void h.guardarBorrador()}
+        alConfirmar={() => void h.confirmar()}
+      />
     </form>
   );
 }

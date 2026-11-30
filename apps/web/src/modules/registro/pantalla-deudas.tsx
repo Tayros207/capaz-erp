@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { formatearSoles, type DeudaDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
-import { CampoSelect } from '../../shared/ui/campo-select.tsx';
+import { ChipsDeFiltro } from '../../shared/ui/chips-de-filtro.tsx';
 import { Cifra, GrupoDeCifras } from '../../shared/ui/cifra.tsx';
 import { CargarMas } from '../../shared/ui/datos/cargar-mas.tsx';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
@@ -20,31 +20,41 @@ import { HojaDeDeudaNueva } from './hoja-deuda-nueva.tsx';
 import { usePuedeEditar } from './use-registro.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import {
-  argumentosDeListadoDeDeudas, diaEnZona, ETIQUETA_DE_FILTRO_DE_DEUDAS, formatearDia, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda,
+  argumentosDeListadoDeDeudas, diaEnZona, estaAbierta, ETIQUETA_DE_FILTRO_DE_DEUDAS, formatearDia, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda,
   textoDeFijosCopiados, type FiltroDeDeudas, type TipoDeDeuda,
 } from './logica.ts';
 
-function columnasDeDeudas(tipo: TipoDeDeuda, ir: (ruta: string) => void): Array<Columna<DeudaDto>> {
-  const base: Array<Columna<DeudaDto>> = [
-  { id: 'codigo', titulo: 'Código', principal: true, celda: (d) => d.codigo },
-  { id: 'contacto', titulo: 'Contacto', celda: (d) => d.contactoNombre },
-  { id: 'concepto', titulo: 'Concepto', celda: (d) => <span className="inline-flex flex-wrap items-center gap-2">{d.concepto}{d.fijo ? <Insignia tono="info">Fijo</Insignia> : null}</span> },
-  { id: 'vence', titulo: 'Vence', celda: (d) => (d.venceEn ? formatearDia(d.venceEn) : '—') },
-  { id: 'total', titulo: 'Total', alinear: 'derecha', celda: (d) => <span className="tabular-nums">{formatearSoles(d.totalCentimos)}</span> },
-  { id: 'saldo', titulo: 'Saldo', alinear: 'derecha', celda: (d) => <span className="font-medium tabular-nums">{formatearSoles(d.saldoCentimos)}</span> },
-  { id: 'estado', titulo: 'Estado', celda: (d) => <Insignia tono={tonoDeEstadoDeDeuda(d)}>{textoDeEstadoDeDeuda(d)}</Insignia> },
+function columnasDeDeudas(tipo: TipoDeDeuda, ir: (ruta: string) => void, puedeEditar: boolean): Array<Columna<DeudaDto>> {
+  const cobrar = tipo === 'por_cobrar';
+  return [
+    { id: 'contacto', titulo: cobrar ? 'Quién te debe' : 'A quién le debes', principal: true, celda: (d) => d.contactoNombre },
+    {
+      id: 'concepto',
+      titulo: 'Concepto',
+      celda: (d) => (
+        <span className="flex flex-col">
+          <span className="inline-flex flex-wrap items-center gap-2">{d.concepto}{d.fijo ? <Insignia tono="info">Fijo</Insignia> : null}</span>
+          <span className="text-xs whitespace-nowrap text-texto-suave">{d.codigo}</span>
+        </span>
+      ),
+    },
+    { id: 'vence', titulo: 'Vence', sinCorte: true, celda: (d) => (d.venceEn ? formatearDia(d.venceEn) : '—') },
+    { id: 'total', titulo: 'Total', alinear: 'derecha', celda: (d) => <span className="tabular-nums">{formatearSoles(d.totalCentimos)}</span> },
+    { id: 'saldo', titulo: 'Falta', alinear: 'derecha', celda: (d) => <span className="font-semibold tabular-nums">{formatearSoles(d.saldoCentimos)}</span> },
+    { id: 'estado', titulo: 'Estado', celda: (d) => <Insignia tono={tonoDeEstadoDeDeuda(d)}>{textoDeEstadoDeDeuda(d)}</Insignia> },
+    { id: 'acciones', titulo: 'Acciones', alinear: 'derecha', celda: (d) => <AccionesDeFila d={d} ir={ir} puedeEditar={puedeEditar} /> },
   ];
-  if (tipo !== 'por_cobrar') return base;
-  return [...base, {
-    id: 'acciones',
-    titulo: 'Acciones',
-    alinear: 'derecha',
-    celda: (d) => (
-      <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-        <MenuDeAcciones etiqueta={`Acciones de ${d.codigo}`} acciones={[{ etiqueta: 'Estado de cuenta', onSeleccionar: () => ir(`/m/registro/estado-de-cuenta/${d.contactoId}`) }]} />
-      </span>
-    ),
-  }];
+}
+
+function AccionesDeFila({ d, ir, puedeEditar }: { d: DeudaDto; ir: (ruta: string) => void; puedeEditar: boolean }) {
+  const cobrar = d.tipo === 'por_cobrar';
+  return (
+    // Los botones de la fila no deben abrir además la ficha.
+    <span className="inline-flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      {puedeEditar && estaAbierta(d) ? <Boton variante="primario" aria-label={`${cobrar ? 'Cobrar' : 'Pagar'} ${d.codigo}`} onClick={() => ir(`/m/registro/deudas/${d.id}?nuevo=abono`)}>{cobrar ? 'Cobrar' : 'Pagar'}</Boton> : null}
+      {cobrar ? <MenuDeAcciones etiqueta={`Acciones de ${d.codigo}`} acciones={[{ etiqueta: 'Estado de cuenta', onSeleccionar: () => ir(`/m/registro/estado-de-cuenta/${d.contactoId}`) }]} /> : null}
+    </span>
+  );
 }
 
 /** Cifras del tipo de deuda (saldo abierto y vencido). Necesitan el permiso de reportes: sin él, no se muestran. */
@@ -84,6 +94,7 @@ function BotonDeFijos() {
 /** La lista de deudas con sus estados de carga, error y vacío. */
 function ListaDeDeudas({ tipo, estado }: { tipo: TipoDeDeuda; estado: FiltroDeDeudas }) {
   const navegar = useNavigate();
+  const puedeEditar = usePuedeEditar('registro:editar');
   const lista = useInfiniteQuery({
     queryKey: [...CLAVE_REGISTRO, 'deudas', tipo, estado],
     queryFn: async ({ pageParam }) => datosOError(await listarDeudas(argumentosDeListadoDeDeudas(tipo, estado, POR_PAGINA, pageParam))),
@@ -106,7 +117,7 @@ function ListaDeDeudas({ tipo, estado }: { tipo: TipoDeDeuda; estado: FiltroDeDe
     <>
       <Lista
         etiqueta={titulo}
-        columnas={columnasDeDeudas(tipo, (ruta) => void navegar(ruta))}
+        columnas={columnasDeDeudas(tipo, (ruta) => void navegar(ruta), puedeEditar)}
         filas={filas}
         clave={(d) => d.id}
         onAbrir={(d) => void navegar(`/m/registro/deudas/${d.id}`)}
@@ -127,11 +138,7 @@ export function PantallaDeudas({ tipo }: { tipo: TipoDeDeuda }) {
     <div className="flex flex-col gap-4">
       <EncabezadoDePagina titulo={TITULO_DE_DEUDAS[tipo]} accionPrincipal={puedeEditar ? <Boton variante="primario" icono="mas" onClick={() => setNueva(true)}>Nueva deuda</Boton> : undefined} accionesSecundarias={botonDeFijos} />
       <CifrasDeDeudas tipo={tipo} />
-      <div className="max-w-xs">
-        <CampoSelect etiqueta="Estado" value={estado} onChange={(e) => setEstado(e.target.value as FiltroDeDeudas)}>
-          {Object.entries(ETIQUETA_DE_FILTRO_DE_DEUDAS).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-        </CampoSelect>
-      </div>
+      <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={setEstado} opciones={Object.entries(ETIQUETA_DE_FILTRO_DE_DEUDAS).map(([valor, texto]) => ({ valor: valor as FiltroDeDeudas, texto }))} />
       <ListaDeDeudas tipo={tipo} estado={estado} />
       <HojaDeDeudaNueva abierto={nueva} tipo={tipo} alCerrar={() => setNueva(false)} />
     </div>

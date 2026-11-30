@@ -119,3 +119,31 @@ Autorización explícita del usuario para usar más librerías y «súper mejora
 - **Activar módulo:** selector de módulos con nombre y código (los que la empresa ya tiene aparecen deshabilitados), pruebas rápidas (7, 15, 30 días o sin prueba) y una frase que resume el efecto antes de confirmar.
 - **Librería nueva:** `@radix-ui/react-tabs` 1.2.1 (MIT), en su propio commit con el lockfile.
 - **Pendiente:** hojas de contrato, plan y empresa nueva conservan su formulario anterior (ya con el estilo del sistema); planes sin tarjeta «destacada» porque no hay dato que la marque; barra de uso de usuarios por empresa y los elementos de la ronda 3 (pausar o dar de baja la cuenta, ficha comercial, límite de personas) esperan a que el servidor los entregue. El kit (`/kit`) no incluye aún estas piezas.
+
+## 10. Pasada «que lo use alguien que no sabe» (2026-11-30)
+
+Pedido del usuario: más intuitivo, versátil y llamativo para alguien que no conoce el sistema. Solo web, sin migraciones ni dependencias.
+
+- **Inicio:** «¿Qué quieres hacer?» (tareas de cada día en botones, según permisos), cuatro cifras que llevan a donde se resuelven, pendientes con filtros y de a cuatro por grupo; los módulos quedan plegados al pie.
+- **«Nuevo»** en la barra superior desde cualquier pantalla; `?nuevo=` abre el formulario de ingreso, egreso, cliente o producto.
+- **Menú:** icono con el color del módulo y traducción debajo de los nombres que no se entienden solos (los nombres no cambian). Lo no asignado a la persona ya no ocupa el menú.
+- **Ayuda por pantalla** («para qué sirve»), ocultable y recordada en el navegador (`app/carcasa/ayuda-de-pantalla-logica.ts`).
+- **Tablas:** montos, fechas y códigos en una sola línea. **Bandeja:** nombres de módulo en vez de códigos, sin el nombre interno de la herramienta, filtro de módulo con lista.
+- **Móvil:** «Dictar» pasa a «Nuevo»; se oculta el botón de plegar el menú, que se veía por error.
+- Pendiente: revisión visual humana; fichas y formularios largos (pedido, cotizador, compras) sin tocar.
+
+## 11. Segunda pasada de «que lo use alguien que no sabe» (2026-11-30)
+
+Pedido del usuario: «más intuitivo, mucho más». Solo web, sin migraciones ni dependencias.
+
+- **«¿Qué sigue?»** en las fichas de pedido, deuda, cotización y compra (`shared/ui/siguiente-paso.tsx`; los textos en `que-sigue.ts` de cada módulo). La acción principal vive en esa tarjeta, ya no en el encabezado.
+- **Pedido nuevo en pasos** 1 quién, 2 qué, 3 para cuándo (con plazos de un toque), 4 pago; notas y responsable plegados; barra fija con total y lo que falta (`modules/ordenes/lo-que-falta.ts`).
+- **Barra de estado** como recorrido con círculos (antes parecían botones).
+- **Filtros** como botones a la vista en pedidos, clientes, productos y deudas. «Cobrar» / «Pagar» en cada fila de deuda (`?nuevo=abono`, espera a las cuentas).
+- **Cotizador:** tres maneras explicadas de cotizar; pestañas reducidas.
+- **Arranque:** «Primeros pasos» solo en una empresa que recién empieza (sin pedidos y con menos de 5 contactos); letrero del asistente en Inicio.
+- **Menos ruido:** módulos solicitables plegados en «Más módulos»; la Bandeja no muestra identificadores internos.
+- Cambios de sitio: en el pedido, «Editar datos» y «Guía de remisión» pasaron a «Más»; en la deuda, «Anular» pasó a «Más».
+- La medición de los dictados del mes ya no sale en Inicio; sigue en la pantalla «Dictar».
+- Presupuesto de carga: 255.7 de 256 kB. Lo nuevo que vea el Inicio debe cargarse aparte.
+- Pendiente: revisión visual humana; formularios de compra, producción, inventario, personal y CRM sin rediseñar.

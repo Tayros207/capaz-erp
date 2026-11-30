@@ -14,7 +14,10 @@ import { Lista } from '../../shared/ui/datos/lista.tsx';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
+import { useAbrirPorEnlace } from '../../shared/rutas/use-abrir-por-enlace.ts';
+import { SiguientePaso } from '../../shared/ui/siguiente-paso.tsx';
 import { anularDeuda, verDeuda } from './api.ts';
+import { queSigueDeLaDeuda } from './que-sigue.ts';
 import { resolverAccion } from './acciones.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import { HojaDeAbono } from './hoja-abono.tsx';
@@ -56,6 +59,15 @@ function columnasDeAbonos(d: DeudaConAbonosDto, ir: (ruta: string) => void): Arr
   return [...base, recibo];
 }
 
+function QueSigueDeLaDeuda({ d, alAbonar }: { d: DeudaConAbonosDto; alAbonar: (() => void) | null }) {
+  const q = queSigueDeLaDeuda(d);
+  return (
+    <SiguientePaso tono={q.tono} titulo={q.titulo} texto={q.texto}>
+      {alAbonar ? <Boton variante="primario" tamano="grande" onClick={alAbonar}>Registrar abono</Boton> : null}
+    </SiguientePaso>
+  );
+}
+
 function Contenido({ d }: { d: DeudaConAbonosDto }) {
   const navegar = useNavigate();
   const cuentas = useCuentas();
@@ -64,21 +76,23 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
   const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | null>(null);
   const abierta = estaAbierta(d);
   const paso = pasoDeDeuda(d.estado);
+  // «Cobrar» desde un pedido o desde la lista llega con `?nuevo=abono`. Espera a las cuentas: la hoja elige la principal al montarse.
+  useAbrirPorEnlace(['abono'], abierta && puedeEditar && !cuentas.isPending, () => setHoja('abono'));
 
   return (
     <div className="flex flex-col gap-4">
       <EncabezadoDePagina
         titulo={`${TITULO_DE_DEUDAS[d.tipo]} ${d.codigo}`}
         migas={[{ texto: TITULO_DE_DEUDAS[d.tipo], a: `/m/registro/${d.tipo === 'por_cobrar' ? 'por-cobrar' : 'por-pagar'}` }, { texto: d.codigo }]}
-        accionPrincipal={abierta && puedeEditar ? <Boton variante="primario" onClick={() => setHoja('abono')}>Registrar abono</Boton> : undefined}
         accionesSecundarias={
           <>
             <Insignia tono={tonoDeEstadoDeDeuda(d)}>{textoDeEstadoDeDeuda(d)}</Insignia>
             {abierta && puedeEditar ? <Boton onClick={() => setHoja('editar')}>Editar</Boton> : null}
-            {abierta && puedeAnular ? <Boton variante="peligro" onClick={() => setHoja('anular')}>Anular</Boton> : null}
+            {abierta && puedeAnular ? <MenuDeAcciones etiqueta="Más acciones de la deuda" texto="Más" acciones={[{ etiqueta: 'Anular', peligro: true, onSeleccionar: () => setHoja('anular') }]} /> : null}
           </>
         }
       />
+      <QueSigueDeLaDeuda d={d} alAbonar={abierta && puedeEditar ? () => setHoja('abono') : null} />
       {paso >= 0 ? <BarraDeEstado pasos={[...PASOS_DE_DEUDA]} actual={paso} etiqueta="Estado de la deuda" /> : null}
       <GrupoDeCifras etiqueta="Cifras de la deuda">
         <Cifra etiqueta="Total" valor={formatearSoles(d.totalCentimos)} />

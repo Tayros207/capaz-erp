@@ -34,6 +34,7 @@ import { HojaTexto } from './hoja-texto.tsx';
 import { LineasDePedido } from './lineas-de-pedido.tsx';
 import { PASOS_DE_PEDIDO, formatearDia, formularioDesde, otrosPasos, pasoActual, sePuedeCancelar, siguientePaso, textoDeEvento, totalesDe, type Paso } from './logica.ts';
 import { Cargando, InsigniasDePedido } from './marco.tsx';
+import { TarjetaQueSigue } from './tarjeta-que-sigue.tsx';
 import { useBorrador } from './use-borrador.ts';
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
@@ -161,6 +162,7 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
     ...(permisos.editar ? otrosPasos(pedido.estado).map((paso) => ({ etiqueta: paso.texto, onSeleccionar: () => pulsarPrincipal(paso) })) : []),
     ...(puedeCorregirPedido ? [{ etiqueta: 'Corregir pedido', onSeleccionar: () => setHoja('corregir') }] : []),
     ...(puedeCorregir ? [{ etiqueta: 'Editar datos', onSeleccionar: () => setHoja('datos') }] : []),
+    ...(permisos.editar && (ESTADOS_DE_PEDIDO_PARA_GUIA as readonly string[]).includes(pedido.estado) ? [{ etiqueta: 'Guía de remisión', onSeleccionar: () => void navegar(rutaDeGuiaNueva({ pedidoIds: [pedido.id] })) }] : []),
     ...(permisos.editar ? [{ etiqueta: 'Agregar nota', onSeleccionar: () => setHoja('nota') }] : []),
     ...(permisos.cancelar && sePuedeCancelar(pedido.estado) ? [{ etiqueta: 'Cancelar pedido', peligro: true, onSeleccionar: () => setHoja('cancelar') }] : []),
   ];
@@ -170,21 +172,19 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
       <EncabezadoDePagina
         titulo={pedido.numero === null ? `Pedido de ${pedido.clienteNombre}` : `${pedido.codigo}${pedido.version > 1 ? ` · v${pedido.version}` : ''}`}
         migas={[{ texto: 'Pedidos', a: '/m/ordenes' }, { texto: pedido.codigo }]}
-        accionPrincipal={principal ? <Boton variante="primario" cargando={ocupado} onClick={() => pulsarPrincipal(principal)}>{principal.texto}</Boton> : undefined}
         accionesSecundarias={
           <>
             <InsigniasDePedido pedido={pedido} />
             {editable ? <Boton cargando={ocupado} disabled={!borrador.hayCambios} onClick={() => void guardarCambios()}>Guardar cambios</Boton> : null}
             {puedeCorregirPedido ? <Boton onClick={() => setHoja('corregir')}>Corregir pedido</Boton> : null}
-            {puedeCorregir ? <Boton onClick={() => setHoja('datos')}>Editar datos</Boton> : null}
             {documentoPrincipal ? <Boton onClick={() => void navegar(`/m/ordenes/${pedido.id}/${documentoPrincipal}`)}>{`Imprimir ${TITULO_DE_DOCUMENTO[documentoPrincipal].toLowerCase()}`}</Boton> : null}
-            {permisos.editar && (ESTADOS_DE_PEDIDO_PARA_GUIA as readonly string[]).includes(pedido.estado) ? <Boton onClick={() => void navegar(rutaDeGuiaNueva({ pedidoIds: [pedido.id] }))}>Guía de remisión</Boton> : null}
             {pedido.estado === 'cancelado' ? null : <Boton onClick={() => void enviarPorWhatsApp(pedido)}>Enviar por WhatsApp</Boton>}
-            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones del pedido" acciones={acciones} /> : null}
+            {acciones.length > 0 ? <MenuDeAcciones etiqueta="Más acciones del pedido" texto="Más" acciones={acciones} /> : null}
           </>
         }
       />
       {corregido ? <AvisoDeVersion resultado={corregido} alWhatsApp={() => void avisarPorWhatsApp()} alImprimirNota={() => void navegar(`/m/ordenes/${pedido.id}/nota`)} alImprimirOrden={corregido.correccion.estadoAlCorregir === 'en_proceso' || corregido.correccion.estadoAlCorregir === 'listo' ? () => void navegar(`/m/ordenes/${pedido.id}/orden-de-trabajo`) : null} alHistorial={verHistorial} alCerrar={() => alCorregir(null)} /> : null}
+      <TarjetaQueSigue pedido={pedido} pagos={pagos} paso={principal} ocupado={ocupado} alDarPaso={pulsarPrincipal} />
       {pedido.estado === 'cancelado' ? null : <BarraDeEstado pasos={PASOS_DE_PEDIDO} actual={pasoActual(pedido.estado)} etiqueta="Estado del pedido" />}
       {borrador.aviso ? <p role="alert" className="text-sm font-medium text-peligro">{borrador.aviso}</p> : null}
       {editable ? (
