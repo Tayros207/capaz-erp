@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/pantalla-inicio.tsx": {
-    "mtime": 1796061925.9430692,
-    "seen": 1796062842.9471867,
-    "ast_hash": "3b6804dc580f58b8ad0d324f79a47432",
+    "mtime": 1796063891.611958,
+    "seen": 1796065396.1031678,
+    "ast_hash": "f182e711e571a69d141f0f03a30976ed",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/rutas.tsx": {
@@ -3078,9 +3078,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/bandeja/pantalla-borrador.tsx": {
-    "mtime": 1796062050.3568885,
-    "seen": 1796062842.946848,
-    "ast_hash": "87cb5961712c043463258b9dbfd9a19d",
+    "mtime": 1796063891.6136117,
+    "seen": 1796065396.1028683,
+    "ast_hash": "ee4803b7b998447d72df0e118b2ca3f8",
     "semantic_hash": ""
   },
   "apps/web/src/plataforma/api.ts": {
@@ -5562,9 +5562,9 @@
     "semantic_hash": ""
   },
   "docs/MEJORA-DE-DISENO.md": {
-    "mtime": 1796062555.9641228,
-    "seen": 1796062842.95085,
-    "ast_hash": "277c6138cb047a63d130234b2d2f4e12",
+    "mtime": 1796064181.2387211,
+    "seen": 1796065396.1052709,
+    "ast_hash": "08aae6669dec64ea9c400791ffd2c422",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0022_estado_de_cuenta.sql": {
@@ -9654,9 +9654,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/pantalla-mi-dia.tsx": {
-    "mtime": 1796060366.813284,
-    "seen": 1796061072.0458868,
-    "ast_hash": "e4b3827737f626330dfb297d7dcfc309",
+    "mtime": 1796063891.6123,
+    "seen": 1796065396.1031713,
+    "ast_hash": "344b92fd0b96cd3175960796c84ef0aa",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/tarjeta-mi-dia.tsx": {
@@ -12264,21 +12264,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/primeros-pasos-logica.spec.ts": {
-    "mtime": 1796061925.908656,
-    "seen": 1796062842.947201,
-    "ast_hash": "eef48ea21864dbcbea1763856053e6a3",
+    "mtime": 1796063891.5821512,
+    "seen": 1796065396.1031785,
+    "ast_hash": "bd2dd77b00dcbec40d6adfbbb520fe7c",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/primeros-pasos-logica.ts": {
-    "mtime": 1796061925.9006557,
-    "seen": 1796062842.947207,
-    "ast_hash": "1e600a069eab932b69cd1b951b137126",
+    "mtime": 1796063891.5751512,
+    "seen": 1796065396.1031823,
+    "ast_hash": "a9fa15969f5a2b3b86ecc354dc6e6cb8",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/primeros-pasos.tsx": {
-    "mtime": 1796061925.9156559,
-    "seen": 1796062842.947211,
-    "ast_hash": "f11c0f1105bf40caae0225d13146ce1b",
+    "mtime": 1796063891.6115463,
+    "seen": 1796065396.1031857,
+    "ast_hash": "f513c081f09619277ffe2dfd4b2de226",
     "semantic_hash": ""
   },
   "apps/web/src/modules/compras/que-sigue.ts": {
