@@ -176,3 +176,13 @@ Pedido del usuario: más intuitivo y, si se agrega algo, que sirva. Solo web.
 - **Repetir pedido** (`/m/ordenes/nuevo?copiar=`): desde la ficha del cliente, la del pedido («Más») y la tarjeta de un entregado. Copia cliente, líneas, precios e IGV; no la fecha ni las notas.
 - **Pedidos por cliente:** buscador en la lista; al elegir, muestra todos sus pedidos.
 - «Archivar» pasa a «Más»; condiciones, contactos y direcciones quedan plegados.
+
+## 15. Mostrador, Agenda y «Para tu contador» (2026-12-01)
+
+Pedido del usuario: más cosas de un ERP profesional, «más módulos». Solo web: sin migraciones ni dependencias; usan herramientas que ya existían. No son módulos contratables nuevos: aparecen según los que la persona tenga.
+
+- **Mostrador** (`/mostrador`, quien anota en Finanzas): productos como botones, «Otra cosa» con precio libre, medio de pago, billetes y vuelto, ticket imprimible (documento interno). Registra un ingreso con sus líneas. No maneja venta al fiado ni descuenta inventario.
+- **Agenda** (`/agenda`): mes con entregas, cobros, pagos y llamadas; cada área aporta lo que la persona puede ver (primeras 100 filas de cada una; se avisa si hay más).
+- **Para tu contador** (`/contador`): cifras del mes sin transferencias propias y dos CSV (movimientos; por cobrar y por pagar a hoy), con protección contra fórmulas.
+- Pendiente de decisión (necesitan cambios de base de datos o un proveedor): facturación electrónica SUNAT, máquinas y mantenimiento, archivos adjuntos, portal del cliente.
+- Siguiente posible sin cambiar la base: venta al fiado desde el Mostrador. La guía del asistente aún no conoce estas tres pantallas (cambio en la API).

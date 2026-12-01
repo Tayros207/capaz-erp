@@ -2,6 +2,9 @@
 // área (ruta exacta): las fichas y formularios ya se explican solos.
 
 export const AYUDA_DE_PANTALLA: Record<string, string> = {
+  '/mostrador': 'Para quien compra en el momento: toca los productos, elige cómo paga y cobra. El dinero queda anotado en Finanzas. El ticket no es una boleta.',
+  '/agenda': 'Tu mes de un vistazo: qué entregas, qué cobras, qué pagas y a quién llamar. Toca un día para verlo.',
+  '/contador': 'Elige el mes y descarga lo que entró y salió para tu contador.',
   '/bandeja': 'Aquí espera lo que el sistema preparó por ti (un cobro, un gasto, una entrada de material). Ábrelo, revísalo y aprueba o descarta: nada se aplica solo.',
   '/clientes': 'Las personas y empresas a las que vendes o compras. Toca una para ver sus datos, sus pedidos y lo que te debe.',
   '/productos': 'Lo que vendes, con su precio. Al guardarlo aquí, aparece solo al hacer un pedido o una cotización.',

@@ -104,3 +104,26 @@ describe('textoDeInsignia', () => {
     expect(textoDeInsignia(100)).toBe('99+');
   });
 });
+
+describe('pantallas que aprovechan los módulos (Mostrador, Agenda, contador)', () => {
+  const claves = (m: ReturnType<typeof menuDesdeYo>, familia: string) => m.familias.find((f) => f.familia === familia)?.items.map((i) => i.clave) ?? [];
+
+  it('quien anota en Finanzas tiene las tres', () => {
+    const m = menuDesdeYo(yoCon([modulo('registro', 'finanzas', 'activo'), modulo('ordenes', 'ventas', 'activo')]));
+    expect(m.nucleo.map((i) => i.nombre)).toEqual(['Inicio', 'Bandeja', 'Agenda', 'Clientes', 'Productos', 'Precios']);
+    expect(claves(m, 'ventas')).toEqual(['mostrador', 'modulo-ordenes']);
+    expect(claves(m, 'finanzas')).toEqual(['modulo-registro', 'contador']);
+  });
+
+  it('en solo lectura no se vende, pero sí se descarga para el contador', () => {
+    const m = menuDesdeYo(yoCon([modulo('registro', 'finanzas', 'suspendido')]));
+    expect(claves(m, 'ventas')).toEqual([]);
+    expect(claves(m, 'finanzas')).toContain('contador');
+  });
+
+  it('sin Finanzas no hay Mostrador ni contador; la Agenda sale si hay pedidos', () => {
+    const m = menuDesdeYo(yoCon([modulo('ordenes', 'ventas', 'activo')]));
+    expect(claves(m, 'ventas')).toEqual(['modulo-ordenes']);
+    expect(m.nucleo.map((i) => i.clave)).toContain('agenda');
+  });
+});

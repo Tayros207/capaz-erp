@@ -12,6 +12,7 @@ type Definicion = AccionNueva & { puede: (yo: Yo) => boolean };
 const escribe = (modulo: string) => (yo: Yo) => puedeEscribirEn(yo, modulo);
 
 const TODAS: readonly Definicion[] = [
+  { clave: 'mostrador', nombre: 'Vender en mostrador', ayuda: 'Alguien está comprando ahora', ruta: '/mostrador', icono: 'mostrador', acento: 'esmeralda', puede: escribe('registro') },
   { clave: 'ingreso', nombre: 'Anotar un ingreso', ayuda: 'Me pagaron o vendí algo', ruta: '/m/registro/movimientos?nuevo=ingreso', icono: 'ingreso', acento: 'esmeralda', puede: escribe('registro') },
   { clave: 'egreso', nombre: 'Anotar un gasto', ayuda: 'Pagué o compré algo', ruta: '/m/registro/movimientos?nuevo=egreso', icono: 'egreso', acento: 'rosa', puede: escribe('registro') },
   { clave: 'pedido', nombre: 'Nuevo pedido', ayuda: 'Un cliente me encargó un trabajo', ruta: '/m/ordenes/nuevo', icono: 'ordenes', acento: 'cian', puede: escribe('ordenes') },

@@ -9,6 +9,7 @@ import { rutas as inicio } from '../core/inicio/rutas.tsx';
 import { rutas as clientes } from '../core/clientes/rutas.tsx';
 import { rutas as productos } from '../core/productos/rutas.tsx';
 import { rutas as bandeja } from '../core/bandeja/rutas.tsx';
+import { rutas as agenda } from '../core/agenda/rutas.tsx';
 import { rutas as captura } from '../core/captura/rutas.tsx';
 import { rutas as precios } from '../core/precios/rutas.tsx';
 import { rutas as conecta } from '../core/conecta/rutas.tsx';
@@ -34,7 +35,7 @@ import { rutas as plataforma } from '../plataforma/rutas.tsx';
 // `lazy` dentro de su propio `rutas.tsx`.
 
 const DE_AREAS: RouteObject[] = [
-  ...acceso, ...inicio, ...clientes, ...productos, ...bandeja, ...captura, ...precios, ...conecta, ...automatizaciones, ...invitaciones,
+  ...acceso, ...inicio, ...agenda, ...clientes, ...productos, ...bandeja, ...captura, ...precios, ...conecta, ...automatizaciones, ...invitaciones,
   ...ajustesEmpresa, ...ajustesHistorial, ...ajustesUsuarios, ...ajustesSucursales,
   ...registro, ...crm, ...ordenes, ...insumos, ...compras, ...personal, ...produccion, ...reportes, ...cotizador,
   ...plataforma,

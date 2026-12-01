@@ -69,6 +69,17 @@ export const OPERADOR: readonly ItemDeMenu[] = [
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
+/** Pantallas que no son un módulo contratable: aprovechan los que la persona ya tiene. */
+function pantallasExtra(yo: Yo) {
+  const acceso = (codigo: string) => yo.modulos.find((m) => m.codigo === codigo)?.acceso;
+  const entra = (codigo: string) => acceso(codigo)?.puedeEntrar === true;
+  return {
+    agenda: entra('ordenes') || entra('registro') || entra('crm') ? [fijo('agenda', 'Agenda', '/agenda', 'agenda', 'Entregas, cobros y llamadas por día', 'cian')] : [],
+    ventas: acceso('registro')?.puedeEscribir ? [fijo('mostrador', 'Mostrador', '/mostrador', 'mostrador', 'Vender al momento', 'esmeralda', 'Vender al momento')] : [],
+    finanzas: entra('registro') ? [fijo('contador', 'Para tu contador', '/contador', 'contador', 'El mes en Excel', 'gris')] : [],
+  };
+}
+
 /** Estado, etiqueta, nota y acción de un módulo según `yo`. Orden de prioridad: construcción, luego motivo de acceso. */
 export function itemDeModulo(m: ModuloDeYo): ItemDeMenu {
   const base = {
@@ -114,14 +125,18 @@ export function menuDesdeYo(yo: Yo): MenuDeYo {
     porFamilia.set(m.familia, [...(porFamilia.get(m.familia) ?? []), m]);
   }
   const clasicas: readonly Familia[] = FAMILIAS_CLASICAS;
+  const extra = pantallasExtra(yo);
   const familias: FamiliaDeMenu[] = [];
   for (const familia of FAMILIAS) {
     const modulos = porFamilia.get(familia) ?? [];
     if (modulos.length === 0 && !clasicas.includes(familia)) continue;
-    const items = [...modulos].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es')).map(itemDeModulo);
+    const deModulos = [...modulos].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es')).map(itemDeModulo);
+    const items = familia === 'ventas' ? [...extra.ventas, ...deModulos] : familia === 'finanzas' ? [...deModulos, ...extra.finanzas] : deModulos;
     familias.push({ familia, nombre: NOMBRE_DE_FAMILIA[familia], items });
   }
-  return { nucleo: [...NUCLEO], familias, ajustes: [...AJUSTES], operador: yo.operador ? [...OPERADOR] : [] };
+  // La agenda va después de la Bandeja.
+  const nucleo = [...NUCLEO.slice(0, 2), ...extra.agenda, ...NUCLEO.slice(2)];
+  return { nucleo, familias, ajustes: [...AJUSTES], operador: yo.operador ? [...OPERADOR] : [] };
 }
 
 /** Los cuatro destinos de la barra inferior móvil (el resto va en «Más»). */

@@ -1,6 +1,6 @@
 import {
   BriefcaseBusiness, Building2, Calculator, ClipboardList, Handshake, ChartColumn, Clock3, Inbox, Link2, Lock, LogOut, MapPin, Network, PanelLeft, Package, ShieldCheck,
-  ShoppingCart, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
+  ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
 } from 'lucide-react';
 import { Icono } from '../../shared/ui/icono.tsx';
 import { unir } from '../../shared/ui/unir.ts';
@@ -9,6 +9,9 @@ import { unir } from '../../shared/ui/unir.ts';
 // no se conoce cae en el icono genérico del kit.
 const GLIFOS: Record<string, LucideIcon> = {
   bandeja: Inbox,
+  agenda: CalendarDays,
+  mostrador: Store,
+  contador: FileSpreadsheet,
   clientes: Users,
   productos: Package,
   precios: Tags,

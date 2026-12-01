@@ -9,6 +9,9 @@ export const rutas: RouteObject[] = [
   // Documentos imprimibles: fuera del marco (sin navegación de sección) para que la hoja salga limpia.
   { path: 'm/registro/deudas/:id/abonos/:abonoId/recibo', lazy: perezosa(p, (m) => <m.PantallaRecibo />) },
   { path: 'm/registro/estado-de-cuenta/:contactoId', lazy: perezosa(p, (m) => <m.PantallaEstadoDeCuenta />) },
+  // Mostrador y contador van fuera de `m/registro` para que el menú no marque dos sitios; cada pantalla comprueba el acceso.
+  { path: 'mostrador', lazy: perezosa(p, (m) => <m.PantallaMostrador />) },
+  { path: 'contador', lazy: perezosa(p, (m) => <m.PantallaContador />) },
   {
     path: 'm/registro',
     lazy: perezosa(p, (m) => <m.MarcoDeRegistro />),
