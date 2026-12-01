@@ -1,47 +1,47 @@
 # Graph Report - capaz-erp  (2026-12-01)
 
 ## Corpus Check
-- 2067 files · ~1,811,599 words
+- 2073 files · ~1,813,477 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .map 2, .example 1)
 
 ## Summary
-- 15017 nodes · 50706 edges · 352 communities (318 shown, 34 thin omitted)
+- 15040 nodes · 50800 edges · 354 communities (321 shown, 33 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1540 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `055e2771`
+- Built from commit: `9bea5710`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- documentos.ts
+- disparadores.ts
 - panel-del-agente.tsx
 - src/index.ts
 - web/package.json
-- packages_shared_dist_index
-- ref_vitest
+- conecta/logica.ts
+- dueno
 - preparar-base.ts
 - compilerOptions
 - scripts
-- calcular-cotizacion.ts
+- cuadro-comandos-directo.ts
 - shared/package.json
 - compilerOptions
 - contratos/index.ts
 - FORCE ROW LEVEL SECURITY con politica unica
 - Registro de herramientas con ejecutar() unico
-- costeo/cuadro-directo.ts
+- base/dinero.ts
 - compilerOptions
 - cotizaciones-emision.ts
 - pasos-de-cierre.tsx
 - compilerOptions
 - confirmar
-- @nestjs/common
+- relevo.ts
 - db
-- hoja-imprimible.tsx
-- cierre-cerrar.ts
-- pantalla-costos.tsx
+- ordenes/pantalla-ficha.tsx
+- contratos/compras.ts
+- paleta-de-comandos.tsx
 - filas-de-pedido.tsx
 - ordenes/correccion.ts
 - api/.oxlintrc.json
@@ -52,307 +52,309 @@
 - pantalla-guia-nueva.tsx
 - config.d.ts
 - web/tsconfig.json
-- herramientas-de-cotizador.ts
+- agregarMiembro
 - cotizador-cuadro.ts
-- agente.controller.ts
-- herramientas-de-plataforma.ts
-- registro-de-plataforma.ts
-- ejecutor-de-plataforma.ts
-- ordenes/logica.ts
+- packages_shared_dist_index_respuesta
+- hashCanonico
+- registro/consumidores.ts
+- packages_shared_dist_index_formatearsoles
+- ordenes/pantalla-lista.tsx
 - favicon.svg (purple lightning-bolt logo, 48x46 favicon)
-- conecta/logica.ts
+- Boton
 - campos-de-pago.tsx
 - logica-reconocedor.ts
 - atender-escritura.ts
-- monto-en-letras.ts
+- recibos.ts
 - personal/logica.ts
 - 0026_inventario_compras_operaciones.sql
-- borradores/repositorio.ts
-- ordenes/pantalla-ficha.tsx
-- tipos/cuadro-directo.ts
+- cuadro-vista.ts
+- huella-de-correccion.ts
+- costeo/cuadro-directo.ts
 - tarjeta-de-borrador.tsx
-- contratos-herramientas.ts
+- vacaciones-herramientas.ts
 - main
 - automatizaciones/logica.ts
-- base/empresa.ts
-- ajustes-conectado.tsx
+- compras/herramientas/comunes.ts
+- 5. Carriles
 - contratos/personal-contratos.ts
-- agente/repositorio.ts
-- logica-cuadro-precio.ts
-- contratos/compras-operaciones.ts
-- packages_shared_dist_index_formatearsoles
-- ref_zod
-- packages_shared_dist_index_entradade
-- datosDe
-- etapas
 - cotizador-taller.ts
-- ayuda-para-corregir.spec.ts
-- ordenes-correccion.ts
+- registro.repository.int.spec.ts
+- contratos/compras-operaciones.ts
+- herramientas-de-registro.ts
+- borrador.ts
+- insumos/logica.ts
+- Sesion
+- seguimiento.int.spec.ts
+- conexiones.ts
+- ajustes-conectado.tsx
+- contratos/produccion.ts
 - contratos/plataforma.ts
-- composicion/mi-dia-logica.ts
+- agente.int.spec.ts
 - use-turno.ts
-- sembrar-demo.ts
-- use-hoja-de-pedido.ts
+- captura.int.spec.ts
+- ordenes/logica.ts
 - 0025_maestros_ampliados.sql
 - contratos/insumos-operaciones.ts
-- unir
-- notificar
+- plataforma/pantalla-empresa.tsx
+- pantalla-ficha-cotizacion.tsx
 - logica-datos.ts
 - contratos/personal.ts
-- ordenes/acciones.ts
-- Icono
-- llamar
-- modelos.ts
+- personal/herramientas/comunes.ts
+- pantalla-inicio.tsx
+- productos/pantalla-ficha.tsx
+- costeo/imposicion.spec.ts
 - herramientas-de-memoria.ts
 - precios.ts
 - productos-ampliados.ts
-- entrega.ts
-- pantalla-usuarios.tsx
+- webhooks.int.spec.ts
+- api/herramientas.ts
 - catalogo-del-turno.ts
 - ordenes-guias.ts
 - pedidos-correccion.ts
 - app/rutas.tsx
-- personal/herramientas/comunes.ts
+- base/empresa.ts
 - editor-de-productos.tsx
-- logica-audio.ts
+- GrabadoraFalsa
 - modelo-de-lenguaje-openrouter.ts
 - inicio/mi-dia-logica.ts
-- compras.repository.ts
+- compras/repositories/operaciones.repository.ts
 - borradores.ts
 - Plan: el agente flotante de Capaz (estilo daemon de Tairos)
 - logica-cobertura.ts
 - fusion-con-modelo.ts
-- pedidos-historial.ts
-- lista-de-conversaciones.tsx
-- logica-precio-anterior.ts
+- registro/repositories/movimientos.repository.ts
+- agente/logica-historial.ts
+- maestros-ampliados.ts
 - columnas.ts
 - 0024_cotizador.sql
-- menu.ts
+- carcasa.tsx
 - api/package.json
 - contratos/agente.ts
-- pantalla-nuevo.tsx
+- maestros.repository.int.spec.ts
 - contratos/mi-dia.ts
 - contratos/cotizador.ts
-- carcasa.tsx
+- bucle.ts
 - hoja-sucursal.tsx
-- pantalla-orden.tsx
+- produccion/logica.ts
 - webhooks/repositorio.ts
 - contratos/registro.ts
 - reportes/logica.ts
-- selector-de-modelo.tsx
-- compras/logica.ts
-- pantalla-inicio.tsx
+- selector-de-modelo.spec.tsx
+- notificar
+- primeros-pasos.tsx
 - use-tema.ts
-- pantalla-estado-de-cuenta.tsx
+- herramientas/clientes-fusion.ts
 - tipos/precio-por-escala.ts
-- transcriptor-de-openrouter.ts
-- Plan de integración de Cotizín y Tairos.RC («SF») dentro de Capaz ERP
-- herramientas-de-personal.ts
-- cuadro-comandos-directo.ts
+- servicio-de-transcripcion.ts
+- compras.repository.ts
+- contratos/crm.ts
+- cuadro-comandos-lineas.ts
 - tarjeta-unidades.tsx
 - registro/hoja-movimiento.tsx
 - atender-web.ts
-- personal.repository.int.spec.ts
-- asistencias-herramientas.ts
-- descripcion.ts
-- logica-cuadro.ts
+- insumos.repository.int.spec.ts
+- tipos-del-turno.ts
+- composicion/precios-anteriores.ts
+- Insignia
 - Investigación de frontend de Capaz ERP
-- cuadro-vista.ts
-- registro/hoja-correccion.tsx
+- compras-recepcion.int.spec.ts
+- plataforma/logica.ts
 - interpretar-dictado.ts
 - enlaces-herramientas.ts
-- pantalla-documento-cotizacion.tsx
-- herramientas-de-intercambio.ts
-- ContextoDeHerramienta
-- hoja-fila.tsx
-- venta-corregir.ts
-- HojaInferior
+- compras/domain/estados.ts
+- historial.ts
+- modelo-de-chat.ts
+- logica-cuadro-filas.ts
+- ejecutor.ts
+- registro/logica.ts
 - costos.ts
-- ordenes/pantalla-lista.tsx
-- servicio-de-transcripcion.ts
+- azar.ts
+- sembrar-demo.ts
 - interprete.ts
 - automatizaciones.ts
 - 0014_registro.sql
-- herramientas-de-borradores.ts
+- proponerBorrador
 - almacen.ts
-- contratos/insumos.ts
+- fecha-dicha.ts
 - 0027_cotizador_taller_y_enlaces.sql
 - composicion.ts
 - logica-taller.ts
-- pantalla-invitacion.tsx
+- pantalla-registro.tsx
 - 0029_produccion.sql
-- logica-logo.ts
-- enriquecer.ts
+- 3.4 Pasos
+- monto.ts
 - guardas-de-dinero.ts
-- Fichas congeladas de la ola 4 · Captura por voz y texto, y Cotizador (corte B1)
+- existencias-recibir.ts
 - contratos/ordenes.ts
 - 0015_crm.sql
 - 0020_compras.sql
-- propuesta-de-pedido.ts
-- taller-formatos.tsx
+- hoja-plan.tsx
+- domain/cliente.ts
 - 3. Tabla por módulo (186 herramientas de escritura)
 - 0016_ordenes.sql
 - scripts
-- reglas/pedido.ts
+- pedido-lineas.ts
 - similitud-nombres.ts
 - miembros.ts
-- pedidos-pendientes.ts
+- pendientes-herramientas.ts
 - .registro
-- azar.ts
+- menu.ts
 - panel-imposicion.tsx
-- react
+- datosOError
 - 0010_conexiones.sql
 - 0028_personal_contratos_vacaciones.sql
 - 005_proformas_y_categorias.sql
-- automatizaciones/repositorio.ts
-- escenarios.ts
-- Propuesta · Vender Capaz a otras empresas (SUNAT, exportación contable y ajuste de olas)
+- compra-mapeo.ts
+- evaluacion.eval.ts
+- compras
 - 0005_auth_better_auth.sql
 - lista-de-acciones.tsx
 - 0018_insumos.sql
 - 0019_personal.sql
+- Fichas congeladas de la ola 4 · Captura por voz y texto, y Cotizador (corte B1)
 - pantalla-borrador.tsx
-- OrbeDelAsistente
 - audio-wav.ts
 - oportunidades-escritura.ts
 - 0008_datos_maestros.sql
-- composicion/precios-anteriores.ts
-- conexiones.ts
+- clientes-ampliados.ts
+- taller-hoja-maquina.tsx
 - demo/contexto.ts
 - 0002_modulos_y_contratacion.sql
 - 0022_estado_de_cuenta.sql
 - web
-- politica.ts
+- servicio-de-turnos.ts
 - idx_cotizador_listas_origen
-- historial.ts
+- pantalla-invitacion.tsx
 - bandeja/logica.ts
 - 0035_pedido_versiones_y_ajustes_de_deuda.sql
-- productos-buscar.ts
-- lucide-react
+- Transaccion
+- barra-superior.tsx
 - GrabadoraDeVoz
 - herramientas/cuadro-referencias.ts
 - plantilla-publica.ts
 - 0003_modulos_funciones.sql
 - 0011_automatizaciones_y_borradores.sql
 - reportes.ts
-- AGENTS.md (reglas del constructor)
+- plataforma/api.ts
 - pantalla-dictado.tsx
 - 0030_produccion_lineas.sql
-- dependencies
-- plataforma/tipos.ts
-- Finalidad y objetivos del ERP
-- dependencies
+- pedidos-pendientes.ts
+- guarda.ts
+- AGENTS.md (reglas del constructor)
+- operaciones-conteos.ts
 - pantalla-importar-historial.tsx
 - 0006_herramientas.sql
 - 0034_guias_de_remision.sql
 - 0009_plataforma.sql
-- arquitectura/reglas.ts
+- config.js
 - 0007_eventos_y_contadores.sql
-- logica-directa.ts
-- Transaccion
+- empresa/pantalla-empresa.tsx
+- insumos/repositories/operaciones.repository.ts
 - Res
 - 0001_empresa_config.sql
 - idx_solicitudes_pendientes
 - 0023_ficha_de_cuenta.sql
-- Campo
+- taller-formatos.tsx
 - DatabaseService
-- reparar-argumentos.ts
+- insumos/herramientas/comunes.ts
 - devDependencies
-- logica-lista.ts
+- politica.ts
 - pagos-fijos-herramientas.ts
-- contratos/empresa.ts
-- historial/logica.ts
-- pedido-lineas.ts
-- condiciones.ts
-- llamar.ts
+- recompra.ts
+- pantalla-historial.tsx
+- lista-de-empresas.tsx
+- operaciones-solicitudes.ts
+- Sesion
 - presupuesto-de-carga.ts
-- extensiones.tsx
-- atender-meta.ts
-- listas-bloque.ts
-- app.module.ts
-- adelantos.repository.ts
-- ficha-de-maquina.tsx
+- cotizador/rutas.tsx
+- reparar-argumentos.ts
+- articulos.repository.ts
+- @nestjs/common
+- compras/domain/orden.ts
+- composicion/mi-dia-logica.ts
 - logica-pantalla.ts
-- produccion/pantalla-documento.tsx
-- csv.ts
-- Fase 8: eventos entre modulos y correlativos (outbox)
-- ejecutor.ts
-- ADR-011: Cuatro roles de base, esquema auth y sin security definer sobre RLS
-- captura/api.ts
-- ordenes-escritura.ts
-- Arquitectura de modulos
-- planificar.ts
+- descripcion.ts
+- pantalla-documento-cotizacion.tsx
+- existencias.repository.ts
+- asistencias-herramientas.ts
+- Plan de integración de Cotizín y Tairos.RC («SF») dentro de Capaz ERP
+- Capaz ERP
+- hoy.ts
+- configuracion.repository.ts
+- dependencies
 - transporte-sse.spec.ts
 - ADR-003: PostgreSQL y Drizzle; alojamiento en Neon
-- Monolito modular (una app, una base)
-- .llamar
+- Fase 4: modulos, contratacion y permisos
+- dependencies
 - 4. Fases
-- Sesion
+- Procedimiento: llevar las migraciones de Capaz a Neon
 - 0037_cierres_y_monto_minimo.sql
-- alta-guiada.ts
-- Boton
-- Odoo 20.0 Community (referencia de solo lectura)
-- 1. Prompt del sistema
+- esquema/auth.ts
+- crm/pantalla-ficha.tsx
+- scripts/plataforma.ts
+- logica-audio.ts
 - ordenes/adelanto.ts
-- Ficha · Estado de cuenta de la empresa (pausar, dar de baja, quitar módulo)
-- 6. Arquitectura frontend propuesta
+- ref_zod
+- reportes.int.spec.ts
 - Decisión
 - pregunta-de-precio.ts
-- vacaciones.ts
-- devDependencies
-- recorte.ts
-- lo-que-viene-logica.ts
-- Relevo: dónde quedó Capaz ERP y cómo seguir
-- use-ficha.ts
-- scripts/plataforma.ts
-- entidades-logica.ts
+- adelantos-herramientas.ts
+- lucide-react
+- Reescribir la logica de dinero en TypeScript
+- lo-que-viene.tsx
+- Plan de construccion de los cimientos v1 (sustituido por v2)
+- main.tsx
+- Plan de construcción de los cimientos de Capaz ERP
+- Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear
 - editor-de-lineas.tsx
-- registro/consumidores.ts
-- ordenes-guias-datos.int.spec.ts
+- automatizaciones/repositorio.ts
+- ref_vitest
 - demo/cotizador.ts
 - Propuesta · Mejorar el diseño de Capaz ERP
-- main.tsx
+- ficha-de-maquina.tsx
 - atender-llamada.ts
 - 0040_agente_huella_y_memoria.sql
-- Fichas · Cotizador B2 (cuadro por partes) y B3 (enlace público)
-- Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz
+- 6. Fases
+- sectores.ts
 - 0039_agente.sql
 - Datos de prueba (demostración multiempresa)
 - texto-del-agente.tsx
-- Procedimiento: llevar las migraciones de Capaz a Neon
+- leerSse
 - Cómo crear un módulo (o una entidad) en Capaz ERP
-- ADR-007: Pruebas sin e2e
-- historial-columnas.ts
-- cotizador-datos.int.spec.ts
-- taller.repository.ts
+- lista-tipos.ts
+- llamar
+- venta-corregir.int.spec.ts
+- herramientas-de-cotizador.ts
 - rutas-de-areas.spec.ts
 - "registro"."movimiento_lineas"
 - fecha.ts
-- hashCanonico
-- Ficha · Crear empresa con módulos, editarla y ajustar su cantidad de usuarios (consola del operador)
-- repositorio-de-recuerdos.ts
-- Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear
-- 5. Patrones de producto para el «trabajador digital»
-- arquitectura.spec.ts
-- aislamiento.int.spec.ts
+- packages_shared_dist_index
+- insumos/consumidores.ts
+- 3. Comparativa por categoría
+- Fichas · Cotizador B2 (cuadro por partes) y B3 (enlace público)
+- casos-de-referencia.spec.ts
+- Relevo: dónde quedó Capaz ERP y cómo seguir
+- Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz
 - Evaluación del asistente por modelo · 2026-11-26
-- frontera-del-motor.spec.ts
-- precio-total.ts
-- solo-propone.spec.ts
-- con-empresa.int.spec.ts
-- pureza.spec.ts
-- 4. Pantallas
+- dictado/deuda.ts
+- logica-directa.ts
+- pantallas-de-productos.ts
+- comoEmpresa
+- entidades-logica.ts
+- Contratos Zod en packages/shared (fuente unica de verdad)
 - Pila: React+Vite, NestJS 12, PostgreSQL+Drizzle, Better Auth, Zod
-- conecta/consultas.tsx
-- control-segmentado.tsx
-- sesion/acceso.spec.ts
+- crearEmisor
+- guardar
+- columnaVisible
+- drizzle-kit
+- respaldar-produccion.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `Boton()` - 510 edges
-2. `llamar()` - 345 edges
-3. `react` - 328 edges
-4. `notificar()` - 277 edges
-5. `datosOError()` - 276 edges
+2. `llamar()` - 348 edges
+3. `react` - 329 edges
+4. `datosOError()` - 280 edges
+5. `notificar()` - 277 edges
 6. `EstadoVacio()` - 221 edges
 7. `Campo()` - 219 edges
 8. `Transaccion` - 200 edges
@@ -362,14 +364,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `13.1 Reglas de esta máquina (obligatorias)` --references--> `ModeloSimulado`  [INFERRED]
   docs/PLAN-AGENTE-FLOTANTE.md → apps/api/src/core/agente/modelo-simulado.ts
-- `5. Cosas que no son obvias (trampas ya pisadas)` --references--> `ServicioDeAcceso`  [INFERRED]
-  docs/RELEVO.md → apps/api/src/core/modulos/acceso.service.ts
 - `4.7 Pantallas (`apps/web/src/modules/registro/`)` --references--> `Parcial`  [INFERRED]
   docs/FICHAS-OLA-2.md → apps/api/src/modules/registro/dictado/interprete.ts
-- `3. Contratos congelados` --references--> `Herramienta`  [INFERRED]
-  docs/PLAN-PARALELO.md → apps/api/src/core/herramientas/tipos.ts
 - `S8 · Automatizaciones` --references--> `FuenteDeTiempo`  [INFERRED]
   docs/PLAN-PARALELO.md → apps/api/src/core/automatizaciones/tipos.ts
+- `5. Cosas que no son obvias (trampas ya pisadas)` --references--> `ServicioDeAcceso`  [INFERRED]
+  docs/RELEVO.md → apps/api/src/core/modulos/acceso.service.ts
+- `S6 · Plataforma (servidor)` --references--> `GuardiaDePlataforma`  [INFERRED]
+  docs/PLAN-PARALELO.md → apps/api/src/core/plataforma/guardia-de-plataforma.ts
 
 ## Import Cycles
 - None detected.
@@ -382,35 +384,35 @@
 - **Contratacion y control de acceso por modulo** — consola_de_plataforma, planes_y_precios, empresa_modulos_contratacion, tres_niveles_de_control [INFERRED 0.85]
 - **Flujo voz a borrador a aprobacion** — registro_por_voz, agente_propone_usuario_aprueba, ejecutar_herramientas, modulo_registro [INFERRED 0.85]
 
-## Communities (352 total, 34 thin omitted)
+## Communities (354 total, 33 thin omitted)
 
-### Community 0 - "documentos.ts"
-Cohesion: 0.10
-Nodes (43): accionesDeImpresion(), enviarPorWhatsApp(), SelloDeReemplazada(), AdelantoDelPedido, correccionVigente(), descripcionConFicha(), DESDE_CONFIRMADO, DIAS_DE_VIGENCIA (+35 more)
+### Community 0 - "disparadores.ts"
+Cohesion: 0.06
+Nodes (30): AutomatizacionesModule, comoNumero(), comoTexto(), contiene(), esPrimitivo(), evaluarCondicion(), evaluarCondiciones(), iguales() (+22 more)
 
 ### Community 1 - "panel-del-agente.tsx"
-Cohesion: 0.08
-Nodes (37): AVISO_SIN_IA, AVISO_SIN_PERMISO, AVISO_TOPE, ETIQUETA_DE_RESOLUCION, MARCADOR_DE_LA_CAJA, SALUDO_CON_ASISTENTE, SALUDO_VACIO, TEXTO_DEL_HISTORIAL_VACIO (+29 more)
+Cohesion: 0.04
+Nodes (77): agrupar(), Elemento(), Escribiendo(), Grupo, Hilo(), Paso, Props, PropsDeElemento (+69 more)
 
 ### Community 2 - "src/index.ts"
 Cohesion: 0.04
-Nodes (80): 1. Reglas del constructor (no negociables), Fase 1 · Infraestructura del servidor (S), 8. N1 · Inicio y bandeja con pendientes, 6.2 ¿Paquete compartido de UI?, Codigo, codigoDeEstado(), CODIGOS, esCodigo() (+72 more)
+Nodes (80): 1. Reglas del constructor (no negociables), Fase 1 · Infraestructura del servidor (S), 4. Herramienta, 8. N1 · Inicio y bandeja con pendientes, 6.2 ¿Paquete compartido de UI?, Codigo, codigoDeEstado(), CODIGOS (+72 more)
 
 ### Community 3 - "web/package.json"
-Cohesion: 0.07
-Nodes (28): @capaz/shared, oxlint, @types/node, typescript, vite, vitest, name, private (+20 more)
+Cohesion: 0.05
+Nodes (40): devDependencies, oxlint, tailwindcss, @tailwindcss/vite, @types/node, @types/react, @types/react-dom, typescript (+32 more)
 
-### Community 4 - "packages_shared_dist_index"
-Cohesion: 0.02
-Nodes (176): fila(), lista(), auditoriaListar, diaLocal(), aClienteDto(), clientesBuscar, consultarMiDia(), Descubierta (+168 more)
+### Community 4 - "conecta/logica.ts"
+Cohesion: 0.05
+Nodes (86): aplicarCsv(), archivarWebhook(), configurarConexion(), crearClaveApi(), crearWebhook(), datosOError(), desactivarConexion(), editarWebhook() (+78 more)
 
-### Community 5 - "ref_vitest"
-Cohesion: 0.02
-Nodes (278): personaNueva(), personaNueva(), personaNueva(), correo(), registrar(), datos(), proponer(), cuenta() (+270 more)
+### Community 5 - "dueno"
+Cohesion: 0.03
+Nodes (107): personaNueva(), personaNueva(), personaNueva(), confirmando(), datos(), fuera, llamar(), confirmando() (+99 more)
 
 ### Community 6 - "preparar-base.ts"
-Cohesion: 0.09
-Nodes (36): Credencial, cargarEnv(), conBase(), credencialDe(), credencialesDeRoles(), ROLES, urlDeAdmin(), urlDelDueno() (+28 more)
+Cohesion: 0.14
+Nodes (25): Credencial, Rol, baseDe(), cargarEnv(), conBase(), credencialDe(), credencialesDeRoles(), ROLES (+17 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.09
@@ -420,9 +422,9 @@ Nodes (22): compilerOptions, allowImportingTsExtensions, allowSyntheticDefaultIm
 Cohesion: 0.08
 Nodes (24): description, engines, node, name, packageManager, private, scripts, build (+16 more)
 
-### Community 9 - "calcular-cotizacion.ts"
-Cohesion: 0.05
-Nodes (67): invalida(), DECIMALES_CANTIDAD, DECIMALES_PORCENTAJE, esMenor(), Valor, Factor, FACTORES, calcularCotizacion() (+59 more)
+### Community 9 - "cuadro-comandos-directo.ts"
+Cohesion: 0.06
+Nodes (52): invalida(), aplicarCostoDirecto(), aplicarPrecioFinal(), avisosDeMargen(), DatosDeCostoDirecto, DatosDePrecioFinal, DatosDeUtilidad, escribirCelda() (+44 more)
 
 ### Community 10 - "shared/package.json"
 Cohesion: 0.10
@@ -434,30 +436,30 @@ Nodes (19): compilerOptions, allowArbitraryExtensions, allowImportingTsExtension
 
 ### Community 12 - "contratos/index.ts"
 Cohesion: 0.02
-Nodes (129): contratosDeAuditoria, EventoDeAuditoria, eventoDeAuditoriaSchema, eventosDeAuditoria, ListarAuditoria, listarAuditoriaSchema, RESULTADOS_DE_AUDITORIA, contratosDeClientesFusion (+121 more)
+Nodes (130): contratosDeClientesFusion, eventosDeClientesFusion, fusionarPedidoSchema, FusionDto, fusionSchema, id, parecidoDeClienteSchema, ParSimilarDto (+122 more)
 
 ### Community 13 - "FORCE ROW LEVEL SECURITY con politica unica"
-Cohesion: 0.14
-Nodes (16): Migraciones drizzle-kit generate mas SQL propio, ADR-004: Multiempresa con tenant_id y RLS forzada, Better Auth (id de organizacion = tenant_id), conEmpresa(ctx, fn) unica puerta a la base, tenant_id en toda tabla de negocio, Integracion contra PostgreSQL real con rol capaz_app, ADR-012: Convenciones de datos, Migracion entre empresas: quitar FORCE y reaplicar aplicar_aislamiento (+8 more)
+Cohesion: 0.16
+Nodes (14): Migraciones drizzle-kit generate mas SQL propio, Better Auth (id de organizacion = tenant_id), conEmpresa(ctx, fn) unica puerta a la base, tenant_id en toda tabla de negocio, Integracion contra PostgreSQL real con rol capaz_app, ADR-012: Convenciones de datos, Correlativos por empresa en core.contadores, Migracion entre empresas: quitar FORCE y reaplicar aplicar_aislamiento (+6 more)
 
 ### Community 14 - "Registro de herramientas con ejecutar() unico"
-Cohesion: 0.13
-Nodes (18): ADR-002: Web y API separadas (React+Vite y NestJS), sin Next.js, Contratos Zod en packages/shared (fuente unica de verdad), Interfaz React 19 + Vite + Tailwind 4 + React Router, ADR-005: Registro unico de herramientas; el agente sin permisos especiales, Rechazo de argumentos reservados (empresaId, usuarioId, permisos, canal), core.auditoria (solo insercion), Canales ui, agente, mcp, sistema, Confirmacion con token firmado de un solo uso, solo desde la pantalla (+10 more)
+Cohesion: 0.11
+Nodes (21): ADR-005: Registro unico de herramientas; el agente sin permisos especiales, Rechazo de argumentos reservados (empresaId, usuarioId, permisos, canal), core.auditoria (solo insercion), Canales ui, agente, mcp, sistema, Confirmacion con token firmado de un solo uso, solo desde la pantalla, Registro de herramientas con ejecutar() unico, ADR-009: La puerta HTTP son las herramientas, POST /api/v1/herramientas/:nombre (+13 more)
 
-### Community 15 - "costeo/cuadro-directo.ts"
-Cohesion: 0.08
-Nodes (90): evaluarEmitida(), evaluarVersion(), conDescuento(), generarReferenciasDeCuadro(), mensajeDeGeneracion(), ReferenciasDeCuadro, aTexto(), CERO (+82 more)
+### Community 15 - "base/dinero.ts"
+Cohesion: 0.10
+Nodes (69): conDescuento(), aTexto(), decimal, DECIMALES_IMPORTE, DECIMALES_UNITARIO, dividir(), esCero(), esIgual() (+61 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 17 - "cotizaciones-emision.ts"
-Cohesion: 0.04
-Nodes (113): cantidadLegible(), CLAVE_DE_CORRELATIVO, codigoDeCotizacion(), descripcionDeLineaAceptada(), elegirPosiciones(), fusionarCondiciones(), LineaDeEvento, lineaParaEvento() (+105 more)
+Cohesion: 0.03
+Nodes (139): cotizador, cotizadorAjustesDeCliente, cotizadorConfiguracion, cotizadorCotizaciones, cotizadorEnlaces, cotizadorEventos, cotizadorListasDePrecio, cotizadorVersiones (+131 more)
 
 ### Community 18 - "pasos-de-cierre.tsx"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (49): cerrarSemana(), argumentosDeCierre(), avisoDeMovimientosPosteriores(), Conteos, Cuenta, diferenciaDeConteo(), ErroresDeConteo, esLaSemanaDeHoy() (+41 more)
 
 ### Community 19 - "compilerOptions"
@@ -465,36 +467,36 @@ Cohesion: 0.14
 Nodes (13): compilerOptions, declaration, isolatedModules, module, moduleResolution, outDir, rootDir, skipLibCheck (+5 more)
 
 ### Community 20 - "confirmar"
-Cohesion: 0.04
-Nodes (112): eliminarContacto(), eliminarDireccion(), guardarComercial(), guardarContacto(), guardarDireccion(), listarContactos(), listarDirecciones(), verComercial() (+104 more)
+Cohesion: 0.03
+Nodes (122): listarConversaciones(), HistorialConectado(), filtrarPorTitulo(), eliminarContacto(), eliminarDireccion(), guardarComercial(), guardarContacto(), guardarDireccion() (+114 more)
 
-### Community 21 - "@nestjs/common"
-Cohesion: 0.01
-Nodes (114): AuditoriaModule, ResultadoDeAuditoria, HerramientasDeAuditoria, AHORA, candidatos, datos(), def(), DIA_DE_LIMA (+106 more)
+### Community 21 - "relevo.ts"
+Cohesion: 0.03
+Nodes (72): normal(), parcial(), RegistroDeFuentesDeTiempo, acceso, crearRelevo(), drenar(), emitir, fila() (+64 more)
 
 ### Community 22 - "db"
 Cohesion: 0.17
 Nodes (11): environment, image, ports, volumes, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, services (+3 more)
 
-### Community 23 - "hoja-imprimible.tsx"
-Cohesion: 0.09
-Nodes (46): COLUMNAS, EMPRESA, FILAS, KitImpresion(), Documento(), Recibo(), totalesDelRecibo(), ALINEA (+38 more)
+### Community 23 - "ordenes/pantalla-ficha.tsx"
+Cohesion: 0.06
+Nodes (73): anotar(), cancelar(), corregirDatos(), accionesDeImpresion(), refrescarPedidos(), refrescarTrasCorregir(), sePuedeCobrarAdelanto(), SelloDeReemplazada() (+65 more)
 
-### Community 24 - "cierre-cerrar.ts"
-Cohesion: 0.08
-Nodes (36): registroCierres, ajustesPosterioresACierre(), descripcionDeDiferencia(), diaCompleto(), diaYMes(), diferenciaDe(), DiferenciaDeCaja, estadoDeSemana() (+28 more)
+### Community 24 - "contratos/compras.ts"
+Cohesion: 0.04
+Nodes (57): cantidad, CompraCompletaDto, compraCompletaSchema, CompraDto, compraSchema, contratosDeCompras, CostoPorArticuloDto, costoPorArticuloSchema (+49 more)
 
-### Community 25 - "pantalla-costos.tsx"
-Cohesion: 0.07
-Nodes (45): buscarClientes(), Cliente, PaletaDeComandos(), accionesRapidas(), AccionRapida, normalizar(), POR_MODULO, argumentosDe() (+37 more)
+### Community 25 - "paleta-de-comandos.tsx"
+Cohesion: 0.12
+Nodes (19): buscarClientes(), Cliente, PaletaDeComandos(), accionesRapidas(), AccionRapida, normalizar(), POR_MODULO, Busqueda (+11 more)
 
 ### Community 26 - "filas-de-pedido.tsx"
 Cohesion: 0.10
 Nodes (37): buscarProductos(), primerosProductos(), aCentimosTexto(), BuscadorDeCatalogo(), Celda(), CeldaNumerica(), CONTROL, deCentimos() (+29 more)
 
 ### Community 27 - "ordenes/correccion.ts"
-Cohesion: 0.09
-Nodes (45): corregirVenta(), alternarDesglose(), argumentosDeCorreccion(), AVISO_DE_APROBACION, avisoDeEstado(), conIgvEncima(), diferenciaDelAtajo(), ErroresDeCorreccion (+37 more)
+Cohesion: 0.08
+Nodes (46): corregirVenta(), alternarDesglose(), argumentosDeCorreccion(), AVISO_DE_APROBACION, avisoDeEstado(), conIgvEncima(), diferenciaDelAtajo(), ErroresDeCorreccion (+38 more)
 
 ### Community 28 - "api/.oxlintrc.json"
 Cohesion: 0.29
@@ -517,208 +519,208 @@ Cohesion: 0.50
 Nodes (3): overrides, typescript, packages
 
 ### Community 33 - "pantalla-guia-nueva.tsx"
-Cohesion: 0.05
-Nodes (65): usePermisosDePedidos(), prepararGuia(), verGuia(), argumentosDeEmision(), Armado, ElegidaDePedido, elegidasDePedido(), ErroresDeGuia (+57 more)
+Cohesion: 0.06
+Nodes (65): anular(), emitir(), anularGuia(), emitirGuia(), prepararGuia(), verGuia(), argumentosDeEmision(), Armado (+57 more)
 
-### Community 36 - "herramientas-de-cotizador.ts"
-Cohesion: 0.05
-Nodes (73): TarifaCopiada, DatosDeImposicion, RechazoDeCuadro, avisosDelCuadro(), ajusteClienteFijar, ajustesClienteListar, ID_DE_EJEMPLO, MODULO (+65 more)
+### Community 36 - "agregarMiembro"
+Cohesion: 0.06
+Nodes (65): tarjetas(), borradoresDe(), corregir(), cuadra(), datos(), deuda(), linea(), llamar() (+57 more)
 
 ### Community 37 - "cotizador-cuadro.ts"
 Cohesion: 0.04
 Nodes (61): agregarLineaSchema, CAMPOS_EDITABLES_DE_FILA, centimosPositivos, claveDeFila, columnasSchema, contratosDeCotizadorCuadro, costoDirectoSchema, editarLineaSchema (+53 more)
 
-### Community 38 - "agente.controller.ts"
-Cohesion: 0.12
-Nodes (11): escrituraEfectiva(), modoDeEscritura(), rechazoPrevio(), borrarConversacion(), comoConversacion(), listarConversaciones(), marcarFavorita(), renombrar() (+3 more)
+### Community 38 - "packages_shared_dist_index_respuesta"
+Cohesion: 0.03
+Nodes (54): AppModule, configurarApp(), esCuerpoDeAudio(), LIMITE_DEL_CUERPO_DE_AUDIO, RUTA_DE_TRANSCRIPCION, Metodo, PERMITIDAS, rutaDeAutenticacionPermitida() (+46 more)
 
-### Community 39 - "herramientas-de-plataforma.ts"
-Cohesion: 0.11
-Nodes (45): AYUDAS, EMPRESA, MODULO, MOTIVO, herramientaDeContrasena(), herramientasDeCatalogo(), actorDe(), cuentaDe() (+37 more)
-
-### Community 40 - "registro-de-plataforma.ts"
-Cohesion: 0.13
-Nodes (5): HerramientasDePlataforma, PlataformaModule, RegistroDePlataforma, RegistroDePlataformaInvalido, validarHerramientasDePlataforma()
-
-### Community 41 - "ejecutor-de-plataforma.ts"
-Cohesion: 0.17
-Nodes (15): CargaDeToken, TTL_CONFIRMACION_SEGUNDOS, comoObjeto(), EjecutorDePlataforma, Fallo, falloDe(), OpcionesDePlataforma, Previo (+7 more)
-
-### Community 42 - "ordenes/logica.ts"
-Cohesion: 0.07
-Nodes (44): aplicarPaso(), cargarAbiertos(), COLUMNAS_DE_PEDIDOS, mensajeDePedidoListo(), completa, agruparEntregas(), aLineaDeEntrada(), argumentosDeEdicion() (+36 more)
-
-### Community 45 - "conecta/logica.ts"
+### Community 39 - "hashCanonico"
 Cohesion: 0.05
-Nodes (78): aplicarCsv(), archivarWebhook(), configurarConexion(), crearClaveApi(), crearWebhook(), datosOError(), desactivarConexion(), editarWebhook() (+70 more)
+Nodes (84): canonico(), CargaDeToken, crearToken(), esCarga(), firmar(), hashCanonico(), carga, TTL_CONFIRMACION_SEGUNDOS (+76 more)
+
+### Community 40 - "registro/consumidores.ts"
+Cohesion: 0.08
+Nodes (34): reproponerBorradores(), a(), registroDeudaAjustes, CONSUMIDORES_DE_REGISTRO, ponerAlDiaLaPropuestaDeCobro(), ponerAlDiaLosAjustesViejos(), registroAdelantoRegistrado, registroCompraRecibida (+26 more)
+
+### Community 41 - "packages_shared_dist_index_formatearsoles"
+Cohesion: 0.05
+Nodes (128): retirarBorradores(), CANAL_DE_EVENTOS, emitir, MapaDeEventos, deudasAbiertasDe(), calcularAjuste(), ResultadoDelAjuste, categoriaDeAbono() (+120 more)
+
+### Community 42 - "ordenes/pantalla-lista.tsx"
+Cohesion: 0.07
+Nodes (57): aplicarPaso(), cargarAbiertos(), usePermisosDePedidos(), anotarPedido(), cambiarEstado(), cancelarPedido(), crearPedido(), editarDatosDePedido() (+49 more)
+
+### Community 45 - "Boton"
+Cohesion: 0.02
+Nodes (251): AVISOS, Botones(), Campos(), Capas(), Colores(), Estados(), Etiquetas(), Iconos() (+243 more)
 
 ### Community 46 - "campos-de-pago.tsx"
-Cohesion: 0.10
-Nodes (39): MedioDePago, sugerirAdelanto(), listarCuentasParaCobrar(), Props, cuentas, CampoDeCuenta(), CampoDeMonto(), CamposDePago() (+31 more)
+Cohesion: 0.09
+Nodes (41): MedioDePago, sugerirAdelanto(), listarCuentasParaCobrar(), BloqueDePago(), Props, cuentas, html(), CampoDeCuenta() (+33 more)
 
 ### Community 47 - "logica-reconocedor.ts"
-Cohesion: 0.07
-Nodes (57): BarraDeGrabacion(), IconoDePausa(), html(), voz(), BotonDeMicrofono(), CajaDeMensaje(), etiquetaDelMicrofono(), Props (+49 more)
+Cohesion: 0.06
+Nodes (59): BarraDeGrabacion(), IconoDePausa(), html(), voz(), BotonDeMicrofono(), CajaDeMensaje(), etiquetaDelMicrofono(), Props (+51 more)
 
 ### Community 48 - "atender-escritura.ts"
-Cohesion: 0.22
-Nodes (21): atenderEscritura(), codigoDe(), comoBorrador(), conConfirmacionPropia(), contarEscritura(), dejarHuella(), ejecutar(), ejecutarLectura() (+13 more)
+Cohesion: 0.24
+Nodes (20): atenderEscritura(), codigoDe(), comoBorrador(), conConfirmacionPropia(), contarEscritura(), dejarHuella(), ejecutar(), ejecutarLectura() (+12 more)
 
-### Community 49 - "monto-en-letras.ts"
-Cohesion: 0.33
-Nodes (7): apocopado(), CENTENAS, DECENAS, enteroEnLetras(), montoEnLetras(), UNIDADES, VEINTES
+### Community 49 - "recibos.ts"
+Cohesion: 0.10
+Nodes (26): DetalleDeMovimiento(), detalleDeMovimiento(), esTransferencia(), apocopado(), CENTENAS, DECENAS, enteroEnLetras(), montoEnLetras() (+18 more)
 
 ### Community 50 - "personal/logica.ts"
-Cohesion: 0.05
-Nodes (97): refrescarPersonal(), resolverAccion(), Resultado, usePermisosDePersonal(), anularAdelanto(), archivarColaborador(), cargarActivos(), cargarAsistenciasDelDia() (+89 more)
+Cohesion: 0.06
+Nodes (95): resolverAccion(), Resultado, usePermisosDePersonal(), anularAdelanto(), archivarColaborador(), cargarActivos(), cargarAsistenciasDelDia(), corregirAsistencia() (+87 more)
 
 ### Community 51 - "0026_inventario_compras_operaciones.sql"
 Cohesion: 0.10
 Nodes (32): "compras"."facturas", "compras"."solicitud_lineas", "compras"."solicitudes", conteo_lineas_modulo, conteos_actualizado, conteos_modulo, conteos_sin_borrado, facturas_actualizado (+24 more)
 
-### Community 52 - "borradores/repositorio.ts"
-Cohesion: 0.16
-Nodes (6): codificar(), comoBorrador(), Fila, iso(), listar(), PaginaDeBorradores
+### Community 52 - "cuadro-vista.ts"
+Cohesion: 0.11
+Nodes (25): cantidad(), CuadroEvaluado, aCentimos(), armarRecibo(), armarVista(), columnaDe(), comercialDe(), comercialQueRige() (+17 more)
 
-### Community 53 - "ordenes/pantalla-ficha.tsx"
-Cohesion: 0.06
-Nodes (50): RecuadroQueCambio(), ArgumentosDeDatos, Base, ErroresDeDatos, FormularioDeDatos, lineasDeHuella(), MAXIMO_DE_MOTIVO, MAXIMO_DE_NOTAS (+42 more)
+### Community 53 - "huella-de-correccion.ts"
+Cohesion: 0.11
+Nodes (26): RecuadroQueCambio(), ArgumentosDeDatos, Base, cambiosDeFormulario(), ErroresDeDatos, FormularioDeDatos, lineasDeHuella(), MAXIMO_DE_MOTIVO (+18 more)
 
-### Community 54 - "tipos/cuadro-directo.ts"
-Cohesion: 0.07
-Nodes (33): CANTIDADES_DE_REFERENCIA, CLASES_DE_PROCESO, COLOR_DE_CANTIDAD, colorDeCantidad(), ColorDeProceso, ColumnaDeCuadro, LineaDeImpuesto, DESCUENTO_DE_MATERIAL_POR_VOLUMEN (+25 more)
+### Community 54 - "costeo/cuadro-directo.ts"
+Cohesion: 0.04
+Nodes (89): evaluarBorrador(), evaluarEmitida(), evaluarVersion(), papelPendiente(), SIN_CODIGOS, validarCuadro(), nuevo(), config (+81 more)
 
 ### Community 55 - "tarjeta-de-borrador.tsx"
-Cohesion: 0.24
-Nodes (20): listarCategorias(), listarCuentas(), verDeuda(), aplicarOpcion(), ArgsEditables, centimosDe(), comoArgs(), conCampo() (+12 more)
+Cohesion: 0.14
+Nodes (32): NombreDeCliente(), buscarContactos(), CLAVE_CAPTURA, crearCliente(), listarCategorias(), listarCuentas(), verCliente(), verDeuda() (+24 more)
 
-### Community 56 - "contratos-herramientas.ts"
-Cohesion: 0.10
-Nodes (32): personalContratos, personalVacaciones, personal, personalAdelantos, personalAsistencias, personalColaboradores, COLABORADOR_ID, ID_DE_EJEMPLO (+24 more)
+### Community 56 - "vacaciones-herramientas.ts"
+Cohesion: 0.07
+Nodes (48): personalContratos, personalVacaciones, personal, personalAsistencias, personalColaboradores, Comprobacion, comprobarContrato(), DIAS_DE_VACACIONES_POR_MES (+40 more)
 
 ### Community 57 - "main"
 Cohesion: 0.06
 Nodes (43): main(), Brechas frente a lo que piden las empresas en Perú (insumo del usuario, 2026-11-16), Comparación con lo construido (verificado contra el código de `main`), Lectura para la estrategia (propuesta, no decisión), Siguiente paso sugerido, 0.1 Mapa de carriles y qué arranca primero, 0. Cómo leerlo, 0. Qué cambió frente a la versión 1 (+35 more)
 
 ### Community 58 - "automatizaciones/logica.ts"
-Cohesion: 0.08
-Nodes (34): guardar(), argumentosDeGuardado(), AYUDA_DE_MODO, condicionDeFila(), detalleLegible(), disparadorDeFormulario(), ErroresDeRegla, ETIQUETA_DE_OPERADOR (+26 more)
-
-### Community 59 - "base/empresa.ts"
 Cohesion: 0.07
-Nodes (36): configuracionDeMotor(), FilaDeConfiguracion, REDONDEOS, CambioDeConfiguracion, cambioDeConfiguracionSchema, camposDeConfiguracion, CONDICIONES_VACIAS, CondicionesComerciales (+28 more)
+Nodes (47): guardarRegla(), FilasDeArgumentos(), Props, FormularioRegla(), guardar(), Props, argumentosDeGuardado(), AYUDA_DE_MODO (+39 more)
 
-### Community 60 - "ajustes-conectado.tsx"
-Cohesion: 0.11
-Nodes (33): AccionesConectado(), AjustesDelAsistente(), Contenido(), ControlConectado(), cambiar(), LeccionesConectado(), resolver(), mensajeDe() (+25 more)
+### Community 59 - "compras/herramientas/comunes.ts"
+Cohesion: 0.16
+Nodes (21): CAMPOS_DE_LINEA, compraCrear, compraEditar, compraCancelar, compraEnviar, comprasResumen, compraVer, alcanceDeCompras() (+13 more)
+
+### Community 60 - "5. Carriles"
+Cohesion: 0.05
+Nodes (27): ConectoresInvalidos, RegistroDeConectores, WebhooksModule, 5. Carriles, C1 · Paso previo de servidor, Carriles de la ola 2 (módulos clásicos I), Carriles de la ola 3 (módulos clásicos II), DB1 · Datos de la ola 1 (+19 more)
 
 ### Community 61 - "contratos/personal-contratos.ts"
 Cohesion: 0.07
 Nodes (26): anularVacacionesSchema, ContratoDeTrabajoDto, contratoDeTrabajoSchema, contratosDePersonalContratos, crearContratoSchema, DECISIONES_DE_VACACIONES, dia, EstadoDeVacaciones (+18 more)
 
-### Community 62 - "agente/repositorio.ts"
-Cohesion: 0.11
-Nodes (21): CierreDeTurno, conversacionDelTurno(), hayOtroTurnoEnCurso(), Hechos, historialParaElModelo(), LARGO_DEL_TITULO_AUTOMATICO, lineaDeHechos(), MAXIMO_DE_CARACTERES_DE_HISTORIAL (+13 more)
+### Community 62 - "cotizador-taller.ts"
+Cohesion: 0.05
+Nodes (42): buscar, camposDeFormato, camposDeItem, camposDeMaquina, camposDeTarifa, contratosDeCotizadorTaller, costo, crearFormatoDePliegoSchema (+34 more)
 
-### Community 63 - "logica-cuadro-precio.ts"
-Cohesion: 0.11
-Nodes (32): agregarItem(), editarItem(), fijarPrecioFinal(), fijarUtilidad(), quitarItem(), CampoAlSalir(), Props, Contenido() (+24 more)
+### Community 63 - "registro.repository.int.spec.ts"
+Cohesion: 0.08
+Nodes (37): CATEGORIAS_POR_DEFECTO, CUENTA_POR_DEFECTO, normalizarNombre(), codificar(), codificarCursorPorFecha(), codificarCursorPorInstante(), CursorPorFecha, CursorPorInstante (+29 more)
 
 ### Community 64 - "contratos/compras-operaciones.ts"
 Cohesion: 0.06
 Nodes (33): anularFacturaSchema, anularSolicitudSchema, centimosNoNegativos, ConciliacionDto, conciliacionSchema, conciliarFactura(), contratosDeComprasOperaciones, convertirSolicitudSchema (+25 more)
 
-### Community 65 - "packages_shared_dist_index_formatearsoles"
-Cohesion: 0.02
-Nodes (272): retirarBorradores(), CANAL_DE_EVENTOS, CargaDeEventoInvalida, crearEmisor(), emitir, EmitirSinTransaccion, MapaDeEventos, registroCuentas (+264 more)
-
-### Community 66 - "ref_zod"
+### Community 65 - "herramientas-de-registro.ts"
 Cohesion: 0.04
-Nodes (67): cantidadPositivaSchema, cantidadSchema, costoUnitarioSchema, decimalTexto(), hojasSchema, importePositivoSchema, importeSchema, medidaPositivaSchema (+59 more)
+Nodes (90): categoriaHabitual(), CuentaResuelta, resolverCategoria(), resolverCuenta(), ajustesPosterioresACierre(), descripcionDeDiferencia(), diaCompleto(), diaYMes() (+82 more)
 
-### Community 67 - "packages_shared_dist_index_entradade"
-Cohesion: 0.05
-Nodes (107): activarArticulo(), ajustarExistencia(), archivarArticulo(), buscarArticulos(), buscarProductos(), CLAVE_INSUMOS, editarArticulo(), listarExistencias() (+99 more)
+### Community 66 - "borrador.ts"
+Cohesion: 0.06
+Nodes (39): cantidadSchema, costoUnitarioSchema, decimalTexto(), hojasSchema, importeSchema, medidaPositivaSchema, medidaSchema, porcentajeSchema (+31 more)
 
-### Community 68 - "datosDe"
-Cohesion: 0.05
-Nodes (77): borrador(), delCotizador(), emitida(), enEstado(), ESTADOS, PASOS, crear(), delCotizador() (+69 more)
+### Community 67 - "insumos/logica.ts"
+Cohesion: 0.04
+Nodes (139): activarArticulo(), ajustarExistencia(), archivarArticulo(), buscarArticulos(), buscarProductos(), CLAVE_INSUMOS, editarArticulo(), listarExistencias() (+131 more)
 
-### Community 69 - "etapas"
-Cohesion: 0.22
-Nodes (9): crear(), datos(), etapaLlamada(), etapas(), actividad(), crear(), datos(), ids() (+1 more)
+### Community 68 - "Sesion"
+Cohesion: 0.04
+Nodes (86): activarModulo(), Sesion, sumarDias(), borrador(), delCotizador(), emitida(), enEstado(), ESTADOS (+78 more)
 
-### Community 70 - "cotizador-taller.ts"
-Cohesion: 0.05
-Nodes (42): buscar, camposDeFormato, camposDeItem, camposDeMaquina, camposDeTarifa, contratosDeCotizadorTaller, costo, crearFormatoDePliegoSchema (+34 more)
+### Community 69 - "seguimiento.int.spec.ts"
+Cohesion: 0.21
+Nodes (10): crear(), datos(), etapaLlamada(), etapas(), actividad(), crear(), datos(), eventos() (+2 more)
 
-### Community 71 - "ayuda-para-corregir.spec.ts"
-Cohesion: 0.23
-Nodes (10): aplicarPolitica(), ejecutarNegocio(), CODIGOS, conAyuda(), frenoPorFallos(), MAXIMO_DE_FALLOS_SEGUIDOS, h, malo (+2 more)
-
-### Community 72 - "ordenes-correccion.ts"
+### Community 70 - "conexiones.ts"
 Cohesion: 0.03
-Nodes (79): campoDeEntrada, CampoDeFicha, campoDeSalida, CAMPOS_DE_FICHA, EJEMPLO_DE_CAMPO_DE_FICHA, ETIQUETA_DE_CAMPO_DE_FICHA, fichaDeEntradaShape, fichaDeHuellaShape (+71 more)
+Nodes (72): contratosDeAuditoria, EventoDeAuditoria, eventoDeAuditoriaSchema, eventosDeAuditoria, ListarAuditoria, listarAuditoriaSchema, RESULTADOS_DE_AUDITORIA, camposDeCliente (+64 more)
+
+### Community 71 - "ajustes-conectado.tsx"
+Cohesion: 0.07
+Nodes (36): salida(), AccionesConectado(), AjustesDelAsistente(), Contenido(), ControlConectado(), cambiar(), LeccionesConectado(), resolver() (+28 more)
+
+### Community 72 - "contratos/produccion.ts"
+Cohesion: 0.04
+Nodes (47): BASES_DE_PRECIO, COINCIDENCIAS_DE_PRECIO, contratosDePreciosAnteriores, dia, entradaDePrecioAnteriorSchema, entradaDePreciosAnterioresSchema, FilaConCoincidencia, filaConCoincidenciaSchema (+39 more)
 
 ### Community 73 - "contratos/plataforma.ts"
-Cohesion: 0.05
-Nodes (42): importeDeRecepcion(), quitarIgv(), texto(), aplicadoEnAltaSchema, codigoDeModulo, contratoDeModuloSchema, contratosDePlataforma, cuentaDeEmpresaSchema (+34 more)
+Cohesion: 0.08
+Nodes (25): aplicadoEnAltaSchema, codigoDeModulo, contratoDeModuloSchema, contratosDePlataforma, cuentaDeEmpresaSchema, empresaFichaSchema, empresaResumidaSchema, entradaDeModulo (+17 more)
 
-### Community 74 - "composicion/mi-dia-logica.ts"
-Cohesion: 0.07
-Nodes (38): anotacionesDe(), AnotacionLeida, aplicarAnotaciones(), centimosDe(), componerMiDia(), conModulo(), ENTIDAD_DE_ORIGEN, entidadDeBorrador() (+30 more)
+### Community 74 - "agente.int.spec.ts"
+Cohesion: 0.08
+Nodes (21): como(), ctxDe(), empresaNueva(), filas(), Persona, poner(), como(), filas() (+13 more)
 
 ### Community 75 - "use-turno.ts"
 Cohesion: 0.11
-Nodes (31): rutaDeLoHecho(), ElementoDeHilo, alTerminarConError(), antesDeLaRespuesta(), aplicarDetencion(), aplicarEvento(), aplicarRecuperacion(), cerrarHerramientas() (+23 more)
+Nodes (33): verConversacion(), reducirHilo(), alTerminarConError(), antesDeLaRespuesta(), aplicarDetencion(), aplicarEvento(), aplicarRecuperacion(), cerrarHerramientas() (+25 more)
 
-### Community 76 - "sembrar-demo.ts"
+### Community 76 - "captura.int.spec.ts"
 Cohesion: 0.21
-Nodes (21): crearAzar(), ANFITRIONES_LOCALES, CLAVE_DEMO, conAdmin(), CORREO_DEMO, Entorno, soltarLimiteDeAcceso(), limpiar() (+13 more)
+Nodes (5): datos(), proponer(), cuenta(), filas(), interpreteDePrueba
 
-### Community 77 - "use-hoja-de-pedido.ts"
-Cohesion: 0.08
-Nodes (35): pago(), crearYConfirmar(), DependenciasDeAlta, inesperado(), mensajeDeBorrador(), ResultadoDeAlta, adelanto, ARGS (+27 more)
+### Community 77 - "ordenes/logica.ts"
+Cohesion: 0.05
+Nodes (72): enviarPorWhatsApp(), editarPedido(), verPedido(), AvisoDeConfirmacion(), Props, BarraDeGuardar(), Props, copiaDe() (+64 more)
 
 ### Community 78 - "0025_maestros_ampliados.sql"
 Cohesion: 0.17
 Nodes (7): categorias_producto_actualizado, cliente_comercial_actualizado, cliente_contactos_actualizado, cliente_direcciones_actualizado, "core"."categorias_producto", producto_ficha_actualizado, producto_unidades_actualizado
 
 ### Community 79 - "contratos/insumos-operaciones.ts"
-Cohesion: 0.02
-Nodes (87): camposDeCliente, CLASES_DE_CLIENTE, clienteConParecidoSchema, ClienteDto, clienteSchema, contratosDeClientes, crearClienteSchema, editarClienteSchema (+79 more)
+Cohesion: 0.06
+Nodes (30): abrirConteoSchema, anularConteoSchema, cantidad, ConteoDto, ConteoLineaDto, conteoLineaSchema, ConteoResumenDto, conteoResumenSchema (+22 more)
 
-### Community 80 - "unir"
-Cohesion: 0.03
-Nodes (187): activarModulo(), atenderSolicitud(), crearEmpresa(), darDeBajaModulo(), datosOError(), EntradaDePlataforma, ErrorDeApi, fijarContrato() (+179 more)
+### Community 80 - "plataforma/pantalla-empresa.tsx"
+Cohesion: 0.11
+Nodes (34): darDeBajaModulo(), llamarConfirmandoPlataforma(), reactivarModulo(), suspenderModulo(), CodigoDeModulo(), copiar(), Estado, PUNTO (+26 more)
 
-### Community 81 - "notificar"
+### Community 81 - "pantalla-ficha-cotizacion.tsx"
 Cohesion: 0.02
-Nodes (367): FichaDeEjemplo(), KitDatos(), PestanasDeEjemplo(), KitDiseno(), buscarEn(), Cantidades(), Cifras(), COLUMNAS (+359 more)
+Nodes (296): KitDiseno(), enviarPorWhatsApp(), usePermisosDeCotizaciones(), refrescarCotizador(), resolverAccion(), Resultado, AYUDA, ETIQUETA_DEL_CAMPO (+288 more)
 
 ### Community 82 - "logica-datos.ts"
-Cohesion: 0.10
-Nodes (32): Dato(), LecturaDeIdentidad(), LecturaDePie(), PropsEdicion, cambiosDeZona(), COMUNES, cambiosDeEmpresa(), CampoDeTexto (+24 more)
+Cohesion: 0.07
+Nodes (46): cargarImagen(), prepararLogo(), cambiosDeZona(), COMUNES, cambiosDeEmpresa(), CampoDeTexto, CAMPOS_DE_TEXTO, formularioDesde() (+38 more)
 
 ### Community 83 - "contratos/personal.ts"
 Cohesion: 0.06
 Nodes (34): AdelantoDto, adelantoSchema, anularAdelantoSchema, AsistenciaDto, asistenciaSchema, camposDeColaborador, centimos, ColaboradorCompletoDto (+26 more)
 
-### Community 84 - "ordenes/acciones.ts"
-Cohesion: 0.13
-Nodes (27): anotar(), cancelar(), corregirDatos(), anular(), emitir(), refrescarPedidos(), refrescarTrasCorregir(), anotarPedido() (+19 more)
+### Community 84 - "personal/herramientas/comunes.ts"
+Cohesion: 0.10
+Nodes (35): colaboradorArchivar, colaboradorCrear, colaboradorEditar, colaboradorRestaurar, colaboradoresListar, colaboradorVer, auditarColaborador(), comprobarReferencias() (+27 more)
 
-### Community 85 - "Icono"
-Cohesion: 0.07
-Nodes (42): agrupar(), Elemento(), Escribiendo(), Ficha(), Grupo, Hilo(), IndicadorDePaso(), Paso (+34 more)
+### Community 85 - "pantalla-inicio.tsx"
+Cohesion: 0.11
+Nodes (23): FONDO_DE_ACENTO, SUAVE_DE_ACENTO, InsigniaDePendientes(), Fila(), Grupo(), ModoDeMenu, OCULTO, PorSolicitar() (+15 more)
 
-### Community 86 - "llamar"
-Cohesion: 0.04
-Nodes (91): argumentosDeListado(), buscar(), cargarMas(), abiertas(), Barra(), Filas(), CLAVE_PRECIOS, consultarPrecioAnterior() (+83 more)
+### Community 86 - "productos/pantalla-ficha.tsx"
+Cohesion: 0.08
+Nodes (55): archivarCategoria(), eliminarUnidad(), guardarUnidad(), listarUnidades(), archivarProducto(), buscarProductos(), crearProducto(), datosOError() (+47 more)
 
-### Community 87 - "modelos.ts"
-Cohesion: 0.09
-Nodes (29): modeloValido(), buscarModelo(), CATALOGO_DE_MODELOS, configuracionDe(), CONTEXTO_MINIMO, Eleccion, esIdDeModelo(), FilaDeConfiguracion (+21 more)
+### Community 87 - "costeo/imposicion.spec.ts"
+Cohesion: 0.06
+Nodes (61): DECIMALES_CANTIDAD, Dimensiones, dimensionesSchema, etapaDeMermaSchema, mermaPctSchema, Resultado, calcularCotizacion(), costosPorFactor() (+53 more)
 
 ### Community 88 - "herramientas-de-memoria.ts"
 Cohesion: 0.07
@@ -726,23 +728,23 @@ Nodes (38): campos(), camposCambiados(), capturarLeccionesDeBorradores(), CODIGO
 
 ### Community 89 - "precios.ts"
 Cohesion: 0.05
-Nodes (63): aEnteroSeguro(), cantidadAMilesimas(), centimosAImporte(), exigir(), importeACentimos(), milesimasACantidad(), porcentajeDeBase(), ADR-0017 (+55 more)
+Nodes (68): aEnteroSeguro(), cantidadAMilesimas(), centimosAImporte(), exigir(), importeACentimos(), milesimasACantidad(), porcentajeDeBase(), ADR-0017 (+60 more)
 
 ### Community 90 - "productos-ampliados.ts"
-Cohesion: 0.09
-Nodes (30): aFichaDto(), categoriasProductoArchivar, categoriasProductoGuardar, categoriasProductoListar, productosFichaGuardar, productosFichaVer, productosUnidadEliminar, productosUnidadesListar (+22 more)
+Cohesion: 0.10
+Nodes (27): aFichaDto(), categoriasProductoArchivar, categoriasProductoGuardar, categoriasProductoListar, productosFichaGuardar, productosFichaVer, productosUnidadEliminar, productosUnidadesListar (+19 more)
 
-### Community 91 - "entrega.ts"
+### Community 91 - "webhooks.int.spec.ts"
 Cohesion: 0.03
-Nodes (53): AYUDAS, conector, CifradoInvalido, Cifrador, Claves, con(), ADR-0014, ConectoresModule (+45 more)
+Nodes (57): AYUDAS, conector, CifradoInvalido, Cifrador, Claves, con(), ADR-0014, DestinoNoPermitido (+49 more)
 
-### Community 92 - "pantalla-usuarios.tsx"
-Cohesion: 0.12
-Nodes (37): anularInvitacion(), asignarModulo(), cambiarRol(), DatosDeUsuarios, invitar(), quitarMiembro(), copiarEnlace(), Contenido() (+29 more)
+### Community 92 - "api/herramientas.ts"
+Cohesion: 0.09
+Nodes (44): anularInvitacion(), asignarModulo(), cambiarRol(), cargarUsuarios(), DatosDeUsuarios, invitar(), quitarMiembro(), copiarEnlace() (+36 more)
 
 ### Community 93 - "catalogo-del-turno.ts"
-Cohesion: 0.12
-Nodes (24): catalogoDelTurno(), Definicion, definicionDe(), definiciones, delModulo(), disponibles(), EntradaDelCatalogo, esLectura() (+16 more)
+Cohesion: 0.10
+Nodes (34): resolver(), comoTexto(), describirHerramienta(), mapaDelSoftware(), objeto(), queHaceElAsistente(), catalogoDelTurno(), Definicion (+26 more)
 
 ### Community 94 - "ordenes-guias.ts"
 Cohesion: 0.05
@@ -750,107 +752,103 @@ Nodes (41): contratosDeOrdenes, EstadoDePedido, CandidatoParaGuiaDto, candidatoP
 
 ### Community 95 - "pedidos-correccion.ts"
 Cohesion: 0.02
-Nodes (170): ordenes, ordenesGuiaLineas, ordenesGuias, ordenesPedidoEventos, ordenesPedidoLineas, ordenesPedidos, ordenesPedidoVersiones, ADR-0012 (+162 more)
+Nodes (204): abonados, abonadoVerificado(), DatosDeAuditoria, alcanceDe(), ordenes, ordenesGuiaLineas, ordenesGuias, ordenesPedidoEventos (+196 more)
 
 ### Community 96 - "app/rutas.tsx"
 Cohesion: 0.06
-Nodes (42): cargadorRaiz(), DE_AREAS, rutas, cargarConfiguracion(), rutas, cargarSucursales(), rutas, cargarUsuarios() (+34 more)
+Nodes (39): DE_AREAS, rutas, cargarConfiguracion(), rutas, rutas, cargarSucursales(), rutas, rutas (+31 more)
 
-### Community 97 - "personal/herramientas/comunes.ts"
-Cohesion: 0.14
-Nodes (24): CLAVE_DE_ADELANTO, codigoDeAdelanto(), Comprobacion, comprobarFechaDeAdelanto(), puedeAnularseElAdelanto(), adelantoAnular, auditarAdelanto(), auditarAsistencia() (+16 more)
+### Community 97 - "base/empresa.ts"
+Cohesion: 0.08
+Nodes (34): FilaDeConfiguracion, REDONDEOS, CambioDeConfiguracion, cambioDeConfiguracionSchema, camposDeConfiguracion, CONDICIONES_VACIAS, CondicionesComerciales, condicionesSchema (+26 more)
 
 ### Community 98 - "editor-de-productos.tsx"
 Cohesion: 0.12
-Nodes (31): buscarProductosParaLinea(), EditorDeProductos(), ElegirProducto(), FilaEditable(), Props, PropsFila, argumentosDeCorreccion(), ErroresDeCorreccion (+23 more)
-
-### Community 99 - "logica-audio.ts"
-Cohesion: 0.30
-Nodes (11): aEntero16(), bajar(), bytesABase64(), codificarWav(), FRECUENCIA_DE_ENVIO, mezclarAMono(), prepararWav(), remuestrear() (+3 more)
+Nodes (34): EditorDeProductos(), ElegirProducto(), FilaEditable(), Props, PropsFila, argumentosDeCorreccion(), ErroresDeCorreccion, formularioDeCorreccion (+26 more)
 
 ### Community 100 - "modelo-de-lenguaje-openrouter.ts"
 Cohesion: 0.09
-Nodes (25): ajustar(), esObjeto(), esquemaDeSalida(), Nodo, SIN_SOPORTE, ConfigDeCaptura, entero(), esObjeto() (+17 more)
+Nodes (26): ajustar(), esObjeto(), esquemaDeSalida(), Nodo, SIN_SOPORTE, ConfigDeCaptura, crearModeloDeLenguaje(), entero() (+18 more)
 
 ### Community 101 - "inicio/mi-dia-logica.ts"
 Cohesion: 0.09
-Nodes (47): admite(), avisoDeAccion(), avisosDeFuentes(), DIAS, enlaceDeWhatsapp(), enLista(), esSinAcceso(), estaAlDia() (+39 more)
+Nodes (48): admite(), avisoDeAccion(), avisosDeFuentes(), DIAS, enlaceDeWhatsapp(), enLista(), esSinAcceso(), estaAlDia() (+40 more)
 
-### Community 102 - "compras.repository.ts"
-Cohesion: 0.03
-Nodes (91): comprasFacturas, comprasSolicitudes, comprasSolicitudLineas, codificarCursor(), decodificarCursor(), comprobarCancelacion(), comprobarEnvio(), comprobarRecepcion() (+83 more)
+### Community 102 - "compras/repositories/operaciones.repository.ts"
+Cohesion: 0.08
+Nodes (35): comprasFacturas, comprasSolicitudes, comprasSolicitudLineas, codificarCursor(), decodificarCursor(), deLaOrden(), facturaAnular, facturaRegistrar (+27 more)
 
 ### Community 103 - "borradores.ts"
 Cohesion: 0.09
 Nodes (22): aprobarBorradorSchema, Borrador, borradorAprobadoSchema, borradorSchema, contratosDeBorradores, corregirBorradorSchema, descartarBorradorSchema, diasEntre() (+14 more)
 
 ### Community 104 - "Plan: el agente flotante de Capaz (estilo daemon de Tairos)"
-Cohesion: 0.09
-Nodes (22): 10. Riesgos y lo que no se debe copiar, 13.1 Reglas de esta máquina (obligatorias), 13.2 FASE 1 · Icono y panel sin modelo — **LISTA PARA CONSTRUIR AHORA**, 13. PLAN DE CONSTRUCCIÓN PARA SONNET, 1. Resumen para Moisés, 2. Qué es de verdad el «daemon» de Tairos, 4. El icono flotante, 5. Qué sabrá hacer, y con qué herramienta de Capaz (+14 more)
+Cohesion: 0.04
+Nodes (49): accion(), agente(), 6. Lista por verbo (lo que pidió Moisés), 10. Variables de configuración nuevas (`infra/config/config.ts`), 1.2 Zod 4.6.7 · contratos a JSON Schema [V], 1.4 Ejecutor [V], 1. APIs reales que usará el constructor, 2.1 Drizzle (+41 more)
 
 ### Community 105 - "logica-cobertura.ts"
 Cohesion: 0.46
 Nodes (5): diasQueQuedan(), MESES, nombreDelMes(), base, textoDeCobertura()
 
 ### Community 106 - "fusion-con-modelo.ts"
-Cohesion: 0.11
-Nodes (37): elegirCentimos(), elegirDia(), milesimasEnElTexto(), nombreDelModelo(), vacioANulo(), LineaDelModelo, aUtc(), CUANTOS (+29 more)
+Cohesion: 0.15
+Nodes (30): AvisoDelModelo, centimosEnElTexto(), cifrasEnMilesimas(), elegirCentimos(), elegirDia(), milesimasEnElTexto(), nombreDelModelo(), nombreEnElTexto() (+22 more)
 
-### Community 107 - "pedidos-historial.ts"
-Cohesion: 0.09
-Nodes (33): reservarNumeros(), CorrelativoSinTransaccion, siguienteNumero(), instanteDeDia(), transaccionEnCurso(), claveDeCliente(), FilaDeHistorial, asignarClientes() (+25 more)
+### Community 107 - "registro/repositories/movimientos.repository.ts"
+Cohesion: 0.10
+Nodes (35): referenciaDeCorreccion(), aLineaCalculada(), aLineaDto(), conLineas(), FilaDeLinea, lineasGuardadas(), prepararLineas(), Rechazo (+27 more)
 
-### Community 108 - "lista-de-conversaciones.tsx"
-Cohesion: 0.12
-Nodes (23): Buscador(), FilaDeConversacion(), FilaEnEdicion(), Grupo(), ListaDeConversaciones(), Props, PropsDeFila, conv() (+15 more)
+### Community 108 - "agente/logica-historial.ts"
+Cohesion: 0.16
+Nodes (15): conv(), grupos(), html(), agruparConversaciones(), claveDeFecha(), diaEnZona(), diasEntre(), GrupoDeConversaciones (+7 more)
 
-### Community 109 - "logica-precio-anterior.ts"
-Cohesion: 0.17
-Nodes (22): Dato(), Etiqueta(), HistorialDePrecios(), PrecioConBase(), TarjetaDelUltimo(), avisoDePrecioAntiguo(), baseMostrada(), diaATexto() (+14 more)
+### Community 109 - "maestros-ampliados.ts"
+Cohesion: 0.06
+Nodes (31): camposComerciales, camposDeContacto, camposDeDireccion, camposDeFicha, CategoriaDeProductoDto, categoriaDeProductoSchema, ClienteComercialDto, clienteComercialSchema (+23 more)
 
 ### Community 110 - "columnas.ts"
-Cohesion: 0.13
-Nodes (18): EntradaDeCliente, celda(), Columnas, ENCABEZADOS_DE_EXPORTACION, filaDeCliente(), filaDeProducto(), FilaValida, Mapa (+10 more)
+Cohesion: 0.09
+Nodes (29): celda(), claveDeEncabezado(), ClaveDeFila, Columnas, ENCABEZADOS_DE_EXPORTACION, filaDeCliente(), filaDeProducto(), FilaValida (+21 more)
 
 ### Community 111 - "0024_cotizador.sql"
 Cohesion: 0.12
 Nodes (18): ajustes_de_cliente_actualizado, ajustes_de_cliente_modulo, configuracion_actualizado, configuracion_modulo, cotizaciones_actualizado, cotizaciones_modulo, cotizaciones_sin_borrado, "cotizador"."ajustes_de_cliente" (+10 more)
 
-### Community 112 - "menu.ts"
-Cohesion: 0.07
-Nodes (35): BarraInferior(), InsigniaDePendientes(), Fila(), Grupo(), ListaDeMenu(), ModoDeMenu, OCULTO, PorSolicitar() (+27 more)
+### Community 112 - "carcasa.tsx"
+Cohesion: 0.12
+Nodes (20): AyudaDePantalla(), guardar(), leerOcultas(), AYUDA_DE_PANTALLA, ayudaDe(), BarraInferior(), Carcasa(), PanelDelAgente (+12 more)
 
 ### Community 113 - "api/package.json"
 Cohesion: 0.07
-Nodes (25): @capaz/shared, oxlint, @types/node, typescript, vite, vitest, zod, license (+17 more)
+Nodes (26): @capaz/shared, oxlint, @types/node, typescript, vite, vitest, zod, license (+18 more)
 
 ### Community 114 - "contratos/agente.ts"
 Cohesion: 0.03
 Nodes (83): consultaDeConversacionesSchema, ConversacionBorrada, conversacionBorradaSchema, ConversacionConMensajes, conversacionConMensajesSchema, ConversacionDelAgente, conversacionDelAgenteSchema, ENTIDADES_DE_PANTALLA (+75 more)
 
-### Community 115 - "pantalla-nuevo.tsx"
-Cohesion: 0.11
-Nodes (21): verPedido(), AvisoDeConfirmacion(), Props, BarraDeGuardar(), Props, BloqueDePago(), html(), LineasDePedido() (+13 more)
+### Community 115 - "maestros.repository.int.spec.ts"
+Cohesion: 0.08
+Nodes (39): textoOpcional(), A, B, ctxA, ctxB, prod(), DatosDeProducto, EntradaDeProducto (+31 more)
 
 ### Community 116 - "contratos/mi-dia.ts"
 Cohesion: 0.03
 Nodes (66): AccionDeTarjeta, accionDeTarjetaSchema, Anotacion, anotacionSchema, contratosDeMiDia, dia, DIAS_SIN_RESPUESTA_DE_COTIZACION, diasEntreDias() (+58 more)
 
 ### Community 117 - "contratos/cotizador.ts"
-Cohesion: 0.02
-Nodes (91): ajustarListasEnBloqueSchema, AjusteDeClienteDto, ajusteDeClienteSchema, AjusteDePrecio, ajusteDePrecioSchema, BASES_DE_UTILIDAD, CANALES_DE_EVENTO_DE_COTIZACION, CANTIDAD_MAXIMA_DE_LISTA_MILESIMAS (+83 more)
+Cohesion: 0.03
+Nodes (78): ajustarListasEnBloqueSchema, AjusteDeClienteDto, ajusteDeClienteSchema, AjusteDePrecio, ajusteDePrecioSchema, BASES_DE_UTILIDAD, CANALES_DE_EVENTO_DE_COTIZACION, CANTIDAD_MAXIMA_DE_LISTA_MILESIMAS (+70 more)
 
-### Community 118 - "carcasa.tsx"
-Cohesion: 0.13
-Nodes (18): AyudaDePantalla(), guardar(), leerOcultas(), AYUDA_DE_PANTALLA, ayudaDe(), Carcasa(), PanelDelAgente, salir() (+10 more)
+### Community 118 - "bucle.ts"
+Cohesion: 0.09
+Nodes (31): argumentosSeguros(), atenderLlamadas(), avisar(), AVISO_DE_LARGO, AVISO_DE_RONDAS, AVISO_DE_TOPE, comoFalla(), correrTurno() (+23 more)
 
 ### Community 119 - "hoja-sucursal.tsx"
 Cohesion: 0.15
 Nodes (28): archivarSucursal(), crearSucursal(), editarSucursal(), marcarPrincipal(), Contenido(), archivar(), ejecutar(), guardar() (+20 more)
 
-### Community 120 - "pantalla-orden.tsx"
-Cohesion: 0.09
-Nodes (51): refrescarProduccion(), resolverAccion(), anularOrden(), buscarClientes(), cambiarEstado(), cobrarOrden(), crearOrden(), editarOrden() (+43 more)
+### Community 120 - "produccion/logica.ts"
+Cohesion: 0.06
+Nodes (61): refrescarProduccion(), crearOrden(), editarOrden(), Formulario(), guardar(), accionesDeOrden(), aEntrada(), argumentosDeCrear() (+53 more)
 
 ### Community 121 - "webhooks/repositorio.ts"
 Cohesion: 0.05
@@ -861,136 +859,136 @@ Cohesion: 0.03
 Nodes (56): abonarDeudaSchema, ajustarDeudaSchema, AjusteDeDeudaDto, CajaDelDiaDto, cajaDelDiaSchema, CategoriaDto, categoriaSchema, CoberturaDelMesDto (+48 more)
 
 ### Community 123 - "reportes/logica.ts"
-Cohesion: 0.05
-Nodes (79): FLUJO, KitOla3(), MESES, Seccion(), VENTAS, BloqueDeModulo(), aMs(), deMs() (+71 more)
+Cohesion: 0.08
+Nodes (57): FLUJO, KitOla3(), MESES, Seccion(), VENTAS, BloqueDeModulo(), descargarCsv(), aMs() (+49 more)
 
-### Community 124 - "selector-de-modelo.tsx"
-Cohesion: 0.16
-Nodes (18): InsigniaDeUso(), etiquetasDeModelo(), NIVEL, formatoDeDuracion(), formatoDeTokens(), formatoUsd(), precioPorMillon(), textoDeUso() (+10 more)
+### Community 124 - "selector-de-modelo.spec.tsx"
+Cohesion: 0.19
+Nodes (12): InsigniaDeUso(), etiquetasDeModelo(), NIVEL, formatoDeDuracion(), formatoDeTokens(), formatoUsd(), precioPorMillon(), textoDeUso() (+4 more)
 
-### Community 125 - "compras/logica.ts"
-Cohesion: 0.04
-Nodes (113): cancelar(), enviar(), refrescarCompras(), buscarProductos(), buscarProveedores(), cancelarCompra(), crearCompra(), editarCompra() (+105 more)
+### Community 125 - "notificar"
+Cohesion: 0.03
+Nodes (180): cancelar(), enviar(), refrescarCompras(), usePermisosDeCompras(), buscarProductos(), buscarProveedores(), cancelarCompra(), costosPorArticulo() (+172 more)
 
-### Community 126 - "pantalla-inicio.tsx"
-Cohesion: 0.14
-Nodes (21): solicitarModulo(), puedeDictar(), PantallaInicio(), Tarjeta(), CONSULTAS, leerOculto(), ClaveDePaso, CLIENTES_DE_UNA_EMPRESA_EN_MARCHA (+13 more)
+### Community 126 - "primeros-pasos.tsx"
+Cohesion: 0.21
+Nodes (15): CONSULTAS, leerOculto(), ClaveDePaso, CLIENTES_DE_UNA_EMPRESA_EN_MARCHA, Conteos, mostrarPrimerosPasos(), PASOS, pasosDe() (+7 more)
 
 ### Community 127 - "use-tema.ts"
 Cohesion: 0.13
 Nodes (21): Proveedores(), AlmacenDeTema, aplicarTema(), CLAVE_DE_TEMA, guardarPreferencia(), leerPreferencia(), PreferenciaDeTema, PREFERENCIAS_DE_TEMA (+13 more)
 
-### Community 128 - "pantalla-estado-de-cuenta.tsx"
-Cohesion: 0.15
-Nodes (25): formatearDia(), COLUMNAS, PantallaEstadoDeCuenta(), enviar(), AvisoDeEmpresa(), AVISO_DE_ESTADO_DE_CUENTA, AVISO_DE_RECIBO, deudasDelEstado() (+17 more)
+### Community 128 - "herramientas/clientes-fusion.ts"
+Cohesion: 0.12
+Nodes (25): TipoDeCliente, combinarTipos(), completarDatos(), DatosDeContacto, vacio, totalDeFilas(), clientesFusionar, clientesSimilares (+17 more)
 
 ### Community 129 - "tipos/precio-por-escala.ts"
+Cohesion: 0.09
+Nodes (28): RedondeoComercial, importeConSignoSchema, precio(), V_190, variante(), CURVA, precio(), JuegoDeVectores (+20 more)
+
+### Community 130 - "servicio-de-transcripcion.ts"
 Cohesion: 0.07
-Nodes (34): cantidad(), RedondeoComercial, importeConSignoSchema, precio(), V_190, variante(), CURVA, precio() (+26 more)
+Nodes (29): AgenteModule, crearTranscriptorDeVoz(), FalloDeTranscripcion, LIMITE_DE_CAPTURAS_POR_MINUTO, Rechazo, SEGUNDOS_MINIMOS_DE_AUDIO, ServicioDeTranscripcion, Sesion (+21 more)
 
-### Community 130 - "transcriptor-de-openrouter.ts"
-Cohesion: 0.12
-Nodes (21): crearTranscriptorDeVoz(), entero(), esObjeto(), esTiempoAgotado(), INSTRUCCION_DE_TRANSCRIPCION, limpiarTranscripcion(), motivoPorEstado(), MS_MAXIMO_DE_TRANSCRIPCION (+13 more)
+### Community 131 - "compras.repository.ts"
+Cohesion: 0.10
+Nodes (32): comprasOrdenLineas, comprasRecepciones, comprasRecepcionLineas, LineaRecibida, actualizarCompra(), CambiosDeCompra, columnas, conProveedor (+24 more)
 
-### Community 131 - "Plan de integración de Cotizín y Tairos.RC («SF») dentro de Capaz ERP"
-Cohesion: 0.11
-Nodes (18): 1. Resumen para el dueño, 2.2 Tairos.RC («SF»), 2.3 Cotizín, 2. Qué hay hoy en cada producto (con evidencia), 3.1 Tairos.RC frente a Capaz, 3.2 Cotizín frente a Capaz, 3. Mapa de encaje, 5.1 Qué se importa (+10 more)
+### Community 132 - "contratos/crm.ts"
+Cohesion: 0.07
+Nodes (27): ActividadDto, actividadSchema, contratosDeCrm, crearActividadSchema, crearOportunidadSchema, dia, editarOportunidadSchema, ESTADOS_DE_OPORTUNIDAD (+19 more)
 
-### Community 132 - "herramientas-de-personal.ts"
-Cohesion: 0.11
-Nodes (22): DatosDeColaborador, adelantoRegistrar, adelantosListar, asistenciaCorregir, asistenciaMarcar, asistenciasListar, colaboradorArchivar, colaboradorCrear (+14 more)
-
-### Community 133 - "cuadro-comandos-directo.ts"
-Cohesion: 0.05
-Nodes (89): aplicarColumnasAEnviar(), aplicarCostoDirecto(), aplicarPrecioFinal(), aplicarUtilidad(), avisosDeMargen(), DatosDeCostoDirecto, DatosDePrecioFinal, DatosDeUtilidad (+81 more)
+### Community 133 - "cuadro-comandos-lineas.ts"
+Cohesion: 0.08
+Nodes (50): aplicarColumnasAEnviar(), aplicarUtilidad(), directoParaEditar(), aplicarAgregarItem(), aplicarEditarItem(), aplicarQuitarItem(), buscar(), candidata() (+42 more)
 
 ### Community 134 - "tarjeta-unidades.tsx"
 Cohesion: 0.33
 Nodes (10): agregarUnidad(), claveDeUnidad(), MAXIMO_DE_CARACTERES_DE_UNIDAD, MAXIMO_DE_UNIDADES, moverUnidad(), normalizarUnidad(), quitarUnidad(), Props (+2 more)
 
 ### Community 135 - "registro/hoja-movimiento.tsx"
-Cohesion: 0.12
-Nodes (38): crearDeudaConAdelanto(), registrarMovimiento(), Contenido(), alTocarPista(), guardar(), HojaDeMovimiento(), Props, argumentosDeAdelanto() (+30 more)
+Cohesion: 0.09
+Nodes (52): crearDeudaConAdelanto(), listarCategorias(), registrarMovimiento(), BarraDeTotal(), Props, Contenido(), alTocarPista(), enviar() (+44 more)
 
 ### Community 136 - "atender-web.ts"
 Cohesion: 0.12
 Nodes (21): atenderWeb(), comoRespuesta(), MAXIMO_DE_CONSULTAS_WEB_POR_TURNO, objeto(), sumarCosto(), texto(), claveDeDireccion(), ConsultaWeb (+13 more)
 
-### Community 137 - "personal.repository.int.spec.ts"
-Cohesion: 0.14
-Nodes (24): codificar(), codificarCursorPorFecha(), codificarCursorPorNombre(), CursorPorNombre, decodificarCursorPorFecha(), decodificarCursorPorNombre(), partes(), insertarAdelanto() (+16 more)
-
-### Community 138 - "asistencias-herramientas.ts"
-Cohesion: 0.15
-Nodes (20): aplicarCorreccion(), aplicarMarca(), AsistenciaDeDia, comprobarCorreccion(), MarcaDeAsistencia, ResultadoDeMarca, tieneHora(), Fila (+12 more)
-
-### Community 139 - "descripcion.ts"
-Cohesion: 0.16
-Nodes (20): capitalizar(), descripcionExplicita(), esDescripcionUtil(), EXPLICITOS, formatearNombreDeContacto(), inferirDescripcion(), limpiar(), limpiarNombreDeContacto() (+12 more)
-
-### Community 140 - "logica-cuadro.ts"
+### Community 137 - "insumos.repository.int.spec.ts"
 Cohesion: 0.10
-Nodes (39): fijarColumnas(), fijarCostoDirecto(), BarraInferior(), Props, CabeceraDeColumnas(), CuadroDirecto(), FilaDelDirecto(), Props (+31 more)
+Nodes (31): crearProducto(), Aplicado, aplicarMovimiento(), estaBajoMinimo(), Faltante, mensajeDeFaltante(), Movimiento, movimientoManual() (+23 more)
+
+### Community 138 - "tipos-del-turno.ts"
+Cohesion: 0.10
+Nodes (20): aplicarPolitica(), ejecutarNegocio(), CODIGOS, conAyuda(), frenoPorFallos(), MAXIMO_DE_FALLOS_SEGUIDOS, estado(), h (+12 more)
+
+### Community 139 - "composicion/precios-anteriores.ts"
+Cohesion: 0.11
+Nodes (20): CandidatoDeCliente, clasificarFilas(), claveDeProducto(), Consulta, consultarPrecioAnterior(), consultarSubherramienta(), elegirCliente(), Entrada (+12 more)
+
+### Community 140 - "Insignia"
+Cohesion: 0.03
+Nodes (147): FilasDeRecepcion(), Props, ResumenDeRecepcion(), buscarProductosParaCotizar(), agregarItem(), editarItem(), fijarColumnas(), fijarCostoDirecto() (+139 more)
 
 ### Community 141 - "Investigación de frontend de Capaz ERP"
-Cohesion: 0.11
-Nodes (17): 11. Fuentes consultadas (2026-11-14), 1. Resumen ejecutivo, 2. Estado actual del frontend (verificado), 3.1 CSS / sistema de interfaz, 3.2 Tablas, listas y rejillas, 3.3 Formularios, 3.4 Gráficos, 3.5 Iconos, fuentes y fechas/monedas (+9 more)
+Cohesion: 0.07
+Nodes (26): 11. Fuentes consultadas (2026-11-14), 1. Resumen ejecutivo, 2. Estado actual del frontend (verificado), 4.2 Otros sistemas (solo patrones; **no copiar**), 4. Patrones de Odoo y de otros sistemas que conviene reescribir propios, 5.1 Bandeja de revisión de borradores, 5.3 Estados vacíos que enseñan, y «ejemplo», 5.4 Indicador de guardado y cola de escrituras (+18 more)
 
-### Community 142 - "cuadro-vista.ts"
-Cohesion: 0.10
-Nodes (28): CuadroEvaluado, evaluarBorrador(), papelPendiente(), SIN_CODIGOS, validarCuadro(), config, evaluar(), META (+20 more)
+### Community 142 - "compras-recepcion.int.spec.ts"
+Cohesion: 0.26
+Nodes (22): contador(), enviar(), eventosDeLaOrden(), ordenConDosLineas(), recibidas(), costos(), haceDias(), papel() (+14 more)
 
-### Community 143 - "registro/hoja-correccion.tsx"
-Cohesion: 0.15
-Nodes (20): listarCategorias(), BarraDeTotal(), Props, Contenido(), alTocarPista(), enviar(), HojaDeCorreccion(), primeraFalta() (+12 more)
+### Community 143 - "plataforma/logica.ts"
+Cohesion: 0.13
+Nodes (29): EmpresaDeLista, FiltrosDeEmpresas(), ORDEN_DE_ESTADOS, HojaEmpresaNueva(), HojaRestablecer(), busquedaDesdeFiltro(), EmpresaResumen, Estado (+21 more)
 
 ### Community 144 - "interpretar-dictado.ts"
-Cohesion: 0.07
-Nodes (36): categoriaDeCapaz(), DESTINO, normalizar(), POR_COBRAR, POR_PAGAR, tipoDeDeudaDictada(), IntencionDeDictado, Opciones (+28 more)
+Cohesion: 0.09
+Nodes (35): categoriaDeCapaz(), DESTINO, IntencionDeDictado, Opciones, resultado(), VACIA, ACABADOS, DOMINANCIA_MINIMA (+27 more)
 
 ### Community 145 - "enlaces-herramientas.ts"
 Cohesion: 0.05
-Nodes (72): cotizadorEnlaces, admiteDecision(), armarDetallePublico(), BYTES_DE_TOKEN, cantidadLegible(), condicionesVisibles(), contarVista(), enlaceAplica() (+64 more)
+Nodes (79): cantidadLegible(), CLAVE_DE_CORRELATIVO, codigoDeCotizacion(), descripcionDeLineaAceptada(), elegirPosiciones(), fusionarCondiciones(), LineaDeEvento, lineaParaEvento() (+71 more)
 
-### Community 146 - "pantalla-documento-cotizacion.tsx"
+### Community 146 - "compras/domain/estados.ts"
+Cohesion: 0.15
+Nodes (13): comprobarCancelacion(), comprobarEnvio(), comprobarRecepcion(), esEditable(), estaAtrasada(), mensajeDePasoInvalido(), NOMBRE_DE_ESTADO, Paso (+5 more)
+
+### Community 147 - "historial.ts"
+Cohesion: 0.08
+Nodes (38): detectarSeparador(), escribirCelda(), escribirCsv(), FilaCsv, LecturaCsv, leerCsv(), OpcionesDeLectura, protegerCelda() (+30 more)
+
+### Community 148 - "modelo-de-chat.ts"
+Cohesion: 0.07
+Nodes (37): AcumuladorDeRonda, esObjeto(), Motivo, motivoDe(), numero(), Objeto, usoDe(), crearModeloDeChat() (+29 more)
+
+### Community 149 - "logica-cuadro-filas.ts"
 Cohesion: 0.17
-Nodes (21): AVISO_DE_COTIZACION, condicionesParaDocumento(), enlaceDeWhatsApp(), FilaDeDocumento, filasDelDocumento(), formatearDia(), MENSAJE_POR_DEFECTO_ETIQUETA, mensajeDeWhatsApp() (+13 more)
+Nodes (22): agregarFila(), editarFila(), enviarFila(), guardar(), Fila, argumentosDeFilaNueva(), cambioDeMedida(), cambioDeTrabajo (+14 more)
 
-### Community 147 - "herramientas-de-intercambio.ts"
-Cohesion: 0.11
-Nodes (13): AYUDAS, crear(), crearHerramientasDeIntercambio(), HERRAMIENTA_DE_ALTA, HerramientasDeIntercambio, lectura(), nombreDeEntidad(), PERMISO_DE_EDITAR (+5 more)
+### Community 150 - "ejecutor.ts"
+Cohesion: 0.03
+Nodes (76): EscritorDeAuditoria, EventoParaAuditar, ResultadoDeAuditoria, diaLocal(), listarCorrecciones(), crearHerramientasDeComposicion(), HerramientasDeComposicion, consultarMiDia() (+68 more)
 
-### Community 148 - "ContextoDeHerramienta"
-Cohesion: 0.02
-Nodes (153): AcumuladorDeRonda, esObjeto(), Motivo, motivoDe(), numero(), Objeto, usoDe(), como() (+145 more)
-
-### Community 149 - "hoja-fila.tsx"
-Cohesion: 0.14
-Nodes (28): agregarFila(), editarFila(), quitarFila(), CamposDeFila(), enviarFila(), Contenido(), guardar(), quitar() (+20 more)
-
-### Community 150 - "venta-corregir.ts"
-Cohesion: 0.17
-Nodes (20): actualizarBorradorDeDeuda(), administra(), Ajustada, ajustarDeudaViva(), AjusteDeLaViva, aplicarVentaCorregida(), Args, datosDe() (+12 more)
-
-### Community 151 - "HojaInferior"
-Cohesion: 0.02
-Nodes (201): Props, FormularioCompra(), Props, TIPO, Contenido(), Contenido(), HojaMotivo(), Props (+193 more)
+### Community 151 - "registro/logica.ts"
+Cohesion: 0.05
+Nodes (74): refrescarRegistro(), crearCuenta(), editarCuenta(), transferirEntreCuentas(), guardar(), Contenido(), guardar(), guardar() (+66 more)
 
 ### Community 152 - "costos.ts"
 Cohesion: 0.19
 Nodes (15): agruparCostos(), claveDeArticulo(), DIAS_POR_DEFECTO_DE_COSTOS, LineaDeCosto, masNueva(), MAXIMO_DE_ARTICULOS_DE_COSTOS, MAXIMO_DE_DIAS_DE_COSTOS, MAXIMO_DE_LINEAS_DE_COSTOS (+7 more)
 
-### Community 153 - "ordenes/pantalla-lista.tsx"
+### Community 153 - "azar.ts"
 Cohesion: 0.17
-Nodes (17): listarPedidos(), rutaDeGuiaNueva(), seleccionParaGuia, CobroAbierto, cobrosAbiertosPorPedido(), datosDeSaldo(), ETIQUETA_DE_FILTRO_DE_COBRO, filtrarPorCobro() (+9 more)
+Nodes (19): APELLIDOS, Azar, crearAzar(), digitoRuc(), digitos(), dniFicticio(), NOMBRES, rucFicticio() (+11 more)
 
-### Community 154 - "servicio-de-transcripcion.ts"
-Cohesion: 0.09
-Nodes (23): AYUDAS, Cambios, crearHerramientasDeAgente(), Dependencias, describirCambios(), dolares(), HerramientasDeAgente, catalogoConPrecios() (+15 more)
+### Community 154 - "sembrar-demo.ts"
+Cohesion: 0.20
+Nodes (19): ANFITRIONES_LOCALES, CLAVE_DEMO, conAdmin(), CORREO_DEMO, Entorno, soltarLimiteDeAcceso(), limpiar(), comprobarAislamiento() (+11 more)
 
 ### Community 155 - "interprete.ts"
-Cohesion: 0.10
-Nodes (31): DictadoInterpretado, EntradaDeInterprete, esquemaDelModelo, ExtraccionDelModelo, INSTRUCCIONES_DEL_MODELO, leerExtraccionDelModelo(), MedioDictado, MEDIOS_DICTABLES (+23 more)
+Cohesion: 0.06
+Nodes (53): DictadoInterpretado, EntradaDeInterprete, PropuestaInterpretada, mayuscula(), milesimasComoSoles(), textoDeAviso(), valorComoTexto(), ValorDictado (+45 more)
 
 ### Community 156 - "automatizaciones.ts"
 Cohesion: 0.07
@@ -1000,57 +998,57 @@ Nodes (28): Accion, accionSchema, Condicion, condicionSchema, contratosDeAutomat
 Cohesion: 0.15
 Nodes (24): categorias_actualizado, categorias_modulo, cuentas_actualizado, cuentas_modulo, deudas_actualizado, deudas_modulo, deudas_sin_borrado, idx_registro_deudas_contacto (+16 more)
 
-### Community 158 - "herramientas-de-borradores.ts"
-Cohesion: 0.04
-Nodes (59): borradores(), BuscarHerramienta, conectarCatalogo(), datosDeHerramienta, cargar(), crearHerramientasDeBorradores(), Fila, noExiste() (+51 more)
+### Community 158 - "proponerBorrador"
+Cohesion: 0.05
+Nodes (49): borradores(), proponer(), porcentajeSinCorregir(), HerramientaConSecretos, HerramientaDeBorradorDesconocida, proponerBorrador(), AYUDAS, crearHerramientasDeCaptura() (+41 more)
 
 ### Community 159 - "almacen.ts"
-Cohesion: 0.27
-Nodes (10): almacenDelLlamador, anotarLlamada(), oyentes, useEstadoDelLlamador(), ESTADO_INICIAL_DEL_LLAMADOR, EstadoDelLlamador, reducirEstadoDelLlamador(), ResultadoDelLlamador (+2 more)
+Cohesion: 0.14
+Nodes (19): almacenDelLlamador, anotarLlamada(), oyentes, useEstadoDelLlamador(), crearColaEnSerie(), ESTADO_INICIAL_DEL_LLAMADOR, EstadoDelLlamador, EventoDelLlamador (+11 more)
 
-### Community 160 - "contratos/insumos.ts"
-Cohesion: 0.06
-Nodes (33): activarArticuloSchema, ajustarExistenciaSchema, ArticuloDto, articuloSchema, cantidad, contratosDeInsumos, editarArticuloSchema, eventosDeInsumos (+25 more)
+### Community 160 - "fecha-dicha.ts"
+Cohesion: 0.15
+Nodes (22): aUtc(), CUANTOS, diaConNumero(), diaDeLaSemana(), DIAS, diaValido(), fechaPasadaDicha(), MESES (+14 more)
 
 ### Community 161 - "0027_cotizador_taller_y_enlaces.sql"
 Cohesion: 0.14
 Nodes (22): "cotizador"."enlaces", "cotizador"."formatos_pliego", "cotizador"."items_del_cuadro", "cotizador"."maquinas", "cotizador"."tarifas", enlaces_actualizado, enlaces_modulo, formatos_pliego_actualizado (+14 more)
 
 ### Community 162 - "composicion.ts"
-Cohesion: 0.17
-Nodes (16): bloqueDe(), centimosATexto(), CLAVES_RESERVADAS, deNumeros(), ENCABEZADO_CSV, esObjeto(), filasPlanas(), indicadoresDe() (+8 more)
+Cohesion: 0.16
+Nodes (18): bloqueDe(), centimosATexto(), CLAVES_RESERVADAS, deNumeros(), ENCABEZADO_CSV, esObjeto(), filasPlanas(), indicadoresDe() (+10 more)
 
 ### Community 163 - "logica-taller.ts"
-Cohesion: 0.07
-Nodes (67): item(), crearItem(), crearMaquina(), crearTarifa(), editarItem(), editarMaquina(), editarTarifa(), Props (+59 more)
+Cohesion: 0.11
+Nodes (32): crearTarifa(), editarTarifa(), argumentosDeCreacionDeFormato(), argumentosDeCreacionDeItem(), argumentosDeCreacionDeTarifa(), argumentosDeEdicionDeFormato(), argumentosDeEdicionDeItem(), argumentosDeEdicionDeTarifa() (+24 more)
 
-### Community 164 - "pantalla-invitacion.tsx"
-Cohesion: 0.06
-Nodes (70): clave(), cerrarSesion(), crearEmpresa(), iniciarSesion(), interpretarAuth(), pedirAuth(), registrarse(), restablecerContrasena() (+62 more)
+### Community 164 - "pantalla-registro.tsx"
+Cohesion: 0.11
+Nodes (42): clave(), cerrarSesion(), crearEmpresa(), iniciarSesion(), interpretarAuth(), pedirAuth(), registrarse(), restablecerContrasena() (+34 more)
 
 ### Community 165 - "0029_produccion.sql"
 Cohesion: 0.25
 Nodes (11): idx_produccion_orden_eventos_orden, idx_produccion_ordenes_cliente, idx_produccion_ordenes_estado, orden_eventos_inmutable, orden_eventos_modulo, ordenes_actualizado, ordenes_modulo, ordenes_sin_borrado (+3 more)
 
-### Community 166 - "logica-logo.ts"
-Cohesion: 0.17
-Nodes (18): cargarImagen(), prepararLogo(), ANCHO_MAXIMO_LOGO, dimensionesReducidas(), elegirLogo(), IntentoDeCodificacion, INTENTOS, logoSeguro() (+10 more)
-
-### Community 167 - "enriquecer.ts"
+### Community 166 - "3.4 Pasos"
 Cohesion: 0.11
-Nodes (35): R, contactoDeAbono(), esAbonoDeuda(), enriquecerExtraccion(), OpcionesEnriquecido, resolverCategoria(), conChip(), conLLM() (+27 more)
+Nodes (17): puedeEntrar(), 4.1 Qué se ofrece en cada turno, 4. Catálogo para el modelo: medición real, 1.1 De dónde sale cada hueco (nada se escribe a mano), 1.2 Bloque fijo, 1.3 El párrafo `{{modo}}`, 1.4 Bloque variable (segundo mensaje `system`), 1.5 Pruebas de `prompt.ts` (Vitest, sin modelo) (+9 more)
+
+### Community 167 - "monto.ts"
+Cohesion: 0.11
+Nodes (34): R, contactoDeAbono(), esAbonoDeuda(), enriquecerExtraccion(), conChip(), conLLM(), sinLLM(), VACIO (+26 more)
 
 ### Community 168 - "guardas-de-dinero.ts"
 Cohesion: 0.18
 Nodes (17): claveDeNegocio(), CLAVES_DE_NEGOCIO, guardasDeDinero(), mayorImporteEnCentimos(), objeto(), SIN_IMPORTE_PERMITIDO, SituacionDeDinero, calma (+9 more)
 
-### Community 169 - "Fichas congeladas de la ola 4 · Captura por voz y texto, y Cotizador (corte B1)"
-Cohesion: 0.14
-Nodes (13): 11. Contradicciones halladas y cómo se resolvieron, 13. Riesgos, 14. Lo no verificado, 5.1 Qué se copia (archivos enteros, sin recortar), 5.2 Casos de referencia (ya están en las pruebas copiadas; valores exactos de Cotizín), 5.3 Adaptador único · `domain/adaptador-de-dinero.ts` (nuevo), 5.4 `domain/frontera-del-motor.spec.ts` (nueva; vigila R22 para siempre), 5.5 Pasos (+5 more)
+### Community 169 - "existencias-recibir.ts"
+Cohesion: 0.11
+Nodes (28): insumosMovimientos, Rechazo, articulosDeLineas(), Entrada, existenciasRecibir, aExistenciaDto(), aMovimientoDto(), iso() (+20 more)
 
 ### Community 170 - "contratos/ordenes.ts"
-Cohesion: 0.02
-Nodes (84): 4.3 Pedidos (`ordenes`), calcularTotalesDeCompra(), cantidad, CompraCompletaDto, compraCompletaSchema, CompraDto, compraSchema, contratosDeCompras (+76 more)
+Cohesion: 0.03
+Nodes (95): 4.3 Pedidos (`ordenes`), calcularTotalesDeCompra(), campoDeEntrada, CampoDeFicha, campoDeSalida, CAMPOS_DE_FICHA, EJEMPLO_DE_CAMPO_DE_FICHA, ETIQUETA_DE_CAMPO_DE_FICHA (+87 more)
 
 ### Community 171 - "0015_crm.sql"
 Cohesion: 0.18
@@ -1060,13 +1058,13 @@ Nodes (18): actividades_actualizado, actividades_modulo, "crm"."actividades", "c
 Cohesion: 0.18
 Nodes (17): "compras"."orden_lineas", "compras"."ordenes", "compras"."recepcion_lineas", "compras"."recepciones", idx_compras_ordenes_creador, idx_compras_ordenes_estado, idx_compras_ordenes_proveedor, idx_compras_recepcion_lineas_orden_linea (+9 more)
 
-### Community 173 - "propuesta-de-pedido.ts"
-Cohesion: 0.19
-Nodes (16): mayuscula(), milesimasComoSoles(), textoDeAviso(), valorComoTexto(), AvisoDelModelo, ValorDictado, argumentosDeLinea(), faltaElCliente() (+8 more)
+### Community 173 - "hoja-plan.tsx"
+Cohesion: 0.13
+Nodes (28): crearEmpresa(), fijarContrato(), guardarPlan(), SalidaDePlataforma, Contenido(), enviar(), HojaContrato(), Props (+20 more)
 
-### Community 174 - "taller-formatos.tsx"
-Cohesion: 0.09
-Nodes (34): archivarFormato(), archivarTarifa(), crearFormato(), editarFormato(), EstadoDelTaller, listarTarifas(), POR_PAGINA_DEL_TALLER, restaurarFormato() (+26 more)
+### Community 174 - "domain/cliente.ts"
+Cohesion: 0.12
+Nodes (23): ClaseDeCliente, DatosDeCliente, EntradaDeCliente, fallo(), prepararCliente(), ResultadoCliente, ResultadoDocumento, TipoDeDocumento (+15 more)
 
 ### Community 175 - "3. Tabla por módulo (186 herramientas de escritura)"
 Cohesion: 0.10
@@ -1080,9 +1078,9 @@ Nodes (16): idx_ordenes_pedido_eventos_pedido, idx_ordenes_pedidos_cliente, idx_
 Cohesion: 0.11
 Nodes (19): scripts, build, db:generar, db:migrar, db:migrar:test, db:preparar, db:sembrar-demo, format (+11 more)
 
-### Community 178 - "reglas/pedido.ts"
-Cohesion: 0.10
-Nodes (30): dictadoDePedido(), esPedidoDictado(), extraerClienteDePedido(), MULETILLA_PEDIDO, quitarMenciones(), extraerAdelanto(), aUtc(), DIAS (+22 more)
+### Community 178 - "pedido-lineas.ts"
+Cohesion: 0.07
+Nodes (43): buscarMontoEnPalabras(), CENTENAS, ESCALAS, Ficha, fichas(), MontoEnPalabras, sinTildes(), sumarTramo() (+35 more)
 
 ### Community 179 - "similitud-nombres.ts"
 Cohesion: 0.21
@@ -1092,25 +1090,25 @@ Nodes (18): claveFonetica(), clavesComunes(), clavesDe(), cortarApodo(), esProba
 Cohesion: 0.06
 Nodes (31): alcanceSchema, anularInvitacionSchema, AsignacionDeModulo, asignacionDeModuloSchema, AsignarModulo, asignarModuloSchema, cambiarRolSchema, codigoDeModulo (+23 more)
 
-### Community 181 - "pedidos-pendientes.ts"
-Cohesion: 0.04
-Nodes (60): CotizacionSinRespuesta, dias(), DIAS_PARA_VENCER, c(), tarjetasDeCotizaciones(), agruparPorArticulo(), detalleDe(), ExistenciaBajoMinimo (+52 more)
+### Community 181 - "pendientes-herramientas.ts"
+Cohesion: 0.11
+Nodes (27): CLAVE_DE_MOVIMIENTO, claveDeDeuda(), codigoDeDeuda(), codigoDeMovimiento(), exigirCorrelativo(), DatosDeMensajeDeCobro, mensajeDeCobro(), saludoDe() (+19 more)
 
 ### Community 182 - ".registro"
-Cohesion: 0.02
-Nodes (164): normal(), movimientos(), parcial(), salida(), HerramientasModule, RutasDePrueba, auditoria(), activo() (+156 more)
+Cohesion: 0.06
+Nodes (38): RutasDePrueba, RequierePermiso(), 1. Orden de construcción, 2. Familias en el manifiesto, 3. Un esquema de base por módulo contratable, 4. Finanzas ligeras es el módulo `registro`, en dos pasos, 5. Ventas clásica, ADR-015: Estructura del ERP primero; familias, esquemas y módulos clásicos (+30 more)
 
-### Community 183 - "azar.ts"
-Cohesion: 0.12
-Nodes (24): APELLIDOS, Azar, digitoRuc(), digitos(), dniFicticio(), nombreDePersona(), NOMBRES, rucFicticio() (+16 more)
+### Community 183 - "menu.ts"
+Cohesion: 0.10
+Nodes (18): AccionDeItem, AJUSTES, AYUDA_DE_MODULO, DESTINOS_INFERIORES, FamiliaDeMenu, itemDeModulo(), menuDesdeYo(), NUCLEO (+10 more)
 
 ### Community 184 - "panel-imposicion.tsx"
-Cohesion: 0.20
-Nodes (19): archivarMaquina(), listarFormatos(), listarMaquinas(), restaurarMaquina(), fijarImposicion(), avisosDeImposicion(), filaDePapel(), cambioDeMedida() (+11 more)
+Cohesion: 0.17
+Nodes (18): listarFormatos(), listarMaquinas(), restaurarMaquina(), fijarImposicion(), CampoAlSalir(), Props, avisosDeImposicion(), filaDePapel() (+10 more)
 
-### Community 185 - "react"
-Cohesion: 0.02
-Nodes (289): ErrorDeRuta(), CLIENTES, COLUMNAS, ESTADOS, Fila, FILAS, ListaDeEjemplo(), Seccion() (+281 more)
+### Community 185 - "datosOError"
+Cohesion: 0.04
+Nodes (156): ErrorDeRuta(), listarBorradores(), COLUMNAS, PantallaBandeja(), CLAVE_PRECIOS, consultarPrecioAnterior(), argumentosDe(), esSoloCliente() (+148 more)
 
 ### Community 186 - "0010_conexiones.sql"
 Cohesion: 0.20
@@ -1124,25 +1122,25 @@ Nodes (6): contratos_actualizado, contratos_modulo, contratos_sin_borrado, vacac
 Cohesion: 0.19
 Nodes (12): idx_proforma_items_proforma, idx_proformas_user_estado, idx_proformas_user_fecha, idx_tx_contacto_categoria, idx_tx_user_categoria, proformas_updated_at, public.convertir_proforma_en_orden(), public.crear_proforma() (+4 more)
 
-### Community 189 - "automatizaciones/repositorio.ts"
-Cohesion: 0.09
-Nodes (11): codificar(), DefinicionDeRegla, FilaDeEjecucion, FilaDeRegla, listar(), listarEjecuciones(), Resultado, borradores (+3 more)
+### Community 189 - "compra-mapeo.ts"
+Cohesion: 0.14
+Nodes (19): cantidadComoTexto(), comprobarFechaDeRecepcion(), invalido(), LineaDeOrden, LineaDeRecepcion, pendienteDe(), prepararRecepcion(), RecepcionPreparada (+11 more)
 
-### Community 190 - "escenarios.ts"
-Cohesion: 0.13
-Nodes (14): cabecera, CLIENTES, DETALLE, Escenario, ESCENARIOS, hecha(), JUAN, linea() (+6 more)
+### Community 190 - "evaluacion.eval.ts"
+Cohesion: 0.10
+Nodes (23): cabecera, CLIENTES, DETALLE, Escenario, ESCENARIOS, hecha(), JUAN, linea() (+15 more)
 
-### Community 191 - "Propuesta · Vender Capaz a otras empresas (SUNAT, exportación contable y ajuste de olas)"
-Cohesion: 0.29
-Nodes (6): 1. Lo que sigue vigente, 2. Qué cambia al vender a terceros, 3. SUNAT: preparar sin adelantar, 5. Dónde encaja en las olas, 6. Decisiones que necesita el usuario, Propuesta · Vender Capaz a otras empresas (SUNAT, exportación contable y ajuste de olas)
+### Community 191 - "compras"
+Cohesion: 0.06
+Nodes (38): compras(), serie(), 0. Lo que ya está decidido (no se reabre en la puerta), 1.2 `compras`, 1.3 `personal`, 1. Datos (DB3a y DB3b), 2. Fase 17 · `insumos` (Inventario), 3. Fase 18 · `compras` (+30 more)
 
 ### Community 192 - "0005_auth_better_auth.sql"
 Cohesion: 0.23
 Nodes (16): account_user_idx, "auth"."account", "auth"."invitation", "auth"."member", "auth"."organization", "auth"."rate_limit", "auth"."session", "auth"."user" (+8 more)
 
 ### Community 193 - "lista-de-acciones.tsx"
-Cohesion: 0.10
-Nodes (36): Cambios, ControlDelAsistente(), Interruptor(), Props, PropsDeInterruptor, TopePorOperacion(), configuracion, Detalles() (+28 more)
+Cohesion: 0.08
+Nodes (26): Cambios, ControlDelAsistente(), Interruptor(), Props, PropsDeInterruptor, TopePorOperacion(), configuracion, Detalles() (+18 more)
 
 ### Community 194 - "0018_insumos.sql"
 Cohesion: 0.23
@@ -1152,37 +1150,37 @@ Nodes (13): articulos_actualizado, articulos_modulo, existencias_actualizado, ex
 Cohesion: 0.23
 Nodes (14): adelantos_modulo, asistencias_actualizado, asistencias_modulo, colaboradores_actualizado, colaboradores_modulo, idx_personal_adelantos_colaborador, idx_personal_adelantos_fecha, idx_personal_asistencias_fecha (+6 more)
 
-### Community 196 - "pantalla-borrador.tsx"
-Cohesion: 0.14
-Nodes (34): aprobarBorrador(), corregirBorrador(), datosOError(), descartarBorrador(), ErrorDeApi, FiltrosDeBandeja, POR_PAGINA, verBorrador() (+26 more)
+### Community 196 - "Fichas congeladas de la ola 4 · Captura por voz y texto, y Cotizador (corte B1)"
+Cohesion: 0.20
+Nodes (9): 13. Riesgos, 14. Lo no verificado, 5.1 Qué se copia (archivos enteros, sin recortar), 5.2 Casos de referencia (ya están en las pruebas copiadas; valores exactos de Cotizín), 5.3 Adaptador único · `domain/adaptador-de-dinero.ts` (nuevo), 5.4 `domain/frontera-del-motor.spec.ts` (nueva; vigila R22 para siempre), 5.5 Pasos, 5. M-cotizador-s0 · Motor (+1 more)
 
-### Community 197 - "OrbeDelAsistente"
-Cohesion: 0.29
-Nodes (8): Aura(), Nivel, OrbeDelAsistente(), Props, pedirAlAsistente(), CuentaloAlAsistente(), EJEMPLOS, TINTAS
+### Community 197 - "pantalla-borrador.tsx"
+Cohesion: 0.17
+Nodes (27): aprobarBorrador(), corregirBorrador(), datosOError(), descartarBorrador(), ErrorDeApi, FiltrosDeBandeja, POR_PAGINA, verBorrador() (+19 more)
 
 ### Community 198 - "audio-wav.ts"
 Cohesion: 0.19
 Nodes (12): Bloques, CabeceraWav, Formato, formatoAdmitido(), LecturaDeWav, leerFormato(), leerWav(), recorrerBloques() (+4 more)
 
 ### Community 199 - "oportunidades-escritura.ts"
-Cohesion: 0.03
-Nodes (111): crmActividades, crmEtapas, crmOportunidades, ETAPAS, codificarCursor(), PosicionPorInstante, abiertasVivas(), ETAPAS_POR_DEFECTO (+103 more)
+Cohesion: 0.04
+Nodes (121): normalizarNombre(), crmActividades, crmEtapas, crmOportunidades, ETAPAS, codificarCursor(), decodificarCursor(), PosicionPorInstante (+113 more)
 
 ### Community 200 - "0008_datos_maestros.sql"
 Cohesion: 0.25
 Nodes (13): clientes_actualizado, "core"."clientes", "core"."productos", "core"."sucursales", idx_clientes_parecido, idx_productos_parecido, productos_actualizado, sucursales_actualizado (+5 more)
 
-### Community 201 - "composicion/precios-anteriores.ts"
-Cohesion: 0.02
-Nodes (184): ClaseDeCliente, DatosDeCliente, fallo(), prepararCliente(), ResultadoCliente, TipoDeCliente, codificarCursor(), decodificarCursor() (+176 more)
+### Community 201 - "clientes-ampliados.ts"
+Cohesion: 0.04
+Nodes (81): codificarCursor(), decodificarCursor(), PosicionDeCursor, aCandidata(), aClienteDto(), clientesComercialGuardar, clientesComercialVer, clientesContactoEliminar (+73 more)
 
-### Community 202 - "conexiones.ts"
-Cohesion: 0.06
-Nodes (35): ALCANCES_DE_CLAVE, ClaveApi, claveApiCreadaSchema, claveApiCrearSchema, claveApiRevocarSchema, claveApiSchema, clavesApiListarSchema, codigoDeConector (+27 more)
+### Community 202 - "taller-hoja-maquina.tsx"
+Cohesion: 0.19
+Nodes (17): crearMaquina(), editarMaquina(), argumentosDeCreacionDeMaquina(), argumentosDeEdicionDeMaquina(), camposDeMaquina(), ErroresDeMaquina, ETAPA_VACIA, EtapaEnFormulario (+9 more)
 
 ### Community 203 - "demo/contexto.ts"
-Cohesion: 0.22
-Nodes (26): diasAtras(), AYER(), centimos(), contar(), Ctx, escribible(), minFecha(), seccion() (+18 more)
+Cohesion: 0.21
+Nodes (28): diasAtras(), nombreDePersona(), AYER(), centimos(), contar(), Ctx, escribible(), minFecha() (+20 more)
 
 ### Community 204 - "0002_modulos_y_contratacion.sql"
 Cohesion: 0.29
@@ -1196,41 +1194,41 @@ Nodes (7): "core"."empresa_cuenta", "core"."empresa_cuenta_eventos", core.empres
 Cohesion: 0.12
 Nodes (15): buildCommand, entrypoint, framework, root, regions, rewrites, $schema, services (+7 more)
 
-### Community 207 - "politica.ts"
-Cohesion: 0.20
-Nodes (12): argumentosComoObjeto(), CRITICAS_DE_DINERO, DatosDeHerramienta, DINERO, DIRECTAS, DIRECTAS_AMPLIADAS, DIRECTAS_DE_LA_AUDITORIA, exceptuadaPorArgumento() (+4 more)
+### Community 207 - "servicio-de-turnos.ts"
+Cohesion: 0.03
+Nodes (121): AYUDAS, TOPE_POR_OPERACION_POR_OMISION, Cambios, crearHerramientasDeAgente(), Dependencias, describirCambios(), dolares(), HerramientasDeAgente (+113 more)
 
-### Community 209 - "historial.ts"
-Cohesion: 0.22
-Nodes (14): centimosDeTexto(), esDiaValido(), huellaDeFila(), LecturaDeHistorial, leerHistorial(), MAXIMO_DE_DESCRIPCION, MAXIMO_DE_NOMBRE, MAXIMO_DE_NOTAS (+6 more)
+### Community 209 - "pantalla-invitacion.tsx"
+Cohesion: 0.21
+Nodes (17): aceptarInvitacion(), enviar(), mensajeDe(), verInvitacion(), DetalleDeInvitacion, interpretarInvitacion(), mensajeDeRechazo(), AHORA (+9 more)
 
 ### Community 210 - "bandeja/logica.ts"
-Cohesion: 0.11
-Nodes (27): AYUDA, CampoDeArgumento(), FormularioCorreccion(), Props, TONO_DE_ESTADO, capitalizar(), EstadoDeBorrador, ETIQUETA_DE_ESTADO (+19 more)
+Cohesion: 0.10
+Nodes (31): AYUDA, CampoDeArgumento(), FormularioCorreccion(), Props, HojaDescartar(), enviar(), Props, TONO_DE_ESTADO (+23 more)
 
 ### Community 211 - "0035_pedido_versiones_y_ajustes_de_deuda.sql"
 Cohesion: 0.23
 Nodes (9): deuda_ajustes_inmutable, deuda_ajustes_modulo, idx_ordenes_pedido_eventos_tipo, idx_registro_deuda_ajustes_deuda, "ordenes"."pedido_versiones", pedido_versiones_inmutable, pedido_versiones_modulo, "registro"."deuda_ajustes" (+1 more)
 
-### Community 212 - "productos-buscar.ts"
-Cohesion: 0.23
-Nodes (9): precioDeCatalogoSinIgv(), CONFIGURACION_POR_DEFECTO, cotizadorProductosBuscar, deProducto(), RANGO, buscarProductosParaCotizar(), listasActivasDeProductos(), listasSinProductoPorNombre() (+1 more)
+### Community 212 - "Transaccion"
+Cohesion: 0.03
+Nodes (101): aTexto(), buscarEnConversaciones(), comoPatron(), Fila, fragmentoDe(), FiltrosDeMetricas, lista(), universo() (+93 more)
 
-### Community 213 - "lucide-react"
-Cohesion: 0.11
-Nodes (23): accionesNuevas(), AccionNueva, Definicion, escribe(), yo(), TODAS, FONDO_DE_ACENTO, SUAVE_DE_ACENTO (+15 more)
+### Community 213 - "barra-superior.tsx"
+Cohesion: 0.12
+Nodes (20): accionesNuevas(), AccionNueva, Definicion, escribe(), yo(), TODAS, BarraSuperior(), iniciales() (+12 more)
 
 ### Community 214 - "GrabadoraDeVoz"
-Cohesion: 0.10
-Nodes (8): apagarPistas(), AvisosDeGrabadora, empezarGrabacion(), GrabadoraDeVoz, GrabadoraFalsa, grabando(), pista, 5.2 Captura por voz (decisión de ingeniería importante)
+Cohesion: 0.19
+Nodes (4): apagarPistas(), empezarGrabacion(), GrabadoraDeVoz, grabando()
 
 ### Community 215 - "herramientas/cuadro-referencias.ts"
-Cohesion: 0.05
-Nodes (83): validarAjusteDeCliente(), validarConfiguracion(), leerCuadro(), EmisionDeCuadro, codificarCursorDeLista(), CursorDeLista, decodificarCursorDeLista(), cambiaronLosPrecios() (+75 more)
+Cohesion: 0.06
+Nodes (76): CambioDeLista, ListaParaAjustar, nombres(), palabrasDeBusqueda(), PlanDeBloque, planearAjusteEnBloque(), resumenDeBloque(), sinSentido() (+68 more)
 
 ### Community 216 - "plantilla-publica.ts"
-Cohesion: 0.07
-Nodes (32): LimitadorDeFallos, Publica(), DetallePublico, EnlacesPublicosController, esControl(), Formulario, LARGO_MAXIMO_DE_NOTA, leerCuerpo() (+24 more)
+Cohesion: 0.09
+Nodes (28): Publica(), EnlacesPublicosController, esControl(), LARGO_MAXIMO_DE_NOTA, leerCuerpo(), leerFormulario(), limpiarNota(), TOPE_DE_FORMULARIO_BYTES (+20 more)
 
 ### Community 217 - "0003_modulos_funciones.sql"
 Cohesion: 0.31
@@ -1244,37 +1242,37 @@ Nodes (10): "core"."borradores", "core"."reglas_automaticas", "core"."reglas_dis
 Cohesion: 0.12
 Nodes (17): BloqueDelPanelDto, bloqueDelPanelSchema, contratosDeReportes, diasEntre(), eventosDeReportes, ExportacionDelPanelDto, exportacionDelPanelSchema, IndicadorDto (+9 more)
 
-### Community 220 - "AGENTS.md (reglas del constructor)"
-Cohesion: 0.16
-Nodes (16): ADR 001 a 012, AGENTS.md (reglas del constructor), apps/api AGENTS.md (ESM, Vitest), Better Auth y cuentas globales, Corte de referencia: Clientes del nucleo (fase 7), Catalogo unico de codigos de error, conEmpresa(ctx, fn) (unica puerta a la base), Dinero en centimos enteros (Centimos) (+8 more)
+### Community 220 - "plataforma/api.ts"
+Cohesion: 0.12
+Nodes (25): EntradaDePlataforma, listarEmpresas(), listarModulos(), listarPlanes(), listarSolicitudes(), llamarEnSerie, llamarPlataforma(), NombreDePlataforma (+17 more)
 
 ### Community 221 - "pantalla-dictado.tsx"
-Cohesion: 0.12
-Nodes (37): EntradaDeTexto, RespuestaDeCaptura, useCapturaEnHilo(), useConversacion(), useEntradaDeTexto(), useResolverBorrador(), useEstadoDelTurno(), useTurno() (+29 more)
+Cohesion: 0.15
+Nodes (32): AccionDeHilo, EntradaDeTexto, RespuestaDeCaptura, useCapturaEnHilo(), useConversacion(), useEntradaDeTexto(), useResolverBorrador(), CLAVE_BANDEJA (+24 more)
 
 ### Community 222 - "0030_produccion_lineas.sql"
 Cohesion: 0.53
 Nodes (4): idx_produccion_ordenes_cliente, idx_produccion_ordenes_entrega, orden_items_modulo, "produccion"."orden_items"
 
-### Community 223 - "dependencies"
+### Community 223 - "pedidos-pendientes.ts"
+Cohesion: 0.10
+Nodes (15): CotizacionSinRespuesta, dias(), DIAS_PARA_VENCER, c(), tarjetasDeCotizaciones(), ActividadPendiente, ROTULO, tarjetasDeActividades() (+7 more)
+
+### Community 224 - "guarda.ts"
+Cohesion: 0.16
+Nodes (13): cargadorRaiz(), destinoSegunSesion(), esRuta(), normalizar(), RUTA_CONSOLA, RUTA_INICIAR_SESION, RUTA_INICIO, RUTA_NUEVA_EMPRESA (+5 more)
+
+### Community 226 - "AGENTS.md (reglas del constructor)"
+Cohesion: 0.08
+Nodes (36): ADR 001 a 012, Agente: instrucciones, conocimiento, herramientas, disparadores, AGENTS.md (reglas del constructor), apps/api AGENTS.md (ESM, Vitest), Atlantisgraf (cliente piloto), Auditoria inmutable, idempotencia y outbox de eventos, Better Auth y cuentas globales, Corte de referencia: Clientes del nucleo (fase 7) (+28 more)
+
+### Community 230 - "operaciones-conteos.ts"
 Cohesion: 0.13
-Nodes (15): dependencies, @capaz/shared, cmdk, @fontsource-variable/inter, @fontsource-variable/jetbrains-mono, lucide-react, motion, @radix-ui/react-dropdown-menu (+7 more)
-
-### Community 224 - "plataforma/tipos.ts"
-Cohesion: 0.11
-Nodes (12): AYUDAS, campoDatos, campoId, AYUDAS, campoId, DependenciasDeContrasena, ArgsDePlataforma, HerramientaDePlataforma (+4 more)
-
-### Community 226 - "Finalidad y objetivos del ERP"
-Cohesion: 0.14
-Nodes (16): Agente: instrucciones, conocimiento, herramientas, disparadores, Atlantisgraf (cliente piloto), Consola de plataforma (/plataforma), Arquitectura de IA y agentes, Finalidad y objetivos del ERP, Catalogo de modulos, mercado y olas, Consola de plataforma, planes y accesos, empresa_modulos y usuario_modulos (+8 more)
-
-### Community 230 - "dependencies"
-Cohesion: 0.14
-Nodes (14): dependencies, better-auth, big.js, @capaz/shared, drizzle-orm, @nestjs/common, @nestjs/core, @nestjs/platform-express (+6 more)
+Nodes (23): movimientoDeAjuste(), destinoDeMovimiento(), existenciaAjustar, existenciaMover, HERRAMIENTAS_DE_INSUMOS, insumosPendientes, CLAVE_DE_CONTEO, conteoAbrir (+15 more)
 
 ### Community 231 - "pantalla-importar-historial.tsx"
 Cohesion: 0.15
-Nodes (27): importarHistorial(), previsualizarHistorial(), avisoDeErrores(), avisoDeRecorte(), diaLegible(), LecturaDeHistorial, mensajeDeImportacion(), textoDeBotonImportar() (+19 more)
+Nodes (26): importarHistorial(), previsualizarHistorial(), avisoDeErrores(), avisoDeRecorte(), diaLegible(), LecturaDeHistorial, mensajeDeImportacion(), textoDeBotonImportar() (+18 more)
 
 ### Community 232 - "0006_herramientas.sql"
 Cohesion: 0.43
@@ -1288,189 +1286,193 @@ Nodes (12): guia_lineas_inmutable, guia_lineas_modulo, guias_modulo, guias_sin_b
 Cohesion: 0.40
 Nodes (3): auditoria_plataforma_solo_insercion, "core"."auditoria_plataforma", core.v_empresas_plataforma
 
-### Community 235 - "arquitectura/reglas.ts"
-Cohesion: 0.27
-Nodes (13): analizar(), analizarServidor(), analizarWeb(), capaDe(), Config, esCodigo(), esPrueba(), esUtilidadDePrueba() (+5 more)
+### Community 235 - "config.js"
+Cohesion: 0.22
+Nodes (11): cargarEnv(), conBase(), credencialDe(), credencialesDeRoles(), ROLES, urlDeAdmin(), urlDelDueno(), variable() (+3 more)
 
 ### Community 237 - "0007_eventos_y_contadores.sql"
 Cohesion: 0.50
 Nodes (4): "core"."contadores", "core"."eventos_procesados", "core"."eventos_salida", idx_eventos_salida_pendientes
 
-### Community 238 - "logica-directa.ts"
-Cohesion: 0.09
-Nodes (43): Celda(), CONTROL, DirectaFilas(), PrecioLeido(), Props, alEnterEnImporte(), argumentosDeHojaDirecta(), calcularFila() (+35 more)
+### Community 238 - "empresa/pantalla-empresa.tsx"
+Cohesion: 0.18
+Nodes (20): Dato(), EdicionDeIdentidad(), EdicionDePie(), LecturaDeIdentidad(), LecturaDePie(), PropsEdicion, conModoDeMontoMinimo(), ErroresDeEmpresa (+12 more)
 
-### Community 239 - "Transaccion"
-Cohesion: 0.01
-Nodes (277): ReservaDeClave, Existentes, compras, comprasOrdenes, comprasOrdenLineas, comprasRecepciones, comprasRecepcionLineas, clavesApi (+269 more)
+### Community 239 - "insumos/repositories/operaciones.repository.ts"
+Cohesion: 0.07
+Nodes (39): insumos, insumosArticulos, insumosConteoLineas, insumosConteos, insumosTransferenciaLineas, insumosTransferencias, calcularKardex(), FilaDeKardex (+31 more)
 
 ### Community 240 - "Res"
-Cohesion: 0.26
-Nodes (4): AgenteController, contextoDeSesion(), RequiereEmpresa(), Res
+Cohesion: 0.10
+Nodes (6): AgenteController, contextoDeSesion(), HerramientasController, PlataformaController, RequiereEmpresa(), Res
 
-### Community 251 - "Campo"
-Cohesion: 0.07
-Nodes (49): AVISOS, Botones(), Campos(), Capas(), Colores(), Estados(), Etiquetas(), Iconos() (+41 more)
+### Community 251 - "taller-formatos.tsx"
+Cohesion: 0.11
+Nodes (22): archivarFormato(), archivarMaquina(), archivarTarifa(), crearFormato(), editarFormato(), EstadoDelTaller, POR_PAGINA_DEL_TALLER, restaurarFormato() (+14 more)
 
 ### Community 253 - "DatabaseService"
-Cohesion: 0.02
-Nodes (103): configurarApp(), esCuerpoDeAudio(), LIMITE_DEL_CUERPO_DE_AUDIO, RUTA_DE_TRANSCRIPCION, Persona, UN_SEGUNDO, TRANSCRIPTOR_DE_VOZ, Auth (+95 more)
+Cohesion: 0.03
+Nodes (56): auditoriaListar, Auth, crearAuth(), ADR-0011, GuardiaDeIdentidad, ADR-0014, EmpresasController, EmpresasModule (+48 more)
 
-### Community 254 - "reparar-argumentos.ts"
-Cohesion: 0.33
-Nodes (12): admite(), argumentosDeLaPuertaGeneral(), comoJson(), desdeTexto(), esDeTipo(), esObjeto(), Esquema, ramaDe() (+4 more)
+### Community 254 - "insumos/herramientas/comunes.ts"
+Cohesion: 0.15
+Nodes (20): articulosListar, articuloVer, alcanceDeInsumos(), ARCHIVADO, CAMPO_ARTICULO, CAMPO_ID, CAMPO_SUCURSAL, CURSOR_INVALIDO (+12 more)
 
 ### Community 255 - "devDependencies"
 Cohesion: 0.12
 Nodes (17): devDependencies, drizzle-kit, @nestjs/cli, @nestjs/schematics, @nestjs/testing, oxlint, oxlint-tsgolint, prettier (+9 more)
 
-### Community 256 - "logica-lista.ts"
-Cohesion: 0.19
-Nodes (19): CasillaDeSeleccion(), Props, Cabecera(), Fila(), ListaTabla(), ListaTarjetas(), PropsDeLista, alternarOrden() (+11 more)
+### Community 256 - "politica.ts"
+Cohesion: 0.20
+Nodes (13): argumentosComoObjeto(), CRITICAS_DE_DINERO, DatosDeHerramienta, DINERO, DIRECTAS, DIRECTAS_AMPLIADAS, DIRECTAS_DE_LA_AUDITORIA, exceptuadaPorArgumento() (+5 more)
 
 ### Community 257 - "pagos-fijos-herramientas.ts"
-Cohesion: 0.17
-Nodes (18): calcularCobertura(), Cobertura, DatosDeCobertura, rangoDelMes, base, claveDePagoFijo(), CopiaDePagoFijo, decidirCopias() (+10 more)
+Cohesion: 0.08
+Nodes (37): registro, registroCategorias, registroCierres, registroCuentas, registroDeudas, registroMovimientoLineas, registroMovimientos, ADR-0012 (+29 more)
 
-### Community 258 - "contratos/empresa.ts"
+### Community 258 - "recompra.ts"
 Cohesion: 0.13
-Nodes (13): ActualizarConfiguracion, actualizarConfiguracionSchema, ConfiguracionDeEmpresa, configuracionDeEmpresaSchema, contratosDeEmpresa, eventosDeEmpresa, LIMITES_DATOS_EMPRESA, locale (+5 more)
+Nodes (21): CLAVE_DE_CLIENTE_VARIOS, Candidato, candidatosDeRecompra(), ClienteConHistorial, ETIQUETA_DE_NIVEL, EvaluacionDeRecompra, evaluarRecompra(), MAXIMO_DE_DIAS_SIN_COMPRAR (+13 more)
 
-### Community 259 - "historial/logica.ts"
-Cohesion: 0.19
-Nodes (9): cargarHistorial(), PaginaDeHistorial, ACCIONES, detalleDeEvento(), FiltrosDeHistorial, RESULTADOS, textoDeAccion(), TonoDeResultado (+1 more)
+### Community 259 - "pantalla-historial.tsx"
+Cohesion: 0.22
+Nodes (13): cargarHistorial(), PaginaDeHistorial, ACCIONES, argumentosDeListado(), detalleDeEvento(), FiltrosDeHistorial, RESULTADOS, textoDeAccion() (+5 more)
 
-### Community 260 - "pedido-lineas.ts"
-Cohesion: 0.10
-Nodes (31): centimosEnElTexto(), cifrasEnMilesimas(), nombreEnElTexto(), palabras(), buscarMontoEnPalabras(), CENTENAS, ESCALAS, Ficha (+23 more)
+### Community 260 - "lista-de-empresas.tsx"
+Cohesion: 0.13
+Nodes (20): useAtajosDeLista(), AvatarDeEmpresa(), colorDe(), COLORES, ChipDeModulo(), DensidadDeLista, leer(), useDensidad() (+12 more)
 
-### Community 261 - "condiciones.ts"
-Cohesion: 0.25
-Nodes (13): comoNumero(), comoTexto(), contiene(), esPrimitivo(), evaluarCondicion(), evaluarCondiciones(), iguales(), ordenar() (+5 more)
+### Community 261 - "operaciones-solicitudes.ts"
+Cohesion: 0.13
+Nodes (20): comprasCostosPorArticulo, compraRecibir, facturaVer, aSolicitudDto(), codigoDeSolicitud(), CLAVE_DE_SOLICITUD, ID, responder() (+12 more)
 
-### Community 262 - "llamar.ts"
-Cohesion: 0.26
-Nodes (9): crearColaEnSerie(), EventoDelLlamador, crearLlamadorEnSerie(), conReintentos(), DependenciasDelLlamador, esSinConexion(), armar(), caida (+1 more)
+### Community 262 - "Sesion"
+Cohesion: 0.23
+Nodes (4): Cuerpo, dormir(), ErrorDeHerramienta, Sesion
 
 ### Community 263 - "presupuesto-de-carga.ts"
-Cohesion: 0.11
-Nodes (13): archivo(), bruto, DIST, fallos, gz, html, inicial, inicialesDelHtml (+5 more)
+Cohesion: 0.05
+Nodes (40): ./e.js, analizar(), analizarServidor(), analizarWeb(), Archivo, capaDe(), Config, esCodigo() (+32 more)
 
-### Community 264 - "extensiones.tsx"
+### Community 264 - "cotizador/rutas.tsx"
+Cohesion: 0.20
+Nodes (11): p(), rutas, SeccionCotizaciones, SeccionCotizacionesDiferida(), Extensiones(), extensionesDe(), Pieza, PuntoDeExtension (+3 more)
+
+### Community 265 - "reparar-argumentos.ts"
 Cohesion: 0.33
-Nodes (7): Extensiones(), extensionesDe(), Pieza, PuntoDeExtension, registrarExtension(), registro, vaciarExtensiones()
+Nodes (12): admite(), argumentosDeLaPuertaGeneral(), comoJson(), desdeTexto(), esDeTipo(), esObjeto(), Esquema, ramaDe() (+4 more)
 
-### Community 265 - "atender-meta.ts"
-Cohesion: 0.28
-Nodes (11): resolver(), comoTexto(), describirHerramienta(), mapaDelSoftware(), objeto(), queHaceElAsistente(), FlujoDelErp, FLUJOS_DEL_ERP (+3 more)
+### Community 266 - "articulos.repository.ts"
+Cohesion: 0.14
+Nodes (21): articuloActivar, articuloArchivar, articuloEditar, CAMPO_MINIMO, CAMPO_UNIDAD, auditarArticulo(), actualizarArticulo(), articuloDeProducto() (+13 more)
 
-### Community 266 - "listas-bloque.ts"
-Cohesion: 0.27
-Nodes (11): CambioDeLista, ListaParaAjustar, nombres(), palabrasDeBusqueda(), PlanDeBloque, planearAjusteEnBloque(), resumenDeBloque(), sinSentido() (+3 more)
+### Community 267 - "@nestjs/common"
+Cohesion: 0.02
+Nodes (52): AuditoriaModule, HerramientasDeAuditoria, AuthModule, BorradoresModule, CapturaModule, ClientesModule, HerramientasDeClientes, ComposicionModule (+44 more)
 
-### Community 267 - "app.module.ts"
-Cohesion: 0.03
-Nodes (41): AppModule, AgenteModule, AuthModule, AutomatizacionesModule, BorradoresModule, CapturaModule, ClientesModule, ComposicionModule (+33 more)
+### Community 269 - "compras/domain/orden.ts"
+Cohesion: 0.14
+Nodes (12): CLAVE_DE_CORRELATIVO, codigoDeOrden(), Comprobacion, comprobarFechas(), comprobarLineasParaEnviar(), LineaPreparada, LineasPreparadas, prepararLineas() (+4 more)
 
-### Community 269 - "adelantos.repository.ts"
-Cohesion: 0.29
-Nodes (12): CursorPorFecha, anularAdelanto(), aplanar(), bloquearAdelanto(), conColaborador, consulta(), DatosDeAdelanto, deEmpresa() (+4 more)
-
-### Community 270 - "ficha-de-maquina.tsx"
-Cohesion: 0.21
-Nodes (5): FichaDeMaquina(), Props, html(), vacia, ValoresDeFicha
+### Community 270 - "composicion/mi-dia-logica.ts"
+Cohesion: 0.06
+Nodes (43): anotacionesDe(), AnotacionLeida, aplicarAnotaciones(), centimosDe(), componerMiDia(), conModulo(), ENTIDAD_DE_ORIGEN, entidadDeBorrador() (+35 more)
 
 ### Community 271 - "logica-pantalla.ts"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (18): modulo(), entidad(), entidadDelModulo(), entidadDelNucleo(), esUuid(), pantallaDesdeRuta(), SIN_PANTALLA, 1. Un conector es un módulo especial con manifiesto (+10 more)
 
-### Community 272 - "produccion/pantalla-documento.tsx"
-Cohesion: 0.23
-Nodes (11): verOrden(), ETIQUETA_DE_ESTADO, Cargando(), COLUMNAS, dia(), filasDe(), PantallaDocumentoDeOrden(), totalesDe() (+3 more)
+### Community 272 - "descripcion.ts"
+Cohesion: 0.16
+Nodes (20): capitalizar(), descripcionExplicita(), esDescripcionUtil(), EXPLICITOS, formatearNombreDeContacto(), inferirDescripcion(), limpiar(), limpiarNombreDeContacto() (+12 more)
 
-### Community 273 - "csv.ts"
-Cohesion: 0.29
-Nodes (10): detectarSeparador(), escribirCelda(), escribirCsv(), FilaCsv, LecturaCsv, leerCsv(), OpcionesDeLectura, protegerCelda() (+2 more)
+### Community 273 - "pantalla-documento-cotizacion.tsx"
+Cohesion: 0.08
+Nodes (58): COLUMNAS, EMPRESA, FILAS, KitImpresion(), AVISO_DE_COTIZACION, condicionesParaDocumento(), enlaceDeWhatsApp(), FilaDeDocumento (+50 more)
 
-### Community 274 - "Fase 8: eventos entre modulos y correlativos (outbox)"
-Cohesion: 0.17
-Nodes (13): Diseno Pliego, Modulo Registro (deudas, abonos, movimientos), capaz_sistema (tareas entre empresas, sin acceso a datos de negocio), Correlativos por empresa en core.contadores, core.eventos_salida y relevo con skip locked, Fase 6: carcasa de pantalla, usuarios y accesos, Fase 7: corte de referencia Clientes, Fase 8: eventos entre modulos y correlativos (outbox) (+5 more)
+### Community 274 - "existencias.repository.ts"
+Cohesion: 0.18
+Nodes (19): insumosExistencias, codificar(), codificarCursorPorInstante(), codificarCursorPorNombre(), CursorPorInstante, CursorPorNombre, decodificarCursorPorInstante(), decodificarCursorPorNombre() (+11 more)
 
-### Community 275 - "ejecutor.ts"
-Cohesion: 0.03
-Nodes (95): CONVERSACION, EMPRESA, OTRA_EMPRESA, TURNO, EscritorDeAuditoria, EventoParaAuditar, CATALOGO, estadoDe() (+87 more)
+### Community 275 - "asistencias-herramientas.ts"
+Cohesion: 0.16
+Nodes (13): aplicarCorreccion(), aplicarMarca(), AsistenciaDeDia, comprobarCorreccion(), MarcaDeAsistencia, ResultadoDeMarca, tieneHora(), asistenciaCorregir (+5 more)
 
-### Community 276 - "ADR-011: Cuatro roles de base, esquema auth y sin security definer sobre RLS"
-Cohesion: 0.17
-Nodes (12): Roles de base capaz_owner, capaz_app, capaz_ro, ADR-010: Sin paquetes 0.x de NestJS en los cimientos, Paquetes @nestjs 0.x descartados (drizzle, idempotency, outbox, authentication, authorization), Salida de eventos e idempotencia propias sobre PostgreSQL, ADR-011: Cuatro roles de base, esquema auth y sin security definer sobre RLS, capaz_app (negocio, sin acceso a auth), capaz_auth (solo esquema auth), capaz_owner (migraciones, sin superusuario ni BYPASSRLS) (+4 more)
+### Community 276 - "Plan de integración de Cotizín y Tairos.RC («SF») dentro de Capaz ERP"
+Cohesion: 0.12
+Nodes (15): 1. Resumen para el dueño, 2.2 Tairos.RC («SF»), 2.3 Cotizín, 2. Qué hay hoy en cada producto (con evidencia), 5.1 Qué se importa, 5.2 Coexistencia, apagado y vuelta atrás, 5. Plan de datos y de coexistencia, 6.1 Cotizador: casos de referencia (números reales de Cotizín → resultado esperado en Capaz) (+7 more)
 
-### Community 277 - "captura/api.ts"
-Cohesion: 0.32
-Nodes (8): NombreDeCliente(), buscarContactos(), CLAVE_CAPTURA, crearCliente(), verCliente(), Props, SelectorDeContacto(), crear()
+### Community 277 - "Capaz ERP"
+Cohesion: 0.28
+Nodes (8): Capaz ERP, core (nucleo compartido), Cotizin (software de origen, solo lectura), Integracion de modulos (Cotizin y Tairos.RC), Modulo Cotizador, Modulo Registro (base), Pruebas de equivalencia SQL contra TypeScript, Tairos.RC (Registro de origen, solo lectura)
 
-### Community 278 - "ordenes-escritura.ts"
-Cohesion: 0.05
-Nodes (74): coincideConRaices(), produccion, produccionOrdenes, produccionOrdenEventos, produccionOrdenItems, ADR-0012, CLAVE_DE_CORRELATIVO, codigoDeOrden() (+66 more)
+### Community 278 - "hoy.ts"
+Cohesion: 0.06
+Nodes (56): hoyDeLaEmpresa, hoyEnZona(), AHORA, CLAVE_DE_CORRELATIVO, codigoDeOrden(), Comprobacion, comprobarAnulacion(), comprobarCambioDeEstado() (+48 more)
 
-### Community 279 - "Arquitectura de modulos"
-Cohesion: 0.19
-Nodes (12): Auditoria inmutable, idempotencia y outbox de eventos, Capaz ERP, core (nucleo compartido), Cotizin (software de origen, solo lectura), Arquitectura de modulos, Integracion de modulos (Cotizin y Tairos.RC), ejecutar() y registro de herramientas, Manifiesto de modulo (dependeDe, permisos) (+4 more)
+### Community 279 - "configuracion.repository.ts"
+Cohesion: 0.10
+Nodes (28): validarAjusteDeCliente(), validarConfiguracion(), Rechazo, claveDeUnidad(), MAXIMO_DE_CARACTERES_DE_UNIDAD, MAXIMO_DE_UNIDADES, normalizarUnidad(), validarUnidades() (+20 more)
 
-### Community 280 - "planificar.ts"
-Cohesion: 0.22
-Nodes (8): ClaveDeFila, Separador, motivoDeDuplicado(), Plan, planificar(), ResultadoDePlan, aTrozos(), existentesDe()
+### Community 280 - "dependencies"
+Cohesion: 0.13
+Nodes (15): dependencies, @capaz/shared, cmdk, @fontsource-variable/inter, @fontsource-variable/jetbrains-mono, lucide-react, motion, @radix-ui/react-dropdown-menu (+7 more)
 
 ### Community 281 - "transporte-sse.spec.ts"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (15): analizarBloques(), BloqueSse, enviarTurno(), eventoDeBloque(), eventoDeError(), leerFlujo(), mensajeDeEstado(), ResultadoDelTransporte (+7 more)
 
 ### Community 282 - "ADR-003: PostgreSQL y Drizzle; alojamiento en Neon"
-Cohesion: 0.14
-Nodes (13): Mismo origen en produccion: la API sirve la web compilada, Servidor NestJS 12 (ESM), API REST /api/v1, Pagina publica de cotizaciones en HTML simple por WhatsApp, ADR-003: PostgreSQL y Drizzle; alojamiento en Neon, Cloudflare R2 (archivos), Condiciones de verificacion de Neon (fase 10a), Dinero en centimos enteros, solo soles, Drizzle ORM con controlador pg (+5 more)
+Cohesion: 0.11
+Nodes (19): ADR-003: PostgreSQL y Drizzle; alojamiento en Neon, Cloudflare R2 (archivos), Condiciones de verificacion de Neon (fase 10a), Drizzle ORM con controlador pg, Esquemas core, registro y cotizador, Neon (alojamiento de la base, proyecto en aws-sa-east-1 Sao Paulo), PostgreSQL 18 (Docker local puerto 5450), ADR-004: Multiempresa con tenant_id y RLS forzada (+11 more)
 
-### Community 283 - "Monolito modular (una app, una base)"
-Cohesion: 0.25
-Nodes (8): ADR-001: Monolito modular, no microservicios, empresa_modulos (que modulo usa cada empresa), Manifiesto de modulo con dependencias, core.modulo_activo(tenant, modulo), Permisos en tres niveles: identidad, rol y modulo, Patrones tomados de Odoo: manifiesto, anatomia de modulo, permisos declarados, paquete regional, Fase 4: modulos, contratacion y permisos, res_users (usuarios y permisos de Odoo)
+### Community 283 - "Fase 4: modulos, contratacion y permisos"
+Cohesion: 0.50
+Nodes (5): empresa_modulos (que modulo usa cada empresa), core.modulo_activo(tenant, modulo), Permisos en tres niveles: identidad, rol y modulo, Fase 4: modulos, contratacion y permisos, res_users (usuarios y permisos de Odoo)
+
+### Community 284 - "dependencies"
+Cohesion: 0.14
+Nodes (14): dependencies, better-auth, big.js, @capaz/shared, drizzle-orm, @nestjs/common, @nestjs/core, @nestjs/platform-express (+6 more)
 
 ### Community 285 - "4. Fases"
-Cohesion: 0.25
-Nodes (8): 4. Fases, Fase 0 · Cerrar lo suelto (una hora), Fase 2 · Datos de demostración coherentes (B3), Fase 4 · Voz y captura (B5), Fase 5 · Revisión visual (B7), Fase 6 · Cotizador «por partes» (B2) · condicionada al piloto, Fase 7 · Producción (B8) · con Keny, Fase 8 · Coexistencia y apagado
+Cohesion: 0.20
+Nodes (10): 4. Fases, Fase 0 · Cerrar lo suelto (una hora), Fase 1 · Catálogo ↔ Cotizador (B1, B10, B11) · prioridad máxima, Fase 2 · Datos de demostración coherentes (B3), Fase 4 · Voz y captura (B5), Fase 5 · Revisión visual (B7), Fase 6 · Cotizador «por partes» (B2) · condicionada al piloto, Fase 7 · Producción (B8) · con Keny (+2 more)
 
-### Community 286 - "Sesion"
-Cohesion: 0.21
-Nodes (4): Cuerpo, dormir(), ErrorDeHerramienta, Sesion
+### Community 286 - "Procedimiento: llevar las migraciones de Capaz a Neon"
+Cohesion: 0.20
+Nodes (9): 0. Reparto de trabajo (para no pisarse), 1. Reglas que no se rompen, 2. Preparación, 3. Ensayo en una rama, 4. Roles y base, 5. Migrar, 7. Lo que NO debes hacer al terminar, Copias de seguridad y aviso de caídas (2026-12-01) (+1 more)
 
 ### Community 287 - "0037_cierres_y_monto_minimo.sql"
 Cohesion: 0.70
 Nodes (4): cierres_inmutable, cierres_modulo, idx_registro_cierres_cerrado, "registro"."cierres"
 
-### Community 291 - "alta-guiada.ts"
-Cohesion: 0.28
-Nodes (8): Catalogo, ModuloPlanificado, modulosDelPlan(), PedidoDeAlta, PlanDeAlta, planificarAlta(), Rechazo, revisar()
+### Community 291 - "esquema/auth.ts"
+Cohesion: 0.15
+Nodes (12): account, conFechas, esquemaAuth, invitation, member, organization, rateLimit, session (+4 more)
 
-### Community 294 - "Boton"
-Cohesion: 0.04
-Nodes (123): QUE_SIGUE_DE_COMPRA, QUE_SIGUE_DE_COTIZACION, useEscribir(), archivarEtapa(), buscarClientes(), CLAVE_CRM, completarActividad(), crearActividad() (+115 more)
+### Community 294 - "crm/pantalla-ficha.tsx"
+Cohesion: 0.05
+Nodes (89): FichaDeEjemplo(), useEscribir(), archivarEtapa(), CLAVE_CRM, completarActividad(), crearActividad(), crearEtapa(), crearOportunidad() (+81 more)
 
-### Community 295 - "Odoo 20.0 Community (referencia de solo lectura)"
-Cohesion: 0.22
-Nodes (7): Pruebas de contrato con esquemas compartidos, Revision visual manual a 390 y 1280 px, claro y oscuro, 17 reglas no negociables del constructor, Referencias: Odoo 20.0 (solo para estudio), Cotizin (copia de referencia de solo lectura), Odoo 20.0 Community (referencia de solo lectura), sale_order (ventas de Odoo)
+### Community 295 - "scripts/plataforma.ts"
+Cohesion: 0.33
+Nodes (10): cambiarModulo(), crearEmpresa(), existeEmpresa(), hacerAdmin(), leerArgumentos(), listar(), Opciones, plataforma() (+2 more)
 
-### Community 296 - "1. Prompt del sistema"
-Cohesion: 0.14
-Nodes (13): 1.1 De dónde sale cada hueco (nada se escribe a mano), 1.2 Bloque fijo, 1.3 El párrafo `{{modo}}`, 1.4 Bloque variable (segundo mensaje `system`), 1.5 Pruebas de `prompt.ts` (Vitest, sin modelo), 1. Prompt del sistema, 2.1 Cómo se corre, 2.2 Criterio para aprobar un modelo (+5 more)
+### Community 296 - "logica-audio.ts"
+Cohesion: 0.32
+Nodes (10): aEntero16(), bajar(), codificarWav(), FRECUENCIA_DE_ENVIO, mezclarAMono(), prepararWav(), remuestrear(), muestrasDe() (+2 more)
 
 ### Community 297 - "ordenes/adelanto.ts"
+Cohesion: 0.05
+Nodes (73): pago(), abonoLlego(), ArgsDeDeuda, cobrar(), CODIGOS_AMBIGUOS, confirmarYCobrar(), DependenciasDelAdelanto, DeudaDelAdelanto (+65 more)
+
+### Community 298 - "ref_zod"
 Cohesion: 0.06
-Nodes (58): abonoLlego(), ArgsDeDeuda, cobrar(), CODIGOS_AMBIGUOS, confirmarYCobrar(), DependenciasDelAdelanto, DeudaDelAdelanto, deudaExistente() (+50 more)
+Nodes (51): AHORA, candidatos, datos(), def(), DIA_DE_LIMA, disparar(), ejecuciones(), evento() (+43 more)
 
-### Community 298 - "Ficha · Estado de cuenta de la empresa (pausar, dar de baja, quitar módulo)"
-Cohesion: 0.22
-Nodes (8): 2. Reglas de producto, 3. Datos (una migración, p. ej. `00NN_estado_de_cuenta.sql`), 4. Herramientas (plataforma, `definirHerramientaDePlataforma`), 5. Pantalla (consola, solo operadores), 6. Pruebas de referencia (integración, sin e2e), 7. Fuera de alcance, 8. Esfuerzo y riesgo, Ficha · Estado de cuenta de la empresa (pausar, dar de baja, quitar módulo)
-
-### Community 300 - "6. Arquitectura frontend propuesta"
-Cohesion: 0.22
-Nodes (9): 6.1 Estructura de carpetas, 6.3 Tokens de diseño (ejemplo corto de `@theme`), 6.4 Tema claro/oscuro sin parpadeo, 6.5 i18n mínimo, 6.6 Dinero en céntimos (verificado), 6.7 Accesibilidad WCAG 2.2 AA (reglas del kit), 6.8 Rendimiento, 6.9 Pruebas sin e2e y revisión visual (+1 more)
+### Community 300 - "reportes.int.spec.ts"
+Cohesion: 0.25
+Nodes (4): asignar(), dia(), MODULOS, PERIODO()
 
 ### Community 301 - "Decisión"
 Cohesion: 0.22
@@ -1480,77 +1482,77 @@ Nodes (8): ADR-013: Extensibilidad y escalabilidad como requisito de diseño, Co
 Cohesion: 0.33
 Nodes (7): cortar(), detectarPreguntaDePrecio(), limpiar(), plegar(), PreguntaDePrecio, SEPARADORES_CLIENTE, SEPARADORES_PRODUCTO
 
-### Community 303 - "vacaciones.ts"
-Cohesion: 0.31
-Nodes (9): Comprobacion, comprobarContrato(), DIAS_DE_VACACIONES_POR_MES, diasInclusive(), mesesCompletos(), partes(), saldoDeVacaciones, seSolapan() (+1 more)
+### Community 303 - "adelantos-herramientas.ts"
+Cohesion: 0.08
+Nodes (48): personalAdelantos, CLAVE_DE_ADELANTO, codigoDeAdelanto(), Comprobacion, comprobarFechaDeAdelanto(), puedeAnularseElAdelanto(), codificar(), codificarCursorPorFecha() (+40 more)
 
-### Community 304 - "devDependencies"
-Cohesion: 0.18
-Nodes (11): devDependencies, oxlint, tailwindcss, @tailwindcss/vite, @types/node, @types/react, @types/react-dom, typescript (+3 more)
+### Community 304 - "lucide-react"
+Cohesion: 0.29
+Nodes (10): activarModulo(), Contenido(), enviar(), HojaActivar(), Props, PRUEBAS, iconoDeModulo(), ICONOS (+2 more)
 
-### Community 305 - "recorte.ts"
-Cohesion: 0.36
-Nodes (9): arregloMasPesado(), conLista(), Cuerpo, envolver(), largo(), MAXIMO_DE_RESULTADO, mayorQueCabe(), recortar() (+1 more)
-
-### Community 306 - "lo-que-viene-logica.ts"
-Cohesion: 0.27
-Nodes (9): hoyEnLima(), anchoDeBarra(), DeudaPorVencer, dias(), repartir(), TITULOS, Tramo, tramoDe() (+1 more)
-
-### Community 307 - "Relevo: dónde quedó Capaz ERP y cómo seguir"
+### Community 305 - "Reescribir la logica de dinero en TypeScript"
 Cohesion: 0.22
-Nodes (9): 1. En una frase, 2. Estado exacto, 3. Cómo arrancar el entorno, 4. Mapa del código, 5. Cosas que no son obvias (trampas ya pisadas), 6. Qué hacer ahora, en orden, 7. Documentación, 8. Decisiones del usuario que siguen abiertas (+1 more)
+Nodes (9): Dinero en centimos enteros, solo soles, Borradores del Registro por voz persistidos con estado pendiente, ADR-008: Logica del Registro en TypeScript y voz primero, Diseno Pliego, Modulo Registro (deudas, abonos, movimientos), Reescribir la logica de dinero en TypeScript, Voz primero: captura, borradores y bandeja de revision, Dinero en centimos bigint; movimientos se anulan, no se editan (+1 more)
 
-### Community 308 - "use-ficha.ts"
-Cohesion: 0.36
-Nodes (7): AccionDeFicha, descartarPideConfirmar(), EstadoDeFicha, FICHA_INICIAL, ModoDeFicha, reducirFicha(), correr()
+### Community 306 - "lo-que-viene.tsx"
+Cohesion: 0.27
+Nodes (12): abiertas(), Barra(), Filas(), hoyEnLima(), anchoDeBarra(), DeudaPorVencer, dias(), repartir() (+4 more)
 
-### Community 309 - "scripts/plataforma.ts"
-Cohesion: 0.11
-Nodes (23): cambiarModulo(), crearEmpresa(), existeEmpresa(), hacerAdmin(), leerArgumentos(), listar(), Opciones, plataforma() (+15 more)
+### Community 307 - "Plan de construccion de los cimientos v1 (sustituido por v2)"
+Cohesion: 0.09
+Nodes (21): ADR-001: Monolito modular, no microservicios, Manifiesto de modulo con dependencias, Prueba de arquitectura de fronteras entre modulos, ADR-006: Odoo como referencia de diseno; Python fuera del nucleo, Odoo como sistema aparte via modulo conector, Patrones tomados de Odoo: manifiesto, anatomia de modulo, permisos declarados, paquete regional, Python fuera del nucleo; puerta abierta como servicio aparte, ADR-007: Pruebas sin e2e (+13 more)
 
-### Community 310 - "entidades-logica.ts"
-Cohesion: 0.36
-Nodes (6): inicialesDe(), rutaDeEntidad(), RUTAS, TipoDeEntidad, tonoDeEstado(), TONOS_POR_ESTADO
+### Community 308 - "main.tsx"
+Cohesion: 0.39
+Nodes (4): debeRecargar(), leerUltima(), recargarTrasDespliegue(), router
+
+### Community 309 - "Plan de construcción de los cimientos de Capaz ERP"
+Cohesion: 0.09
+Nodes (22): auditoria(), avisos(), 0. Cómo usar este plan, 2.1 Errores de la versión 1 que habrían roto la construcción, 2.2 Huecos de seguridad cerrados, 2.3 Mejoras de diseño y de orden, 2.4 Sigue vigente de la versión 1 (verificado el 2026-11-11), 2. Qué cambió en la versión 2, y por qué (+14 more)
+
+### Community 310 - "Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear"
+Cohesion: 0.29
+Nodes (6): 1. Principio, 2. Qué ya se comunica (verificado en el código), 3. Qué falta, por valor para el trabajo diario, 5. Orden recomendado, 6. Reglas para construirlo, Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear
 
 ### Community 311 - "editor-de-lineas.tsx"
 Cohesion: 0.16
 Nodes (26): EditorDeLineas(), poner(), FilaEditable(), Props, calculada(), CLAVES_EDITADAS, cuadraFila(), erroresDeFila (+18 more)
 
-### Community 312 - "registro/consumidores.ts"
-Cohesion: 0.07
-Nodes (35): reproponerBorradores(), a(), registroDeudaAjustes, deEmpresa(), listarAjustes(), quitarAjuste(), insertarActividad(), CONSUMIDORES_DE_REGISTRO (+27 more)
+### Community 312 - "automatizaciones/repositorio.ts"
+Cohesion: 0.05
+Nodes (22): codificar(), DefinicionDeRegla, FilaDeEjecucion, FilaDeRegla, listar(), listarEjecuciones(), Resultado, HERRAMIENTAS_CON_SECRETOS (+14 more)
 
-### Community 313 - "ordenes-guias-datos.int.spec.ts"
-Cohesion: 0.31
-Nodes (7): A, activar(), B, C, cliente(), guia(), pedido()
+### Community 313 - "ref_vitest"
+Cohesion: 0.04
+Nodes (66): CONVERSACION, EMPRESA, OTRA_EMPRESA, TURNO, Persona, UN_SEGUNDO, correo(), registrar() (+58 more)
 
 ### Community 314 - "demo/cotizador.ts"
 Cohesion: 0.33
 Nodes (10): crearSiFalta(), HEREDADAS, marcarParaRevisar(), preciosDeLista(), sembrarAjustes(), sembrarCotizador(), sembrarListas(), sembrarProductoSinPrecio() (+2 more)
 
 ### Community 315 - "Propuesta · Mejorar el diseño de Capaz ERP"
-Cohesion: 0.14
-Nodes (13): 10. Pasada «que lo use alguien que no sabe» (2026-11-30), 11. Segunda pasada de «que lo use alguien que no sabe» (2026-11-30), 12. Tercera pasada: hablarle al ERP y ver el taller (2026-12-01), 13. CRM como «Ventas por cerrar» (2026-12-01), 1. Qué se ve hoy (capturas del kit y del acceso, 1280 px, claro), 2. Dirección propuesta, 3. Cómo se hace (orden, de más barato a más caro), 4. Decisiones que necesita el usuario (+5 more)
+Cohesion: 0.13
+Nodes (14): 10. Pasada «que lo use alguien que no sabe» (2026-11-30), 11. Segunda pasada de «que lo use alguien que no sabe» (2026-11-30), 12. Tercera pasada: hablarle al ERP y ver el taller (2026-12-01), 13. CRM como «Ventas por cerrar» (2026-12-01), 14. Cosas que sirven cada día (2026-12-01), 1. Qué se ve hoy (capturas del kit y del acceso, 1280 px, claro), 2. Dirección propuesta, 3. Cómo se hace (orden, de más barato a más caro) (+6 more)
 
-### Community 316 - "main.tsx"
-Cohesion: 0.39
-Nodes (4): debeRecargar(), leerUltima(), recargarTrasDespliegue(), router
+### Community 316 - "ficha-de-maquina.tsx"
+Cohesion: 0.21
+Nodes (5): FichaDeMaquina(), Props, html(), vacia, ValoresDeFicha
 
 ### Community 317 - "atender-llamada.ts"
-Cohesion: 0.20
-Nodes (15): Argumentos, atenderLlamada(), Destino, destinoDe(), leerArgumentos(), notaDe(), reparados(), TITULO_DE_META (+7 more)
+Cohesion: 0.12
+Nodes (25): Argumentos, atenderLlamada(), Destino, destinoDe(), leerArgumentos(), notaDe(), reparados(), TITULO_DE_META (+17 more)
 
 ### Community 318 - "0040_agente_huella_y_memoria.sql"
 Cohesion: 0.43
 Nodes (7): agente_acciones_inmutable, agente_lecciones_actualizado, "core"."agente_acciones", "core"."agente_lecciones", idx_agente_acciones_herramienta, idx_agente_acciones_turno, idx_agente_lecciones_uso
 
-### Community 319 - "Fichas · Cotizador B2 (cuadro por partes) y B3 (enlace público)"
-Cohesion: 0.18
-Nodes (10): 0. Idea en una frase, 1. Reglas que aplican a todos los carriles, 2.1 Tablas nuevas (esquema `cotizador`; todas con `tenant_id text not null`, `id uuid uuidv7()`, `unique(tenant_id, id)`, `creado_por`, `creado_en`, `actualizado_en` + disparador `core.tocar_actualizado_en`, `select core.aplicar_aislamiento('cotizador.<tabla>', 'completo')`, disparador `core.exigir_modulo_en_escritura('cotizador')`, índices que empiezan por `tenant_id`), 2.2 Cambios en tablas existentes, 2.3 Lo que puede hacer el grupo de sistema (`capaz_sistema`), y nada más, 2.4 Verificación (VERIF-DATOS), 2. Carril **cot-db** · Migración `0027_cotizador_taller_y_enlaces` (carril de datos; va primero), 7. Orden, rondas e integración (+2 more)
+### Community 319 - "6. Fases"
+Cohesion: 0.07
+Nodes (32): planes(), modulos(), 6. Fases, Después de los cimientos (cada uno con su propio plan), Fase 0 · Preparar el repositorio (S), Fase 10a · Despliegue del piloto (M) · antes de datos reales · necesita decisiones del usuario, Fase 10b · Endurecer (M) · antes del primer cliente externo, Fase 11 · Conectores y automatizaciones (L, en tres partes) · ola 2 · requiere aprobar ADR-014 (+24 more)
 
-### Community 320 - "Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz"
-Cohesion: 0.25
-Nodes (7): 1. Dónde estamos (en `main`, verificado con pruebas), 2. Lo que falta, en orden (cada paso lo integro y compruebo con `pnpm check` antes del siguiente), 3. Qué no depende de nosotros (y sin lo cual no «queda funcionando»), 4. Lo que NO se hace (para que nada quede a medias), 5. Documentación que deja cada paso (se actualiza al integrar), 6. Criterio de «funcionando», Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz
+### Community 320 - "sectores.ts"
+Cohesion: 0.29
+Nodes (5): Grupo, ModuloDemo, Sector, SECTORES, UsuarioDemo
 
 ### Community 321 - "0039_agente.sql"
 Cohesion: 0.31
@@ -1564,29 +1566,29 @@ Nodes (7): Cosas a tener en cuenta, Cómo correrlo, Cómo se crea (por las vías
 Cohesion: 0.42
 Nodes (6): Bloque, bloquesDe(), Tramo, tramosDe(), TextoDelAgente(), Tramos()
 
-### Community 324 - "Procedimiento: llevar las migraciones de Capaz a Neon"
-Cohesion: 0.22
-Nodes (8): 0. Reparto de trabajo (para no pisarse), 1. Reglas que no se rompen, 2. Preparación, 3. Ensayo en una rama, 4. Roles y base, 5. Migrar, 7. Lo que NO debes hacer al terminar, Procedimiento: llevar las migraciones de Capaz a Neon
+### Community 324 - "leerSse"
+Cohesion: 0.43
+Nodes (3): datosDeLinea(), leerSse(), todo()
 
 ### Community 325 - "Cómo crear un módulo (o una entidad) en Capaz ERP"
-Cohesion: 0.20
-Nodes (9): 1. Orden de trabajo, 2. Capas, 3. Contrato, 4. Herramienta, 5. Proveedor y registro, 6. Eventos, 8. Pantalla, 9. Lista de comprobación (+1 more)
-
-### Community 326 - "ADR-007: Pruebas sin e2e"
 Cohesion: 0.22
-Nodes (9): Prueba de arquitectura de fronteras entre modulos, Borradores del Registro por voz persistidos con estado pendiente, ADR-007: Pruebas sin e2e, Pruebas de arquitectura (fronteras y RLS en catalogo), Pruebas de equivalencia contra funciones SQL de Tairos.RC, ADR-008: Logica del Registro en TypeScript y voz primero, Reescribir la logica de dinero en TypeScript, Tairos.RC (Registro actual, 23 funciones SQL, Supabase) (+1 more)
+Nodes (8): 1. Orden de trabajo, 2. Capas, 3. Contrato, 5. Proveedor y registro, 6. Eventos, 8. Pantalla, 9. Lista de comprobación, Cómo crear un módulo (o una entidad) en Capaz ERP
 
-### Community 327 - "historial-columnas.ts"
-Cohesion: 0.29
-Nodes (7): claveDeEncabezado(), mapearColumnas(), CampoDeHistorial, ColumnasDeHistorial, MAPA, mapearColumnasDeHistorial(), OBLIGATORIAS
+### Community 326 - "lista-tipos.ts"
+Cohesion: 0.06
+Nodes (64): CLIENTES, COLUMNAS, ESTADOS, Fila, FILAS, KitDatos(), ListaDeEjemplo(), PestanasDeEjemplo() (+56 more)
 
-### Community 328 - "cotizador-datos.int.spec.ts"
-Cohesion: 0.29
-Nodes (5): A, activar(), B, C, cliente()
-
-### Community 329 - "taller.repository.ts"
+### Community 327 - "llamar"
 Cohesion: 0.04
-Nodes (113): cotizadorFormatosPliego, cotizadorItemsDelCuadro, cotizadorMaquinas, cotizadorTarifas, normalizarNombre(), itemDeEmpresaSchema, BIEN, DatosDeFormato (+105 more)
+Nodes (92): COLUMNAS, Hoja, PantallaSucursales(), Acciones(), PRINCIPAL, ResumenDelCliente(), SECUNDARIO, useCuenta() (+84 more)
+
+### Community 328 - "venta-corregir.int.spec.ts"
+Cohesion: 0.29
+Nodes (8): borradoresDe(), contarVersiones(), corregir(), datos(), linea(), llamar(), venta(), versionDe()
+
+### Community 329 - "herramientas-de-cotizador.ts"
+Cohesion: 0.03
+Nodes (165): cotizadorFormatosPliego, cotizadorItemsDelCuadro, cotizadorMaquinas, cotizadorTarifas, itemDeEmpresaSchema, BIEN, DatosDeFormato, DatosDeItem (+157 more)
 
 ### Community 330 - "rutas-de-areas.spec.ts"
 Cohesion: 0.33
@@ -1600,81 +1602,93 @@ Nodes (3): movimiento_lineas_inmutable, movimiento_lineas_modulo, "registro"."mo
 Cohesion: 0.36
 Nodes (5): ANTEAYER, AYER, fechaDictada(), normalizar(), restarDias()
 
-### Community 333 - "hashCanonico"
-Cohesion: 0.05
-Nodes (60): canonico(), esCarga(), firmar(), hashCanonico(), carga, VerificacionDeToken, verificarToken(), almacen (+52 more)
+### Community 333 - "packages_shared_dist_index"
+Cohesion: 0.03
+Nodes (117): fila(), lista(), AYUDAS, campoDatos, campoId, comoSistema(), crearHerramientasDeAutomatizaciones(), crearHerramientasDeEjecucion() (+109 more)
 
-### Community 334 - "Ficha · Crear empresa con módulos, editarla y ajustar su cantidad de usuarios (consola del operador)"
+### Community 334 - "insumos/consumidores.ts"
 Cohesion: 0.25
-Nodes (7): 1. Qué hay hoy (verificado), 2. Decisiones de producto propuestas, 3. Servidor (modules-5a), 4. Pantallas (modules-ed, tras integrar el servidor), 5. Fuera de alcance, 6. Decisiones que necesita el usuario, Ficha · Crear empresa con módulos, editarla y ajustar su cantidad de usuarios (consola del operador)
+Nodes (8): CONSUMIDORES_DE_INSUMOS, insumosCompraRecibida, agruparLineas(), LineaDeCompra, LineaDeRecepcion, lineasParaRecibir(), ORIGEN_RECEPCION, resumenDeRecepcion()
 
-### Community 336 - "repositorio-de-recuerdos.ts"
-Cohesion: 0.43
-Nodes (5): aTexto(), buscarEnConversaciones(), comoPatron(), Fila, fragmentoDe()
-
-### Community 337 - "Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear"
-Cohesion: 0.29
-Nodes (6): 1. Principio, 2. Qué ya se comunica (verificado en el código), 3. Qué falta, por valor para el trabajo diario, 5. Orden recomendado, 6. Reglas para construirlo, Flujo entre módulos · que el trabajo sea fluido, rápido y sin volver a teclear
-
-### Community 338 - "5. Patrones de producto para el «trabajador digital»"
-Cohesion: 0.40
-Nodes (5): 5.1 Bandeja de revisión de borradores, 5.3 Estados vacíos que enseñan, y «ejemplo», 5.4 Indicador de guardado y cola de escrituras, 5.5 Confirmaciones críticas en dos pasos, 5. Patrones de producto para el «trabajador digital»
-
-### Community 339 - "arquitectura.spec.ts"
+### Community 336 - "3. Comparativa por categoría"
 Cohesion: 0.33
-Nodes (3): ./e.js, Archivo, MAXIMO_DE_LINEAS
+Nodes (6): 3.1 CSS / sistema de interfaz, 3.2 Tablas, listas y rejillas, 3.3 Formularios, 3.4 Gráficos, 3.5 Iconos, fuentes y fechas/monedas, 3. Comparativa por categoría
 
-### Community 340 - "aislamiento.int.spec.ts"
-Cohesion: 0.40
-Nodes (4): EJEMPLOS, Modo, A, B
+### Community 337 - "Fichas · Cotizador B2 (cuadro por partes) y B3 (enlace público)"
+Cohesion: 0.18
+Nodes (10): 0. Idea en una frase, 1. Reglas que aplican a todos los carriles, 2.1 Tablas nuevas (esquema `cotizador`; todas con `tenant_id text not null`, `id uuid uuidv7()`, `unique(tenant_id, id)`, `creado_por`, `creado_en`, `actualizado_en` + disparador `core.tocar_actualizado_en`, `select core.aplicar_aislamiento('cotizador.<tabla>', 'completo')`, disparador `core.exigir_modulo_en_escritura('cotizador')`, índices que empiezan por `tenant_id`), 2.2 Cambios en tablas existentes, 2.3 Lo que puede hacer el grupo de sistema (`capaz_sistema`), y nada más, 2.4 Verificación (VERIF-DATOS), 2. Carril **cot-db** · Migración `0027_cotizador_taller_y_enlaces` (carril de datos; va primero), 7. Orden, rondas e integración (+2 more)
+
+### Community 338 - "casos-de-referencia.spec.ts"
+Cohesion: 0.33
+Nodes (3): CIEN, DeudaDePrueba, saldoDeDeuda
+
+### Community 339 - "Relevo: dónde quedó Capaz ERP y cómo seguir"
+Cohesion: 0.22
+Nodes (9): 1. En una frase, 2. Estado exacto, 3. Cómo arrancar el entorno, 4. Mapa del código, 5. Cosas que no son obvias (trampas ya pisadas), 6. Qué hacer ahora, en orden, 7. Documentación, 8. Decisiones del usuario que siguen abiertas (+1 more)
+
+### Community 340 - "Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz"
+Cohesion: 0.25
+Nodes (7): 1. Dónde estamos (en `main`, verificado con pruebas), 2. Lo que falta, en orden (cada paso lo integro y compruebo con `pnpm check` antes del siguiente), 3. Qué no depende de nosotros (y sin lo cual no «queda funcionando»), 4. Lo que NO se hace (para que nada quede a medias), 5. Documentación que deja cada paso (se actualiza al integrar), 6. Criterio de «funcionando», Plan para dejar funcionando el Cotizador (Cotizín) y la voz (SF / Tairos.RC) dentro de Capaz
 
 ### Community 341 - "Evaluación del asistente por modelo · 2026-11-26"
 Cohesion: 0.40
 Nodes (4): Antes y después de los cambios, Evaluación del asistente por modelo · 2026-11-26, Pendiente, Qué se cambió
 
-### Community 342 - "frontera-del-motor.spec.ts"
+### Community 342 - "dictado/deuda.ts"
+Cohesion: 0.38
+Nodes (4): normalizar(), POR_COBRAR, POR_PAGAR, tipoDeDeudaDictada()
+
+### Community 343 - "logica-directa.ts"
+Cohesion: 0.06
+Nodes (63): Dato(), Etiqueta(), HistorialDePrecios(), PrecioConBase(), TarjetaDelUltimo(), Celda(), CONTROL, DirectaFilas() (+55 more)
+
+### Community 344 - "pantallas-de-productos.ts"
+Cohesion: 0.38
+Nodes (4): cliente, ConConsultas(), p(), rutas
+
+### Community 345 - "comoEmpresa"
+Cohesion: 0.05
+Nodes (42): eventos(), filasDe(), crearClave(), filas(), Opciones, auditoriaDe(), auditoriaDe(), filas() (+34 more)
+
+### Community 346 - "entidades-logica.ts"
+Cohesion: 0.38
+Nodes (5): inicialesDe(), RUTAS, TipoDeEntidad, tonoDeEstado(), TONOS_POR_ESTADO
+
+### Community 347 - "Contratos Zod en packages/shared (fuente unica de verdad)"
 Cohesion: 0.33
-Nodes (4): archivos(), RAIZ, TODOS, ADR-0017
-
-### Community 343 - "precio-total.ts"
-Cohesion: 0.47
-Nodes (3): PrecioEImporte, resolverPrecioEImporte(), unitarioDeTotal
-
-### Community 344 - "solo-propone.spec.ts"
-Cohesion: 0.50
-Nodes (4): archivos(), dictados, objetivo, PROHIBIDO
-
-### Community 346 - "pureza.spec.ts"
-Cohesion: 0.40
-Nodes (3): archivos(), CON_LECTURA, RAIZ
-
-### Community 347 - "4. Pantallas"
-Cohesion: 0.40
-Nodes (5): 4.2 Lista de cotizaciones, 4.4 Precios (lista de precios), 4.5 Clientes, 4.8 Inicio, onboarding, cuenta, registro, agente y voz, 4. Pantallas
+Nodes (7): ADR-002: Web y API separadas (React+Vite y NestJS), sin Next.js, Contratos Zod en packages/shared (fuente unica de verdad), Mismo origen en produccion: la API sirve la web compilada, Servidor NestJS 12 (ESM), API REST /api/v1, Pagina publica de cotizaciones en HTML simple por WhatsApp, Interfaz React 19 + Vite + Tailwind 4 + React Router, Pruebas de contrato con esquemas compartidos
 
 ### Community 348 - "Pila: React+Vite, NestJS 12, PostgreSQL+Drizzle, Better Auth, Zod"
 Cohesion: 0.50
 Nodes (4): apps/api README (plantilla NestJS), apps/web index.html (entrada de la SPA), apps/web README (plantilla React Vite), Pila: React+Vite, NestJS 12, PostgreSQL+Drizzle, Better Auth, Zod
 
+### Community 349 - "crearEmisor"
+Cohesion: 0.33
+Nodes (4): CargaDeEventoInvalida, crearEmisor(), EmitirSinTransaccion, anotarEventoEmitido()
+
+### Community 350 - "guardar"
+Cohesion: 0.40
+Nodes (5): item(), crearItem(), editarItem(), validarItem(), guardar()
+
 ## Knowledge Gaps
-- **3381 isolated node(s):** `AYUDA_DE_PANTALLA`, `ASUNTO_SUGERIDO`, `PLAZOS`, `Props`, `SECCIONES` (+3376 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4410 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3388 isolated node(s):** `Preguntas`, `Resumible`, `CampoDeHoja`, `0. Reparto de trabajo (para no pisarse)`, `1. Reglas que no se rompen` (+3383 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4419 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `panel-del-agente.tsx`, `web/package.json`, `pasos-de-cierre.tsx`, `confirmar`, `hoja-imprimible.tsx`, `pantalla-costos.tsx`, `filas-de-pedido.tsx`, `ordenes/correccion.ts`, `pantalla-guia-nueva.tsx`, `ordenes/logica.ts`, `conecta/logica.ts`, `campos-de-pago.tsx`, `logica-reconocedor.ts`, `personal/logica.ts`, `ordenes/pantalla-ficha.tsx`, `tarjeta-de-borrador.tsx`, `automatizaciones/logica.ts`, `ajustes-conectado.tsx`, `logica-cuadro-precio.ts`, `packages_shared_dist_index_entradade`, `use-turno.ts`, `use-hoja-de-pedido.ts`, `unir`, `notificar`, `logica-datos.ts`, `ordenes/acciones.ts`, `Icono`, `llamar`, `pantalla-usuarios.tsx`, `app/rutas.tsx`, `editor-de-productos.tsx`, `inicio/mi-dia-logica.ts`, `lista-de-conversaciones.tsx`, `logica-precio-anterior.ts`, `menu.ts`, `carcasa.tsx`, `hoja-sucursal.tsx`, `pantalla-orden.tsx`, `reportes/logica.ts`, `selector-de-modelo.tsx`, `compras/logica.ts`, `pantalla-inicio.tsx`, `use-tema.ts`, `pantalla-estado-de-cuenta.tsx`, `tarjeta-unidades.tsx`, `registro/hoja-movimiento.tsx`, `logica-cuadro.ts`, `registro/hoja-correccion.tsx`, `hoja-fila.tsx`, `HojaInferior`, `ordenes/pantalla-lista.tsx`, `almacen.ts`, `logica-taller.ts`, `pantalla-invitacion.tsx`, `logica-logo.ts`, `taller-formatos.tsx`, `panel-imposicion.tsx`, `lista-de-acciones.tsx`, `pantalla-borrador.tsx`, `OrbeDelAsistente`, `bandeja/logica.ts`, `lucide-react`, `pantalla-dictado.tsx`, `pantalla-importar-historial.tsx`, `logica-directa.ts`, `Campo`, `logica-lista.ts`, `extensiones.tsx`, `ficha-de-maquina.tsx`, `captura/api.ts`, `Boton`, `use-ficha.ts`, `editor-de-lineas.tsx`, `main.tsx`, `texto-del-agente.tsx`, `rutas-de-areas.spec.ts`, `conecta/consultas.tsx`, `control-segmentado.tsx`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `react` connect `Boton` to `panel-del-agente.tsx`, `web/package.json`, `pantalla-historial.tsx`, `conecta/logica.ts`, `tarjeta-unidades.tsx`, `registro/hoja-movimiento.tsx`, `cotizador/rutas.tsx`, `lista-de-empresas.tsx`, `Insignia`, `plataforma/logica.ts`, `pantalla-documento-cotizacion.tsx`, `confirmar`, `ordenes/pantalla-ficha.tsx`, `registro/logica.ts`, `paleta-de-comandos.tsx`, `filas-de-pedido.tsx`, `ordenes/correccion.ts`, `almacen.ts`, `pantalla-guia-nueva.tsx`, `pantalla-registro.tsx`, `crm/pantalla-ficha.tsx`, `ordenes/pantalla-lista.tsx`, `hoja-plan.tsx`, `campos-de-pago.tsx`, `logica-reconocedor.ts`, `lucide-react`, `lo-que-viene.tsx`, `personal/logica.ts`, `main.tsx`, `editor-de-lineas.tsx`, `tarjeta-de-borrador.tsx`, `datosOError`, `automatizaciones/logica.ts`, `panel-imposicion.tsx`, `ficha-de-maquina.tsx`, `lista-de-acciones.tsx`, `texto-del-agente.tsx`, `insumos/logica.ts`, `pantalla-borrador.tsx`, `lista-tipos.ts`, `ajustes-conectado.tsx`, `llamar`, `rutas-de-areas.spec.ts`, `use-turno.ts`, `taller-hoja-maquina.tsx`, `ordenes/logica.ts`, `plataforma/pantalla-empresa.tsx`, `pantalla-invitacion.tsx`, `logica-datos.ts`, `bandeja/logica.ts`, `pantalla-ficha-cotizacion.tsx`, `barra-superior.tsx`, `pantalla-inicio.tsx`, `productos/pantalla-ficha.tsx`, `pantallas-de-productos.ts`, `logica-directa.ts`, `api/herramientas.ts`, `pantalla-dictado.tsx`, `plataforma/api.ts`, `app/rutas.tsx`, `editor-de-productos.tsx`, `inicio/mi-dia-logica.ts`, `pantalla-importar-historial.tsx`, `empresa/pantalla-empresa.tsx`, `taller-formatos.tsx`, `carcasa.tsx`, `hoja-sucursal.tsx`, `produccion/logica.ts`, `reportes/logica.ts`, `selector-de-modelo.spec.tsx`, `notificar`, `primeros-pasos.tsx`, `use-tema.ts`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Boton()` (e.g. with `1.3 Web [V]` and `10. Plan de prueba de 1 día (descrito, no ejecutado)`) actually correct?**
   _`Boton()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `AYUDA_DE_PANTALLA`, `ASUNTO_SUGERIDO`, `PLAZOS` to the rest of the system?**
-  _3381 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `documentos.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10289115646258504 - nodes in this community are weakly interconnected._
-- **Why does `Relevo` connect `@nestjs/common` to `datosDe`, `ref_vitest`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **What connects `Preguntas`, `Resumible`, `CampoDeHoja` to the rest of the system?**
+  _3388 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `disparadores.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.05920745920745921 - nodes in this community are weakly interconnected._
+- **Why does `pg` connect `ref_vitest` to `compras.repository.ts`, `dueno`, `preparar-base.ts`, `insumos.repository.int.spec.ts`, `compras-recepcion.int.spec.ts`, `relevo.ts`, `sembrar-demo.ts`, `agregarMiembro`, `scripts/plataforma.ts`, `ref_zod`, `reportes.int.spec.ts`, `adelantos-herramientas.ts`, `registro.repository.int.spec.ts`, `Sesion`, `seguimiento.int.spec.ts`, `venta-corregir.int.spec.ts`, `agente.int.spec.ts`, `demo/contexto.ts`, `captura.int.spec.ts`, `servicio-de-turnos.ts`, `comoEmpresa`, `webhooks.int.spec.ts`, `pedidos-correccion.ts`, `config.js`, `api/package.json`, `maestros.repository.int.spec.ts`, `DatabaseService`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `panel-del-agente.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0783673469387755 - nodes in this community are weakly interconnected._
-- **Why does `pg` connect `ref_vitest` to `preparar-base.ts`, `personal.repository.int.spec.ts`, `ejecutor.ts`, `ContextoDeHerramienta`, `@nestjs/common`, `herramientas-de-borradores.ts`, `scripts/plataforma.ts`, `.registro`, `ordenes-guias-datos.int.spec.ts`, `packages_shared_dist_index_formatearsoles`, `datosDe`, `cotizador-datos.int.spec.ts`, `composicion/precios-anteriores.ts`, `demo/contexto.ts`, `sembrar-demo.ts`, `aislamiento.int.spec.ts`, `con-empresa.int.spec.ts`, `entrega.ts`, `pedidos-correccion.ts`, `Transaccion`, `api/package.json`, `DatabaseService`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _Cohesion score 0.040962919821393905 - nodes in this community are weakly interconnected._
+- **Why does `Transaccion` connect `Transaccion` to `disparadores.ts`, `herramientas/clientes-fusion.ts`, `servicio-de-transcripcion.ts`, `compras.repository.ts`, `recompra.ts`, `operaciones-solicitudes.ts`, `pagos-fijos-herramientas.ts`, `insumos.repository.int.spec.ts`, `articulos.repository.ts`, `composicion/precios-anteriores.ts`, `cotizaciones-emision.ts`, `compras/domain/estados.ts`, `enlaces-herramientas.ts`, `existencias.repository.ts`, `relevo.ts`, `ejecutor.ts`, `hoy.ts`, `configuracion.repository.ts`, `historial.ts`, `interprete.ts`, `proponerBorrador`, `registro/consumidores.ts`, `packages_shared_dist_index_formatearsoles`, `ref_zod`, `existencias-recibir.ts`, `adelantos-herramientas.ts`, `automatizaciones/repositorio.ts`, `ref_vitest`, `vacaciones-herramientas.ts`, `compras/herramientas/comunes.ts`, `registro.repository.int.spec.ts`, `herramientas-de-registro.ts`, `oportunidades-escritura.ts`, `clientes-ampliados.ts`, `herramientas-de-cotizador.ts`, `packages_shared_dist_index`, `servicio-de-turnos.ts`, `personal/herramientas/comunes.ts`, `herramientas/cuadro-referencias.ts`, `herramientas-de-memoria.ts`, `productos-ampliados.ts`, `webhooks.int.spec.ts`, `pedidos-correccion.ts`, `pedidos-pendientes.ts`, `modelo-de-lenguaje-openrouter.ts`, `compras/repositories/operaciones.repository.ts`, `operaciones-conteos.ts`, `registro/repositories/movimientos.repository.ts`, `columnas.ts`, `insumos/repositories/operaciones.repository.ts`, `maestros.repository.int.spec.ts`, `webhooks/repositorio.ts`, `insumos/herramientas/comunes.ts`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._

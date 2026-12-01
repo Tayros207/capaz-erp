@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "docs/NEON-MIGRACION.md": {
-    "mtime": 1795191622.9429486,
-    "seen": 1795194533.5180893,
-    "ast_hash": "38441b7a9181a88398b52534f0f616e2",
+    "mtime": 1796143162.0792599,
+    "seen": 1796143311.7396126,
+    "ast_hash": "1c34cb05023437552407c031f3edcf6f",
     "semantic_hash": ""
   },
   "docs/PLAN-PARALELO.md": {
@@ -2694,9 +2694,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/clientes/pantalla-ficha.tsx": {
-    "mtime": 1795042922.1427054,
-    "seen": 1795044022.0239785,
-    "ast_hash": "a3103b0246c2b016c32c3c49f984a3e0",
+    "mtime": 1796141933.8829525,
+    "seen": 1796142235.5927079,
+    "ast_hash": "ef390e3fb44f32da531f09ec57c71a16",
     "semantic_hash": ""
   },
   "apps/web/src/core/clientes/pantalla-lista.tsx": {
@@ -3990,15 +3990,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-ficha.tsx": {
-    "mtime": 1796061416.2479863,
-    "seen": 1796062842.9489162,
-    "ast_hash": "c5b47cdf3dc0af6599b3c4bdf126e276",
+    "mtime": 1796141510.4056902,
+    "seen": 1796142235.5938866,
+    "ast_hash": "816f46ce8860f0e310b7475e576bb7e7",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-lista.tsx": {
-    "mtime": 1796061588.6399412,
-    "seen": 1796062842.948934,
-    "ast_hash": "6b4f9fe4c4696e2f20364d846d2f91df",
+    "mtime": 1796141510.4069452,
+    "seen": 1796142235.5939016,
+    "ast_hash": "df3c8a16a7ce532ae73f8b894c17efb9",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-nuevo.tsx": {
@@ -5562,9 +5562,9 @@
     "semantic_hash": ""
   },
   "docs/MEJORA-DE-DISENO.md": {
-    "mtime": 1796140555.4951384,
-    "seen": 1796140815.8232942,
-    "ast_hash": "f420132c56b94479854f998d106ad809",
+    "mtime": 1796142103.6026068,
+    "seen": 1796142235.5952792,
+    "ast_hash": "153f8d423fd409221ffe23f9f2c9c227",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0022_estado_de_cuenta.sql": {
@@ -9270,9 +9270,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/use-hoja-de-pedido.ts": {
-    "mtime": 1796140091.0929787,
-    "seen": 1796140815.822069,
-    "ast_hash": "b1c97ebf154a7fff12b1e0b73f9e03d4",
+    "mtime": 1796141510.4053538,
+    "seen": 1796142235.5939465,
+    "ast_hash": "69e95ba8fb2b0e7a39363526bec69260",
     "semantic_hash": ""
   },
   "apps/api/src/core/composicion/composicion.module.ts": {
@@ -11016,9 +11016,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/logica-hoja.ts": {
-    "mtime": 1795280590.240299,
-    "seen": 1795282194.1341622,
-    "ast_hash": "5b849e40295bd6a12b3246d3d1e26aa0",
+    "mtime": 1796143162.0718682,
+    "seen": 1796143311.7386565,
+    "ast_hash": "fe54def210de3646cee349772380f41e",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/mas-datos.tsx": {
@@ -12324,9 +12324,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/tarjeta-que-sigue.tsx": {
-    "mtime": 1796137891.5926733,
-    "seen": 1796138681.6356447,
-    "ast_hash": "0f1961887775ac273cea1dc34ac009bd",
+    "mtime": 1796141510.405917,
+    "seen": 1796142235.593933,
+    "ast_hash": "0511289ea9fa3b3f6a32e3064f16b4b6",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/que-sigue.spec.ts": {
@@ -12441,6 +12441,48 @@
     "mtime": 1796140313.3491373,
     "seen": 1796140815.821734,
     "ast_hash": "100a09e447d427b33a1849255caa6513",
+    "semantic_hash": ""
+  },
+  "apps/web/src/core/clientes/resumen-del-cliente.tsx": {
+    "mtime": 1796141933.8837874,
+    "seen": 1796142235.5927203,
+    "ast_hash": "02306fc41d76b4b601f81a79bc5cffff",
+    "semantic_hash": ""
+  },
+  "apps/web/src/core/clientes/resumen-logica.spec.ts": {
+    "mtime": 1796141510.3521492,
+    "seen": 1796142235.5927231,
+    "ast_hash": "160e7bb07fde12d3071136d916459571",
+    "semantic_hash": ""
+  },
+  "apps/web/src/core/clientes/resumen-logica.ts": {
+    "mtime": 1796141510.341149,
+    "seen": 1796142235.5927258,
+    "ast_hash": "7ed71448da4372b0f9d0512bd6beaf6a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/ordenes/copia-de-pedido.spec.ts": {
+    "mtime": 1796141647.9443123,
+    "seen": 1796142235.5937328,
+    "ast_hash": "27aadeeea57165aa4ac21fe2a0fba059",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/ordenes/copia-de-pedido.ts": {
+    "mtime": 1796141510.4277565,
+    "seen": 1796142235.5937362,
+    "ast_hash": "c5258d848943bea8c7c3d6bfedd65948",
+    "semantic_hash": ""
+  },
+  "scripts/respaldar-produccion.sh": {
+    "mtime": 1796143137.629207,
+    "seen": 1796143311.7395093,
+    "ast_hash": "93a946bf8d94b24243f7ec2cd2584a84",
+    "semantic_hash": ""
+  },
+  ".github/workflows/vigilar.yml": {
+    "mtime": 1796143137.638207,
+    "seen": 1796143311.7395175,
+    "ast_hash": "5c6700e50e9581e2ee58dcd622e8e1a9",
     "semantic_hash": ""
   }
 }
