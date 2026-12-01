@@ -1,19 +1,20 @@
-import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
 import { FONDO_DE_ACENTO } from '../../app/carcasa/acento.ts';
 import { menuDesdeYo, type ItemDeMenu } from '../../app/carcasa/menu.ts';
 import { IconoMenu } from '../../app/carcasa/iconos-menu.tsx';
 import { TONO_DE_ESTADO } from '../../app/carcasa/lista-de-menu.tsx';
+import { puedeDictar } from '../agente/logica-panel.ts';
+import { accesoA } from '../../shared/sesion/acceso.ts';
 import { solicitarModulo } from '../../app/carcasa/solicitar.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { unir } from '../../shared/ui/unir.ts';
 import { AccionesDeInicio } from './acciones-de-inicio.tsx';
+import { CuentaloAlAsistente } from './cuentalo-al-asistente.tsx';
+import { LoQueViene } from './lo-que-viene.tsx';
 import { PantallaMiDia } from './pantalla-mi-dia.tsx';
-
-// Solo la ve una empresa que recién empieza: no pesa en la primera carga de las demás.
-const PrimerosPasos = lazy(() => import('./primeros-pasos.tsx').then((m) => ({ default: m.PrimerosPasos })));
+import { PrimerosPasos } from './primeros-pasos.tsx';
 
 function Tarjeta({ item }: { item: ItemDeMenu }) {
   const bloqueado = item.ruta === null;
@@ -51,9 +52,11 @@ export function PantallaInicio() {
   const primerNombre = yo.usuario.nombre.trim().split(/\s+/)[0] ?? '';
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PantallaMiDia empresa={yo.empresa.nombre} saludo={`Hola, ${primerNombre}`}>
-        <Suspense fallback={null}><PrimerosPasos key={yo.empresa.id} yo={yo} /></Suspense>
-        <AccionesDeInicio yo={yo} />
+      <PantallaMiDia empresa={yo.empresa.nombre} saludo={`Hola, ${primerNombre}`} trasCifras={accesoA(yo, 'registro') ? <LoQueViene /> : null}>
+        <PrimerosPasos key={yo.empresa.id} yo={yo} />
+        {puedeDictar(yo) ? <CuentaloAlAsistente /> : null}
+        {/* «Dictar» ya está en la caja de arriba. */}
+        <AccionesDeInicio yo={yo} sin={puedeDictar(yo) ? ['dictar'] : []} />
       </PantallaMiDia>
       <details className="group rounded-tarjeta border border-borde bg-superficie p-4 shadow-sutil">
         <summary className="cursor-pointer rounded-chip font-titulo text-lg font-semibold text-texto select-none">Todos tus módulos</summary>

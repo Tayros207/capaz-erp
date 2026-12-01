@@ -87,9 +87,9 @@ function AvisoDeRazonSocial({ hayCobros }: { hayCobros: boolean }) {
 
 /**
  * «Mi día»: lo que hay que atender hoy, agrupado por urgencia. Solo lectura; nada se envía ni se cobra solo.
- * `children` va entre el saludo y las cifras (los accesos a las tareas de cada día).
+ * `children` va entre el saludo y las cifras (la caja y los accesos); `trasCifras`, antes de los pendientes.
  */
-export function PantallaMiDia({ empresa, saludo, children }: { empresa: string; saludo: string; children?: ReactNode }) {
+export function PantallaMiDia({ empresa, saludo, children, trasCifras }: { empresa: string; saludo: string; children?: ReactNode; trasCifras?: ReactNode }) {
   const q = useQuery({ queryKey: CLAVE_MI_DIA, staleTime: 60_000, queryFn: async () => datosOError(await llamar('mi_dia_ver', {})) });
   const m = q.data;
   const resumen = m ? textoDeResumen(m.resumen) : '';
@@ -101,7 +101,7 @@ export function PantallaMiDia({ empresa, saludo, children }: { empresa: string; 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-sm font-medium tracking-wide text-texto-suave uppercase">{empresa}</p>
-          <h1 id="mi-dia" tabIndex={-1} className="font-titulo text-3xl font-semibold text-texto focus:outline-none">{saludo} 👋</h1>
+          <h1 id="mi-dia" tabIndex={-1} className="font-titulo text-3xl font-semibold text-texto focus:outline-none">{saludo}</h1>
           <p className="text-texto-suave">
             {m ? <span className="inline-block first-letter:uppercase">{fechaLarga(m.fecha)}</span> : 'Mi día'}
           </p>
@@ -114,6 +114,7 @@ export function PantallaMiDia({ empresa, saludo, children }: { empresa: string; 
       </header>
       {children}
       {m ? <CifrasDeMiDia resumen={m.resumen} /> : null}
+      {trasCifras}
       {m && hayPendientes(m) ? <h2 className="mt-2 font-titulo text-lg font-semibold text-texto">Mi día: tus pendientes</h2> : null}
       {q.isPending ? <Cargando /> : null}
       {q.isError && !m ? <ConError reintentar={() => void q.refetch()} reintentando={q.isFetching} /> : null}

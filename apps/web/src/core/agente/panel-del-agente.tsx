@@ -13,6 +13,8 @@ import { CajaDeMensaje } from './caja-de-mensaje.tsx';
 import { Hilo } from './hilo.tsx';
 import { HistorialConectado } from './historial-conectado.tsx';
 import { InsigniaDeUso } from './insignia-de-uso.tsx';
+import { hayPedido } from './pedido-directo.ts';
+import { usePedidoDirecto } from './use-pedido-directo.ts';
 import { estadoVivo, type EstadoVivo } from './logica-acciones.ts';
 import { almacenDelNavegador, leerConversacionRecordada, olvidarConversacion, recordarConversacion } from './logica-recordar.ts';
 import { OrbeDelAsistente } from './orbe-del-asistente.tsx';
@@ -152,6 +154,8 @@ export function PanelDelAgente({ abierto, alCerrar, migas, puedeDictar }: Props)
   useEffect(() => {
     if (!abierto || !conectado || restaurada.current || !abrir) return;
     restaurada.current = true;
+    // Si le están pidiendo algo desde fuera, no se reabre lo anterior encima de lo nuevo.
+    if (hayPedido()) return;
     const id = leerConversacionRecordada(almacenDelNavegador(), Date.now());
     if (id && hilo.length === 0) void abrir(id).then((ok) => (ok ? undefined : olvidarConversacion(almacenDelNavegador())));
   }, [abierto, conectado, abrir, hilo.length]);
@@ -160,6 +164,12 @@ export function PanelDelAgente({ abierto, alCerrar, migas, puedeDictar }: Props)
   useEffect(() => {
     if (conversacionId && !ocupado) recordarConversacion(almacenDelNavegador(), conversacionId, Date.now());
   }, [conversacionId, ocupado]);
+  usePedidoDirecto(abierto && estado.data !== undefined && !ocupado, (frase) => {
+    setVista('conversacion');
+    // Sin modelo no se envía solo: queda escrita en la caja.
+    if (conectado && c.enviarTexto) void c.enviarTexto(frase);
+    else entrada.alEscribir(frase);
+  });
   const refTexto = useRef<HTMLTextAreaElement>(null);
   useEfectosDelPanel({ abierto, ancho, voz, alCerrar, refTexto });
 

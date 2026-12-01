@@ -57,6 +57,12 @@
   --color-asistente-tinta-1: var(--c-asistente-tinta-1);
   --color-asistente-tinta-2: var(--c-asistente-tinta-2);
 
+  /* Tira de control de imprenta (cian, magenta, amarillo, negro): la firma de la caja «¿Qué pasó hoy?» */
+  --color-tinta-c: oklch(0.72 0.14 220);
+  --color-tinta-m: oklch(0.62 0.23 358);
+  --color-tinta-y: oklch(0.88 0.17 95);
+  --color-tinta-k: oklch(0.3 0.02 262);
+
   /* Acento por módulo */
   --color-acento-esmeralda: var(--c-acento-esmeralda);
   --color-acento-cian: var(--c-acento-cian);

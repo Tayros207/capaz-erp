@@ -1,4 +1,4 @@
 import type { RouteObject } from 'react-router';
-import { PantallaInicio } from './pantalla-inicio.tsx';
+import { perezosa } from '../../shared/rutas/perezosa.ts';
 
-export const rutas: RouteObject[] = [{ path: 'inicio', element: <PantallaInicio /> }];
+export const rutas: RouteObject[] = [{ path: 'inicio', lazy: perezosa(() => import('./pantallas-de-inicio.ts'), (m) => <m.PantallaInicio />) }];

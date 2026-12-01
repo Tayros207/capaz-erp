@@ -130,6 +130,10 @@ export function mensajeDeWhatsApp(p: Pick<PedidoCompletoDto, 'codigo' | 'cliente
   return `Hola ${p.clienteNombre}, te enviamos ${documento} ${p.codigo} por un total de ${formatearSoles(p.totalCentimos)}. Te adjuntamos el documento en PDF.`;
 }
 
+/** El aviso de que ya puede recogerlo. */
+export const mensajeDePedidoListo = (p: Pick<PedidoCompletoDto, 'codigo' | 'clienteNombre'>): string =>
+  `Hola ${p.clienteNombre}, tu pedido ${p.codigo} ya está listo. ¿Pasas a recogerlo o coordinamos la entrega?`;
+
 /** Enlace `https://wa.me/<teléfono>?text=<mensaje>`; nulo si el cliente no tiene teléfono utilizable. */
 export function enlaceDeWhatsApp(telefono: string | null | undefined, mensaje: string): string | null {
   const numero = telefonoParaWhatsApp(telefono);

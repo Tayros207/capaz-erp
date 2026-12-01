@@ -7,7 +7,7 @@ export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/productos': 'Lo que vendes, con su precio. Al guardarlo aquí, aparece solo al hacer un pedido o una cotización.',
   '/precios': 'Para no cobrar distinto sin querer: busca un cliente y un producto y mira cuánto le cobraste la última vez.',
   '/m/ordenes': 'Cada trabajo que te encargan. Crea el pedido, márcalo cuando esté listo y cuando lo entregues.',
-  '/m/ordenes/tablero': 'Tus pedidos ordenados por etapa, para ver de un vistazo qué falta hacer.',
+  '/m/ordenes/tablero': 'Cada columna es una etapa. Arrastra un trabajo a la siguiente cuando avance; lo más urgente está arriba.',
   '/m/ordenes/entregas': 'Qué hay que entregar y cuándo.',
   '/m/cotizador': 'Calcula cuánto cobrar: elige el producto y la cantidad, y guarda o envía la cotización al cliente.',
   '/m/cotizador/cotizaciones': 'Las cotizaciones que ya hiciste. Si el cliente acepta, ábrela para convertirla en pedido.',

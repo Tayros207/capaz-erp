@@ -1,7 +1,10 @@
+import { MessageCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { formatearSoles, type PedidoCompletoDto } from '@capaz/shared';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { SiguientePaso } from '../../shared/ui/siguiente-paso.tsx';
+import { enviarPorWhatsApp } from './acciones-documentos.ts';
+import { mensajeDePedidoListo } from './documentos.ts';
 import type { SaldoDelPedido } from './deuda-del-pedido.ts';
 import type { Paso } from './logica.ts';
 import { queSigueDelPedido } from './que-sigue.ts';
@@ -25,6 +28,7 @@ export function TarjetaQueSigue({ pedido, pagos, paso, ocupado, alDarPaso }: Pro
   return (
     <SiguientePaso tono={q.tono} titulo={q.titulo} texto={q.texto}>
       {paso ? <Boton variante="primario" tamano="grande" cargando={ocupado} onClick={() => alDarPaso(paso)}>{paso.texto}</Boton> : null}
+      {pedido.estado === 'listo' ? <Boton onClick={() => void enviarPorWhatsApp(pedido, mensajeDePedidoListo(pedido))}><MessageCircle aria-hidden className="size-4" />Avisar que está listo</Boton> : null}
       {cobrar ? <Link to={`/m/registro/deudas/${pagos.deudaId}?nuevo=abono`} className={ENLACE}>Cobrar {formatearSoles(pagos.saldoCentimos)}</Link> : null}
     </SiguientePaso>
   );

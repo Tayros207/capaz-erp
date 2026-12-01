@@ -1,7 +1,8 @@
 import { Command } from 'cmdk';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CornerDownLeft, Search } from 'lucide-react';
+import { CornerDownLeft, Search, Sparkles } from 'lucide-react';
+import { pedirAlAsistente } from '../../core/agente/pedido-directo.ts';
 import { llamar } from '../../shared/api/herramientas.ts';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { useBusqueda } from '../../shared/ui/use-busqueda.ts';
@@ -26,7 +27,7 @@ const CLASE_GRUPO = '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3
  * Paleta de comandos (Ctrl/Cmd + K): lleva a cualquier pantalla del menú a la que la persona tiene acceso,
  * ofrece accesos rápidos de los módulos activos y busca clientes con `clientes_buscar` (lo que la web ya consume).
  */
-export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes }: { menu: MenuDeYo; abierta: boolean; alCambiar: (a: boolean) => void; puedeVerClientes: boolean }) {
+export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, puedePedir }: { menu: MenuDeYo; abierta: boolean; alCambiar: (a: boolean) => void; puedeVerClientes: boolean; puedePedir: boolean }) {
   const navegar = useNavigate();
   const [texto, setTexto] = useState('');
   useEffect(() => {
@@ -61,7 +62,7 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes }:
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(36rem,calc(100%-1.5rem))] -translate-x-1/2 overflow-hidden rounded-tarjeta border border-borde bg-superficie text-texto shadow-elevada">
       <div className="flex items-center gap-3 border-b border-borde px-4">
         <Search aria-hidden className="size-4 shrink-0 text-texto-suave" strokeWidth={1.75} />
-        <Command.Input value={texto} onValueChange={setTexto} placeholder="Busca una pantalla o un cliente…"
+        <Command.Input value={texto} onValueChange={setTexto} placeholder={puedePedir ? 'Busca, o escribe lo que pasó…' : 'Busca una pantalla o un cliente…'}
           className="h-12 w-full bg-transparent text-sm text-texto outline-none focus-visible:!shadow-none placeholder:text-texto-suave" />
         <kbd className="hidden shrink-0 rounded-chip border border-borde px-1.5 py-0.5 text-[0.6875rem] text-texto-suave sm:block">Esc</kbd>
       </div>
@@ -69,6 +70,14 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes }:
         <Command.Empty className="px-3 py-8 text-center text-sm text-texto-suave">
           {clientes.cargando ? 'Buscando…' : 'No hay resultados.'}
         </Command.Empty>
+        {puedePedir && texto.trim().length >= 4 ? (
+          <Command.Group heading="Asistente" className={CLASE_GRUPO}>
+            <Command.Item value="asistente-pedir" onSelect={() => { alCambiar(false); pedirAlAsistente(texto); }} className={CLASE_ITEM}>
+              <Sparkles aria-hidden className="size-4 shrink-0 text-asistente-2" />
+              <span className="flex-1 truncate">Pedírselo al asistente: «{texto.trim()}»</span>
+            </Command.Item>
+          </Command.Group>
+        ) : null}
         {preguntaDePrecio ? (
           <Command.Group heading="Precios" className={CLASE_GRUPO}>
             <Command.Item value="precio-pregunta" onSelect={() => ir(preguntaDePrecio)} className={CLASE_ITEM}>

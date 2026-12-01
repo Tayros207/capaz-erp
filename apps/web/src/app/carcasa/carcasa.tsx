@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { usePendientes } from '../../core/bandeja/use-pendientes.ts';
 import { cerrarSesion } from '../../core/acceso/api.ts';
 import { LanzadorDelAgente } from '../../core/agente/lanzador-del-agente.tsx';
+import { alPedirAlAsistente } from '../../core/agente/pedido-directo.ts';
 import { esAtajoDelAgente } from '../../core/agente/logica-lanzador.ts';
 import { puedeDictar } from '../../core/agente/logica-panel.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
@@ -43,6 +44,8 @@ export function Carcasa() {
     notificar(aviso, 'aviso');
     void navegar('/inicio', { replace: true });
   }, [aviso, navegar]);
+
+  useEffect(() => alPedirAlAsistente(() => { setAgente(true); setAgenteCargado(true); }), []);
 
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => {
@@ -96,9 +99,9 @@ export function Carcasa() {
           {aviso ? null : <><AyudaDePantalla ruta={pathname} /><Outlet /></>}
         </main>
       </div>
-      <PaletaDeComandos menu={menu} abierta={paleta} alCambiar={setPaleta} puedeVerClientes={menu.nucleo.some((i) => i.clave === 'clientes' && i.ruta !== null)} />
+      <PaletaDeComandos menu={menu} abierta={paleta} alCambiar={setPaleta} puedeVerClientes={menu.nucleo.some((i) => i.clave === 'clientes' && i.ruta !== null)} puedePedir={puedeDictar(yo)} />
       <BarraInferior menu={menu} alSalir={() => void salir()} pendientes={pendientes} />
-      <LanzadorDelAgente conLetrero={pathname === '/inicio'} abierto={agente} alAbrir={() => { setAgente(true); setAgenteCargado(true); }} />
+      <LanzadorDelAgente abierto={agente} alAbrir={() => { setAgente(true); setAgenteCargado(true); }} />
       {agenteCargado ? (
         <Suspense fallback={null}>
           <PanelDelAgente abierto={agente} alCerrar={() => setAgente(false)} migas={migasDeRuta(menu, pathname)} puedeDictar={puedeDictar(yo)} />

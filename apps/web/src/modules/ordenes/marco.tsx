@@ -10,7 +10,7 @@ export function SeccionesDePedidos() {
       etiqueta="Secciones de Pedidos"
       secciones={[
         { a: '/m/ordenes', texto: 'Pedidos', fin: true },
-        { a: '/m/ordenes/tablero', texto: 'Por estado' },
+        { a: '/m/ordenes/tablero', texto: 'Tablero del taller' },
         { a: '/m/ordenes/entregas', texto: 'Entregas' },
         { a: '/m/ordenes/guias', texto: 'Guías' },
         { a: '/m/ordenes/correcciones', texto: 'Correcciones' },

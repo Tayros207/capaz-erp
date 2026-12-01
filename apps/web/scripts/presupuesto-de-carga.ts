@@ -8,8 +8,10 @@ import { gzipSync } from 'node:zlib';
 
 // Topes en kB comprimidos con gzip (nodo): la medición tras dividir por rutas (2026-11-21: inicial 243,2 y peor área 69,7)
 // más un 5 %. Subirlos es una decisión consciente: quien los sube explica por qué en su informe. `null` = solo medir.
-const TOPE_INICIAL_KB: number | null = 256;
-const TOPE_RUTA_KB: number | null = 74;
+// 2026-12-01: el Inicio pasó a descargarse al entrar (inicial 255,7 → 246,9). Las piezas comunes que usaba dejaron de ser
+// iniciales y ahora cuentan dentro de cada área (peor área 72,9 → 75,1): se aprieta el inicial y se afloja la ruta.
+const TOPE_INICIAL_KB: number | null = 252;
+const TOPE_RUTA_KB: number | null = 78;
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const kb = (bytes: number): number => Math.round((bytes / 1000) * 10) / 10; // kB de 1000 bytes, como informa Vite

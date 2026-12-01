@@ -147,3 +147,14 @@ Pedido del usuario: «más intuitivo, mucho más». Solo web, sin migraciones ni
 - La medición de los dictados del mes ya no sale en Inicio; sigue en la pantalla «Dictar».
 - Presupuesto de carga: 255.7 de 256 kB. Lo nuevo que vea el Inicio debe cargarse aparte.
 - Pendiente: revisión visual humana; formularios de compra, producción, inventario, personal y CRM sin rediseñar.
+
+## 12. Tercera pasada: hablarle al ERP y ver el taller (2026-12-01)
+
+Pedido del usuario: «lo mejor, no lo clásico, investiga». Búsqueda web del día (sobre todo blogs de proveedores: orientación, no prueba): barra de órdenes como centro, asistente metido en el flujo, aprobación y aviso de estado al cliente en software de imprenta.
+
+- **«¿Qué pasó hoy?»** al frente del Inicio: escribir o hablar y se lo lleva el asistente (`core/agente/pedido-directo.ts`); solo envía con un gesto. También desde Ctrl K. Tira CMYK como firma propia.
+- **Tablero del taller:** arrastrar entre etapas (solo los pasos permitidos; confirmar un borrador no), lo urgente arriba, cuenta regresiva y «Avisar» por WhatsApp en lo listo.
+- **Dinero que viene:** por cobrar y por pagar repartido por semanas (primeras 100 deudas de cada tipo).
+- Acciones del Inicio en fila compacta; se quita el letrero del asistente.
+- Carga: el Inicio se descarga al entrar (inicial 255,7 → 247 kB); topes 252 / 78 kB.
+- **Ideas no construidas:** enlace público de seguimiento del pedido para el cliente (toca seguridad y base de datos) y pantalla de taller para el televisor.

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { CampoSelect } from './campo-select.tsx';
 import { columnaVisible } from './logica-tablero.ts';
+import { useArrastre, type Arrastre } from './use-arrastre.ts';
 import { unir } from './unir.ts';
 
 export type ColumnaDeTablero<T> = { id: string; titulo: string; resumen?: string; filas: readonly T[] };
@@ -11,10 +12,13 @@ type Props<T> = {
   clave: (f: T) => string;
   tarjeta: (f: T) => ReactNode;
   vacio?: ReactNode;
+  /** Con esto las tarjetas se arrastran de una columna a otra. */
+  arrastre?: Arrastre<T>;
 };
 
-/** Columnas de tarjetas. Desde 640 px se ven lado a lado con desplazamiento horizontal; antes, una a la vez. Sin arrastre. */
-export function Tablero<T>({ etiqueta, columnas, clave, tarjeta, vacio }: Props<T>) {
+/** Columnas de tarjetas. Desde 640 px se ven lado a lado con desplazamiento horizontal; antes, una a la vez. */
+export function Tablero<T>({ etiqueta, columnas, clave, tarjeta, vacio, arrastre }: Props<T>) {
+  const a = useArrastre(arrastre);
   const idBase = useId();
   const [elegida, setElegida] = useState<string | null>(null);
   const visible = columnaVisible(columnas, elegida);
@@ -29,8 +33,9 @@ export function Tablero<T>({ etiqueta, columnas, clave, tarjeta, vacio }: Props<
       </div>
       <div className="flex gap-3 sm:overflow-x-auto sm:pb-2">
         {columnas.map((c) => (
-          <div key={c.id} role="group" aria-labelledby={`${idBase}-${c.id}`}
-            className={unir('min-w-0 flex-1 flex-col gap-2 rounded-tarjeta border border-borde bg-superficie-alta/70 p-2 sm:flex sm:w-72 sm:min-w-72 sm:flex-none', c.id === visible ? 'flex' : 'hidden')}>
+          <div key={c.id} role="group" aria-labelledby={`${idBase}-${c.id}`} {...a.deColumna(c.id)}
+            className={unir('min-w-0 flex-1 flex-col gap-2 rounded-tarjeta border border-borde bg-superficie-alta/70 p-2 sm:flex', arrastre ? 'sm:min-w-44' : 'sm:w-72 sm:min-w-72 sm:flex-none', c.id === visible ? 'flex' : 'hidden',
+              a.admite(c.id) && 'border-2 border-dashed border-accion', a.encima === c.id && a.admite(c.id) && 'bg-accion/10')}>
             <header className="px-1 pt-1">
               <h3 id={`${idBase}-${c.id}`} className="font-titulo text-sm font-semibold text-texto">{c.titulo} <span className="font-normal text-texto-suave">({c.filas.length})</span></h3>
               {c.resumen ? <p className="text-sm text-texto-suave">{c.resumen}</p> : null}
@@ -40,7 +45,7 @@ export function Tablero<T>({ etiqueta, columnas, clave, tarjeta, vacio }: Props<
             ) : (
               <ul className="flex flex-col gap-2">
                 {c.filas.map((f) => (
-                  <li key={clave(f)} className="rounded-control border border-borde bg-superficie p-3 shadow-sutil transition-shadow hover:shadow-tarjeta">{tarjeta(f)}</li>
+                  <li key={clave(f)} {...a.deTarjeta(f)} className={unir('rounded-control border border-borde bg-superficie p-3 shadow-sutil transition-shadow hover:shadow-tarjeta', arrastre?.puedeArrastrar(f) && 'cursor-grab active:cursor-grabbing')}>{tarjeta(f)}</li>
                 ))}
               </ul>
             )}

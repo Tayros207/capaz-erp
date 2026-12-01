@@ -34,7 +34,7 @@ export function CifrasDeMiDia({ resumen }: { resumen: ResumenDeMiDia }) {
               {c.rotulo}
             </span>
             <span className={unir('font-titulo text-2xl font-semibold tabular-nums sm:text-3xl', c.hay ? c.tono : 'text-texto-suave')}>{c.valor}</span>
-            <span className="text-xs font-medium text-accion">{c.pie} →</span>
+            <span className="text-xs font-medium text-accion">{c.pie}</span>
           </>
         );
         return (
