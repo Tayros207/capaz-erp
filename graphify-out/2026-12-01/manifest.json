@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/tablero.tsx": {
-    "mtime": 1796138441.6146514,
-    "seen": 1796138681.6363468,
-    "ast_hash": "77d4cf03d606af42e3b2e2587b75b785",
+    "mtime": 1796140443.6395233,
+    "seen": 1796140815.8229,
+    "ast_hash": "fb483ccb1f0fe117046bda3c91cc1e15",
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/use-busqueda.ts": {
@@ -4350,15 +4350,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/hoja-nueva-actividad.tsx": {
-    "mtime": 1794794784.5973818,
-    "seen": 1794795023.2509646,
-    "ast_hash": "8985fbd62c62d4d5190e22e1256bbce0",
+    "mtime": 1796140091.016395,
+    "seen": 1796140815.8216848,
+    "ast_hash": "4dfc5534ac42d32cc99ef8b247d3156e",
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/hoja-nueva-oportunidad.tsx": {
-    "mtime": 1794794784.5973818,
-    "seen": 1794795023.2509665,
-    "ast_hash": "886f7ed99bb4301dd93704982ac312dc",
+    "mtime": 1796140091.0627298,
+    "seen": 1796140815.8216884,
+    "ast_hash": "0e8c645e6b76855cd1f8ea500189da6d",
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/hoja-perdida.tsx": {
@@ -4380,9 +4380,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/marco.tsx": {
-    "mtime": 1794794784.5973818,
-    "seen": 1794795023.2509742,
-    "ast_hash": "c63d14e1a1be3371be8260459eac97cf",
+    "mtime": 1796140091.0630307,
+    "seen": 1796140815.8216999,
+    "ast_hash": "9a6832a8a445ebc3c0a696a8fbd43c9e",
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/pantalla-actividades.tsx": {
@@ -4398,9 +4398,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/pantalla-ficha.tsx": {
-    "mtime": 1794794784.5973818,
-    "seen": 1794795023.25098,
-    "ast_hash": "204370fad6233fb5233f66992141f019",
+    "mtime": 1796140210.872588,
+    "seen": 1796140815.8217082,
+    "ast_hash": "55b465420822f44a74c88d2807282e58",
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/pantalla-lista.tsx": {
@@ -4410,9 +4410,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/pantalla-tablero.tsx": {
-    "mtime": 1794794784.5983818,
-    "seen": 1794795023.2509842,
-    "ast_hash": "ceec489347b3834d607e9942433d2274",
+    "mtime": 1796140091.0697634,
+    "seen": 1796140815.8217134,
+    "ast_hash": "4ca2eb93686aebd5ec495cedf0090c2e",
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/permisos.ts": {
@@ -4422,9 +4422,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/crm/tarjeta-oportunidad.tsx": {
-    "mtime": 1794794784.5983818,
-    "seen": 1794795023.2509906,
-    "ast_hash": "f93eb2feabb6fa3b6921437969e90939",
+    "mtime": 1796140443.639771,
+    "seen": 1796140815.8217313,
+    "ast_hash": "e8325a36512595d70a6e8717e25e35cf",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/acciones.ts": {
@@ -5562,9 +5562,9 @@
     "semantic_hash": ""
   },
   "docs/MEJORA-DE-DISENO.md": {
-    "mtime": 1796138441.6149602,
-    "seen": 1796138681.636685,
-    "ast_hash": "3563a89cedb747e81a47cd25d250f4f8",
+    "mtime": 1796140555.4951384,
+    "seen": 1796140815.8232942,
+    "ast_hash": "f420132c56b94479854f998d106ad809",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0022_estado_de_cuenta.sql": {
@@ -9270,9 +9270,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/use-hoja-de-pedido.ts": {
-    "mtime": 1795455007.3968792,
-    "seen": 1795455165.4917748,
-    "ast_hash": "75a8e6ad02162bce2dc3db323038b6d5",
+    "mtime": 1796140091.0929787,
+    "seen": 1796140815.822069,
+    "ast_hash": "b1c97ebf154a7fff12b1e0b73f9e03d4",
     "semantic_hash": ""
   },
   "apps/api/src/core/composicion/composicion.module.ts": {
@@ -12216,9 +12216,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/carcasa/ayuda-de-pantalla-logica.ts": {
-    "mtime": 1796137891.645187,
-    "seen": 1796138681.6341352,
-    "ast_hash": "79b03e49f882b016fce9fe214f0cda9e",
+    "mtime": 1796140091.0848897,
+    "seen": 1796140815.819975,
+    "ast_hash": "bc40bab6aa0fe09ab3919c503448299e",
     "semantic_hash": ""
   },
   "apps/web/src/app/carcasa/ayuda-de-pantalla.tsx": {
@@ -12417,6 +12417,30 @@
     "mtime": 1796137891.5451868,
     "seen": 1796138681.6363573,
     "ast_hash": "fcb6f5f437772a5c4fe6dea6507e999b",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/crm/escribir-al-cliente.tsx": {
+    "mtime": 1796140090.939395,
+    "seen": 1796140815.8216767,
+    "ast_hash": "09979c450316b26c7ea21c8b1ccfefd7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/crm/que-sigue.spec.ts": {
+    "mtime": 1796140090.926395,
+    "seen": 1796140815.8217225,
+    "ast_hash": "178012730f3091a1dc9e0ade1090fd3b",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/crm/que-sigue.ts": {
+    "mtime": 1796140090.910395,
+    "seen": 1796140815.8217256,
+    "ast_hash": "c754fd344f093e4cd6431ad83266f626",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/crm/tarjeta-que-sigue.tsx": {
+    "mtime": 1796140313.3491373,
+    "seen": 1796140815.821734,
+    "ast_hash": "100a09e447d427b33a1849255caa6513",
     "semantic_hash": ""
   }
 }
