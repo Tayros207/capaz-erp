@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Inject, Injectable, Optional, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import type { TipoDeEvento } from '@capaz/shared';
 import { sql } from 'drizzle-orm';
@@ -18,6 +19,12 @@ const TAMANO_DE_LOTE = 50;
 const RESERVA_SEGUNDOS = 300;
 const ESPERA_BASE_SEGUNDOS = 30;
 const ESPERA_MAXIMA_SEGUNDOS = 3600;
+/** El reloj del servidor puede ir un poco por detrás del de la base: sin margen, lo recién emitido «aún no está disponible». */
+const MARGEN_DE_RELOJ_MS = 5_000;
+/** Un consumidor puede dejar nuevos eventos (su borrador): unas pocas vueltas bastan y la petición no se alarga. */
+const VUELTAS_POR_PETICION = 3;
+/** Marca que ya se está entregando: lo que emitan los consumidores no vuelve a entrar aquí. */
+const entregando = new AsyncLocalStorage<true>();
 
 type ClienteDeEscucha = {
   on: (evento: 'notification' | 'error', f: (...args: any[]) => void) => unknown;
@@ -25,6 +32,8 @@ type ClienteDeEscucha = {
   release: (destruir?: boolean) => void;
 };
 type Reservado = { id: string; tenant_id: string; tipo: string; intentos: number };
+/** Para entregar solo lo de una empresa y emitido desde cierto momento. */
+export type Alcance = { empresaId: string; desde: Date };
 export type ResultadoDeLote = { reservados: number; entregados: number; reintentos: number; fallidos: number };
 
 /** Espera antes del reintento número `intento` (1, 2, …): 30 s, 1 min, 2 min… con tope de 1 h. */
@@ -50,7 +59,7 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
     @Inject(ServicioDeAcceso) private readonly acceso: ServicioDeAcceso,
     @Inject(RegistroDeConsumidores) private readonly consumidores: RegistroDeConsumidores,
     @Inject(RegistroDeTareas) private readonly tareas: RegistroDeTareas,
-    @Inject(CONFIG) private readonly config: Pick<Config, 'RELEVO_ACTIVO' | 'RELEVO_BARRIDO_SEGUNDOS'>,
+    @Inject(CONFIG) private readonly config: Pick<Config, 'RELEVO_ACTIVO' | 'RELEVO_BARRIDO_SEGUNDOS'> & Partial<Pick<Config, 'RELEVO_POR_PETICION' | 'RELEVO_DESDE'>>,
     @Inject(LOGGER) private readonly logger: Logger,
     @Optional() @Inject(RELOJ) reloj?: Reloj,
   ) {
@@ -60,7 +69,10 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
   // ---- Ciclo de vida -------------------------------------------------------------------------
 
   async onApplicationBootstrap(): Promise<void> {
-    if (!this.config.RELEVO_ACTIVO) return;
+    if (!this.config.RELEVO_ACTIVO) {
+      if (this.config.RELEVO_POR_PETICION) this.db.alConfirmarEventos = (empresaId) => this.entregarAlMomento(empresaId);
+      return;
+    }
     this.iniciarTareas();
     await this.escuchar();
     this.despertar();
@@ -74,6 +86,24 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
     this.escucha = null;
     escucha?.release(true);
     await this.drenando?.catch(() => undefined);
+  }
+
+  /**
+   * Sin proceso permanente nadie barre: se entrega lo de esa empresa dentro de la misma petición que lo emitió (los
+   * reintentos salen con su siguiente acción). Nunca lanza: lo que la persona hizo ya quedó guardado.
+   */
+  async entregarAlMomento(empresaId: string): Promise<void> {
+    if (entregando.getStore() || this.detenido) return;
+    const alcance = { empresaId, desde: new Date(this.config.RELEVO_DESDE ?? 0) };
+    await entregando.run(true, async () => {
+      try {
+        for (let i = 0; i < VUELTAS_POR_PETICION; i++) {
+          if ((await this.procesarLote(new Date(this.reloj().getTime() + MARGEN_DE_RELOJ_MS), alcance)).reservados === 0) break;
+        }
+      } catch (error) {
+        this.logger.error({ err: error, empresaId }, 'No se pudieron entregar los eventos al momento; quedan pendientes.');
+      }
+    });
   }
 
   /** Pide un drenaje de pendientes. Varias señales seguidas se juntan en una sola vuelta extra. */
@@ -163,8 +193,8 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
   // ---- Lote ----------------------------------------------------------------------------------
 
   /** Reserva un lote, entrega cada evento a sus consumidores y registra el resultado. */
-  async procesarLote(ahora: Date = this.reloj()): Promise<ResultadoDeLote> {
-    const reservados = await this.reservar(ahora);
+  async procesarLote(ahora: Date = this.reloj(), alcance?: Alcance): Promise<ResultadoDeLote> {
+    const reservados = await this.reservar(ahora, alcance);
     const resultado: ResultadoDeLote = { reservados: reservados.length, entregados: 0, reintentos: 0, fallidos: 0 };
     for (const evento of reservados) {
       const error = await this.entregar(evento);
@@ -184,11 +214,12 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /** Una sola sentencia atómica: toma el lote sin bloquear a otros relevos, lo posterga y suma el intento. */
-  private async reservar(ahora: Date): Promise<Reservado[]> {
+  private async reservar(ahora: Date, alcance?: Alcance): Promise<Reservado[]> {
     const { rows } = await this.db.sistema.query<Reservado>(
       `with lote as (
          select id from core.eventos_salida
           where procesado_en is null and fallido_en is null and disponible_en <= $1
+            and ($4::text is null or tenant_id = $4) and ($5::timestamptz is null or creado_en >= $5)
           order by disponible_en, id
           limit $2
           for update skip locked)
@@ -197,7 +228,7 @@ export class Relevo implements OnApplicationBootstrap, OnModuleDestroy {
          from lote
         where e.id = lote.id
        returning e.id, e.tenant_id, e.tipo, e.intentos`,
-      [ahora, TAMANO_DE_LOTE, RESERVA_SEGUNDOS],
+      [ahora, TAMANO_DE_LOTE, RESERVA_SEGUNDOS, alcance?.empresaId ?? null, alcance?.desde ?? null],
     );
     return rows;
   }

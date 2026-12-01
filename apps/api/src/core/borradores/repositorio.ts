@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql, type SQL, ne } from 'drizzle-orm';
 import type { Borrador, ListarBorradores } from '@capaz/shared';
 import { borradores } from '../../db/esquema/core-automatizaciones.js';
 import type { Transaccion } from '../../infra/database/con-empresa.js';
@@ -83,11 +83,15 @@ export async function guardarCorreccion(tx: Transaccion, id: string, args: Recor
   return fila;
 }
 
+/**
+ * Quien aprueba ya tiene la fila bloqueada y la vio pendiente. Al ejecutarse, la herramienta puede haber retirado esa
+ * misma propuesta (`retirarBorradores`): la aprobación manda.
+ */
 export async function marcarAprobado(tx: Transaccion, id: string, usuarioId: string): Promise<Fila> {
   const [fila] = await tx
     .update(borradores)
-    .set({ estado: 'aprobado', resueltoPor: usuarioId, resueltoEn: sql`now()` })
-    .where(and(eq(borradores.id, id), eq(borradores.estado, 'pendiente')))
+    .set({ estado: 'aprobado', resueltoPor: usuarioId, resueltoEn: sql`now()`, motivoDescarte: null })
+    .where(and(eq(borradores.id, id), ne(borradores.estado, 'aprobado')))
     .returning();
   if (!fila) throw new Error('No se pudo marcar el borrador como aprobado.');
   return fila;

@@ -109,3 +109,24 @@ export async function reproponerBorradores(
   }
   return cambiados;
 }
+
+/**
+ * Retira las propuestas aún PENDIENTES de algo que ya se hizo por otro camino (p. ej. la pantalla creó la deuda de un
+ * pedido cuyo cobro estaba propuesto). Quedan como descartadas, con el motivo: no se borra nada.
+ */
+export async function retirarBorradores(
+  tx: Transaccion,
+  b: { herramienta: NombreDeHerramienta; origenRef: string; motivo: string; resueltoPor: string },
+): Promise<void> {
+  await tx
+    .update(borradores)
+    .set({ estado: 'descartado', resueltoPor: b.resueltoPor, resueltoEn: sql`now()`, motivoDescarte: b.motivo })
+    .where(
+      and(
+        eq(borradores.tenantId, sql`current_setting('app.tenant_id', true)`),
+        eq(borradores.herramienta, b.herramienta),
+        eq(borradores.origenRef, b.origenRef),
+        eq(borradores.estado, 'pendiente'),
+      ),
+    );
+}

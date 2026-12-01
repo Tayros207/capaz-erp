@@ -39,6 +39,10 @@ export const esquemaDeConfig = z.object({
   /** Activa el relevo (barrido periódico de eventos y tareas). Las pruebas lo apagan. */
   RELEVO_ACTIVO: z.stringbool().default(true),
   RELEVO_BARRIDO_SEGUNDOS: z.coerce.number().int().min(1).max(86_400).default(60),
+  /** Con el relevo apagado (sin proceso permanente, como en Vercel): lo emitido se entrega al terminar la acción que lo emitió. */
+  RELEVO_POR_PETICION: z.stringbool().default(true),
+  /** En ese modo solo se entrega lo emitido desde este momento: lo acumulado con el relevo apagado no se propone de golpe. */
+  RELEVO_DESDE: z.iso.datetime().default('2026-12-01T05:00:00Z'),
   /** Clave de cifrado de las credenciales de conexiones. Opcional hasta la fase 11a; luego obligatoria en producción. */
   CONEXIONES_CLAVE: claveDe32Bytes.optional(),
   CONEXIONES_CLAVE_VERSION: z.coerce.number().int().min(1).default(1),

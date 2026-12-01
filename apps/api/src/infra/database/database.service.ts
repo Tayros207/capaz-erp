@@ -2,7 +2,7 @@ import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { CONFIG, type Config } from '../config/config.js';
-import { crearConEmpresa, type BaseDeDatos, type ConEmpresa } from './con-empresa.js';
+import { crearConEmpresa, type AlConfirmarEventos, type BaseDeDatos, type ConEmpresa } from './con-empresa.js';
 
 export type DatabaseStatus = 'up' | 'down';
 
@@ -18,13 +18,15 @@ export class DatabaseService implements OnModuleDestroy {
   readonly sistema: pg.Pool;
   readonly db: BaseDeDatos;
   readonly conEmpresa: ConEmpresa;
+  /** Lo pone el relevo cuando no hay proceso permanente: entrega lo emitido al confirmarse la transacción. */
+  alConfirmarEventos?: AlConfirmarEventos;
 
   constructor(@Inject(CONFIG) config: Config) {
     this.aplicacion = new pg.Pool({ connectionString: config.DATABASE_URL_APP, max: 10 });
     this.auth = new pg.Pool({ connectionString: config.DATABASE_URL_AUTH, max: 5 });
     this.sistema = new pg.Pool({ connectionString: config.DATABASE_URL_SISTEMA, max: 5 });
     this.db = drizzle(this.aplicacion);
-    this.conEmpresa = crearConEmpresa(this.db);
+    this.conEmpresa = crearConEmpresa(this.db, () => this.alConfirmarEventos);
   }
 
   async ping(): Promise<DatabaseStatus> {

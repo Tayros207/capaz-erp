@@ -52,6 +52,7 @@ export async function levantarApp(opciones: { alta?: 'abierta' | 'plataforma'; i
     process.env[nombre] = u.toString();
   }
   process.env.RELEVO_ACTIVO = 'false';
+  process.env.RELEVO_POR_PETICION = 'false';
   process.env.NODE_ENV = process.env.DEBUG_PRUEBAS ? 'development' : 'test';
   process.env.BETTER_AUTH_URL = `http://127.0.0.1:${puerto}`;
   process.env.ORIGENES_PERMITIDOS = `http://127.0.0.1:${puerto}`;

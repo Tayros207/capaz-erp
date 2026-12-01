@@ -240,6 +240,8 @@ core/agente:
 
 **Pendiente que conviene resolver antes de la fase 3 (no es del agente, pero lo afecta):** con el relevo apagado en producción, cuando el agente (o una persona) confirma un pedido, entrega una orden o acepta una cotización, **la propuesta de deuda, de cobro o de pedido no llega a la bandeja**. Hoy no existe ninguna ruta ni tarea que procese los eventos fuera del relevo. La salida es una tarea programada de Vercel que llame a una ruta protegida para procesar un lote; es trabajo del núcleo de eventos y debe decidirlo el integrador (fase 7, o antes si se quiere que «mover» tenga efecto completo).
 
+**Resuelto en el código el 2026-12-01 (entrega por petición):** con `RELEVO_ACTIVO=false`, lo emitido se entrega al confirmarse la transacción que lo emitió (`Relevo.entregarAlMomento`), solo para esa empresa y solo desde `RELEVO_DESDE` (por defecto 2026-12-01T05:00Z): lo acumulado antes queda sin entregar, a propósito. `RELEVO_POR_PETICION=false` lo apaga. Crear la deuda de un pedido retira su cobro propuesto. **Sigue sin correr en Vercel:** las tareas periódicas (automatizaciones por tiempo y mantenimiento diario) y los reintentos sin actividad de la empresa.
+
 ---
 
 ## 7A. Historial de conversaciones

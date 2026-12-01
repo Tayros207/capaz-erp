@@ -3,7 +3,9 @@ import type { TipoDeEvento } from '@capaz/shared';
 import type pg from 'pg';
 import pino from 'pino';
 import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
+import { crearConEmpresa } from '../../infra/database/con-empresa.js';
 import type { DatabaseService } from '../../infra/database/database.service.js';
 import { abrirPool, comoEmpresa, conEmpresaDePruebas, empresaDePrueba } from '../../pruebas/base-de-pruebas.js';
 import type { ServicioDeAcceso } from '../modulos/acceso.service.js';
@@ -245,5 +247,80 @@ describe('esperaDeReintento', () => {
   it('crece y tiene tope', () => {
     expect([1, 2, 3].map(esperaDeReintento)).toEqual([30, 60, 120]);
     expect(esperaDeReintento(20)).toBe(3600);
+  });
+});
+
+describe('relevo: sin proceso permanente (entrega al terminar la acción)', () => {
+  const AYER = () => new Date(Date.now() - 86_400_000).toISOString();
+
+  async function montar(consumidores: Consumidor[], desde: string, porPeticion = true) {
+    const registro = new RegistroDeConsumidores();
+    registro.agregar(consumidores);
+    const bd = { sistema, aplicacion: app } as unknown as DatabaseService & { conEmpresa: ReturnType<typeof crearConEmpresa> };
+    Object.assign(bd, { conEmpresa: crearConEmpresa(drizzle(app), () => bd.alConfirmarEventos) });
+    const relevo = new Relevo(bd, acceso, registro, new RegistroDeTareas(), { RELEVO_ACTIVO: false, RELEVO_BARRIDO_SEGUNDOS: 60, RELEVO_POR_PETICION: porPeticion, RELEVO_DESDE: desde }, pino({ level: 'silent' }));
+    await relevo.onApplicationBootstrap();
+    const publicarAqui = (e: string, n = 1) => bd.conEmpresa({ empresaId: e, usuarioId: 'u1' }, (tx) => emitir(tx, 'prueba.hecha', { n }));
+    return { relevo, bd, publicarAqui };
+  }
+  const anotar = (e: string, vistos: number[]) => consumidor(e, 'al-momento', async (ev) => void vistos.push((ev.carga as { n: number }).n));
+
+  it('al confirmarse la transacción ya está entregado, y lo revertido no se entrega', async () => {
+    const e = empresaDePrueba();
+    const vistos: number[] = [];
+    const { bd, publicarAqui } = await montar([anotar(e, vistos)], AYER());
+    await publicarAqui(e, 1);
+    expect(vistos).toEqual([1]);
+    expect((await fila(e))[0].procesado_en).not.toBeNull();
+    await expect(bd.conEmpresa({ empresaId: e, usuarioId: 'u' }, async (tx) => { await emitir(tx, 'prueba.hecha', { n: 2 }); throw new Error('x'); })).rejects.toThrow('x');
+    expect(vistos).toEqual([1]);
+  });
+
+  it('no toca lo anterior a la fecha de arranque ni lo de otra empresa', async () => {
+    const e = empresaDePrueba();
+    const otra = empresaDePrueba();
+    const vistos: number[] = [];
+    await publicar(e, 10); // quedó de cuando el relevo estaba apagado
+    await publicar(otra, 20);
+    await sistema.query("update core.eventos_salida set disponible_en = now() where tenant_id = any($1)", [[e, otra]]);
+    const desde = new Date(Date.now() + 200).toISOString();
+    await new Promise((ok) => setTimeout(ok, 400));
+    const { publicarAqui } = await montar([anotar(e, vistos), consumidor(otra, 'ajeno', async () => void vistos.push(-1))], desde);
+    await publicarAqui(e, 11);
+    expect(vistos).toEqual([11]);
+    expect((await fila(e)).map((f: any) => f.procesado_en !== null)).toEqual([false, true]);
+    expect((await fila(otra))[0].procesado_en).toBeNull();
+  });
+
+  it('lo que emite un consumidor se entrega en una vuelta siguiente, sin volver a entrar', async () => {
+    const e = empresaDePrueba();
+    const vistos: number[] = [];
+    const montado = await montar(
+      [consumidor(e, 'encadena', async (ev, _ctx, tx) => {
+        const n = (ev.carga as { n: number }).n;
+        vistos.push(n);
+        if (n < 2) await emitir(tx, 'prueba.hecha', { n: n + 1 });
+      })],
+      AYER(),
+    );
+    await montado.publicarAqui(e, 1);
+    expect(vistos).toEqual([1, 2]);
+  });
+
+  it('un consumidor que falla no rompe la acción: queda para reintentar', async () => {
+    const e = empresaDePrueba();
+    const { publicarAqui } = await montar([consumidor(e, 'falla', async () => { throw new Error('no'); })], AYER());
+    await expect(publicarAqui(e)).resolves.toBeUndefined();
+    const [f] = await fila(e);
+    expect(f.procesado_en).toBeNull();
+    expect(f.intentos).toBe(1);
+  });
+
+  it('apagado también el modo por acción, nada se entrega', async () => {
+    const e = empresaDePrueba();
+    const vistos: number[] = [];
+    const { publicarAqui } = await montar([anotar(e, vistos)], AYER(), false);
+    await publicarAqui(e);
+    expect(vistos).toEqual([]);
   });
 });

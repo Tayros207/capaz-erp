@@ -12,7 +12,12 @@ export type Transaccion = Parameters<Parameters<BaseDeDatos['transaction']>[0]>[
 
 export type ContextoDeEmpresa = { empresaId: string; usuarioId: string };
 
-type Activa = { empresaId: string; tx: Transaccion };
+/** Lo comparten la transacción y sus puntos de guardado. */
+type Estado = { huboEventos: boolean };
+type Activa = { empresaId: string; tx: Transaccion; estado: Estado };
+
+/** Qué hacer cuando una transacción que dejó eventos ya se confirmó. */
+export type AlConfirmarEventos = (empresaId: string) => Promise<void>;
 const transaccionActual = new AsyncLocalStorage<Activa>();
 
 export class CambioDeEmpresa extends Error {
@@ -22,7 +27,7 @@ export class CambioDeEmpresa extends Error {
   }
 }
 
-export function crearConEmpresa(db: BaseDeDatos) {
+export function crearConEmpresa(db: BaseDeDatos, alConfirmarEventos: () => AlConfirmarEventos | undefined = () => undefined) {
   return async function conEmpresa<T>(ctx: ContextoDeEmpresa, fn: (tx: Transaccion) => Promise<T>): Promise<T> {
     if (!ctx.empresaId) throw new Error('conEmpresa exige una empresa.');
     const actual = transaccionActual.getStore();
@@ -30,12 +35,16 @@ export function crearConEmpresa(db: BaseDeDatos) {
       if (actual.empresaId !== ctx.empresaId) throw new CambioDeEmpresa();
       return fn(actual.tx);
     }
-    return db.transaction(async (tx) => {
+    const estado: Estado = { huboEventos: false };
+    const resultado = await db.transaction(async (tx) => {
       await tx.execute(
         sql`select set_config('app.tenant_id', ${ctx.empresaId}, true), set_config('app.user_id', ${ctx.usuarioId}, true)`,
       );
-      return transaccionActual.run({ empresaId: ctx.empresaId, tx }, () => fn(tx));
+      return transaccionActual.run({ empresaId: ctx.empresaId, tx, estado }, () => fn(tx));
     });
+    // Ya confirmada: si la transacción se revierte no se llega aquí.
+    if (estado.huboEventos) await alConfirmarEventos()?.(ctx.empresaId);
+    return resultado;
   };
 }
 
@@ -43,6 +52,12 @@ export type ConEmpresa = ReturnType<typeof crearConEmpresa>;
 
 /** La transacción en curso, si el llamador está dentro de `conEmpresa`. */
 export const transaccionEnCurso = (): Transaccion | undefined => transaccionActual.getStore()?.tx;
+
+/** Lo llama `emitir`: la transacción en curso dejó algo que repartir. */
+export function anotarEventoEmitido(): void {
+  const actual = transaccionActual.getStore();
+  if (actual) actual.estado.huboEventos = true;
+}
 
 /**
  * Abre un punto de guardado (transacción anidada) y lo registra como la transacción en curso, para que
@@ -52,5 +67,5 @@ export const transaccionEnCurso = (): Transaccion | undefined => transaccionActu
 export async function conPuntoDeGuardado<T>(tx: Transaccion, fn: (punto: Transaccion) => Promise<T>): Promise<T> {
   const actual = transaccionActual.getStore();
   if (!actual) throw new Error('conPuntoDeGuardado solo se usa dentro de conEmpresa.');
-  return tx.transaction((punto) => transaccionActual.run({ empresaId: actual.empresaId, tx: punto }, () => fn(punto)));
+  return tx.transaction((punto) => transaccionActual.run({ ...actual, tx: punto }, () => fn(punto)));
 }

@@ -1,7 +1,7 @@
 import { EVENTOS, type CargaDe, type TipoDeEvento } from '@capaz/shared';
 import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
-import { transaccionEnCurso, type Transaccion } from '../../infra/database/con-empresa.js';
+import { anotarEventoEmitido, transaccionEnCurso, type Transaccion } from '../../infra/database/con-empresa.js';
 
 /** Canal de `LISTEN/NOTIFY` con el que `emitir` despierta al relevo. */
 export const CANAL_DE_EVENTOS = 'capaz_eventos';
@@ -44,6 +44,7 @@ export function crearEmisor<M extends MapaDeEventos>(mapa: M) {
           values (current_setting('app.tenant_id', true), ${tipo}, ${JSON.stringify(r.data)}::jsonb)`,
     );
     await tx.execute(sql`select pg_notify(${CANAL_DE_EVENTOS}, '')`);
+    anotarEventoEmitido();
   };
 }
 

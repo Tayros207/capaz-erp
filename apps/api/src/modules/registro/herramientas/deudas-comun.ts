@@ -1,4 +1,5 @@
 import { rechazo, type DeudaDto } from '@capaz/shared';
+import { retirarBorradores } from '../../../core/borradores/proponer.js';
 import { siguienteNumero } from '../../../core/correlativos/siguiente-numero.js';
 import { emitir } from '../../../core/eventos/emisor.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
@@ -39,6 +40,10 @@ export async function crearDeudaYEmitir(
     origenTipo: dto.origenTipo,
     origenId: dto.origenId,
   });
+  // La pantalla confirma el pedido y recién después crea su deuda: la propuesta de cobro que salió en medio sobra.
+  if (dto.origenTipo === 'pedido' && dto.origenId) {
+    await retirarBorradores(tx, { herramienta: 'deuda_crear', origenRef: `pedido:${dto.origenId}`, motivo: `Ya existe la deuda ${dto.codigo} de este pedido.`, resueltoPor: ctx.usuarioId });
+  }
   return { id, dto };
 }
 

@@ -104,3 +104,28 @@ describe('pedido.datos_editados propone mover el vencimiento (solo propone)', ()
     expect(await pendientes()).toEqual([]);
   });
 });
+
+describe('la deuda de un pedido retira su cobro propuesto', () => {
+  const confirmado = (id: string) => emitir('pedido.confirmado', { id, codigo: 'PED-R', clienteId: contacto, totalCentimos: 9_000, entregaEl: null, sucursalId: null });
+  const propuestas = async (id: string) => ((await datosDe(dueno, 'borradores_listar', { modulo: 'registro', limite: 100, estado: 'pendiente' })).items as any[]).filter((b) => b.args?.origenId === id);
+
+  it('si la pantalla crea la deuda después del aviso, la propuesta queda descartada con el motivo', async () => {
+    const id = randomUUID();
+    await confirmado(id);
+    await drenar();
+    const [propuesta] = await propuestas(id);
+    expect(propuesta).toBeDefined();
+    const deuda = await datosDe(dueno, 'deuda_crear', { tipo: 'por_cobrar', contactoId: contacto, concepto: 'Pedido PED-R', totalCentimos: 9_000, origenTipo: 'pedido', origenId: id });
+    expect(await propuestas(id)).toEqual([]);
+    expect(await datosDe(dueno, 'borrador_ver', { id: propuesta.id })).toMatchObject({ estado: 'descartado', motivoDescarte: `Ya existe la deuda ${deuda.codigo} de este pedido.` });
+  });
+
+  it('aprobar la propuesta sigue funcionando: queda aprobada, no descartada', async () => {
+    const id = randomUUID();
+    await confirmado(id);
+    await drenar();
+    const [propuesta] = await propuestas(id);
+    const r = await datosDe(dueno, 'borrador_aprobar', { id: propuesta.id });
+    expect(r.borrador).toMatchObject({ estado: 'aprobado', motivoDescarte: null });
+  });
+});
