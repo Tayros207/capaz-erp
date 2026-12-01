@@ -17,12 +17,16 @@ import { ETIQUETA_DE_ESTADO } from './logica.ts';
 import { Cargando, SeccionesDePedidos } from './marco.tsx';
 import { notificar } from '../../shared/ui/notificar.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
+import { buscarClientes } from '../../core/clientes/api.ts';
+import { SelectorDeRegistro, type Opcion } from '../../shared/ui/selector-de-registro.tsx';
 import { accesoA } from '../../shared/sesion/acceso.ts';
 import { ETIQUETA_DE_FILTRO_DE_COBRO, FILTROS_DE_COBRO, cobrosAbiertosPorPedido, filtrarPorCobro, type FiltroDeCobro } from './cobro-en-lista.ts';
 import { columnaDeSaldo } from './columna-de-saldo.tsx';
 
 const FILTROS: FiltroDeEstado[] = ['abiertos', 'borrador', 'confirmado', 'en_proceso', 'listo', 'entregado', 'cancelado', 'todos'];
 const etiquetaDeFiltro = (f: FiltroDeEstado) => (f === 'abiertos' ? 'Abiertos' : f === 'todos' ? 'Todos' : ETIQUETA_DE_ESTADO[f]);
+
+const opcionesDeCliente = async (texto: string): Promise<Opcion[]> => datosOError(await buscarClientes(texto)).items.map((c) => ({ id: c.id, nombre: c.nombre }));
 
 export function PantallaPedidos() {
   const navegar = useNavigate();
@@ -32,9 +36,12 @@ export function PantallaPedidos() {
   const [estado, setEstado] = useState<FiltroDeEstado>('abiertos');
   const [cobro, setCobro] = useState<FiltroDeCobro>('todos');
   const [seleccion, setSeleccion] = useState<ReadonlySet<string>>(new Set());
+  const [cliente, setCliente] = useState<Opcion | null>(null);
+  // Al buscar por cliente se quiere todo lo suyo, no solo lo abierto.
+  const elegirCliente = (o: Opcion | null) => { setCliente(o); setEstado(o ? 'todos' : 'abiertos'); setSeleccion(new Set()); };
   const lista = useInfiniteQuery({
-    queryKey: [...CLAVE_PEDIDOS, 'lista', estado],
-    queryFn: async ({ pageParam }) => datosOError(await listarPedidos({ estado }, pageParam)),
+    queryKey: [...CLAVE_PEDIDOS, 'lista', estado, cliente?.id ?? null],
+    queryFn: async ({ pageParam }) => datosOError(await listarPedidos({ estado, ...(cliente && { clienteId: cliente.id }) }, pageParam)),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.siguiente ?? undefined,
   });
@@ -57,6 +64,9 @@ export function PantallaPedidos() {
       <EncabezadoDePagina titulo="Pedidos" accionPrincipal={nuevo} accionesSecundarias={esDuenio ? <Boton variante="secundario" onClick={() => void navegar('/m/ordenes/importar-historial')}>Importar historial</Boton> : undefined} />
       <SeccionesDePedidos />
       <div className="flex flex-col gap-2">
+        <div className="max-w-md">
+          <SelectorDeRegistro etiqueta="¿De qué cliente?" valor={cliente} alCambiar={elegirCliente} buscar={opcionesDeCliente} textoSinResultados="Ningún cliente se parece a eso" />
+        </div>
         <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={(v) => { setEstado(v); setSeleccion(new Set()); }} opciones={FILTROS.map((f) => ({ valor: f, texto: etiquetaDeFiltro(f) }))} />
         {cobros ? <ChipsDeFiltro etiqueta="Cobro" valor={cobro} alCambiar={(v) => { setCobro(v); setSeleccion(new Set()); }} opciones={FILTROS_DE_COBRO.map((f) => ({ valor: f, texto: ETIQUETA_DE_FILTRO_DE_COBRO[f] }))} /> : null}
       </div>

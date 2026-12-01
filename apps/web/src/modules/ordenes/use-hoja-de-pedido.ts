@@ -7,7 +7,8 @@ import { ZONA_POR_DEFECTO } from '../../shared/formato/fechas.ts';
 import { notificar } from '../../shared/ui/notificar.ts';
 import { crearYConfirmar, type DependenciasDeAlta, type ResultadoDeAlta } from './alta-de-pedido.ts';
 import { refrescarPedidos } from './acciones.ts';
-import { confirmarPedido, crearPedido } from './api.ts';
+import { confirmarPedido, crearPedido, verPedido } from './api.ts';
+import { copiaDe } from './copia-de-pedido.ts';
 import { normalizar } from './flujo-adelanto.ts';
 import { ejecutarPago } from './flujo-pago.ts';
 import { FORMULARIO_VACIO, argumentosDeCreacion, diaEnZona, igvDeLaHoja, lineaVacia, totalesDe, validarParaConfirmar, validarPedido, type ErroresDePedido, type FormularioDePedido } from './logica.ts';
@@ -62,16 +63,26 @@ async function cerrarConfirmacion(r: Exclude<ResultadoDeAlta, { estado: 'sin_cre
   notificar(r.cobro?.mensaje ?? `Pedido ${r.codigo} confirmado.`, parcial ? 'aviso' : 'exito');
 }
 
-/** «Anotar el pedido» desde una venta ganada llega con `?cliente=<id>`: la hoja empieza con ese cliente puesto. */
-function useClienteDelEnlace(setForm: (f: (previo: FormularioDePedido) => FormularioDePedido) => void) {
+/**
+ * La hoja puede empezar llena: `?cliente=<id>` (desde una venta ganada o la ficha del cliente) o `?copiar=<id>`, que repite
+ * un pedido anterior (cliente, líneas, precios e IGV; la fecha se elige de nuevo).
+ */
+function useHojaDesdeEnlace(setForm: (f: (previo: FormularioDePedido) => FormularioDePedido) => void) {
   const [parametros] = useSearchParams();
-  const id = parametros.get('cliente');
+  const cliente = parametros.get('cliente');
+  const copiar = parametros.get('copiar');
   useEffect(() => {
-    if (!id) return;
-    void verCliente(id).then((r) => {
+    if (!cliente) return;
+    void verCliente(cliente).then((r) => {
       if (r.ok && 'datos' in r) setForm((f) => (f.cliente ? f : { ...f, cliente: { id: r.datos.id, nombre: r.datos.nombre } }));
     });
-  }, [id, setForm]);
+  }, [cliente, setForm]);
+  useEffect(() => {
+    if (!copiar) return;
+    void verPedido(copiar).then((r) => {
+      if (r.ok && 'datos' in r) setForm((f) => (f.cliente ? f : copiaDe(r.datos)));
+    });
+  }, [copiar, setForm]);
 }
 
 /** El estado de la hoja única «Nuevo pedido»: formulario, pago y los dos caminos de guardado. */
@@ -83,7 +94,7 @@ export function useHojaDePedido() {
   const [confirmado, setConfirmado] = useState<Confirmado | null>(null);
   const [hoy] = useState(() => diaEnZona(new Date(), ZONA_POR_DEFECTO));
   const { enviando, aviso, setAviso, enviar } = useEnvio();
-  useClienteDelEnlace(setForm);
+  useHojaDesdeEnlace(setForm);
   const totalCentimos = totalesDe(form.lineas, igvDeLaHoja(form))?.totalCentimos ?? 0;
   const pago = usePagoDeHoja({ visible: !!yo && puedeEscribirEn(yo, 'registro'), clienteId: form.cliente?.id, totalCentimos, hoy });
 

@@ -163,6 +163,7 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
     ...(puedeCorregirPedido ? [{ etiqueta: 'Corregir pedido', onSeleccionar: () => setHoja('corregir') }] : []),
     ...(puedeCorregir ? [{ etiqueta: 'Editar datos', onSeleccionar: () => setHoja('datos') }] : []),
     ...(permisos.editar && (ESTADOS_DE_PEDIDO_PARA_GUIA as readonly string[]).includes(pedido.estado) ? [{ etiqueta: 'Guía de remisión', onSeleccionar: () => void navegar(rutaDeGuiaNueva({ pedidoIds: [pedido.id] })) }] : []),
+    ...(permisos.editar ? [{ etiqueta: 'Repetir pedido', onSeleccionar: () => void navegar(`/m/ordenes/nuevo?copiar=${pedido.id}`) }] : []),
     ...(permisos.editar ? [{ etiqueta: 'Agregar nota', onSeleccionar: () => setHoja('nota') }] : []),
     ...(permisos.cancelar && sePuedeCancelar(pedido.estado) ? [{ etiqueta: 'Cancelar pedido', peligro: true, onSeleccionar: () => setHoja('cancelar') }] : []),
   ];

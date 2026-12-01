@@ -29,6 +29,7 @@ export function TarjetaQueSigue({ pedido, pagos, paso, ocupado, alDarPaso }: Pro
     <SiguientePaso tono={q.tono} titulo={q.titulo} texto={q.texto}>
       {paso ? <Boton variante="primario" tamano="grande" cargando={ocupado} onClick={() => alDarPaso(paso)}>{paso.texto}</Boton> : null}
       {pedido.estado === 'listo' ? <Boton onClick={() => void enviarPorWhatsApp(pedido, mensajeDePedidoListo(pedido))}><MessageCircle aria-hidden className="size-4" />Avisar que está listo</Boton> : null}
+      {pedido.estado === 'entregado' ? <Link to={`/m/ordenes/nuevo?copiar=${pedido.id}`} className={ENLACE}>Repetir pedido</Link> : null}
       {cobrar ? <Link to={`/m/registro/deudas/${pagos.deudaId}?nuevo=abono`} className={ENLACE}>Cobrar {formatearSoles(pagos.saldoCentimos)}</Link> : null}
     </SiguientePaso>
   );

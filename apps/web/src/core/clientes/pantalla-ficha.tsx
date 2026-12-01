@@ -9,6 +9,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { confirmar } from '../../shared/ui/confirmar.ts';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
 import { Ficha } from '../../shared/ui/datos/ficha.tsx';
+import { MenuDeAcciones } from '../../shared/ui/datos/menu-de-acciones.tsx';
 import { useFicha } from '../../shared/ui/datos/use-ficha.ts';
 import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
@@ -17,6 +18,7 @@ import { notificar } from '../../shared/ui/notificar.ts';
 import { archivarCliente, datosOError, editarCliente, restaurarCliente, verCliente } from './api.ts';
 import { CLAVE_CLIENTES } from './claves.ts';
 import { FormularioCliente } from './formulario-cliente.tsx';
+import { ResumenDelCliente } from './resumen-del-cliente.tsx';
 import { SeccionesAmpliadasDeCliente } from './secciones-ampliadas.tsx';
 import { Extensiones } from '../../shared/ui/extensiones.tsx';
 import { rutaDePrecios } from '../precios/logica.ts';
@@ -112,11 +114,13 @@ function Contenido({ cliente }: { cliente: ClienteDto }) {
           <>
             {archivado ? <Insignia tono="neutro">Archivado</Insignia> : null}
             <Link to={rutaDePrecios({ clienteId: cliente.id, clienteNombre: cliente.nombre })} className="inline-flex min-h-(--alto-control) items-center rounded-control px-3 font-medium text-accion underline-offset-2 hover:underline">Precios anteriores</Link>
-            {puedeEditar ? <Boton variante={archivado ? 'secundario' : 'peligro'} onClick={() => void alternarArchivo()}>{archivado ? 'Restaurar' : 'Archivar'}</Boton> : null}
+            {puedeEditar && archivado ? <Boton onClick={() => void alternarArchivo()}>Restaurar</Boton> : null}
+            {puedeEditar && !archivado ? <MenuDeAcciones etiqueta="Más acciones del cliente" texto="Más" acciones={[{ etiqueta: 'Archivar', peligro: true, onSeleccionar: () => void alternarArchivo() }]} /> : null}
           </>
         }
       />
       {aviso ? <p role="alert" className="text-sm font-medium text-peligro">{aviso}{candidatas.length ? `: ${candidatas.map((c) => c.nombre).join(', ')}` : ''}</p> : null}
+      <ResumenDelCliente cliente={cliente} />
       <Ficha
         estado={estado}
         soloLectura={!puedeEditar || archivado}
@@ -148,7 +152,12 @@ function Contenido({ cliente }: { cliente: ClienteDto }) {
           },
         ]}
       />
-      <SeccionesAmpliadasDeCliente clienteId={cliente.id} puedeEditar={puedeEditar && !archivado} />
+      <details className="group rounded-tarjeta border border-borde bg-superficie px-4 py-2">
+        <summary className="flex min-h-(--alto-control) cursor-pointer items-center font-medium text-texto select-none">Más datos: condiciones, contactos y direcciones</summary>
+        <div className="flex flex-col gap-4 py-2">
+          <SeccionesAmpliadasDeCliente clienteId={cliente.id} puedeEditar={puedeEditar && !archivado} />
+        </div>
+      </details>
       <Extensiones punto="ficha-cliente" clienteId={cliente.id} />
     </div>
   );

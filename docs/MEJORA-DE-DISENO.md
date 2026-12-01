@@ -167,3 +167,12 @@ El usuario no entendía el CRM. Solo web.
 - Ficha con «¿Qué sigue?»; de ganada, «Anotar el pedido» abre la hoja con el cliente puesto (`/m/ordenes/nuevo?cliente=`).
 - Anotar contacto: tipo y plazo de un toque, asunto sugerido. Venta nueva en preguntas de todos los días.
 - Pendiente de rediseño: compra nueva, inventario, producción y personal.
+
+## 14. Cosas que sirven cada día (2026-12-01)
+
+Pedido del usuario: más intuitivo y, si se agrega algo, que sirva. Solo web.
+
+- **Ficha del cliente:** cuánto debe y cuánto vencido; Cobrar, Nuevo pedido, Cotizar, Recordarle el saldo (WhatsApp) y Estado de cuenta; sus 5 últimos pedidos (`core/clientes/resumen-del-cliente.tsx`).
+- **Repetir pedido** (`/m/ordenes/nuevo?copiar=`): desde la ficha del cliente, la del pedido («Más») y la tarjeta de un entregado. Copia cliente, líneas, precios e IGV; no la fecha ni las notas.
+- **Pedidos por cliente:** buscador en la lista; al elegir, muestra todos sus pedidos.
+- «Archivar» pasa a «Más»; condiciones, contactos y direcciones quedan plegados.
