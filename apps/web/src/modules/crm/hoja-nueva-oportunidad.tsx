@@ -37,7 +37,7 @@ export function HojaNuevaOportunidad({ abierto, alCerrar, alCrear }: Props) {
     setErrores(e);
     if (!cliente || Object.keys(e).length > 0) return;
     setEnviando(true);
-    const creada = await escribir(crearOportunidad(argumentosDeCreacion(form, cliente.id)), 'Oportunidad creada.');
+    const creada = await escribir(crearOportunidad(argumentosDeCreacion(form, cliente.id)), 'Venta anotada. Ahora anota cuándo le vuelves a hablar.');
     setEnviando(false);
     if (!creada) return;
     cerrar();
@@ -45,14 +45,14 @@ export function HojaNuevaOportunidad({ abierto, alCerrar, alCrear }: Props) {
   }
 
   return (
-    <HojaInferior abierto={abierto} alCerrar={cerrar} titulo="Nueva oportunidad">
+    <HojaInferior abierto={abierto} alCerrar={cerrar} titulo="Anotar una venta posible">
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
-        <SelectorDeRegistro etiqueta="Cliente" valor={cliente} alCambiar={setCliente} buscar={opcionesDeCliente} error={errores.cliente} textoSinResultados="Ningún cliente con ese nombre" />
-        <Campo etiqueta="Título" value={form.titulo} onChange={(e) => cambiar({ titulo: e.target.value })} error={errores.titulo} maxLength={160} placeholder="Qué se quiere vender" />
-        <CampoMonto etiqueta="Monto estimado" valor={form.montoEstimadoCentimos} alCambiar={(v) => cambiar({ montoEstimadoCentimos: v })} error={errores.montoEstimadoCentimos} />
-        <Campo etiqueta="Cierre esperado" type="date" value={form.fechaEsperada} onChange={(e) => cambiar({ fechaEsperada: e.target.value })} />
-        <CampoTextarea etiqueta="Notas" value={form.notas} onChange={(e) => cambiar({ notas: e.target.value })} error={errores.notas} filas={3} />
-        <Boton variante="primario" type="submit" cargando={enviando}>Crear oportunidad</Boton>
+        <SelectorDeRegistro etiqueta="¿Quién preguntó?" valor={cliente} alCambiar={setCliente} buscar={opcionesDeCliente} error={errores.cliente} textoSinResultados="Ningún cliente con ese nombre" />
+        <Campo etiqueta="¿Qué quiere?" value={form.titulo} onChange={(e) => cambiar({ titulo: e.target.value })} error={errores.titulo} maxLength={160} placeholder="5,000 volantes A5" />
+        <CampoMonto etiqueta="¿Cuánto sería, más o menos?" valor={form.montoEstimadoCentimos} alCambiar={(v) => cambiar({ montoEstimadoCentimos: v })} error={errores.montoEstimadoCentimos} />
+        <Campo etiqueta="¿Cuándo esperas su respuesta?" type="date" value={form.fechaEsperada} onChange={(e) => cambiar({ fechaEsperada: e.target.value })} />
+        <CampoTextarea etiqueta="Notas (opcional)" value={form.notas} onChange={(e) => cambiar({ notas: e.target.value })} error={errores.notas} filas={3} />
+        <Boton variante="primario" type="submit" cargando={enviando}>Anotar</Boton>
       </form>
     </HojaInferior>
   );

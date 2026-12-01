@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
-import { useNavigate, type NavigateFunction } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams, type NavigateFunction } from 'react-router';
+import { verCliente } from '../../core/clientes/api.ts';
 import { puedeEscribirEn } from '../../shared/sesion/acceso.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
 import { ZONA_POR_DEFECTO } from '../../shared/formato/fechas.ts';
@@ -61,6 +62,18 @@ async function cerrarConfirmacion(r: Exclude<ResultadoDeAlta, { estado: 'sin_cre
   notificar(r.cobro?.mensaje ?? `Pedido ${r.codigo} confirmado.`, parcial ? 'aviso' : 'exito');
 }
 
+/** «Anotar el pedido» desde una venta ganada llega con `?cliente=<id>`: la hoja empieza con ese cliente puesto. */
+function useClienteDelEnlace(setForm: (f: (previo: FormularioDePedido) => FormularioDePedido) => void) {
+  const [parametros] = useSearchParams();
+  const id = parametros.get('cliente');
+  useEffect(() => {
+    if (!id) return;
+    void verCliente(id).then((r) => {
+      if (r.ok && 'datos' in r) setForm((f) => (f.cliente ? f : { ...f, cliente: { id: r.datos.id, nombre: r.datos.nombre } }));
+    });
+  }, [id, setForm]);
+}
+
 /** El estado de la hoja única «Nuevo pedido»: formulario, pago y los dos caminos de guardado. */
 export function useHojaDePedido() {
   const navegar = useNavigate();
@@ -70,6 +83,7 @@ export function useHojaDePedido() {
   const [confirmado, setConfirmado] = useState<Confirmado | null>(null);
   const [hoy] = useState(() => diaEnZona(new Date(), ZONA_POR_DEFECTO));
   const { enviando, aviso, setAviso, enviar } = useEnvio();
+  useClienteDelEnlace(setForm);
   const totalCentimos = totalesDe(form.lineas, igvDeLaHoja(form))?.totalCentimos ?? 0;
   const pago = usePagoDeHoja({ visible: !!yo && puedeEscribirEn(yo, 'registro'), clienteId: form.cliente?.id, totalCentimos, hoy });
 

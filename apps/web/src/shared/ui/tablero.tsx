@@ -34,7 +34,7 @@ export function Tablero<T>({ etiqueta, columnas, clave, tarjeta, vacio, arrastre
       <div className="flex gap-3 sm:overflow-x-auto sm:pb-2">
         {columnas.map((c) => (
           <div key={c.id} role="group" aria-labelledby={`${idBase}-${c.id}`} {...a.deColumna(c.id)}
-            className={unir('min-w-0 flex-1 flex-col gap-2 rounded-tarjeta border border-borde bg-superficie-alta/70 p-2 sm:flex', arrastre ? 'sm:min-w-44' : 'sm:w-72 sm:min-w-72 sm:flex-none', c.id === visible ? 'flex' : 'hidden',
+            className={unir('min-w-0 flex-1 flex-col gap-2 rounded-tarjeta border border-borde bg-superficie-alta/70 p-2 sm:flex', arrastre ? 'sm:min-w-44 sm:basis-52 sm:shrink-0' : 'sm:w-72 sm:min-w-72 sm:flex-none', c.id === visible ? 'flex' : 'hidden',
               a.admite(c.id) && 'border-2 border-dashed border-accion', a.encima === c.id && a.admite(c.id) && 'bg-accion/10')}>
             <header className="px-1 pt-1">
               <h3 id={`${idBase}-${c.id}`} className="font-titulo text-sm font-semibold text-texto">{c.titulo} <span className="font-normal text-texto-suave">({c.filas.length})</span></h3>

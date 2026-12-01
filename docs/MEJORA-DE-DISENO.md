@@ -158,3 +158,12 @@ Pedido del usuario: «lo mejor, no lo clásico, investiga». Búsqueda web del d
 - Acciones del Inicio en fila compacta; se quita el letrero del asistente.
 - Carga: el Inicio se descarga al entrar (inicial 255,7 → 247 kB); topes 252 / 78 kB.
 - **Ideas no construidas:** enlace público de seguimiento del pedido para el cliente (toca seguridad y base de datos) y pantalla de taller para el televisor.
+
+## 13. CRM como «Ventas por cerrar» (2026-12-01)
+
+El usuario no entendía el CRM. Solo web.
+
+- Tablero con arrastre entre etapas y a «Ganada» / «Perdida» (esta pide el motivo). Tarjeta: quién, cuánto, si falta anotar qué sigue o hace cuántos días no se toca, y «Escribir» por WhatsApp.
+- Ficha con «¿Qué sigue?»; de ganada, «Anotar el pedido» abre la hoja con el cliente puesto (`/m/ordenes/nuevo?cliente=`).
+- Anotar contacto: tipo y plazo de un toque, asunto sugerido. Venta nueva en preguntas de todos los días.
+- Pendiente de rediseño: compra nueva, inventario, producción y personal.

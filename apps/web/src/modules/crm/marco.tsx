@@ -3,8 +3,8 @@ import { NavegacionDeSeccion } from '../../shared/ui/navegacion-de-seccion.tsx';
 
 const SECCIONES = [
   { a: '/m/crm', texto: 'Tablero', fin: true },
-  { a: '/m/crm/lista', texto: 'Oportunidades' },
-  { a: '/m/crm/actividades', texto: 'Actividades' },
+  { a: '/m/crm/lista', texto: 'En lista' },
+  { a: '/m/crm/actividades', texto: 'A quién llamar' },
   { a: '/m/crm/ajustes', texto: 'Etapas' },
 ];
 

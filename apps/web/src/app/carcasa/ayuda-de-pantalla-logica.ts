@@ -11,7 +11,7 @@ export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/m/ordenes/entregas': 'Qué hay que entregar y cuándo.',
   '/m/cotizador': 'Calcula cuánto cobrar: elige el producto y la cantidad, y guarda o envía la cotización al cliente.',
   '/m/cotizador/cotizaciones': 'Las cotizaciones que ya hiciste. Si el cliente acepta, ábrela para convertirla en pedido.',
-  '/m/crm': 'Las ventas que todavía no cierras. Anota a quién llamar y cuándo, para que no se te pase.',
+  '/m/crm': 'Quien preguntó y todavía no dijo que sí. Anótalo, apunta cuándo le vuelves a hablar y arrástralo a «Ganada» o «Perdida» al terminar.',
   '/m/registro/movimientos': 'Todo el dinero que entra y sale. Usa «Nuevo ingreso» cuando te paguen y «Nuevo egreso» cuando pagues.',
   '/m/registro/por-cobrar': 'Quién te debe y cuánto. Cuando te paguen, pulsa «Cobrar» en su fila.',
   '/m/registro/por-pagar': 'Lo que debes y cuándo vence. Cuando pagues, pulsa «Pagar» en su fila.',
