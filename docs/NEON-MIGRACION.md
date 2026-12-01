@@ -149,3 +149,10 @@ Si quieres automatizar 1 a 6, escribe `apps/api/scripts/verificar-neon.ts` (solo
 | 2026-11-20 | ensayo-0033-0034 (nueva, desde production) | 5 (migraciones 0033–0034, 2 corridas; la 0035 se excluyó a propósito) y verificaciones | OK | `core.migraciones` = 35; `ordenes.guias` y `guia_lineas` existen; `pedido_eventos` con `detalle` y `guia_id`; 0 tablas con `tenant_id` sin RLS forzada; roles `capaz_*` sin super, bypass ni createrole; 0 funciones `security definer`. Production NO se tocó. La rama queda pendiente de decisión del usuario |
 | 2026-11-20 | production | 5 (migraciones 0033–0034, 2 corridas, con diario recortado para excluir la 0035) y verificaciones | OK | Orden directa del usuario («aplica la 0033 y la 0034 en producción») tras el ensayo en rama. `core.migraciones` = 35 (antes 33); `ordenes.guias` y `guia_lineas` existen; `pedido_eventos` con `detalle` y `guia_id`; 0 tablas con `tenant_id` sin RLS forzada; roles `capaz_*` sin super, bypass ni createrole; 0 funciones `security definer`; `pedidos.version` (0035) NO existe en production, como se pretendía |
 | 2026-11-20 | ensayo-0033-0034 y ensayo-0032 | Borrar ramas de ensayo | OK | Autorizado por el usuario en esta conversación; queda solo `production` |
+
+## Copias de seguridad y aviso de caídas (2026-12-01)
+
+- `scripts/respaldar-produccion.sh`: copia completa a `~/respaldos-capaz` (las 30 más recientes). La ejecuta una persona; usa `NEON_DATABASE_URL_ADMIN` de `.env`. La copia contiene datos de clientes: no subirla a ningún repositorio. Probado contra la base local, con restauración y los mismos conteos; **pendiente la primera copia de producción**.
+- Restaurar siempre en una base vacía (instrucción al inicio del script), nunca encima de producción.
+- `.github/workflows/vigilar.yml`: cada 30 minutos comprueba la web y `/api/health`; si falla, GitHub avisa por correo.
+- Pendiente de decisión: ampliar el historial de Neon (hoy 6 h) y programar la copia diaria.

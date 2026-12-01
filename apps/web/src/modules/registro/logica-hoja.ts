@@ -22,7 +22,7 @@ export type Preguntas = { persona: string; personaPlaceholder: string; productos
 
 export const preguntasDe = (tipo: TipoDeMovimiento): Preguntas =>
   tipo === 'ingreso'
-    ? { persona: '¿Quién es el cliente?', personaPlaceholder: 'Ej: Turrones Kerico', productos: '¿Qué vendiste?', categoria: '¿Qué vendiste? (categoría)' }
+    ? { persona: '¿Quién es el cliente?', personaPlaceholder: 'Ej: Panadería San José', productos: '¿Qué vendiste?', categoria: '¿Qué vendiste? (categoría)' }
     : { persona: '¿A quién le compraste?', personaPlaceholder: 'Ej: Papelera Lima', productos: '¿Qué compraste?', categoria: '¿En qué gastaste? (categoría)' };
 
 /** El texto del botón principal. */

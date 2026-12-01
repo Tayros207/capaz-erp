@@ -1,0 +1,29 @@
+# Aviso de caídas: cada 30 minutos pregunta si el ERP y su base responden. Si falla, GitHub avisa por correo
+# a quien administra el repositorio. No lee ni envía datos del negocio.
+name: Vigilar el ERP
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  salud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Comprobar la web y la base de datos
+        run: |
+          for intento in 1 2 3; do
+            if r=$(curl -fsS -m 30 https://capaz-erp.vercel.app/api/health) \
+              && echo "$r" | grep -q '"status":"ok"' && echo "$r" | grep -q '"database":"up"' \
+              && curl -fsS -m 30 -o /dev/null https://capaz-erp.vercel.app/inicio; then
+              echo "Todo bien: $r"; exit 0
+            fi
+            echo "Intento $intento sin respuesta correcta: ${r:-sin respuesta}"
+            [ "$intento" = 3 ] || sleep 60
+          done
+          echo "::error::El ERP no responde. Revisa https://capaz-erp.vercel.app y el panel de Vercel."
+          exit 1
