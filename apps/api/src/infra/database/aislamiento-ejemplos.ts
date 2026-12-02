@@ -108,6 +108,10 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     sql: `insert into ordenes.pedidos (id, tenant_id, cliente_id, fecha, creado_por) values (md5($1::text || 'o1')::uuid, $1, md5($1::text || 'cl')::uuid, date '2026-01-01', 'u1')`,
     modo: 'completo',
   },
+  'ordenes.enlaces': {
+    sql: `insert into ordenes.enlaces (tenant_id, pedido_id, token_hash, vence_en, creado_por) values ($1, md5($1::text || 'o1')::uuid, md5($1::text || 'en'), now() + interval '1 day', 'u1')`,
+    modo: 'completo',
+  },
   'ordenes.pedido_lineas': {
     sql: `insert into ordenes.pedido_lineas (tenant_id, pedido_id, posicion, descripcion, cantidad_milesimas, precio_unitario_milesimas, importe_centimos) values ($1, md5($1::text || 'o1')::uuid, 0, 'Línea', 1000, 1000, 1)`,
     modo: 'completo',
@@ -206,6 +210,14 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
   },
   'personal.vacaciones': {
     sql: `insert into personal.vacaciones (id, tenant_id, colaborador_id, desde, hasta, dias, creado_por) values (md5($1::text || 'pv')::uuid, $1, md5($1::text || 'p1')::uuid, date '2026-02-01', date '2026-02-07', 7, 'u1')`,
+    modo: 'completo',
+  },
+  'produccion.maquinas': {
+    sql: `insert into produccion.maquinas (id, tenant_id, nombre, nombre_normalizado, desde_el, creado_por) values (md5($1::text || 'mq')::uuid, $1, 'Guillotina', 'guillotina', date '2026-01-01', 'u1')`,
+    modo: 'completo',
+  },
+  'produccion.mantenimientos': {
+    sql: `insert into produccion.mantenimientos (tenant_id, maquina_id, fecha, tipo, que_se_hizo, creado_por) values ($1, md5($1::text || 'mq')::uuid, date '2026-01-01', 'preventivo', 'Engrase', 'u1')`,
     modo: 'completo',
   },
   'produccion.ordenes': {

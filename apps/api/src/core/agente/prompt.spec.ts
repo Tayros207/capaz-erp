@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pantallasPara } from './pantallas-del-erp.js';
 import { armarPrompt, fechaParaElPrompt, limpiarNombre, PARRAFO_DE_MODO, type DatosDelPrompt } from './prompt.js';
 
 const ID = '3f2b8c1e-5d4a-4e7b-9c6d-1a2b3c4d5e6f';
@@ -193,5 +194,22 @@ describe('armarPrompt · lo que no debe llevar', () => {
   it('limpiarNombre recorta y no deja saltos de línea', () => {
     expect(limpiarNombre('a\nb\tc {d}')).toBe('a b c d');
     expect(limpiarNombre('x'.repeat(200))).toHaveLength(80);
+  });
+});
+
+describe('armarPrompt · pantallas', () => {
+  it('explica solo las pantallas que la persona puede abrir', () => {
+    const soloLee = pantallasPara([{ codigo: 'registro', puedeEscribir: false }]);
+    expect(soloLee.join(' ')).not.toContain('Mostrador');
+    expect(soloLee.join(' ')).toContain('Para tu contador');
+    const vende = armarPrompt(base({ pantallas: pantallasPara([{ codigo: 'registro', puedeEscribir: true }]) })).fijo;
+    expect(vende).toContain('Mostrador (menú Ventas)');
+    expect(vende).toContain('«Fiado»');
+  });
+
+  it('sin pantallas no deja el título suelto ni el hueco sin rellenar', () => {
+    const { fijo } = armarPrompt(base({ pantallas: pantallasPara([{ codigo: 'insumos', puedeEscribir: true }]) }));
+    expect(fijo).not.toContain('PANTALLAS PARA HACERLO A MANO');
+    expect(fijo).not.toContain('{{');
   });
 });

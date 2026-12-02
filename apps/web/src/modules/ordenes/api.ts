@@ -55,3 +55,9 @@ export const previsualizarHistorial = (args: EntradaDe<'pedidos_importar_histori
 /** Crítica: el servidor resume y la persona confirma antes de crear los trabajos. */
 export const importarHistorial = (args: EntradaDe<'pedidos_importar_historial'>) =>
   llamarConfirmando('pedidos_importar_historial', args, { titulo: 'Importar historial', textoConfirmar: 'Importar' });
+
+// Seguimiento: el enlace donde el cliente ve en qué va su pedido. Crearlo es crítico: la persona confirma.
+export const generarEnlaceDePedido = (id: string) =>
+  llamarConfirmando('pedido_enlace_generar', { id }, { titulo: 'Compartir el avance con el cliente', textoConfirmar: 'Crear enlace' });
+export const listarEnlacesDePedido = (pedidoId: string) => llamar('pedido_enlaces_listar', { pedidoId });
+export const revocarEnlaceDePedido = (id: string) => llamar('pedido_enlace_revocar', { id });

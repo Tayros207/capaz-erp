@@ -13,6 +13,7 @@ export const rutas: RouteObject[] = [
     lazy: perezosa(p, (m) => <m.MarcoDeProduccion />),
     children: [
       { index: true, lazy: perezosa(p, (m) => <m.PantallaOrdenes />) },
+      { path: 'maquinas', lazy: perezosa(p, (m) => <m.PantallaMaquinas />) },
       { path: ':id', lazy: perezosa(p, (m) => <m.PantallaOrden />) },
       { path: '*', element: <EstadoVacio titulo="No encontramos esta pantalla" icono="caja" /> },
     ],

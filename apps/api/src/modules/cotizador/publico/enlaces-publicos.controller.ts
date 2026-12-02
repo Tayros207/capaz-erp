@@ -2,12 +2,12 @@ import { Controller, Get, Inject, Logger, Param, Post, Query, Req, Res } from '@
 import type { Request, Response } from 'express';
 import { Publica } from '../../../infra/http/decoradores.js';
 import { LimitadorDeFallos } from '../../../core/conectores/limitador.js';
+import { POLITICA_DE_CONTENIDO } from '../../../core/publico/pagina.js';
 import { EnlacesPublicos } from './enlaces-publicos.servicio.js';
 import { leerFormulario } from './formulario.js';
 import { esAviso, paginaDeCotizacion, paginaDeError, paginaDeEspera, paginaNoDisponible } from './plantilla-publica.js';
 
 const FALLOS_POR_MINUTO = 30;
-const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 /**
  * Enlace público de una cotización (B3): sin sesión, HTML sin JavaScript. El token (32 bytes en base64url) es la única
@@ -47,7 +47,7 @@ export class EnlacesPublicosController {
 
   private cabeceras(res: Response): void {
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', CSP);
+    res.setHeader('Content-Security-Policy', POLITICA_DE_CONTENIDO);
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

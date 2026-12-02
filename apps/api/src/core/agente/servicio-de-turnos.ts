@@ -17,6 +17,7 @@ import { MODELO_DE_CHAT, type ModeloDeChat } from './modelo-de-chat.js';
 import { escrituraEfectiva, modeloEfectivo, modoDeEscritura } from './modelos.js';
 import { capturarLeccionesDeBorradores, leccionesDeErroresCorregidos } from './captura-de-lecciones.js';
 import { esquemaParaElModelo } from './esquema-limpio.js';
+import { pantallasPara } from './pantallas-del-erp.js';
 import { armarPrompt, MAXIMO_DE_LECCIONES } from './prompt.js';
 import { ConsultaWeb } from './consulta-web.js';
 import { META_WEB_BUSCAR, META_WEB_LEER } from './meta-herramientas.js';
@@ -251,6 +252,7 @@ export class ServicioDeTurnos {
     const modo = modoDeEscritura(modelo, escrituraEfectiva(this.config, limites.fila));
     const prompt = armarPrompt({
       empresa, moneda, zona, modo, ahora: new Date(), rol: c.rol, lecciones, internet: this.hayInternet(limites.fila),
+      pantallas: pantallasPara(c.modulos.filter((m) => m.puedeEntrar)),
       modulos: c.modulos.filter((m) => m.puedeEntrar && m.codigo !== 'core').map((m) => ({ nombre: this.catalogo.porCodigo(m.codigo)?.nombre ?? m.codigo, puedeEscribir: m.puedeEscribir })),
       pantalla: cuerpo.pantalla ? { nombreDeModulo: (cuerpo.pantalla.modulo && this.catalogo.porCodigo(cuerpo.pantalla.modulo)?.nombre) || null, entidad: cuerpo.pantalla.entidad } : null,
     });

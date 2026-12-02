@@ -4,8 +4,15 @@ import { ordenAnular, ordenCobrar, ordenCrear, ordenEditar, ordenEstado } from '
 import { ordenesListar, ordenVer } from './ordenes-lectura.js';
 import { ordenesPreciosAnteriores } from './precios-anteriores.js';
 import { produccionPendientes } from './ordenes-pendientes.js';
+import { mantenimientoAnotar, mantenimientoAnular, maquinaDeTallerParar, maquinaDeTallerReactivar } from './mantenimientos.js';
+import { maquinaDeTallerArchivar, maquinaDeTallerCrear, maquinaDeTallerEditar, maquinaDeTallerRestaurar } from './maquinas-escritura.js';
+import { maquinaDeTallerVer, maquinasDeTallerListar } from './maquinas-lectura.js';
 
-export const HERRAMIENTAS_DE_PRODUCCION = [ordenesListar, ordenVer, ordenCrear, ordenEditar, ordenEstado, ordenCobrar, ordenAnular, ordenesPreciosAnteriores, produccionPendientes] as const;
+export const HERRAMIENTAS_DE_PRODUCCION = [
+  ordenesListar, ordenVer, ordenCrear, ordenEditar, ordenEstado, ordenCobrar, ordenAnular, ordenesPreciosAnteriores, produccionPendientes,
+  maquinasDeTallerListar, maquinaDeTallerVer, maquinaDeTallerCrear, maquinaDeTallerEditar, maquinaDeTallerArchivar, maquinaDeTallerRestaurar,
+  maquinaDeTallerParar, maquinaDeTallerReactivar, mantenimientoAnotar, mantenimientoAnular,
+] as const;
 
 /** Las herramientas del módulo de producción. No consume eventos: los emite para Finanzas. */
 @Injectable()

@@ -251,3 +251,30 @@ export const ordenesPedidoVersiones = ordenes.table(
     uniqueIndex('uq_ordenes_pedido_versiones').on(t.tenantId, t.pedidoId, t.version),
   ],
 );
+
+// ===== 0041 · enlace de seguimiento: el cliente ve el avance de su pedido sin entrar al sistema =====
+// Solo se guarda el sha256 del token. `capaz_sistema` lee estas columnas para saber de qué empresa es.
+
+export const ordenesEnlaces = ordenes.table(
+  'enlaces',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    tenantId: text('tenant_id').notNull(),
+    pedidoId: uuid('pedido_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    venceEn: timestamp('vence_en', { withTimezone: true }).notNull(),
+    revocadoEn: timestamp('revocado_en', { withTimezone: true }),
+    vistas: integer('vistas').notNull().default(0),
+    ultimaVistaEn: timestamp('ultima_vista_en', { withTimezone: true }),
+    creadoPor: text('creado_por').notNull(),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('ordenes_enlaces_empresa_id').on(t.tenantId, t.id),
+    unique('uq_ordenes_enlaces_token').on(t.tokenHash),
+    foreignKey({ name: 'ordenes_enlaces_pedido_fk', columns: [t.tenantId, t.pedidoId], foreignColumns: [ordenesPedidos.tenantId, ordenesPedidos.id] }),
+    check('ordenes_enlace_vistas', sql`${t.vistas} >= 0`),
+    index('idx_ordenes_enlaces_pedido').on(t.tenantId, t.pedidoId, t.creadoEn.desc()),
+  ],
+);

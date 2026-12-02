@@ -2,7 +2,8 @@ import type { ModoDeEscritura, TipoDeEntidadDePantalla } from '@capaz/shared';
 
 // El prompt del sistema. Va en DOS mensajes: primero el bloque fijo (igual durante horas, para aprovechar la caché del prefijo)
 // y después el variable (hora, persona, pantalla). Todo lo que dice que el asistente «puede» se calcula de la configuración real:
-// no hay ninguna frase escrita a mano sobre un módulo o una capacidad. Texto y huecos: docs/AGENTE-PROMPT-Y-EVALUACION.md §1.
+// no hay ninguna frase escrita a mano sobre un módulo o una capacidad (salvo las pantallas de `pantallas-del-erp.ts`, que igual
+// salen solo si la persona puede abrirlas). Texto y huecos: docs/AGENTE-PROMPT-Y-EVALUACION.md §1.
 
 export type DatosDelPrompt = {
   /** Razón social de la empresa, o el nombre de la organización si no la cargó. */
@@ -21,6 +22,8 @@ export type DatosDelPrompt = {
   lecciones?: readonly string[];
   /** El asistente puede buscar en internet y leer páginas. */
   internet?: boolean;
+  /** Las pantallas que esta persona puede abrir y que no son un módulo (ver `pantallas-del-erp.ts`). */
+  pantallas?: readonly string[];
 };
 
 export const MAXIMO_DE_LECCIONES = 12;
@@ -42,7 +45,7 @@ TU PAPEL JUNTO A LA PERSONA
 
 LO QUE PUEDES VER Y HACER HOY
 {{modulos}}
-Lo que no está en esta lista no existe para ti: si te piden algo de un módulo que no aparece, di que esta empresa no lo tiene activo o que la persona no tiene acceso.
+Lo que no está en esta lista no existe para ti: si te piden algo de un módulo que no aparece, di que esta empresa no lo tiene activo o que la persona no tiene acceso.{{pantallas}}
 
 CÓMO USAR LAS HERRAMIENTAS
 - Tienes a mano las herramientas más usadas. Para las demás: «software_mapa» lista las áreas y sus herramientas, «herramienta_describir» te da los argumentos de una, y «herramienta_llamar» la ejecuta.
@@ -146,6 +149,12 @@ function lineasDeModulos(modulos: DatosDelPrompt['modulos']): string {
   return modulos.map((m) => `- ${limpiarNombre(m.nombre, 60)}: ${m.puedeEscribir ? 'puedes cambiar datos' : 'solo consulta'}.`).join('\n');
 }
 
+/** Para decirle a la persona dónde se hace algo a mano; no son herramientas del asistente. */
+function bloqueDePantallas(pantallas: readonly string[] | undefined): string {
+  if (!pantallas || pantallas.length === 0) return '';
+  return `\n\nPANTALLAS PARA HACERLO A MANO (explícalas cuando pregunten cómo se hace algo; tú no las operas)\n${pantallas.map((p) => `- ${p}`).join('\n')}`;
+}
+
 /** «martes, 24 de noviembre de 2026, entre las 14:00 y las 14:59»: la hora se redondea hacia abajo, así dentro de la misma hora el texto no cambia. */
 export function fechaParaElPrompt(ahora: Date, zona: string): string {
   const dia = new Intl.DateTimeFormat('es-PE', { timeZone: zona, dateStyle: 'full' }).format(ahora);
@@ -183,6 +192,7 @@ export function armarPrompt(d: DatosDelPrompt): { fijo: string; variable: string
     modulos: lineasDeModulos(d.modulos),
     modo: PARRAFO_DE_MODO[d.modo],
     internet: d.internet ? TEXTO_CON_INTERNET : TEXTO_SIN_INTERNET,
+    pantallas: bloqueDePantallas(d.pantallas),
   });
   const rol = ROL_EN_ESPANOL[d.rol ?? ''] ?? 'miembro';
   const variable = [`Ahora: ${fechaParaElPrompt(d.ahora, d.zona)} (hora de ${limpiarNombre(d.zona, 40)}).`, `Te habla una persona con el rol de ${rol}.`, lineaDePantalla(d.pantalla), bloqueDeLecciones(d.lecciones)]

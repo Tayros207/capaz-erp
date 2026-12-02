@@ -288,6 +288,20 @@
       "when": 1795555316253,
       "tag": "0040_agente_huella_y_memoria",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796146185277,
+      "tag": "0041_ordenes_enlaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796147563857,
+      "tag": "0042_maquinas_y_mantenimiento",
+      "breakpoints": true
     }
   ]
 }

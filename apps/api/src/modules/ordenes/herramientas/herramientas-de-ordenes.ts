@@ -4,6 +4,7 @@ import { RegistroDeConsumidores } from '../../../core/eventos/registro-de-consum
 import { EjecutorDeHerramientas } from '../../../core/herramientas/ejecutor.js';
 import { RegistroDeHerramientas } from '../../../core/herramientas/registro.js';
 import { Invocador } from '../../../core/intercambio/invocador.js';
+import { CONFIG, type Config } from '../../../infra/config/config.js';
 import { CONSUMIDORES_DE_ORDENES } from '../consumidores.js';
 import { entregaVence } from '../fuentes.js';
 import { pedidoAnotar, pedidoCrear, pedidoEditar } from './pedidos-escritura.js';
@@ -15,6 +16,7 @@ import { crearHerramientasDeHistorial } from './pedidos-historial.js';
 import { pedidosPreciosAnteriores } from './pedidos-precios-anteriores.js';
 import { ordenesPendientes } from './pedidos-pendientes.js';
 import { guiaAnular, guiaEmitir } from './guias-escritura.js';
+import { crearHerramientasDeEnlacesDePedido } from './pedidos-enlaces.js';
 import { guiaPreparar, guiaVer, guiasListar } from './guias-lectura.js';
 import { ordenesResumen, pedidoVer, pedidosListar } from './pedidos-lectura.js';
 
@@ -26,11 +28,13 @@ export class HerramientasDeOrdenes implements OnModuleInit {
     @Inject(RegistroDeConsumidores) private readonly consumidores: RegistroDeConsumidores,
     @Inject(RegistroDeFuentesDeTiempo) private readonly fuentes: RegistroDeFuentesDeTiempo,
     @Inject(EjecutorDeHerramientas) private readonly ejecutor: EjecutorDeHerramientas,
+    @Inject(CONFIG) private readonly config: Pick<Config, 'BETTER_AUTH_URL'>,
   ) {}
 
   onModuleInit(): void {
     this.registro.agregar([pedidoCrear, pedidoEditar, pedidoEditarDatos, pedidoCorregir, pedidoCorreccionesListar, pedidoVer, pedidosListar, pedidoAnotar, pedidoConfirmar, pedidoCambiarEstado, pedidoCancelar, ordenesResumen, pedidosPreciosAnteriores, ordenesPendientes, guiaPreparar, guiaEmitir, guiaVer, guiasListar, guiaAnular]);
     this.registro.agregar(crearHerramientasDeHistorial(new Invocador(this.ejecutor)));
+    this.registro.agregar(crearHerramientasDeEnlacesDePedido({ urlBase: this.config.BETTER_AUTH_URL }));
     this.consumidores.agregar(CONSUMIDORES_DE_ORDENES);
     this.fuentes.agregar([entregaVence]);
   }

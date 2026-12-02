@@ -19,6 +19,7 @@ import {
   type LineasResueltas,
 } from '../domain/correccion.js';
 import { codigoDePedido, comprobarFechas } from '../domain/pedido.js';
+import { revocarEnlacesDelPedido } from '../repositories/enlaces.repository.js';
 import { aplicarLineas, guardarVersion, guiasPorLinea, nombreDeCliente } from '../repositories/correccion.repository.js';
 import { cantidadesEnviadas } from '../repositories/guias.repository.js';
 import { actualizarPedido, lineasDe, productosPorId, registrarEvento, verPedido, type Pedido } from '../repositories/pedidos.repository.js';
@@ -206,6 +207,7 @@ async function aplicar(
     totalCentimos: totales.totalCentimos,
     version: versionNueva,
   });
+  if (c.datos.clienteId !== actual.clienteId) await revocarEnlacesDelPedido(tx, ctx, actual.id);
   const { abonado } = c;
   const correccion: CorreccionDePedidoDto = {
     versionAnterior: actual.version,

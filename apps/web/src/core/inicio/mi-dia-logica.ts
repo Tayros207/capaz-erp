@@ -115,6 +115,7 @@ export const FILTROS_DE_MI_DIA = [
   { clave: 'dinero', texto: 'Cobros y pagos', grupos: ['cobro', 'adelanto'] },
   { clave: 'clientes', texto: 'Llamadas y clientes', grupos: ['seguimiento', 'recompra'] },
   { clave: 'inventario', texto: 'Inventario', grupos: ['inventario'] },
+  { clave: 'maquinas', texto: 'Máquinas', grupos: ['mantenimiento'] },
   { clave: 'aprobar', texto: 'Por aprobar', grupos: ['aprobacion'] },
 ] as const satisfies ReadonlyArray<{ clave: string; texto: string; grupos: ReadonlyArray<TarjetaDeMiDia['grupo']> | null }>;
 

@@ -6,15 +6,17 @@ type Props<V extends string> = {
   valor: V;
   opciones: ReadonlyArray<{ valor: V; texto: string }>;
   alCambiar: (valor: V) => void;
+  /** Que bajen de línea también en el celular: para cuando ninguna opción puede quedar escondida. */
+  envolver?: boolean;
 };
 
 /** Un filtro a la vista: todas las opciones como botones y la elegida marcada. Un toque, sin abrir listas. */
-export function ChipsDeFiltro<V extends string>({ etiqueta, valor, opciones, alCambiar }: Props<V>) {
+export function ChipsDeFiltro<V extends string>({ etiqueta, valor, opciones, alCambiar, envolver }: Props<V>) {
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <span id={id} className="text-sm font-medium text-texto-suave">{etiqueta}</span>
-      <div role="group" aria-labelledby={id} className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap sm:overflow-visible">
+      <div role="group" aria-labelledby={id} className={unir('-mx-1 flex gap-2 px-1 py-1', envolver ? 'flex-wrap' : 'overflow-x-auto sm:flex-wrap sm:overflow-visible')}>
         {opciones.map((o) => (
           <button
             key={o.valor}

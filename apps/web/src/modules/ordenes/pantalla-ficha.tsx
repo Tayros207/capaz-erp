@@ -34,6 +34,7 @@ import { HojaTexto } from './hoja-texto.tsx';
 import { LineasDePedido } from './lineas-de-pedido.tsx';
 import { PASOS_DE_PEDIDO, formatearDia, formularioDesde, otrosPasos, pasoActual, sePuedeCancelar, siguientePaso, textoDeEvento, totalesDe, type Paso } from './logica.ts';
 import { Cargando, InsigniasDePedido } from './marco.tsx';
+import { SeguimientoDelPedido } from './seguimiento-del-pedido.tsx';
 import { TarjetaQueSigue } from './tarjeta-que-sigue.tsx';
 import { useBorrador } from './use-borrador.ts';
 
@@ -193,6 +194,7 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
       ) : (
         <Lectura p={pedido} />
       )}
+      {pedido.estado === 'borrador' ? null : <SeguimientoDelPedido pedido={pedido} puedeEditar={permisos.editar} />}
       <PagosDelPedido saldo={pagos} />
       <GuiasDelPedido pedidoId={pedido.id} />
       <VersionesAnteriores pedido={pedido} />

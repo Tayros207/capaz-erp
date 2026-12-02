@@ -215,6 +215,7 @@ describe('lista de plataforma: capaz_sistema tiene exactamente lo previsto', () 
     'core.claves_api': { select: ['alcance', 'hash', 'id', 'revocada_en', 'tenant_id'], update: ['ultimo_uso_en'] },
     'cotizador.enlaces': { select: ['cotizacion_id', 'revocado_en', 'tenant_id', 'token_hash', 'vence_en', 'version'] },
     'core.reglas_automaticas': { select: ['activa', 'disparador_tipo', 'id', 'tenant_id'] },
+    'ordenes.enlaces': { select: ['pedido_id', 'revocado_en', 'tenant_id', 'token_hash', 'vence_en'] },
   };
 
   it('los permisos por columna de capaz_sistema son exactamente los previstos', async () => {

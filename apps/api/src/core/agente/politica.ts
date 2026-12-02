@@ -13,14 +13,14 @@ export type Politica = 'directo' | 'dinero' | 'confirmada' | 'borrador' | 'prohi
 
 export type DatosDeHerramienta = { nombre: string; criticidad: Criticidad; mueveDinero: boolean };
 
-/** Nunca por el asistente: secretos y llaves, miembros y roles, conexiones y webhooks, reglas, configuración fiscal, cargas masivas y resolver borradores. */
+/** Nunca por el asistente: secretos y llaves, miembros y roles, conexiones y webhooks, reglas, configuración fiscal, cargas masivas, resolver borradores y enlaces que se muestran una sola vez. */
 export const PROHIBIDAS: ReadonlySet<string> = new Set([
   'borrador_aprobar', 'borrador_corregir', 'borrador_descartar', 'clave_api_crear', 'clave_api_revocar',
   'conexion_configurar', 'conexion_desactivar', 'empresa_actualizar_configuracion', 'importar_csv_aplicar',
   'invitacion_anular', 'invitacion_crear', 'miembro_asignar_modulo', 'miembro_cambiar_rol', 'miembro_quitar',
   'pedidos_importar_historial', 'regla_activar', 'regla_desactivar', 'regla_ejecutar', 'regla_guardar',
   'regla_probar', 'webhook_envio_reintentar', 'webhooks_salientes_archivar', 'webhooks_salientes_crear',
-  'webhooks_salientes_editar', 'agente_configurar', 'memoria_aprobar', 'memoria_archivar', 'memoria_editar',
+  'webhooks_salientes_editar', 'pedido_enlace_generar', 'agente_configurar', 'memoria_aprobar', 'memoria_archivar', 'memoria_editar',
 ]);
 
 /** Crear o editar lo que nace o sigue en borrador, datos maestros reversibles y cambios de estado que se pueden deshacer. */
@@ -54,7 +54,9 @@ const DIRECTAS_AMPLIADAS: ReadonlySet<string> = new Set([
   'existencia_mover', 'existencias_recibir', 'factura_anular', 'factura_registrar', 'formato_pliego_archivar',
   'formato_pliego_crear', 'formato_pliego_editar', 'formato_pliego_restaurar', 'guia_emitir', 'item_cuadro_archivar',
   'item_cuadro_crear', 'item_cuadro_editar', 'item_cuadro_restaurar', 'items_cuadro_reordenar', 'maquina_archivar',
-  'maquina_crear', 'maquina_editar', 'maquina_restaurar', 'pedido_confirmar', 'productos_unidad_eliminar',
+  'maquina_crear', 'maquina_editar', 'maquina_restaurar', 'produccion_mantenimiento_anotar', 'produccion_maquina_archivar',
+  'produccion_maquina_crear', 'produccion_maquina_editar', 'produccion_maquina_parar', 'produccion_maquina_reactivar',
+  'produccion_maquina_restaurar', 'pedido_confirmar', 'pedido_enlace_revocar', 'productos_unidad_eliminar',
   'solicitud_anular', 'solicitud_enviar', 'sucursal_archivar', 'sucursal_crear', 'transferencia_crear',
   'vacaciones_anular', 'vacaciones_resolver', 'vacaciones_solicitar',
 ]);

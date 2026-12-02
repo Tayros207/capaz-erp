@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rutaSinSecretos } from './http-logger.js';
 import { crearLogger } from './logger.js';
 
 function capturar() {
@@ -30,5 +31,16 @@ describe('crearLogger', () => {
     const { lineas, salida } = capturar();
     crearLogger('test', salida).error('no debe salir');
     expect(lineas).toHaveLength(0);
+  });
+});
+
+describe('rutaSinSecretos', () => {
+  it('borra la llave de los enlaces públicos y la query, y deja lo demás igual', () => {
+    expect(rutaSinSecretos('/api/v1/p/AbC_123-x?a=1')).toBe('/api/v1/p/***');
+    expect(rutaSinSecretos('/api/v1/c/AbC_123-x/aprobar')).toBe('/api/v1/c/***/aprobar');
+    // La ruta se atiende sin distinguir mayúsculas: tampoco así queda la llave.
+    expect(rutaSinSecretos('/API/V1/P/AbC_123-x')).toBe('/API/V1/P/***');
+    expect(rutaSinSecretos('/api/v1/herramientas/pedido_ver?x=1')).toBe('/api/v1/herramientas/pedido_ver');
+    expect(rutaSinSecretos('/api/v1/plataforma/herramientas/x')).toBe('/api/v1/plataforma/herramientas/x');
   });
 });

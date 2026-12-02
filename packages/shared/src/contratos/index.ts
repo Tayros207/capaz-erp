@@ -25,6 +25,8 @@ import { contratosDeOrdenes, eventosDeOrdenes } from './ordenes.js';
 import { contratosDeGuias, eventosDeGuias } from './ordenes-guias.js';
 import { contratosDeOrdenesCorreccion } from './ordenes-correccion.js';
 import { contratosDeOrdenesImportacion } from './ordenes-importacion.js';
+import { contratosDeOrdenesEnlaces } from './ordenes-enlaces.js';
+import { contratosDeProduccionMaquinas } from './produccion-maquinas.js';
 import { contratosDeInsumos, eventosDeInsumos } from './insumos.js';
 import { contratosDeCompras, eventosDeCompras } from './compras.js';
 import { contratosDePersonal, eventosDePersonal } from './personal.js';
@@ -64,6 +66,8 @@ export * from './ordenes.js';
 export * from './ordenes-guias.js';
 export * from './ordenes-correccion.js';
 export * from './ordenes-importacion.js';
+export * from './ordenes-enlaces.js';
+export * from './produccion-maquinas.js';
 export * from './insumos.js';
 export * from './compras.js';
 export * from './personal.js';
@@ -104,6 +108,8 @@ export const CONTRATOS = {
   ...contratosDeGuias,
   ...contratosDeOrdenesCorreccion,
   ...contratosDeOrdenesImportacion,
+  ...contratosDeOrdenesEnlaces,
+  ...contratosDeProduccionMaquinas,
   ...contratosDeInsumos,
   ...contratosDeCompras,
   ...contratosDePersonal,

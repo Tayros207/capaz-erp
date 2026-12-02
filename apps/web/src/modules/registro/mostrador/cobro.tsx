@@ -5,16 +5,17 @@ import { Boton } from '../../../shared/ui/boton.tsx';
 import { CampoMonto } from '../../../shared/ui/campo-monto.tsx';
 import { CampoSelect } from '../../../shared/ui/campo-select.tsx';
 import { ChipsDeFiltro } from '../../../shared/ui/chips-de-filtro.tsx';
-import { SelectorDeRegistro, type Opcion } from '../../../shared/ui/selector-de-registro.tsx';
+import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
 import { unir } from '../../../shared/ui/unir.ts';
-import { buscarContactos, registrarMovimiento } from '../api.ts';
-import { ETIQUETA_DE_MEDIO, type MedioDePago } from '../logica.ts';
+import { diaEnZona, ETIQUETA_DE_MEDIO, type MedioDePago } from '../logica.ts';
 import { useCuentas } from '../use-registro.ts';
-import { argumentosDeVenta, cuentaDelCarrito, montosSugeridos, vueltoDe, type Linea } from './logica.ts';
+import { CamposDeFiado } from './campos-de-fiado.tsx';
+import { ClienteDeLaVenta } from './cliente-de-la-venta.tsx';
+import { MEDIOS, venceSegun, type Plazo } from './fiado.ts';
+import { cuentaDelCarrito, montosSugeridos, vueltoDe, type Linea } from './logica.ts';
+import { anotarVenta, type Pago, type Venta } from './registrar-venta.ts';
 
-export type Venta = { codigo: string; fecha: string; totalCentimos: number; recibidoCentimos: number | null; medio: MedioDePago; cliente: string | null; lineas: ReturnType<typeof cuentaDelCarrito>['lineas'] };
-
-const MEDIOS: MedioDePago[] = ['efectivo', 'yape', 'plin', 'tarjeta', 'transferencia'];
+type Forma = MedioDePago | 'fiado';
 
 type PropsDeVuelto = { totalCentimos: number; recibido: Centimos | null; alRecibir: (v: Centimos | null) => void };
 
@@ -39,44 +40,85 @@ function Efectivo({ totalCentimos, recibido, alRecibir }: PropsDeVuelto) {
   );
 }
 
-/** Cómo paga, cuánto es el vuelto y el botón de cobrar. */
-export function Cobro({ carrito, alCobrar }: { carrito: readonly Linea[]; alCobrar: (v: Venta) => void }) {
-  const cuentas = (useCuentas().data?.items ?? []).filter((c) => c.archivadoEn === null);
-  const [medio, setMedio] = useState<MedioDePago>('efectivo');
+/** Lo que la persona va eligiendo al cobrar. */
+function useFormaDePago() {
+  const [forma, setForma] = useState<Forma>('efectivo');
   const [recibido, setRecibido] = useState<Centimos | null>(null);
+  const [aCuenta, setACuenta] = useState<Centimos | null>(null);
+  const [medioDeLoQueDeja, setMedioDeLoQueDeja] = useState<MedioDePago>('efectivo');
+  const [plazo, setPlazo] = useState<Plazo>('7');
   const [cliente, setCliente] = useState<Opcion | null>(null);
   const [cuentaId, setCuentaId] = useState('');
+  return { forma, setForma, recibido, setRecibido, aCuenta, setACuenta, medioDeLoQueDeja, setMedioDeLoQueDeja, plazo, setPlazo, cliente, setCliente, cuentaId, setCuentaId };
+}
+type Forms = ReturnType<typeof useFormaDePago>;
+
+function pagoDe(f: Forms, cuentaId: string | undefined): Pago | null {
+  if (f.forma !== 'fiado') return { fiado: false, medio: f.forma, cuentaId, cliente: f.cliente, recibidoCentimos: f.forma === 'efectivo' ? f.recibido : null };
+  if (!f.cliente) return null;
+  return { fiado: true, medio: f.medioDeLoQueDeja, cuentaId, cliente: f.cliente, aCuentaCentimos: f.aCuenta ?? 0, venceEn: venceSegun(f.plazo, diaEnZona(new Date())) };
+}
+
+/** Por qué todavía no se puede cobrar; `undefined` si ya se puede. */
+function queFalta(f: Forms, carrito: readonly Linea[], totalCentimos: number): string | undefined {
+  if (carrito.some((l) => !l.descripcion.trim() || l.precioUnitarioMilesimas <= 0)) return 'Falta escribir qué es o su precio en una línea.';
+  if (f.forma === 'fiado' && !f.cliente) return 'Elige quién queda debiendo.';
+  if (f.forma === 'fiado' && (f.aCuenta ?? 0) >= totalCentimos) return 'Lo que deja a cuenta debe ser menor que el total.';
+  if (f.forma === 'efectivo' && f.recibido !== null && f.recibido < totalCentimos) return 'Con eso todavía no alcanza.';
+  return undefined;
+}
+
+function ComoPaga({ f, totalCentimos }: { f: Forms; totalCentimos: number }) {
+  const opciones = [...MEDIOS.map((m) => ({ valor: m as Forma, texto: ETIQUETA_DE_MEDIO[m] })), { valor: 'fiado' as Forma, texto: 'Fiado' }];
+  return (
+    <>
+      <ChipsDeFiltro envolver etiqueta="¿Cómo paga?" valor={f.forma} alCambiar={f.setForma} opciones={opciones} />
+      {f.forma === 'efectivo' && totalCentimos > 0 ? <Efectivo totalCentimos={totalCentimos} recibido={f.recibido} alRecibir={f.setRecibido} /> : null}
+      {f.forma === 'fiado' ? <CamposDeFiado totalCentimos={totalCentimos} aCuenta={f.aCuenta} alDejar={f.setACuenta} medio={f.medioDeLoQueDeja} alElegirMedio={f.setMedioDeLoQueDeja} plazo={f.plazo} alElegirPlazo={f.setPlazo} /> : null}
+    </>
+  );
+}
+
+/** Cómo paga (o si queda debiendo), cuánto es el vuelto y el botón de cobrar. */
+export function Cobro({ carrito, alCobrar, alEnviar }: { carrito: readonly Linea[]; alCobrar: (v: Venta) => void; alEnviar: (enviando: boolean) => void }) {
+  const cuentas = (useCuentas().data?.items ?? []).filter((c) => c.archivadoEn === null);
+  const f = useFormaDePago();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string>();
-  const { lineas, totalCentimos } = cuentaDelCarrito(carrito);
-  const cuenta = cuentaId || (cuentas.find((c) => c.esPrincipal) ?? cuentas[0])?.id;
-  const incompleta = carrito.some((l) => !l.descripcion.trim() || l.precioUnitarioMilesimas <= 0);
-  const falta = medio === 'efectivo' && recibido !== null && recibido < totalCentimos;
+  const { totalCentimos } = cuentaDelCarrito(carrito);
+  const cuenta = f.cuentaId || (cuentas.find((c) => c.esPrincipal) ?? cuentas[0])?.id;
+  const falta = queFalta(f, carrito, totalCentimos);
+  const fiado = f.forma === 'fiado';
+  const entraDinero = !fiado || Boolean(f.aCuenta);
 
   async function cobrar() {
+    const pago = pagoDe(f, cuenta);
+    if (!pago) return;
     setEnviando(true);
+    alEnviar(true);
     setError(undefined);
-    const r = await registrarMovimiento(argumentosDeVenta(carrito, medio, cuenta, cliente?.id));
+    const r = await anotarVenta(carrito, pago);
     setEnviando(false);
-    if ('error' in r) return setError(r.error.mensaje);
-    if (!r.ok || !('datos' in r)) return setError('No se pudo registrar la venta.');
-    alCobrar({ codigo: r.datos.codigo, fecha: r.datos.fecha, totalCentimos, recibidoCentimos: medio === 'efectivo' ? recibido : null, medio, cliente: cliente?.nombre ?? null, lineas });
+    alEnviar(false);
+    if ('error' in r) return setError(r.error);
+    alCobrar(r.venta);
   }
 
   return (
     <div className="flex flex-col gap-3 border-t border-borde pt-3">
       <p className="flex items-baseline justify-between gap-2"><span className="text-texto-suave">Total</span><span className="font-titulo text-4xl font-semibold tabular-nums">{formatearSoles(totalCentimos)}</span></p>
-      <ChipsDeFiltro etiqueta="Paga con" valor={medio} alCambiar={setMedio} opciones={MEDIOS.map((m) => ({ valor: m, texto: ETIQUETA_DE_MEDIO[m] }))} />
-      {medio === 'efectivo' && totalCentimos > 0 ? <Efectivo totalCentimos={totalCentimos} recibido={recibido} alRecibir={setRecibido} /> : null}
-      {cuentas.length > 1 ? (
-        <CampoSelect etiqueta="Entra a" value={cuenta ?? ''} onChange={(e) => setCuentaId(e.target.value)}>
+      <ComoPaga f={f} totalCentimos={totalCentimos} />
+      {entraDinero && cuentas.length > 1 ? (
+        <CampoSelect etiqueta="Entra a" value={cuenta ?? ''} onChange={(e) => f.setCuentaId(e.target.value)}>
           {cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </CampoSelect>
       ) : null}
-      <SelectorDeRegistro etiqueta="Cliente (opcional)" valor={cliente} alCambiar={setCliente} buscar={buscarContactos} textoSinResultados="Ningún cliente se parece a eso" />
-      {incompleta ? <p className="text-sm text-aviso">Falta escribir qué es o su precio en una línea.</p> : null}
+      <ClienteDeLaVenta etiqueta={fiado ? '¿Quién queda debiendo?' : 'Cliente (opcional)'} valor={f.cliente} alCambiar={f.setCliente} />
+      {falta ? <p className="text-sm text-aviso">{falta}</p> : null}
       {error ? <p role="alert" className="text-sm font-medium text-peligro">{error}</p> : null}
-      <Boton variante="primario" tamano="grande" cargando={enviando} disabled={totalCentimos <= 0 || incompleta || falta} onClick={() => void cobrar()}>Cobrar {formatearSoles(totalCentimos)}</Boton>
+      <Boton variante="primario" tamano="grande" cargando={enviando} disabled={totalCentimos <= 0 || falta !== undefined} onClick={() => void cobrar()}>
+        {fiado ? `Anotar fiado ${formatearSoles(Math.max(0, totalCentimos - (f.aCuenta ?? 0)))}` : `Cobrar ${formatearSoles(totalCentimos)}`}
+      </Boton>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProductoDto } from '@capaz/shared';
+import { argumentosDeFiado, conceptoDeFiado, venceSegun } from './fiado.ts';
 import { agregar, argumentosDeVenta, cambiarCantidad, cuentaDelCarrito, montosSugeridos, vueltoDe } from './logica.ts';
 
 const producto = (id: string, nombre: string, precioUnitarioMilesimas: number) => ({ id, nombre, unidad: 'unidad', precioUnitarioMilesimas }) as ProductoDto;
@@ -30,5 +31,30 @@ describe('carrito del mostrador', () => {
     expect(a).toMatchObject({ tipo: 'ingreso', montoCentimos: 12_000, medioDePago: 'yape', contactoId: 'c9' });
     expect(a).not.toHaveProperty('cuentaId');
     expect(a.lineas?.[0]).not.toHaveProperty('clave');
+  });
+});
+
+describe('vender fiado', () => {
+  const carrito = agregar(agregar([], volante, 'a'), copia, 'b');
+  const base = { contactoId: 'c9', medioDePago: 'yape' as const, cuentaId: 'cta', venceEn: '2026-12-08' };
+
+  it('sin dejar nada es solo una deuda por cobrar, con lo que se llevó escrito', () => {
+    const p = argumentosDeFiado(carrito, { ...base, aCuentaCentimos: 0 });
+    expect(p.herramienta).toBe('deuda_crear');
+    expect(p.args).toMatchObject({ tipo: 'por_cobrar', contactoId: 'c9', totalCentimos: 12_010, venceEn: '2026-12-08', concepto: 'Mostrador: 1 × Volantes millar, 1 × Copia A4' });
+    expect(p.args.notas?.split('\n')).toHaveLength(2);
+    expect(p.args).not.toHaveProperty('cuentaId');
+  });
+
+  it('si deja algo a cuenta, ese dinero entra con su medio y su cuenta', () => {
+    const p = argumentosDeFiado(carrito, { ...base, aCuentaCentimos: 5000 });
+    expect(p.herramienta).toBe('deuda_crear_con_adelanto');
+    expect(p.args).toMatchObject({ adelantoCentimos: 5000, medioDePago: 'yape', cuentaId: 'cta' });
+  });
+
+  it('el concepto no pasa de 200 letras y el plazo se cuenta desde hoy', () => {
+    const largo = Array.from({ length: 30 }, (_, i) => producto(`x${i}`, `Producto de nombre largo ${i}`, 100)).reduce((c, p) => agregar(c, p, p.id), [] as ReturnType<typeof agregar>);
+    expect(conceptoDeFiado(largo)).toHaveLength(200);
+    expect([venceSegun('7', '2026-12-28'), venceSegun('sin', '2026-12-28')]).toEqual(['2027-01-04', null]);
   });
 });

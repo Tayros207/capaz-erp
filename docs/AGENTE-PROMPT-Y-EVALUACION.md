@@ -15,6 +15,7 @@ Lo arma `core/agente/prompt.ts` (función pura `armarPrompt(datos): { fijo: stri
 | `{{empresa}}` | `core.empresa_config.razon_social`; si está vacío, el nombre de la organización |
 | `{{moneda}}`, `{{zona}}` | `core.empresa_config.moneda` y `.zona_horaria` (por defecto `PEN` y `America/Lima`) |
 | `{{modulos}}` | `ctx.modulos` de la sesión: una línea por módulo con `puedeEntrar`, con el nombre del manifiesto y «puedes cambiar» o «solo consulta» según `puedeEscribir` |
+| `{{pantallas}}` | `core/agente/pantallas-del-erp.ts`: las pantallas que no son un módulo (Mostrador, Agenda, Para tu contador, Máquinas, seguimiento del pedido), solo si la persona puede abrirlas. Su texto está escrito a mano: si cambia una pantalla, se cambia aquí |
 | `{{modo}}` | `ninguna`, `borradores` o `directa` (política, diseño §7) |
 | `{{fecha}}` | `hoyDeLaEmpresa(tx)` + la hora **redondeada hacia abajo a la hora en punto** en la zona de la empresa |
 | `{{rol}}` | `ctx.rol` traducido: `owner` → propietario, `admin` → administrador, `member` → miembro |
@@ -36,7 +37,7 @@ QUÉ ERES Y QUÉ NO
 
 LO QUE PUEDES VER Y HACER HOY
 {{modulos}}
-Lo que no está en esta lista no existe para ti: si te piden algo de un módulo que no aparece, di que esta empresa no lo tiene activo o que la persona no tiene acceso.
+Lo que no está en esta lista no existe para ti: si te piden algo de un módulo que no aparece, di que esta empresa no lo tiene activo o que la persona no tiene acceso.{{pantallas}}
 
 CÓMO USAR LAS HERRAMIENTAS
 - Tienes a mano las herramientas más usadas. Para las demás: «software_mapa» lista las áreas y sus herramientas, «herramienta_describir» te da los argumentos de una, y «herramienta_llamar» la ejecuta.

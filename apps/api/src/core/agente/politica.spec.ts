@@ -17,7 +17,7 @@ describe('politicaDe', () => {
     for (const nombre of PROHIBIDAS) {
       for (const modo of ['ninguna', 'borradores', 'directa'] as const) expect(politicaDe(h(nombre), {}, modo), `${nombre}/${modo}`).toBe('prohibido');
     }
-    expect(PROHIBIDAS.size).toBe(28);
+    expect(PROHIBIDAS.size).toBe(29);
   });
 
   it('2. el asistente no puede cambiar su propio modelo ni su tope', () => {
@@ -88,8 +88,8 @@ describe('las listas', () => {
   it('ninguna herramienta es a la vez prohibida y directa', () => {
     for (const n of DIRECTAS) expect(PROHIBIDAS.has(n), n).toBe(false);
   });
-  it('hay 113 directas: las 63 de la auditoría más la ampliación del 2026-11-24', () => {
-    expect(DIRECTAS.size).toBe(113);
+  it('hay 121 directas: las 63 de la auditoría, la ampliación del 2026-11-24, desactivar un seguimiento y las máquinas del taller', () => {
+    expect(DIRECTAS.size).toBe(121);
   });
   it('las listas de decisión no se pisan entre sí', () => {
     for (const n of SIEMPRE_PERSONA) expect(DIRECTAS.has(n) || DINERO.has(n) || PROHIBIDAS.has(n), n).toBe(false);

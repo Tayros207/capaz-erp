@@ -9,9 +9,10 @@ import { CLAVE_REGISTRO } from '../claves.ts';
 import { debeIniciar } from '../logica.ts';
 import { useCuentas, usePuedeEditar } from '../use-registro.ts';
 import { Catalogo } from './catalogo.tsx';
-import { Cobro, type Venta } from './cobro.tsx';
+import { Cobro } from './cobro.tsx';
 import { LineasDelMostrador } from './lineas.tsx';
 import { agregar, cuentaDelCarrito, type Linea } from './logica.ts';
+import type { Venta } from './registrar-venta.ts';
 import { VentaHecha } from './venta-hecha.tsx';
 
 /** La primera vez que se usa Finanzas hay que crear sus cuentas: el Mostrador no puede depender de haber entrado antes. */
@@ -36,12 +37,14 @@ function BarraDeLaCuenta({ totalCentimos, alVer }: { totalCentimos: number; alVe
   );
 }
 
-/** Vender al momento: tocar productos, ver el total y el vuelto, cobrar e imprimir el ticket. */
+/** Vender al momento: tocar productos, cobrar (o fiar) e imprimir el ticket. */
 export function PantallaMostrador() {
   const puedeEditar = usePuedeEditar();
   const consultas = useQueryClient();
   const [carrito, setCarrito] = useState<Linea[]>([]);
   const [venta, setVenta] = useState<Venta | null>(null);
+  // Mientras se anota, ni productos ni líneas se pueden tocar: lo que se agregara no se cobraría.
+  const [enviando, setEnviando] = useState(false);
   const cuenta = useRef<HTMLElement>(null);
   usePrepararCuentas(puedeEditar);
 
@@ -55,7 +58,7 @@ export function PantallaMostrador() {
   return (
     <div className="flex flex-col gap-4">
       <EncabezadoDePagina titulo="Mostrador" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div inert={enviando} className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <Catalogo
           alElegir={(p) => setCarrito((c) => agregar(c, p, crypto.randomUUID()))}
           alLibre={() => setCarrito((c) => [...c, { clave: crypto.randomUUID(), productoId: null, descripcion: '', unidad: 'unidad', cantidadMilesimas: 1000, precioUnitarioMilesimas: 0 }])}
@@ -63,7 +66,7 @@ export function PantallaMostrador() {
         <section ref={cuenta} aria-label="La cuenta" className="flex h-fit min-w-0 scroll-mt-16 flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-4 shadow-tarjeta lg:sticky lg:top-16">
           <h2 className="font-titulo text-lg font-semibold text-texto">La cuenta</h2>
           <LineasDelMostrador carrito={carrito} alCambiar={setCarrito} />
-          {carrito.length > 0 ? <Cobro carrito={carrito} alCobrar={cobrada} /> : null}
+          {carrito.length > 0 ? <Cobro carrito={carrito} alCobrar={cobrada} alEnviar={setEnviando} /> : null}
         </section>
       </div>
       {carrito.length > 0 ? <BarraDeLaCuenta totalCentimos={cuentaDelCarrito(carrito).totalCentimos} alVer={() => cuenta.current?.scrollIntoView({ behavior: 'smooth' })} /> : null}

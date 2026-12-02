@@ -95,3 +95,60 @@ export const produccionOrdenItems = produccion.table(
     check('orden_item_subtotal', sql`${t.subtotalCentimos} >= 0`),
   ],
 );
+
+// ===== 0042 · máquinas del taller y su mantenimiento =====
+// Cuándo toca NO se guarda: se calcula al leer (en Vercel no corren tareas programadas).
+
+export const produccionMaquinas = produccion.table(
+  'maquinas',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    tenantId: text('tenant_id').notNull(),
+    nombre: text('nombre').notNull(),
+    nombreNormalizado: text('nombre_normalizado').notNull(),
+    detalle: text('detalle'),
+    /** Cada cuántos días le toca; `null` si no lleva plan. */
+    cadaDias: integer('cada_dias'),
+    /** Desde cuándo se cuenta mientras no haya un mantenimiento preventivo anotado. */
+    desdeEl: date('desde_el', { mode: 'string' }).notNull(),
+    paradaDesde: date('parada_desde', { mode: 'string' }),
+    motivoParada: text('motivo_parada'),
+    archivadaEn: timestamp('archivada_en', { withTimezone: true }),
+    creadoPor: text('creado_por').notNull(),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('produccion_maquinas_empresa_id').on(t.tenantId, t.id),
+    check('maquina_cada_dias', sql`${t.cadaDias} is null or ${t.cadaDias} between 1 and 3650`),
+    check('maquina_parada', sql`${t.motivoParada} is null or ${t.paradaDesde} is not null`),
+    uniqueIndex('uq_produccion_maquinas_nombre').on(t.tenantId, t.nombreNormalizado).where(sql`${t.archivadaEn} is null`),
+  ],
+);
+
+/** Lo que se le hizo a una máquina. No se borra: un error se anula. */
+export const produccionMantenimientos = produccion.table(
+  'mantenimientos',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    tenantId: text('tenant_id').notNull(),
+    maquinaId: uuid('maquina_id').notNull(),
+    fecha: date('fecha', { mode: 'string' }).notNull(),
+    tipo: text('tipo').notNull(),
+    queSeHizo: text('que_se_hizo').notNull(),
+    /** Solo se anota: no crea ningún gasto en Finanzas. */
+    costoCentimos: bigint('costo_centimos', { mode: 'number' }),
+    quien: text('quien'),
+    anuladoEn: timestamp('anulado_en', { withTimezone: true }),
+    anuladoPor: text('anulado_por'),
+    creadoPor: text('creado_por').notNull(),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ name: 'mantenimientos_maquina_fk', columns: [t.tenantId, t.maquinaId], foreignColumns: [produccionMaquinas.tenantId, produccionMaquinas.id] }),
+    check('mantenimiento_tipo', sql`${t.tipo} IN ('preventivo', 'reparacion')`),
+    check('mantenimiento_costo', sql`${t.costoCentimos} is null or ${t.costoCentimos} >= 0`),
+    check('mantenimiento_anulacion', sql`(${t.anuladoEn} is null) = (${t.anuladoPor} is null)`),
+    index('idx_produccion_mantenimientos_maquina').on(t.tenantId, t.maquinaId, t.fecha.desc()),
+  ],
+);

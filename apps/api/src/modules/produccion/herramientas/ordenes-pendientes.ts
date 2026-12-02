@@ -1,7 +1,10 @@
 import { exito, limitarTarjetas } from '@capaz/shared';
 import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
+import { planDe } from '../domain/maquinas.js';
+import { tarjetasDeMaquinas } from '../domain/pendientes-de-maquinas.js';
 import { anotacionesDeOrdenes, tarjetasDeOrdenes } from '../domain/pendientes.js';
+import { listarMaquinas } from '../repositories/maquinas.repository.js';
 import { ordenesPorEntregar } from '../repositories/pendientes.repository.js';
 import { MODULO } from './comunes.js';
 
@@ -11,7 +14,7 @@ export const produccionPendientes = definirHerramienta('produccion_pendientes', 
   criticidad: 'lectura',
   ayuda: {
     titulo: 'Pendientes de producción (Mi día)',
-    paraQueSirve: 'Lista las órdenes de trabajo atrasadas, las que vencen hoy o mañana y pregunta si ya están listas o entregadas, diciendo si el trabajo ya está pagado.',
+    paraQueSirve: 'Lista las órdenes de trabajo atrasadas, las que vencen hoy o mañana (diciendo si el trabajo ya está pagado) y las máquinas paradas o a las que les toca mantenimiento.',
     cuandoUsarla: 'La usa el panel «Mi día»; también sirve para repasar qué sale hoy del taller.',
     campos: [{ nombre: 'fecha', queSeAnota: 'El día que se toma como hoy (AAAA-MM-DD); por defecto, hoy.', ejemplo: '2026-11-18' }],
     ejemploTecleado: 'qué trabajos vencen hoy',
@@ -23,7 +26,8 @@ export const produccionPendientes = definirHerramienta('produccion_pendientes', 
   async ejecutar(args, ctx, tx) {
     const dia = args.fecha ?? (await hoyDeLaEmpresa(tx)).dia;
     const ordenes = await ordenesPorEntregar(tx, ctx, dia);
-    const { tarjetas, total } = limitarTarjetas(tarjetasDeOrdenes(ordenes, dia));
+    const maquinas = (await listarMaquinas(tx, ctx, false)).map((m) => ({ ...m, ...planDe(m, dia) }));
+    const { tarjetas, total } = limitarTarjetas([...tarjetasDeOrdenes(ordenes, dia), ...tarjetasDeMaquinas(maquinas)]);
     // Pagado o saldo solo de las órdenes que salen en el panel.
     const visibles = new Set(tarjetas.map((t) => t.entidad.id));
     return exito({ fecha: dia, tarjetas, total, anotaciones: anotacionesDeOrdenes(ordenes, dia).filter((a) => visibles.has(a.entidad.id)) });

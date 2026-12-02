@@ -186,3 +186,30 @@ Pedido del usuario: más cosas de un ERP profesional, «más módulos». Solo we
 - **Para tu contador** (`/contador`): cifras del mes sin transferencias propias y dos CSV (movimientos; por cobrar y por pagar a hoy), con protección contra fórmulas.
 - Pendiente de decisión (necesitan cambios de base de datos o un proveedor): facturación electrónica SUNAT, máquinas y mantenimiento, archivos adjuntos, portal del cliente.
 - Siguiente posible sin cambiar la base: venta al fiado desde el Mostrador. La guía del asistente aún no conoce estas tres pantallas (cambio en la API).
+
+## 16. Fiado en el Mostrador, seguimiento para el cliente y el asistente (2026-12-01)
+
+**Fiado.** En «¿Cómo paga?» hay una opción «Fiado». Pide quién queda debiendo (se puede crear ahí mismo), cuánto deja a cuenta y cuándo paga. Sin adelanto es `deuda_crear`; con adelanto, `deuda_crear_con_adelanto`. La deuda no guarda líneas: lo que se llevó queda en su concepto y sus notas, así que **una venta fiada no cuenta en los reportes por producto**. Mientras se anota, la cuenta no se puede tocar.
+
+**Seguimiento para el cliente** (migración 0041, `ordenes.enlaces`). En la ficha de un pedido confirmado se crea un enlace (`/api/v1/p/<llave>`) donde el cliente ve el estado, la fecha de entrega y lo que pidió. **Nunca precios, saldos, notas ni su nombre.** Reglas:
+
+- En la base solo está el sha256 de la llave; el enlace completo se muestra una vez y no se escribe en los registros del servidor (también para el enlace de cotizaciones).
+- Vale 90 días. Se puede desactivar, también con el pedido cancelado, y se desactiva solo si el pedido cambia de cliente.
+- Con Pedidos dado de baja o la cuenta pausada responde como un enlace que no sirve.
+- El freno de intentos solo afecta a quien trae llaves que no abren (detrás de un proxy varios pueden compartir origen).
+- El asistente no puede crearlo (`PROHIBIDAS`): le mostraría el enlace a nadie. Explica dónde se hace.
+- «Se abrió N veces» puede incluir la vista previa de un chat: no prueba que lo haya visto el cliente.
+
+**El asistente** sabe explicar Mostrador, Agenda, «Para tu contador» y el seguimiento (`core/agente/pantallas-del-erp.ts`), solo a quien puede abrirlos.
+
+**Pendiente, visto en la revisión y que ya existía antes** (no se cambió): el enlace de cotizaciones probablemente falla con error si el módulo está dado de baja, y su freno de intentos puede dejar fuera a un cliente legítimo; si el asistente deja como borrador el enlace de una cotización, al aprobarlo nadie muestra la dirección.
+
+## 17. Máquinas y su mantenimiento (2026-12-01)
+
+Dentro de Producción (migración 0042: `produccion.maquinas` y `produccion.mantenimientos`). El sistema anterior no tenía esto; es el mínimo que se va a llenar de verdad.
+
+- De cada máquina: nombre, marca o modelo (opcional), cada cuánto le toca y desde cuándo se cuenta.
+- Se anota lo que se hizo (mantenimiento o reparación), con costo y quién (opcionales). Un mantenimiento vuelve a contar el plazo; una reparación no. Nada se borra: se anula.
+- «Se paró» / «Ya funciona».
+- Cuándo toca **se calcula al leer** (en Vercel no corren tareas programadas). Paradas, atrasadas y las que tocan en 7 días salen en «Mi día».
+- Fuera de esta versión: contador de horas o clics, repuestos con stock, decir en qué máquina va cada orden y crear solo el gasto en Finanzas (el costo solo se anota, para no contarlo dos veces).
