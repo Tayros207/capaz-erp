@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ESTADOS_DE_PEDIDO, type PedidoCompletoDto, type PedidoDto } from '@capaz/shared';
 import {
   FORMULARIO_VACIO, agruparEntregas, argumentosDeCreacion, argumentosDeEdicion, columnasDeTablero, conProducto, diaEnZona, formatearDia, formularioDesde, igvDeLaHoja,
-  importeDeLinea, lineaVacia, validarParaConfirmar, mensajeDeRechazo, otrosPasos, pasoActual, pasosPermitidos, sePuedeCancelar, siguientePaso, sumarDias, textoDeEvento, totalesDe,
+  importeDeLinea, lineaVacia, pasoDeUnToque, textoDelTrabajo, validarParaConfirmar, mensajeDeRechazo, otrosPasos, pasoActual, pasosPermitidos, sePuedeCancelar, siguientePaso, sumarDias, textoDeEvento, totalesDe,
   validarLinea, validarPedido, type LineaDeFormulario,
 } from './logica.ts';
 
@@ -115,6 +115,20 @@ describe('formulario del pedido', () => {
     expect(conOtraLinea?.lineas).toHaveLength(2);
     expect(argumentosDeEdicion(p, { ...f, lineas: [{ ...f.lineas[0]!, cantidadMilesimas: 2000 }] })?.lineas?.[0]?.cantidadMilesimas).toBe(2000);
     expect(argumentosDeEdicion(p, { ...f, cliente: { id: 'c2', nombre: 'Otro' } })).toEqual({ id: 'p1', clienteId: 'c2' });
+  });
+});
+
+describe('tarjeta del tablero', () => {
+  const trabajo = { descripcion: 'Mil volantes', ficha: 'couché 150g · A5' };
+  it('dice qué trabajo es y cuántas líneas más tiene', () => {
+    expect(textoDelTrabajo({ trabajo, lineas: 1 })).toBe('Mil volantes');
+    expect(textoDelTrabajo({ trabajo, lineas: 3 })).toBe('Mil volantes (+2 más)');
+    expect(textoDelTrabajo({ trabajo: null, lineas: 0 })).toBeNull();
+  });
+  it('con un toque solo se empieza o se marca listo; confirmar y entregar no', () => {
+    expect(ESTADOS_DE_PEDIDO.map((e) => [e, pasoDeUnToque(e)?.texto ?? null])).toEqual([
+      ['borrador', null], ['confirmado', 'Pasar a en proceso'], ['en_proceso', 'Marcar como listo'], ['listo', null], ['entregado', null], ['cancelado', null],
+    ]);
   });
 });
 

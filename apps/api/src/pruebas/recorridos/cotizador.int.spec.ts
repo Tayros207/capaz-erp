@@ -70,8 +70,12 @@ const CASOS: Caso[] = [
   { nombre: 'catálogo, precio con IGV impar', productoNombre: 'Tarjeta impar', precioCatalogo: 1_235, conLista: false, cantidad: 7_000 },
 ];
 
+// El primer drenaje de este archivo entrega también lo que dejaron pendiente los anteriores (el relevo es global). Con la suite
+// completa tarda unos 20 s, el límite por defecto: pasado ese límite los pasos siguientes arrancan sin pedido y caen en cadena.
+const ESPERA_DEL_RELEVO = 120_000;
+
 for (const caso of CASOS) {
-  describe(`cotización → pedido → deuda → cobro · ${caso.nombre}`, () => {
+  describe(`cotización → pedido → deuda → cobro · ${caso.nombre}`, { timeout: ESPERA_DEL_RELEVO }, () => {
     let cotizacion: any;
     let pedidoId: string;
     let pedidoCodigo: string;

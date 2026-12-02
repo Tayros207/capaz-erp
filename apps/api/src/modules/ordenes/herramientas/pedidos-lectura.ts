@@ -4,7 +4,7 @@ import { definirHerramienta } from '../../../core/herramientas/tipos.js';
 import { listarPedidos } from '../repositories/pedidos.repository.js';
 import { resumenDePedidos } from '../repositories/resumen.repository.js';
 import { ID, MODULO, alcanceDePedidos, responderPedido } from './comunes.js';
-import { aPedidoDto } from './pedido-mapeo.js';
+import { aPedidoDeListaDto } from './pedido-mapeo.js';
 
 export const pedidoVer = definirHerramienta('pedido_ver', {
   modulo: MODULO,
@@ -46,7 +46,7 @@ export const pedidosListar = definirHerramienta('pedidos_listar', {
     const r = await listarPedidos(tx, ctx, alcanceDePedidos(ctx), args);
     if (r === 'cursor_invalido') return rechazo('argumentos_invalidos', 'El cursor no es válido.');
     const hoy = await hoyDeLaEmpresa(tx);
-    return exito({ items: r.items.map((p) => aPedidoDto(p, hoy.dia)), siguiente: r.siguiente });
+    return exito({ items: r.items.map((p) => aPedidoDeListaDto(p, hoy.dia)), siguiente: r.siguiente });
   },
 });
 

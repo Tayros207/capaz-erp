@@ -86,15 +86,25 @@ export const pedidoCambiarEstado = definirHerramienta('pedido_cambiar_estado', {
   },
 });
 
+/** Lo que se lee antes de confirmar. Pedidos no sabe cuánto pagó: Finanzas propone el resto en la bandeja. */
+const FRASE_DE_DESTINO = {
+  devuelto: ' Lo que pagó el cliente se devolvió: Finanzas propondrá anotar esa salida.',
+  retenido: ' Lo que pagó el cliente se queda: Finanzas propondrá cerrar la deuda en ese monto.',
+} as const;
+
 export const pedidoCancelar = definirHerramienta('pedido_cancelar', {
   modulo: MODULO,
   permiso: 'ordenes:cancelar',
   criticidad: 'critica',
   ayuda: {
     titulo: 'Cancelar un pedido',
-    paraQueSirve: 'Cancela un pedido que todavía no se entregó y guarda el motivo. El pedido no se borra y, si ya tenía número, lo conserva.',
+    paraQueSirve: 'Cancela un pedido que todavía no se entregó y guarda el motivo. El pedido no se borra y, si ya tenía número, lo conserva. Si el cliente ya había pagado algo, conviene decir si se devolvió o se retiene.',
     cuandoUsarla: 'Cuando el cliente desiste o el pedido se anotó por error.',
-    campos: [ID, { nombre: 'motivo', queSeAnota: 'Por qué se cancela.', ejemplo: 'El cliente ya no lo necesita' }],
+    campos: [
+      ID,
+      { nombre: 'motivo', queSeAnota: 'Por qué se cancela.', ejemplo: 'El cliente ya no lo necesita' },
+      { nombre: 'destinoAdelanto', queSeAnota: 'Si el cliente ya había pagado: «devuelto» o «retenido» (opcional).', ejemplo: 'retenido' },
+    ],
     ejemploTecleado: 'cancelar el pedido PED-PRI-2026-0007 porque el cliente desistió',
     ejemploHablado: 'cancela el pedido siete, el cliente ya no lo quiere',
     erroresComunes: ['Un pedido entregado o ya cancelado no se cancela.', 'El pedido cambió mientras confirmabas: vuelve a pedir la cancelación.'],
@@ -114,7 +124,7 @@ export const pedidoCancelar = definirHerramienta('pedido_cancelar', {
     return {
       ok: true,
       resumen: {
-        resumen: `Se cancelará ${cual} por ${formatearSoles(actual.totalCentimos)}. No se puede deshacer.`,
+        resumen: `Se cancelará ${cual} por ${formatearSoles(actual.totalCentimos)}. No se puede deshacer.${args.destinoAdelanto ? FRASE_DE_DESTINO[args.destinoAdelanto] : ''}`,
         huella: hashCanonico({ estado: actual.estado, totalCentimos: actual.totalCentimos }),
       },
     };
@@ -131,7 +141,13 @@ export const pedidoCancelar = definirHerramienta('pedido_cancelar', {
     await registrarEvento(tx, ctx, actual.id, { tipo: 'cancelado', estadoAnterior: de, estadoNuevo: 'cancelado' });
     // Solo un pedido que ya tenía número interesa a otros módulos; cancelar un borrador no emite.
     if (actual.numero !== null) {
-      await emitir(tx, 'pedido.cancelado', { id: actual.id, codigo: codigoDePedido(actual.serie, actual.anio, actual.numero), clienteId: actual.clienteId, teniaNumero: true });
+      await emitir(tx, 'pedido.cancelado', {
+        id: actual.id,
+        codigo: codigoDePedido(actual.serie, actual.anio, actual.numero),
+        clienteId: actual.clienteId,
+        teniaNumero: true,
+        ...(args.destinoAdelanto && { destinoAdelanto: args.destinoAdelanto }),
+      });
     }
     return responderPedido(tx, ctx, actual.id);
   },

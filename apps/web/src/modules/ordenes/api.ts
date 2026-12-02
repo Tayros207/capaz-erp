@@ -19,8 +19,8 @@ export const confirmarPedido = (id: string) => llamar('pedido_confirmar', { id }
 export const cambiarEstado = (id: string, estado: EntradaDe<'pedido_cambiar_estado'>['estado']) => llamar('pedido_cambiar_estado', { id, estado });
 
 /** Crítica: el servidor devuelve el resumen y la persona confirma antes de cancelar. */
-export const cancelarPedido = (id: string, motivo: string) =>
-  llamarConfirmando('pedido_cancelar', { id, motivo }, { titulo: 'Cancelar pedido', textoConfirmar: 'Cancelar pedido', peligroso: true });
+export const cancelarPedido = (id: string, motivo: string, destinoAdelanto?: EntradaDe<'pedido_cancelar'>['destinoAdelanto']) =>
+  llamarConfirmando('pedido_cancelar', { id, motivo, ...(destinoAdelanto && { destinoAdelanto }) }, { titulo: 'Cancelar pedido', textoConfirmar: 'Cancelar pedido', peligroso: true });
 
 /**
  * Crítica: corrige el pedido y ajusta su deuda con UNA sola confirmación. `preguntar` recibe el resumen del servidor

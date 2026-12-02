@@ -12,6 +12,7 @@ import {
   type EventoDePedidoDto,
   type LineaDePedidoDto,
   type PedidoCompletoDto,
+  type PedidoDeListaDto,
   type PedidoDto,
   type TotalesDePedido,
 } from '@capaz/shared';
@@ -283,10 +284,22 @@ export function argumentosDeEdicion(p: PedidoCompletoDto, f: FormularioDePedido)
 
 // --- Tablero y entregas ---
 
-export type ColumnaDePedidos = { id: EstadoDePedido; titulo: string; resumen: string; filas: PedidoDto[] };
+export type ColumnaDePedidos<T extends PedidoDto = PedidoDto> = { id: EstadoDePedido; titulo: string; resumen: string; filas: T[] };
+
+/** «Mil volantes» o «Mil volantes (+2 más)»; `null` si el pedido todavía no tiene líneas. */
+export function textoDelTrabajo(p: Pick<PedidoDeListaDto, 'trabajo' | 'lineas'>): string | null {
+  if (!p.trabajo) return null;
+  return p.lineas > 1 ? `${p.trabajo.descripcion} (+${p.lineas - 1} más)` : p.trabajo.descripcion;
+}
+
+/** El paso que la tarjeta da con un toque: solo los que se pueden deshacer (confirmar da número y cobro; entregar es el final). */
+export function pasoDeUnToque(estado: EstadoDePedido): Paso | null {
+  const paso = siguientePaso(estado);
+  return paso?.tipo === 'estado' && (paso.estado === 'en_proceso' || paso.estado === 'listo') ? paso : null;
+}
 
 /** Una columna por estado abierto, con el total de sus pedidos como resumen. */
-export function columnasDeTablero(pedidos: readonly PedidoDto[]): ColumnaDePedidos[] {
+export function columnasDeTablero<T extends PedidoDto>(pedidos: readonly T[]): ColumnaDePedidos<T>[] {
   return ESTADOS_ABIERTOS_DE_PEDIDO.map((estado) => {
     const filas = pedidos.filter((p) => p.estado === estado);
     return { id: estado, titulo: ETIQUETA_DE_ESTADO[estado], resumen: formatearSoles(filas.reduce((s, p) => s + p.totalCentimos, 0)), filas };

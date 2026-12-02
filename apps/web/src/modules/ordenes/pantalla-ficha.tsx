@@ -30,6 +30,7 @@ import { CLAVE_PEDIDOS } from './claves.ts';
 import { lineasDeHuella } from './datos-de-pedido.ts';
 import { HojaEditarDatos } from './hoja-editar-datos.tsx';
 import { FormularioPedido } from './formulario-pedido.tsx';
+import { HojaCancelar } from './hoja-cancelar.tsx';
 import { HojaTexto } from './hoja-texto.tsx';
 import { LineasDePedido } from './lineas-de-pedido.tsx';
 import { PASOS_DE_PEDIDO, formatearDia, formularioDesde, otrosPasos, pasoActual, sePuedeCancelar, siguientePaso, textoDeEvento, totalesDe, type Paso } from './logica.ts';
@@ -205,7 +206,7 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
       {puedeCorregirPedido ? <HojaCorregir abierto={hoja === 'corregir'} pedido={pedido} alGuardar={(r) => { setHoja(null); alCorregir(r); void refrescarTrasCorregir(r); }} alCerrar={() => setHoja(null)} /> : null}
       {puedeCorregir ? <HojaEditarDatos abierto={hoja === 'datos'} pedido={pedido} alEnviar={(c) => corregirDatos(pedido.id, c)} alCerrar={() => setHoja(null)} /> : null}
       <HojaTexto abierto={hoja === 'nota'} titulo="Agregar nota" etiqueta="Nota" textoEnviar="Agregar nota" maximo={1000} alEnviar={(t) => anotar(pedido.id, t)} alCerrar={() => setHoja(null)} />
-      <HojaTexto abierto={hoja === 'cancelar'} titulo="Cancelar pedido" etiqueta="Motivo de la cancelación" textoEnviar="Continuar" maximo={300} peligroso alEnviar={(t) => cancelar(pedido.id, t)} alCerrar={() => setHoja(null)} />
+      <HojaCancelar abierto={hoja === 'cancelar'} pagadoCentimos={pagos?.abonadoCentimos ?? 0} alEnviar={(motivo, destino) => cancelar(pedido.id, motivo, destino)} alCerrar={() => setHoja(null)} />
     </div>
   );
 }

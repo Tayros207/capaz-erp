@@ -10,6 +10,8 @@ import type { LineaPreparada, ProductoParaLinea } from '../domain/pedido.js';
 
 export type Alcance = 'todos' | 'propios';
 export type Pedido = typeof ordenesPedidos.$inferSelect & { clienteNombre: string; lineas: number };
+/** En la lista viaja además la primera línea: qué hay que hacer. */
+export type PedidoDeLista = Pedido & { trabajoDescripcion: string | null; trabajoFicha: string | null };
 export type LineaDePedido = typeof ordenesPedidoLineas.$inferSelect;
 export type EventoDePedido = typeof ordenesPedidoEventos.$inferSelect & { usuarioNombre: string | null; guiaSerie: string | null; guiaNumero: number | null };
 export type TipoDeEvento = 'creado' | 'editado' | 'confirmado' | 'estado' | 'cancelado' | 'nota' | 'datos_editados' | 'corregido' | 'guia_emitida' | 'guia_anulada';
@@ -22,6 +24,14 @@ const columnas = {
   ...getTableColumns(ordenesPedidos),
   clienteNombre: clientes.nombre,
   lineas: sql<number>`(select count(*)::int from ordenes.pedido_lineas l where l.tenant_id = ${ordenesPedidos.tenantId} and l.pedido_id = ${ordenesPedidos.id})`,
+};
+/** Un dato de la primera línea de cada pedido (`null` sin líneas). */
+const dePrimeraLinea = (dato: SQL) =>
+  sql<string | null>`(select ${dato} from ordenes.pedido_lineas l where l.tenant_id = ${ordenesPedidos.tenantId} and l.pedido_id = ${ordenesPedidos.id} order by l.posicion limit 1)`;
+const columnasDeLista = {
+  ...columnas,
+  trabajoDescripcion: dePrimeraLinea(sql`l.descripcion`),
+  trabajoFicha: dePrimeraLinea(sql`nullif(concat_ws(' · ', l.material, l.medida, l.colores, l.acabado), '')`),
 };
 const conCliente = and(eq(clientes.tenantId, ordenesPedidos.tenantId), eq(clientes.id, ordenesPedidos.clienteId));
 
@@ -173,11 +183,11 @@ export async function listarPedidos(
   ctx: ContextoDeEmpresa,
   alcance: Alcance,
   f: FiltrosDePedidos,
-): Promise<{ items: Pedido[]; siguiente: string | null } | 'cursor_invalido'> {
+): Promise<{ items: PedidoDeLista[]; siguiente: string | null } | 'cursor_invalido'> {
   const pos = f.cursor ? decodificarCursor(f.cursor) : null;
   if (f.cursor && !pos) return 'cursor_invalido';
   const filas = await tx
-    .select({ ...columnas, instante: sql<string>`${ordenesPedidos.creadoEn}::text` })
+    .select({ ...columnasDeLista, instante: sql<string>`${ordenesPedidos.creadoEn}::text` })
     .from(ordenesPedidos)
     .innerJoin(clientes, conCliente)
     .where(

@@ -4,6 +4,7 @@ import { contrato } from '../herramientas.js';
 import { listadoSchema, paginaSchema } from '../listado.js';
 import { entradaDePreciosAnterioresSchema, salidaDePreciosAnterioresSchema } from './precios-anteriores.js';
 import { fichaDeEntradaShape, fichaDeHuellaShape, fichaDeSalidaShape } from './ficha-de-maquina.js';
+import { DESTINOS_DEL_ADELANTO } from './produccion.js';
 
 // Contratos del área «ordenes»: un contrato por herramienta (`entidad_accion`) y un esquema por evento
 // (`entidad.hecho`). Solo el carril de esta área edita este archivo.
@@ -151,6 +152,16 @@ export const pedidoSchema = z.strictObject({
   actualizadoEn: z.iso.datetime(),
 });
 export type PedidoDto = z.infer<typeof pedidoSchema>;
+
+/**
+ * Lo que trae la LISTA además: `trabajo` es la primera línea (qué hay que hacer) y su ficha de máquina en una frase, para
+ * reconocer el trabajo sin abrir el pedido. `null` = el pedido todavía no tiene líneas.
+ */
+export const pedidoDeListaSchema = z.strictObject({
+  ...pedidoSchema.shape,
+  trabajo: z.strictObject({ descripcion: z.string(), ficha: z.string().nullable() }).nullable(),
+});
+export type PedidoDeListaDto = z.infer<typeof pedidoDeListaSchema>;
 
 const valoresDeLinea = z.strictObject({
   descripcion: z.string(),
@@ -338,11 +349,15 @@ export const contratosDeOrdenes = {
   pedido_editar: contrato(editarPedidoSchema, pedidoCompletoSchema),
   pedido_editar_datos: contrato(editarDatosDePedidoSchema, pedidoCompletoSchema),
   pedido_ver: contrato(soloId, pedidoCompletoSchema),
-  pedidos_listar: contrato(listarPedidosSchema, listadoSchema(pedidoSchema)),
+  pedidos_listar: contrato(listarPedidosSchema, listadoSchema(pedidoDeListaSchema)),
   pedido_anotar: contrato(z.strictObject({ id: z.uuid(), nota: texto(1000).min(1, { error: 'Escribe la nota.' }) }), pedidoCompletoSchema),
   pedido_confirmar: contrato(soloId, pedidoCompletoSchema),
   pedido_cambiar_estado: contrato(z.strictObject({ id: z.uuid(), estado: z.enum(ESTADOS_DE_AVANCE_DE_PEDIDO) }), pedidoCompletoSchema),
-  pedido_cancelar: contrato(z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }) }), pedidoCompletoSchema),
+  pedido_cancelar: contrato(
+    /** `destinoAdelanto`: qué pasó con lo que el cliente ya pagó. Pedidos no conoce el monto: lo usa Finanzas para proponer. */
+    z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }), destinoAdelanto: z.enum(DESTINOS_DEL_ADELANTO).optional() }),
+    pedidoCompletoSchema,
+  ),
   ordenes_resumen: contrato(
     z.strictObject({ desde: dia, hasta: dia }).refine((v) => v.desde <= v.hasta, { error: 'El período empieza antes de terminar.' }),
     resumenDeOrdenesSchema,
@@ -353,7 +368,7 @@ export const contratosDeOrdenes = {
 export const eventosDeOrdenes = {
   'pedido.confirmado': z.strictObject({ id: z.string(), codigo: z.string(), clienteId: z.string(), totalCentimos: z.number().int(), entregaEl: z.iso.date().nullable(), sucursalId: z.string().nullable() }),
   'pedido.entregado': z.strictObject({ id: z.string(), codigo: z.string(), clienteId: z.string() }),
-  'pedido.cancelado': z.strictObject({ id: z.string(), codigo: z.string(), clienteId: z.string(), teniaNumero: z.boolean() }),
+  'pedido.cancelado': z.strictObject({ id: z.string(), codigo: z.string(), clienteId: z.string(), teniaNumero: z.boolean(), destinoAdelanto: z.enum(DESTINOS_DEL_ADELANTO).optional() }),
   /** Lo abonado no viaja: Pedidos no lo conoce; Finanzas lo lee de su deuda. */
   'pedido.corregido': z.strictObject({
     id: z.string(),

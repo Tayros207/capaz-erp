@@ -1,10 +1,11 @@
 import { EVENTOS, formatearSoles, type CargaDe } from '@capaz/shared';
-import { and, eq } from 'drizzle-orm';
-import { proponerBorrador, reproponerBorradores } from '../../core/borradores/proponer.js';
+import { and, eq, like } from 'drizzle-orm';
+import { proponerBorrador, reproponerBorradores, retirarBorradores } from '../../core/borradores/proponer.js';
 import { borradores } from '../../db/esquema/core-automatizaciones.js';
 import type { Consumidor } from '../../core/eventos/tipos.js';
 import type { Transaccion } from '../../infra/database/con-empresa.js';
 import { hoyDeLaEmpresa } from '../../core/empresas/hoy.js';
+import { notasConAviso, propuestasAlCancelar } from './domain/cancelacion-de-pedido.js';
 import { diaParaResumen, vencimientoDeCompra } from './domain/compra-a-credito.js';
 import { normalizarNombre } from './domain/catalogos.js';
 import { versionDePedidoEnReferencia } from './domain/ajuste.js';
@@ -52,24 +53,34 @@ export const registroPedidoConfirmado: Consumidor = {
   },
 };
 
-/** Un pedido cancelado propone anular su deuda viva, con prioridad alta. Sin deuda viva no hace nada. */
+/** Lo que seguía propuesto y ya no corresponde: crear la deuda del pedido o ajustarla por una corrección anterior. */
+async function retirarPropuestasDelPedido(tx: Transaccion, ctx: Parameters<Consumidor['manejar']>[1], carga: CargaDe<'pedido.cancelado'>): Promise<void> {
+  const ref = `pedido:${carga.id}`;
+  const retiro = { motivo: `El pedido ${carga.codigo} se canceló`, resueltoPor: 'sistema' };
+  await retirarBorradores(tx, { herramienta: 'deuda_crear', origenRef: ref, ...retiro });
+  const ajustes = await tx
+    .select({ origenRef: borradores.origenRef })
+    .from(borradores)
+    .where(and(eq(borradores.tenantId, ctx.empresaId), eq(borradores.herramienta, 'deuda_ajustar'), like(borradores.origenRef, `${ref}:v%`), eq(borradores.estado, 'pendiente')));
+  for (const a of ajustes) await retirarBorradores(tx, { herramienta: 'deuda_ajustar', origenRef: a.origenRef!, ...retiro });
+}
+
+/**
+ * Un pedido cancelado retira lo que seguía propuesto para él y, si tiene deuda viva, propone qué hacer según lo ya pagado
+ * (`domain/cancelacion-de-pedido.ts`), con prioridad alta. Sin deuda viva no propone nada.
+ */
 export const registroPedidoCancelado: Consumidor = {
   nombre: 'registro_pedido_cancelado',
   modulo: 'registro',
   evento: 'pedido.cancelado',
   async manejar(e, ctx, tx) {
     const carga = EVENTOS['pedido.cancelado'].parse(e.carga);
+    await retirarPropuestasDelPedido(tx, ctx, carga);
     const viva = await deudaVivaPorOrigen(tx, ctx, ORIGEN_PEDIDO, carga.id);
     if (!viva) return;
-    await proponerBorrador(tx, {
-      herramienta: 'deuda_anular',
-      args: { id: viva.id, motivo: `Pedido ${carga.codigo} cancelado` },
-      resumen: `Anular la deuda del pedido ${carga.codigo}, que fue cancelado`,
-      origen: 'modulo',
-      origenRef: `pedido:${carga.id}`,
-      prioridad: 'alta',
-      propuestoPor: 'sistema',
-    });
+    for (const propuesta of propuestasAlCancelar(carga, viva)) {
+      await proponerBorrador(tx, { ...propuesta, origen: 'modulo', origenRef: `pedido:${carga.id}`, prioridad: 'alta', propuestoPor: 'sistema' });
+    }
   },
 };
 
@@ -274,11 +285,6 @@ export const registroProduccionOrdenAnulada: Consumidor = {
     });
   },
 };
-
-/** Sumar el aviso a las notas que la deuda ya tenga, sin pasar del máximo de `deuda_editar` (2000). */
-function notasConAviso(previas: string | null, aviso: string): string {
-  return (previas ? `${previas}\n${aviso}` : aviso).slice(-2000);
-}
 
 /**
  * Una orden corregida con otro total o vencimiento propone revisar su deuda viva. No existe un ajuste de total (el

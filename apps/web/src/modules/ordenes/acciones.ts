@@ -1,4 +1,4 @@
-import type { EntradaDe, PedidoDto, VentaCorregidaDto } from '@capaz/shared';
+import type { EntradaDe, PedidoDeListaDto, VentaCorregidaDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { clienteDeConsultas } from '../../shared/api/cliente-de-consultas.ts';
 import { puede } from '../../shared/sesion/sesion.ts';
@@ -67,8 +67,8 @@ export async function corregirDatos(id: string, cambios: Omit<EntradaDe<'pedido_
 }
 
 /** Cancela en dos pasos (la persona confirma el resumen del servidor). Devuelve si se canceló. */
-export async function cancelar(id: string, motivo: string): Promise<boolean> {
-  const r = await cancelarPedido(id, motivo);
+export async function cancelar(id: string, motivo: string, destinoAdelanto?: Parameters<typeof cancelarPedido>[2]): Promise<boolean> {
+  const r = await cancelarPedido(id, motivo, destinoAdelanto);
   if ('cancelada' in r) return false;
   if (r.ok && 'datos' in r) {
     notificar('Pedido cancelado.', 'exito');
@@ -82,8 +82,8 @@ export async function cancelar(id: string, motivo: string): Promise<boolean> {
 const PAGINAS_COMO_MAXIMO = 5;
 
 /** Los pedidos abiertos (hasta 500) para el tablero y las entregas; `hayMas` avisa si quedaron fuera. */
-export async function cargarAbiertos(filtros: { entregaHasta?: string } = {}): Promise<{ items: PedidoDto[]; hayMas: boolean }> {
-  const items: PedidoDto[] = [];
+export async function cargarAbiertos(filtros: { entregaHasta?: string } = {}): Promise<{ items: PedidoDeListaDto[]; hayMas: boolean }> {
+  const items: PedidoDeListaDto[] = [];
   let cursor: string | undefined;
   for (let i = 0; i < PAGINAS_COMO_MAXIMO; i++) {
     const pagina = datosOError(await listarPedidos({ estado: 'abiertos', limite: 100, ...filtros }, cursor));

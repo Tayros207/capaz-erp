@@ -1,8 +1,8 @@
-import type { DetalleDeEventoDePedido, EstadoDePedido, EventoDePedidoDto, LineaDePedidoDto, PedidoCompletoDto, PedidoDto, VersionDePedidoDto } from '@capaz/shared';
+import type { DetalleDeEventoDePedido, EstadoDePedido, EventoDePedidoDto, LineaDePedidoDto, PedidoCompletoDto, PedidoDeListaDto, PedidoDto, VersionDePedidoDto } from '@capaz/shared';
 import { estaAtrasado } from '../domain/estados.js';
 import { codigoDeGuia } from '../domain/guia.js';
 import { codigoDePedido } from '../domain/pedido.js';
-import type { EventoDePedido, LineaDePedido, Pedido } from '../repositories/pedidos.repository.js';
+import type { EventoDePedido, LineaDePedido, Pedido, PedidoDeLista } from '../repositories/pedidos.repository.js';
 
 const iso = (f: Date | null) => f?.toISOString() ?? null;
 
@@ -37,6 +37,11 @@ export const aPedidoDto = (f: Pedido, hoy: string): PedidoDto => ({
   creadoPor: f.creadoPor,
   creadoEn: f.creadoEn.toISOString(),
   actualizadoEn: f.actualizadoEn.toISOString(),
+});
+
+export const aPedidoDeListaDto = (f: PedidoDeLista, hoy: string): PedidoDeListaDto => ({
+  ...aPedidoDto(f, hoy),
+  trabajo: f.trabajoDescripcion === null ? null : { descripcion: f.trabajoDescripcion, ficha: f.trabajoFicha },
 });
 
 export const aLineaDto = (l: LineaDePedido): LineaDePedidoDto => ({

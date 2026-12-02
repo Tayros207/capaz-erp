@@ -49,7 +49,7 @@ function Contenido({ etiqueta, textoEnviar, maximo, peligroso, alEnviar, alCerra
   );
 }
 
-/** Hoja con un solo texto obligatorio: la nota del historial o el motivo de la cancelación. */
+/** Hoja con un solo texto obligatorio: la nota del historial o el motivo para anular una guía. */
 export function HojaTexto({ abierto, titulo, ...resto }: Props) {
   return (
     <HojaInferior abierto={abierto} alCerrar={resto.alCerrar} titulo={titulo}>
