@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@capaz/shared": "workspace:*",
+    "@modelcontextprotocol/client": "2.4.0",
     "@nestjs/common": "^12.4.2",
     "@nestjs/core": "^12.4.2",
     "@nestjs/platform-express": "^12.4.2",
