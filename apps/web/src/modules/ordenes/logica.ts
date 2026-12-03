@@ -6,7 +6,7 @@ import {
   fichaSinVacios,
   mismaFicha,
   tieneFicha,
-  importe,
+  importe, importeVigente,
   type EntradaDe,
   type EstadoDePedido,
   type EventoDePedidoDto,
@@ -106,6 +106,8 @@ export type LineaDeFormulario = {
   manda: 'precio' | 'importe';
   /** El importe tecleado (céntimos); solo cuenta cuando `manda` es `importe`. */
   importeEscritoCentimos: number | null;
+  /** Solo en una línea reabierta de un importe escrito, mientras no se toque precio ni importe: vale con esa cantidad. */
+  importeGuardado?: { cantidadMilesimas: number; centimos: number } | undefined;
   /** `true` si la unidad la eligió la persona (o vino del producto o del pedido guardado): «Usar» un precio anterior no la cambia. */
   unidadElegida?: boolean;
   /** Ficha de máquina: '' significa sin dato. */
@@ -118,6 +120,19 @@ export type ErroresDeLinea = Partial<Record<'descripcion' | 'cantidad' | 'precio
 
 export const lineaVacia = (clave: string): LineaDeFormulario => ({ clave, producto: null, descripcion: '', unidad: 'unidad', cantidadMilesimas: 1000, precioUnitarioMilesimas: null, afectoIgv: true, manda: 'precio', importeEscritoCentimos: null, material: '', medida: '', colores: '', acabado: '' });
 
+/** El importe guardado cuando cantidad × unitario no lo reproduce (se escribió el importe); si no, `null`. */
+function importeEscritoDe(l: Pick<LineaDePedidoDto, 'cantidadMilesimas' | 'precioUnitarioMilesimas' | 'importeCentimos'>): number | null {
+  if (l.importeCentimos === undefined) return null;
+  const vigente = importeVigente(l.cantidadMilesimas, l.precioUnitarioMilesimas, l.importeCentimos);
+  return vigente === importe(l.cantidadMilesimas, l.precioUnitarioMilesimas) ? null : vigente;
+}
+
+function mandoDesde(l: LineaDePedidoDto): Pick<LineaDeFormulario, 'manda' | 'importeEscritoCentimos' | 'importeGuardado'> {
+  const centimos = importeEscritoDe(l);
+  if (centimos === null) return { manda: 'precio', importeEscritoCentimos: null };
+  return { manda: 'importe', importeEscritoCentimos: centimos, importeGuardado: { cantidadMilesimas: l.cantidadMilesimas, centimos } };
+}
+
 export const lineaDesdeDto = (l: LineaDePedidoDto): LineaDeFormulario => ({
   clave: l.id,
   producto: l.productoId ? { id: l.productoId, nombre: l.descripcion } : null,
@@ -126,8 +141,7 @@ export const lineaDesdeDto = (l: LineaDePedidoDto): LineaDeFormulario => ({
   cantidadMilesimas: l.cantidadMilesimas,
   precioUnitarioMilesimas: l.precioUnitarioMilesimas,
   afectoIgv: l.afectoIgv,
-  manda: 'precio',
-  importeEscritoCentimos: null,
+  ...mandoDesde(l),
   unidadElegida: true,
   material: l.material ?? '',
   medida: l.medida ?? '',
@@ -144,7 +158,7 @@ export const sinFilasEnBlanco = (lineas: readonly LineaDeFormulario[]): LineaDeF
 /** Al elegir un producto, la línea toma su nombre, unidad, precio y afectación; la cantidad se conserva. */
 export function conProducto(l: LineaDeFormulario, p: { id: string; nombre: string; unidad: string; precioUnitarioMilesimas: number; afectoIgv: boolean } | null): LineaDeFormulario {
   if (!p) return { ...l, producto: null };
-  return { ...l, producto: { id: p.id, nombre: p.nombre }, descripcion: p.nombre, unidad: p.unidad, precioUnitarioMilesimas: p.precioUnitarioMilesimas, afectoIgv: p.afectoIgv, manda: 'precio', importeEscritoCentimos: null, unidadElegida: true };
+  return { ...l, producto: { id: p.id, nombre: p.nombre }, descripcion: p.nombre, unidad: p.unidad, precioUnitarioMilesimas: p.precioUnitarioMilesimas, afectoIgv: p.afectoIgv, manda: 'precio', importeEscritoCentimos: null, importeGuardado: undefined, unidadElegida: true };
 }
 
 export function validarLinea(l: LineaDeFormulario): ErroresDeLinea {
@@ -156,11 +170,15 @@ export function validarLinea(l: LineaDeFormulario): ErroresDeLinea {
   return e;
 }
 
-/** Importe de la línea en céntimos con la misma multiplicación del servidor; nulo si falta un dato o no cabe. */
-export function importeDeLinea(l: Pick<LineaDeFormulario, 'cantidadMilesimas' | 'precioUnitarioMilesimas'>): number | null {
+type ConImporte = Pick<LineaDeFormulario, 'cantidadMilesimas' | 'precioUnitarioMilesimas'> & Partial<Pick<LineaDeFormulario, 'manda' | 'importeEscritoCentimos'>>;
+
+const escritoDe = (l: ConImporte): number | null => (l.manda === 'importe' ? (l.importeEscritoCentimos ?? null) : null);
+
+/** Importe de la línea en céntimos con la misma regla del servidor (el escrito manda); nulo si falta un dato o no cabe. */
+export function importeDeLinea(l: ConImporte): number | null {
   if (l.cantidadMilesimas === null || l.precioUnitarioMilesimas === null || l.cantidadMilesimas <= 0) return null;
   try {
-    return importe(l.cantidadMilesimas, l.precioUnitarioMilesimas);
+    return importeVigente(l.cantidadMilesimas, l.precioUnitarioMilesimas, escritoDe(l));
   } catch {
     return null;
   }
@@ -170,7 +188,7 @@ export function importeDeLinea(l: Pick<LineaDeFormulario, 'cantidadMilesimas' | 
 export function totalesDe(lineas: readonly LineaDeFormulario[], igvPorcentaje: number): TotalesDePedido | null {
   const completas = lineas.flatMap((l) =>
     l.cantidadMilesimas !== null && l.cantidadMilesimas > 0 && l.precioUnitarioMilesimas !== null
-      ? [{ cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas, afectoIgv: l.afectoIgv }]
+      ? [{ cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas, afectoIgv: l.afectoIgv, importeCentimos: escritoDe(l) }]
       : [],
   );
   try {
@@ -182,6 +200,13 @@ export function totalesDe(lineas: readonly LineaDeFormulario[], igvPorcentaje: n
 
 type LineaDeEntrada = NonNullable<EntradaDe<'pedido_crear'>['lineas']>[number];
 
+/** El importe viaja solo cuando cantidad × unitario no lo reproduce. */
+function importeQueViaja(l: LineaDeFormulario): { importeCentimos?: number } {
+  const vigente = importeDeLinea(l);
+  if (vigente === null || vigente === importeDeLinea({ cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas })) return {};
+  return { importeCentimos: vigente };
+}
+
 /** Solo se llama con líneas que pasaron `validarLinea`. */
 export const aLineaDeEntrada = (l: LineaDeFormulario): LineaDeEntrada => ({
   ...(l.producto && { productoId: l.producto.id }),
@@ -190,6 +215,7 @@ export const aLineaDeEntrada = (l: LineaDeFormulario): LineaDeEntrada => ({
   cantidadMilesimas: l.cantidadMilesimas ?? 0,
   precioUnitarioMilesimas: l.precioUnitarioMilesimas ?? 0,
   afectoIgv: l.afectoIgv,
+  ...importeQueViaja(l),
   ...fichaSinVacios(l),
 });
 
@@ -263,7 +289,10 @@ export function argumentosDeCreacion(f: FormularioDePedido): EntradaDe<'pedido_c
   };
 }
 
-const mismaLinea = (a: LineaDeEntrada, d: LineaDePedidoDto): boolean =>
+const mismoImporte = (a: LineaDeEntrada, d: LineaDePedidoDto): boolean =>
+  (a.importeCentimos ?? null) === importeEscritoDe(d);
+
+const mismaLinea = (a: LineaDeEntrada, d: LineaDePedidoDto): boolean => mismoImporte(a, d) &&
   (a.productoId ?? null) === d.productoId && a.descripcion === d.descripcion && a.unidad === d.unidad && a.cantidadMilesimas === d.cantidadMilesimas &&
   a.precioUnitarioMilesimas === d.precioUnitarioMilesimas && a.afectoIgv === d.afectoIgv && mismaFicha(a, d);
 

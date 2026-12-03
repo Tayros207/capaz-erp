@@ -1,8 +1,8 @@
-import { ponerIgv, precioConIgvEncima, precioSinIgvIncluido, type EntradaDe, type MotivoDeCorreccion, type PedidoCompletoDto } from '@capaz/shared';
+import { formatearSoles, ponerIgv, precioConIgvEncima, precioSinIgvIncluido, type EntradaDe, type MotivoDeCorreccion, type PedidoCompletoDto } from '@capaz/shared';
 import { formatearCantidad, milesimasATexto } from '../../shared/formato/milesimas.ts';
 import { fichaNormalizada, mismaFicha, textoDeFicha, type FichaParcial } from '@capaz/shared';
 import { cambiarPrecio } from './logica-filas.ts';
-import { formularioDesde, sinFilasEnBlanco, totalesDe, validarPedido, type ErroresDePedido, type LineaDeFormulario } from './logica.ts';
+import { formularioDesde, importeDeLinea, lineaDesdeDto, sinFilasEnBlanco, totalesDe, validarPedido, type ErroresDePedido, type LineaDeFormulario } from './logica.ts';
 
 // Lógica pura de «Corregir pedido» (versión 2): atajos de IGV, total fijo, armado de argumentos y vista previa («Qué cambia»).
 // Los precios de un pedido INCLUYEN IGV (D17): marcar una línea afecta o no afecta solo cambia el desglose.
@@ -58,7 +58,8 @@ export const MOTIVO_DE_ATAJO: MotivoDeCorreccion = 'igv';
 
 const mismaLinea = (l: LineaDeFormulario, d: PedidoCompletoDto['detalle'][number]): boolean =>
   l.clave === d.id && (l.producto?.id ?? null) === d.productoId && l.descripcion.trim() === d.descripcion && l.unidad === d.unidad &&
-  l.cantidadMilesimas === d.cantidadMilesimas && l.precioUnitarioMilesimas === d.precioUnitarioMilesimas && l.afectoIgv === d.afectoIgv && mismaFicha(l, d);
+  l.cantidadMilesimas === d.cantidadMilesimas && l.precioUnitarioMilesimas === d.precioUnitarioMilesimas && l.afectoIgv === d.afectoIgv && mismaFicha(l, d) &&
+  importeDeLinea(l) === importeDeLinea(lineaDesdeDto(d));
 
 /** Las líneas del formulario difieren de las del pedido (otra cantidad, precio, IGV, fila nueva o quitada). */
 export function lineasCambiaron(p: PedidoCompletoDto, f: FormularioDeCorreccion): boolean {
@@ -89,6 +90,15 @@ export function validarCorreccion(p: PedidoCompletoDto, f: FormularioDeCorreccio
 
 export const hayErrores = (e: ErroresDeCorreccion): boolean => Object.keys(e).length > 0;
 
+const sinEscribir = (l: LineaDeFormulario) => importeDeLinea({ cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas });
+
+/** El importe viaja si no sale de multiplicar, o si la línea guardada tenía uno escrito (para que el servidor no lo conserve). */
+function importeDeCorreccion(l: LineaDeFormulario, guardada: PedidoCompletoDto['detalle'][number] | undefined): { importeCentimos?: number } {
+  const vigente = importeDeLinea(l);
+  const antesEscrito = guardada !== undefined && lineaDesdeDto(guardada).manda === 'importe';
+  return vigente !== null && (antesEscrito || vigente !== sinEscribir(l)) ? { importeCentimos: vigente } : {};
+}
+
 /**
  * Argumentos de `venta_corregir`. Solo las filas que ya existían llevan `id` (las nuevas, no). Solo se llama sin errores.
  * `versionEsperada` es la versión que la persona tiene a la vista: si otra corrección se guardó antes, el servidor rechaza.
@@ -103,6 +113,7 @@ export function argumentosDeCorreccion(p: PedidoCompletoDto, f: FormularioDeCorr
     cantidadMilesimas: l.cantidadMilesimas ?? 0,
     precioUnitarioMilesimas: l.precioUnitarioMilesimas ?? 0,
     afectoIgv: l.afectoIgv,
+    ...importeDeCorreccion(l, p.detalle.find((d) => d.id === l.clave)),
     ...fichaNormalizada(l),
   }));
   const texto = f.motivoTexto.trim();
@@ -133,9 +144,10 @@ export type VistaPrevia = {
   aFavorCentimos: number | null;
 };
 
-const textoDeLinea = (l: { cantidadMilesimas: number | null; unidad: string; precioUnitarioMilesimas: number | null; afectoIgv: boolean } & FichaParcial): string => {
+const textoDeLinea = (l: { cantidadMilesimas: number | null; unidad: string; precioUnitarioMilesimas: number | null; afectoIgv: boolean } & FichaParcial, importeEscrito: number | null = null): string => {
   const ficha = textoDeFicha(l);
-  return `${l.cantidadMilesimas === null ? '—' : formatearCantidad(l.cantidadMilesimas, l.unidad)} × S/ ${l.precioUnitarioMilesimas === null ? '—' : milesimasATexto(l.precioUnitarioMilesimas)}${l.afectoIgv ? '' : ' (no afecto)'}${ficha ? ` · ${ficha}` : ''}`;
+  const cobrado = importeEscrito === null ? '' : ` = ${formatearSoles(importeEscrito)}`;
+  return `${l.cantidadMilesimas === null ? '—' : formatearCantidad(l.cantidadMilesimas, l.unidad)} × S/ ${l.precioUnitarioMilesimas === null ? '—' : milesimasATexto(l.precioUnitarioMilesimas)}${cobrado}${l.afectoIgv ? '' : ' (no afecto)'}${ficha ? ` · ${ficha}` : ''}`;
 };
 
 export function vistaPrevia(p: PedidoCompletoDto, f: FormularioDeCorreccion, abonadoCentimos: number | null): VistaPrevia {
@@ -144,9 +156,12 @@ export function vistaPrevia(p: PedidoCompletoDto, f: FormularioDeCorreccion, abo
   const filas: FilaDeVistaPrevia[] = [];
   for (const l of nuevas) {
     const d = antesPorId.get(l.clave);
-    const despues = textoDeLinea(l);
-    if (!d) filas.push({ clave: l.clave, descripcion: l.descripcion, antes: null, despues });
-    else if (!mismaLinea(l, d)) filas.push({ clave: l.clave, descripcion: l.descripcion, antes: textoDeLinea(d), despues });
+    const antes = d ? lineaDesdeDto(d) : null;
+    // Si en alguno de los dos lados se escribió el importe, se muestran ambos: dos importes pueden compartir unitario.
+    const conImporte = [l, antes].some((x) => x !== null && importeDeLinea(x) !== sinEscribir(x));
+    const texto = (x: LineaDeFormulario) => textoDeLinea(x, conImporte ? importeDeLinea(x) : null);
+    if (!antes) filas.push({ clave: l.clave, descripcion: l.descripcion, antes: null, despues: texto(l) });
+    else if (!mismaLinea(l, d!)) filas.push({ clave: l.clave, descripcion: l.descripcion, antes: texto(antes), despues: texto(l) });
   }
   const vivas = new Set(nuevas.map((l) => l.clave));
   for (const d of p.detalle) if (!vivas.has(d.id)) filas.push({ clave: d.id, descripcion: d.descripcion, antes: textoDeLinea(d), despues: null });

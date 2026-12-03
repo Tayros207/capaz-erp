@@ -1,4 +1,5 @@
-import { importe } from '@capaz/shared';
+import { importe, importeCorresponde } from '@capaz/shared';
+import { milesimasATexto } from './milesimas.ts';
 
 /** Lo que resulta de repartir un precio total entre una cantidad. */
 export type UnitarioDeTotal = {
@@ -61,4 +62,24 @@ export function resolverPrecioEImporte(
   } catch {
     return { precioUnitarioMilesimas, importeCentimos: null, exacto: true };
   }
+}
+
+/**
+ * El unitario para leer o imprimir. Si el importe se escribió y tres decimales no lo reproducen, muestra los decimales
+ * necesarios (850 a S/ 70.00 → «0.08235») para que la multiplicación cuadre a la vista. Es solo texto: se guardan tres.
+ */
+export function textoDeUnitario(cantidadMilesimas: number, precioUnitarioMilesimas: number, importeCentimos: number | null): string {
+  const guardado = milesimasATexto(precioUnitarioMilesimas);
+  if (importeCentimos === null || !importeCorresponde(cantidadMilesimas, precioUnitarioMilesimas, importeCentimos) || importe(cantidadMilesimas, precioUnitarioMilesimas) === importeCentimos) return guardado;
+  const cantidad = BigInt(cantidadMilesimas);
+  for (let decimales = 4; decimales <= 12; decimales++) {
+    // unitario × 10^decimales = importe × 10^(decimales+1) / cantidad (mitad hacia arriba); sirve si al multiplicar vuelve el importe.
+    const escala = 10n ** BigInt(decimales + 1);
+    const unitario = (2n * BigInt(importeCentimos) * escala + cantidad) / (2n * cantidad);
+    if ((2n * cantidad * unitario + escala) / (2n * escala) !== BigInt(importeCentimos)) continue;
+    const texto = unitario.toString().padStart(decimales + 1, '0');
+    const enteros = texto.slice(0, -decimales).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return `${enteros}.${texto.slice(-decimales)}`;
+  }
+  return guardado;
 }

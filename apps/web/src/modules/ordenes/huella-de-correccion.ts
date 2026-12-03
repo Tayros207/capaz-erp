@@ -1,5 +1,6 @@
+import { textoDeUnitario } from '../../shared/formato/precio-total.ts';
 import { formatearSoles, textoDeFicha, type CorreccionDePedidoDto, type FichaParcial, type MotivoDeCorreccion } from '@capaz/shared';
-import { formatearCantidad, milesimasATexto } from '../../shared/formato/milesimas.ts';
+import { formatearCantidad } from '../../shared/formato/milesimas.ts';
 import { formatearDia } from './logica.ts';
 
 // Lectura de la huella de una corrección («corregido»): palabras para el historial, la lista de Correcciones y el documento.
@@ -28,7 +29,7 @@ type Valores = { cantidadMilesimas: number; unidad?: string; precioUnitarioMiles
 /** «50 unidad × S/ 15.00 = S/ 750.00» (el unitario con sus tres decimales si hacen falta: 0.085). */
 export function textoDeValoresDeLinea(v: Valores & { unidad: string }): string {
   const igv = v.afectoIgv ? '' : ' (no afecto a IGV)';
-  return `${formatearCantidad(v.cantidadMilesimas, v.unidad)} × S/ ${milesimasATexto(v.precioUnitarioMilesimas)} = ${formatearSoles(v.importeCentimos)}${igv}`;
+  return `${formatearCantidad(v.cantidadMilesimas, v.unidad)} × S/ ${textoDeUnitario(v.cantidadMilesimas, v.precioUnitarioMilesimas, v.importeCentimos)} = ${formatearSoles(v.importeCentimos)}${igv}`;
 }
 
 /** «ficha: A → B» si la ficha cambió; nada si es la misma. */

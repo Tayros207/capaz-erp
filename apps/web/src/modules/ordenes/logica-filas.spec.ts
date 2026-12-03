@@ -18,10 +18,10 @@ describe('lo último escrito manda', () => {
     expect(l).toMatchObject({ manda: 'precio', importeEscritoCentimos: null, precioUnitarioMilesimas: 12_500 });
     expect(importeMostrado(cambiarCantidad(l, 4_000))).toBe(5_000);
   });
-  it('7000 unidades a un importe de S/ 100 no cuadra y el importe queda en S/ 98.00', () => {
+  it('7000 unidades a un importe de S/ 100: el unitario es aproximado y el importe sigue siendo S/ 100.00', () => {
     const l = cambiarImporte(fila('a', { cantidadMilesimas: 7_000_000 }), 10_000);
     expect(cuadra(l)).toBe(false);
-    expect(importeMostrado(l)).toBe(9_800);
+    expect(importeMostrado(l)).toBe(10_000);
     expect(cuadra(cambiarImporte(fila('b', { cantidadMilesimas: 3_000 }), 10_000))).toBe(true);
   });
 });

@@ -17,6 +17,7 @@ import {
   type LineaActual,
   type LineaResultante,
   type LineasResueltas,
+  importeCorregido,
 } from '../domain/correccion.js';
 import { codigoDePedido, comprobarFechas } from '../domain/pedido.js';
 import { revocarEnlacesDelPedido } from '../repositories/enlaces.repository.js';
@@ -40,7 +41,7 @@ type Preparada = {
 };
 
 const aEntradas = (actuales: readonly LineaActual[]): LineaACorregir[] =>
-  actuales.map((l) => ({ id: l.id, descripcion: l.descripcion, unidad: l.unidad, cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas, afectoIgv: l.afectoIgv, productoId: l.productoId }));
+  actuales.map((l) => ({ id: l.id, descripcion: l.descripcion, unidad: l.unidad, cantidadMilesimas: l.cantidadMilesimas, precioUnitarioMilesimas: l.precioUnitarioMilesimas, afectoIgv: l.afectoIgv, productoId: l.productoId, importeCentimos: l.importeCentimos }));
 
 /** Líneas que quedarían (con `fijarTotalCentimos` aplicado) y sus totales. */
 async function prepararLineas(tx: Transaccion, ctx: ContextoDeHerramienta, actual: Pedido, actuales: readonly LineaActual[], args: Args, soloPrecio: boolean): Promise<Preparada | Rechazo> {
@@ -56,7 +57,7 @@ async function prepararLineas(tx: Transaccion, ctx: ContextoDeHerramienta, actua
   const nuevosProductos = entradas.flatMap((e) => (e.productoId && e.productoId !== (e.id ? previas.get(e.id) : null) ? [e.productoId] : []));
   const productos = await productosPorId(tx, ctx, nuevosProductos);
   for (const id of nuevosProductos) if (!productos.get(id) || productos.get(id)!.archivado) return rechazo('argumentos_invalidos', 'Un producto de las líneas no existe o está archivado.');
-  let base = entradas.map((e, posicion) => ({ id: e.id ?? null, posicion, productoId: e.productoId ?? null, descripcion: e.descripcion, unidad: e.unidad, cantidadMilesimas: e.cantidadMilesimas, precioUnitarioMilesimas: e.precioUnitarioMilesimas, afectoIgv: e.afectoIgv, ...fichaCorregida(e, e.id ? guardadas.get(e.id) : undefined) }));
+  let base = entradas.map((e, posicion) => ({ id: e.id ?? null, posicion, productoId: e.productoId ?? null, descripcion: e.descripcion, unidad: e.unidad, cantidadMilesimas: e.cantidadMilesimas, precioUnitarioMilesimas: e.precioUnitarioMilesimas, afectoIgv: e.afectoIgv, importeCentimos: importeCorregido(e, e.id ? guardadas.get(e.id) : undefined), ...fichaCorregida(e, e.id ? guardadas.get(e.id) : undefined) }));
   try {
     if (args.fijarTotalCentimos !== undefined) {
       const repartidas = fijarTotal(base, args.fijarTotalCentimos, actual.igvPorcentaje);

@@ -178,7 +178,7 @@ export function FilasDePedido({ lineas, igvPorcentaje, clienteId, errores = {}, 
               <div className="flex justify-end md:justify-center">
                 <Boton variante="fantasma" icono="cerrar" aria-label={`Quitar el ítem ${n}`} disabled={soloPrecio || lineas.length <= 1} onClick={() => alCambiar(quitarFila(lineas, l.clave))} />
               </div>
-              {!cuadra(l) ? <p className="text-sm text-texto-suave md:col-span-full">El unitario guarda tres decimales: el importe queda en {soles(importeMostrado(l))}</p> : null}
+              {!cuadra(l) ? <p className="text-sm text-texto-suave md:col-span-full">El unitario S/ {milesimasATexto(l.precioUnitarioMilesimas ?? 0)} es aproximado: se cobra el importe que escribiste, {soles(importeMostrado(l))}</p> : null}
               <FichaDeMaquina n={n} valores={l} deshabilitado={soloPrecio} className="md:col-span-full" alCambiar={(campo, valor) => cambiar(l.clave, (a) => ({ ...a, [campo]: valor }))} />
             </div>
           );

@@ -70,7 +70,7 @@ const UNIDAD_POR_DEFECTO = 'unidad';
  * pone posición e importe, y calcula los totales del pedido. `productos` trae los que las líneas citan.
  */
 export function prepararLineas(entradas: readonly LineaDeEntrada[], productos: ReadonlyMap<string, ProductoParaLinea>, igvPorcentaje: number): LineasPreparadas {
-  const completas: Omit<LineaPreparada, 'importeCentimos'>[] = [];
+  const completas: (Omit<LineaPreparada, 'importeCentimos'> & { importeCentimos?: number | undefined })[] = [];
   for (const [i, e] of entradas.entries()) {
     const n = i + 1;
     const producto = e.productoId ? productos.get(e.productoId) : undefined;
@@ -85,6 +85,7 @@ export function prepararLineas(entradas: readonly LineaDeEntrada[], productos: R
       unidad: e.unidad || producto?.unidad || UNIDAD_POR_DEFECTO,
       cantidadMilesimas: e.cantidadMilesimas,
       precioUnitarioMilesimas: precio,
+      importeCentimos: e.importeCentimos,
       afectoIgv: e.afectoIgv ?? producto?.afectoIgv ?? true,
       ...fichaNormalizada(e),
     });

@@ -48,6 +48,30 @@ export function importe(cantidadMilesimas: number, precioUnitarioMilesimas: numb
   return centimosSchema.parse(Number(piso));
 }
 
+/** Precio unitario (milésimas) que sale de repartir un importe (céntimos) entre una cantidad (milésimas), mitad hacia arriba. */
+export function unitarioDeImporte(importeCentimos: number, cantidadMilesimas: number): number {
+  if (!Number.isSafeInteger(importeCentimos) || importeCentimos < 0 || !Number.isSafeInteger(cantidadMilesimas) || cantidadMilesimas <= 0) throw new RangeError('Importe o cantidad inválidos.');
+  const cantidad = BigInt(cantidadMilesimas);
+  return Number((2n * BigInt(importeCentimos) * 10_000n + cantidad) / (2n * cantidad));
+}
+
+/**
+ * Si un importe escrito puede ser el de una línea con esa cantidad y ese unitario: es cantidad × unitario, o el unitario es
+ * el que sale de repartir ese importe entre la cantidad (tres decimales no siempre vuelven a dar el importe al céntimo).
+ */
+export function importeCorresponde(cantidadMilesimas: number, precioUnitarioMilesimas: number, importeCentimos: number): boolean {
+  if (!Number.isSafeInteger(importeCentimos) || importeCentimos < 0 || !Number.isSafeInteger(cantidadMilesimas) || cantidadMilesimas <= 0) return false;
+  return unitarioDeImporte(importeCentimos, cantidadMilesimas) === precioUnitarioMilesimas || importe(cantidadMilesimas, precioUnitarioMilesimas) === importeCentimos;
+}
+
+/** El importe de una línea: el escrito si corresponde a su cantidad y unitario; si no hay o no corresponde, cantidad × unitario. */
+export function importeVigente(cantidadMilesimas: number, precioUnitarioMilesimas: number, importeEscritoCentimos?: number | null): Centimos {
+  if (importeEscritoCentimos !== undefined && importeEscritoCentimos !== null && importeCorresponde(cantidadMilesimas, precioUnitarioMilesimas, importeEscritoCentimos)) {
+    return centimosSchema.parse(importeEscritoCentimos);
+  }
+  return importe(cantidadMilesimas, precioUnitarioMilesimas);
+}
+
 /** Suma el IGV a un monto que no lo trae: `round(monto × (100 + igv) / 100)`, mitad hacia arriba. Sirve para céntimos y milésimas. */
 export function ponerIgv(montoSinIgv: number, igvPorcentaje: number): number {
   if (!Number.isSafeInteger(montoSinIgv) || montoSinIgv < 0) throw new RangeError('El monto no es un entero seguro no negativo.');

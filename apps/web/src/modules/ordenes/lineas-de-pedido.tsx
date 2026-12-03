@@ -1,5 +1,6 @@
+import { textoDeUnitario } from '../../shared/formato/precio-total.ts';
 import { textoDeFicha } from '@capaz/shared';
-import { formatearCantidad, milesimasATexto } from '../../shared/formato/milesimas.ts';
+import { formatearCantidad } from '../../shared/formato/milesimas.ts';
 import { formatearSoles } from '../../shared/formato/soles.ts';
 import { Cifra, GrupoDeCifras } from '../../shared/ui/cifra.tsx';
 import { Lista } from '../../shared/ui/datos/lista.tsx';
@@ -35,7 +36,7 @@ export function LineasDePedido({ lineas, igvPorcentaje }: Props) {
       },
     },
     { id: 'cantidad', titulo: 'Cantidad', alinear: 'derecha', celda: (l) => (l.cantidadMilesimas === null ? '—' : formatearCantidad(l.cantidadMilesimas, l.unidad)) },
-    { id: 'precio', titulo: 'Precio unitario', alinear: 'derecha', celda: (l) => (l.precioUnitarioMilesimas === null ? '—' : `S/ ${milesimasATexto(l.precioUnitarioMilesimas)}`) },
+    { id: 'precio', titulo: 'Precio unitario', alinear: 'derecha', celda: (l) => (l.precioUnitarioMilesimas === null ? '—' : `S/ ${textoDeUnitario(l.cantidadMilesimas ?? 0, l.precioUnitarioMilesimas, importeDeLinea(l))}`) },
     { id: 'importe', titulo: 'Importe', alinear: 'derecha', celda: (l) => soles(importeDeLinea(l)) },
   ];
   return (

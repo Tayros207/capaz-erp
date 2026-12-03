@@ -17,7 +17,7 @@ export {
   type Recibo,
   type Respuesta,
 } from './respuesta.js';
-export { aCentimos, centimosSchema, formatearSoles, importe, milesimasSchema, ponerIgv, type Centimos, type Milesimas } from './dinero.js';
+export { aCentimos, centimosSchema, formatearSoles, importe, importeCorresponde, importeVigente, unitarioDeImporte, milesimasSchema, ponerIgv, type Centimos, type Milesimas } from './dinero.js';
 export { listadoSchema, paginaSchema, type Pagina } from './listado.js';
 export {
   ARGUMENTOS_DE_CONTEXTO,

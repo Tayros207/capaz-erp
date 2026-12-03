@@ -20,13 +20,15 @@ export type FilaDeLinea = {
   medida: string;
   colores: string;
   acabado: string;
+  /** La línea original traía `importeCentimos` (importe escrito): solo entonces vuelve a viajar. */
+  traiaImporte?: boolean;
   /** Qué claves de la ficha traía la línea original (vaciar una de ellas viaja como null; las demás se omiten). */
   fichaPresente: readonly CampoDeFicha[];
   /** Todo lo que no se edita aquí (`productoId`, `afectoIgv`…): vuelve intacto. */
   resto: Record<string, unknown>;
 };
 
-const CLAVES_EDITADAS: readonly string[] = ['descripcion', 'unidad', 'cantidadMilesimas', 'precioUnitarioMilesimas', ...CAMPOS_DE_FICHA];
+const CLAVES_EDITADAS: readonly string[] = ['descripcion', 'unidad', 'cantidadMilesimas', 'precioUnitarioMilesimas', 'importeCentimos', ...CAMPOS_DE_FICHA];
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const numeroONulo = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -43,8 +45,9 @@ export function filaDeLinea(l: Record<string, unknown>, clave: string): FilaDeLi
     unidad: typeof l.unidad === 'string' ? l.unidad : '',
     cantidadMilesimas: numeroONulo(l.cantidadMilesimas),
     precioUnitarioMilesimas: numeroONulo(l.precioUnitarioMilesimas),
-    manda: 'precio',
-    importeEscritoCentimos: null,
+    manda: typeof l.importeCentimos === 'number' ? 'importe' : 'precio',
+    importeEscritoCentimos: numeroONulo(l.importeCentimos),
+    ...(typeof l.importeCentimos === 'number' && { traiaImporte: true }),
     material: typeof l.material === 'string' ? l.material : '',
     medida: typeof l.medida === 'string' ? l.medida : '',
     colores: typeof l.colores === 'string' ? l.colores : '',
@@ -88,6 +91,7 @@ export function lineaDeFila(f: FilaDeLinea): Record<string, unknown> {
     ...(f.unidad.trim() !== '' ? { unidad: f.unidad } : {}),
     ...(f.cantidadMilesimas !== null ? { cantidadMilesimas: f.cantidadMilesimas } : {}),
     ...(f.precioUnitarioMilesimas !== null ? { precioUnitarioMilesimas: f.precioUnitarioMilesimas } : {}),
+    ...(f.traiaImporte && f.manda === 'importe' && f.importeEscritoCentimos !== null ? { importeCentimos: f.importeEscritoCentimos } : {}),
     ...fichaDeFila(f),
     ...f.resto,
   };
@@ -97,8 +101,9 @@ export const lineasDeFilas = (filas: readonly FilaDeLinea[]): Record<string, unk
 
 const calculada = (f: FilaDeLinea) => resolverPrecioEImporte(f.cantidadMilesimas, f.precioUnitarioMilesimas, f.importeEscritoCentimos, f.manda);
 
-/** Lo que da cantidad × unitario con la cuenta del servidor; nulo si falta un dato. */
-export const subtotalDeFila = (f: FilaDeLinea): number | null => calculada(f).importeCentimos;
+/** Lo que da cantidad × unitario con la cuenta del servidor (o el importe que la propuesta ya traía); nulo si falta un dato. */
+export const subtotalDeFila = (f: FilaDeLinea): number | null =>
+  f.traiaImporte && f.manda === 'importe' && f.importeEscritoCentimos !== null ? f.importeEscritoCentimos : calculada(f).importeCentimos;
 
 /** `false` cuando el unitario (tres decimales) no reproduce el subtotal escrito al céntimo. */
 export const cuadraFila = (f: FilaDeLinea): boolean => calculada(f).exacto;

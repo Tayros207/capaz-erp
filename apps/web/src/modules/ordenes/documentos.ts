@@ -1,7 +1,8 @@
+import { textoDeUnitario } from '../../shared/formato/precio-total.ts';
 import type { CorreccionDePedidoDto, EstadoDePedido, LineaDePedidoDto, PedidoCompletoDto, VersionDePedidoDto } from '@capaz/shared';
 import { textoDeFicha, textoDeFichaConEtiquetas } from '@capaz/shared';
 import { formatearFecha } from '../../shared/formato/fechas.ts';
-import { formatearCantidad, milesimasATexto } from '../../shared/formato/milesimas.ts';
+import { formatearCantidad } from '../../shared/formato/milesimas.ts';
 import { formatearSoles } from '../../shared/formato/soles.ts';
 import { filasDeTotales, formatoDeHoja, renglonesDeDocumento, type FilaDeTotal, type FormatoDeHoja } from '../../shared/impresion/logica-impresion.ts';
 import { formatearDia, sumarDias } from './logica.ts';
@@ -47,7 +48,7 @@ export const descripcionConFicha = (l: Pick<LineaDePedidoDto, 'descripcion' | 'm
   return ficha ? `${l.descripcion} — ${ficha}` : l.descripcion;
 };
 
-/** Filas por posición. El unitario se imprime con sus milésimas (S/ 0.085, no 0.09) para que la cuenta cuadre con el importe. Sin precios (orden de trabajo) las filas no llevan ni precio ni importe. */
+/** Filas por posición. El unitario se imprime con sus milésimas (S/ 0.085, no 0.09), o con más decimales si el importe se escribió, para que la cuenta cuadre con el importe. Sin precios (orden de trabajo) las filas no llevan ni precio ni importe. */
 export function filasDelDocumento(detalle: readonly LineaDePedidoDto[], conPrecios: boolean): FilaDeDocumento[] {
   return [...detalle]
     .sort((a, b) => a.posicion - b.posicion)
@@ -57,7 +58,7 @@ export function filasDelDocumento(detalle: readonly LineaDePedidoDto[], conPreci
         const ficha = textoDeFichaConEtiquetas(l);
         return { ...base, ...(ficha && { ficha }) };
       }
-      return { ...base, descripcion: descripcionConFicha(l), precio: `S/ ${milesimasATexto(l.precioUnitarioMilesimas)}`, importe: formatearSoles(l.importeCentimos) };
+      return { ...base, descripcion: descripcionConFicha(l), precio: `S/ ${textoDeUnitario(l.cantidadMilesimas, l.precioUnitarioMilesimas, l.importeCentimos)}`, importe: formatearSoles(l.importeCentimos) };
     });
 }
 

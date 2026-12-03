@@ -109,6 +109,19 @@ const valores = (l: Pick<LineaActual, 'descripcion' | 'unidad' | 'cantidadMilesi
 const distinta = (a: LineaActual, d: LineaResultante): boolean =>
   a.descripcion !== d.descripcion || a.unidad !== d.unidad || a.cantidadMilesimas !== d.cantidadMilesimas || a.precioUnitarioMilesimas !== d.precioUnitarioMilesimas || a.afectoIgv !== d.afectoIgv || (a.productoId ?? null) !== (d.productoId ?? null) || !mismaFicha(a, d);
 
+/**
+ * El importe escrito de una línea corregida: el que llega; si no llega y la línea guardada no cambia de cantidad ni de
+ * precio, el suyo (corregir otra cosa no debe volver a multiplicar y mover el total).
+ */
+export function importeCorregido(
+  llega: Pick<LineaACorregir, 'cantidadMilesimas' | 'precioUnitarioMilesimas' | 'importeCentimos'>,
+  guardada: Pick<LineaActual, 'cantidadMilesimas' | 'precioUnitarioMilesimas' | 'importeCentimos'> | undefined,
+): number | undefined {
+  if (llega.importeCentimos !== undefined) return llega.importeCentimos;
+  const igual = guardada && guardada.cantidadMilesimas === llega.cantidadMilesimas && guardada.precioUnitarioMilesimas === llega.precioUnitarioMilesimas;
+  return igual ? guardada.importeCentimos : undefined;
+}
+
 /** Solo las líneas que cambian, con su antes y su después (la huella). `nuevas` ya trae el `id` de las que se conservan. */
 export function diferenciasDeLineas(antes: readonly LineaActual[], despues: readonly LineaResultante[]): CorreccionDePedidoDto['lineas'] {
   const salida: CorreccionDePedidoDto['lineas'] = [];
@@ -177,7 +190,7 @@ export const aFavorDelCliente = (abonadoCentimos: number, totalNuevoCentimos: nu
  * El precio va en milésimas, así que casi siempre se llega al céntimo exacto; el resto se ajusta en la línea de cantidad más
  * chica. `null` si con estas cantidades no hay precio que dé ese total exacto o si todas las líneas valen cero.
  */
-export function fijarTotal<T extends { cantidadMilesimas: number; precioUnitarioMilesimas: number; afectoIgv: boolean }>(lineas: readonly T[], totalDeseado: number, igvPorcentaje: number): T[] | null {
+export function fijarTotal<T extends { cantidadMilesimas: number; precioUnitarioMilesimas: number; afectoIgv: boolean; importeCentimos?: number | undefined }>(lineas: readonly T[], totalDeseado: number, igvPorcentaje: number): T[] | null {
   const actuales = calcularTotalesDePedido(lineas, igvPorcentaje).lineas.map((l) => BigInt(l.importeCentimos));
   const suma = actuales.reduce((a, b) => a + b, 0n);
   if (suma === 0n || lineas.length === 0) return null;
@@ -187,7 +200,8 @@ export function fijarTotal<T extends { cantidadMilesimas: number; precioUnitario
   const orden = actuales.map((_, i) => i).sort((a, b) => Number(actuales[b]! - actuales[a]!));
   for (let k = 0; sobrante > 0; k = (k + 1) % orden.length, sobrante--) base[orden[k]!]! += 1n;
   const precioPara = (c: number, objetivo: bigint) => Number((objetivo * 10_000n + BigInt(c) / 2n) / BigInt(c));
-  const nuevas = lineas.map((l, i) => ({ ...l, precioUnitarioMilesimas: precioPara(l.cantidadMilesimas, base[i]!) }));
+  // Los precios cambian: el importe escrito de antes ya no vale; desde aquí cada importe es cantidad × precio.
+  const nuevas = lineas.map((l, i) => ({ ...l, importeCentimos: undefined, precioUnitarioMilesimas: precioPara(l.cantidadMilesimas, base[i]!) }));
   const importes = nuevas.map((l) => importe(l.cantidadMilesimas, l.precioUnitarioMilesimas));
   let faltante = totalDeseado - importes.reduce((a, b) => a + b, 0);
   if (faltante === 0) return nuevas;

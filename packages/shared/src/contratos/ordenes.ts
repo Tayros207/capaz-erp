@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { importe } from '../dinero.js';
+import { importeVigente } from '../dinero.js';
+import { importeEscritoShape, importeEscritoValido, IMPORTE_NO_CORRESPONDE } from './importe-escrito.js';
 import { contrato } from '../herramientas.js';
 import { listadoSchema, paginaSchema } from '../listado.js';
 import { entradaDePreciosAnterioresSchema, salidaDePreciosAnterioresSchema } from './precios-anteriores.js';
@@ -49,7 +50,7 @@ export const MAXIMO_DE_LINEAS_DE_PEDIDO = 100;
 
 // --- Totales (D17: los precios unitarios incluyen IGV) ---
 
-export type LineaParaTotales = { cantidadMilesimas: number; precioUnitarioMilesimas: number; afectoIgv: boolean };
+export type LineaParaTotales = { cantidadMilesimas: number; precioUnitarioMilesimas: number; afectoIgv: boolean; importeCentimos?: number | null | undefined };
 export type TotalesDeLinea = { importeCentimos: number; baseCentimos: number; igvCentimos: number };
 export type TotalesDePedido = { lineas: TotalesDeLinea[]; subtotalCentimos: number; igvCentimos: number; totalCentimos: number };
 
@@ -59,8 +60,8 @@ const aEnteroSeguro = (v: bigint): number => {
 };
 
 /**
- * Totales de un pedido cuyos precios ya incluyen IGV. Por cada línea: importe = cantidad × precio
- * (`importe`); si está afecta, base = importe × 100 / (100 + igv) redondeada al céntimo (mitad hacia
+ * Totales de un pedido cuyos precios ya incluyen IGV. Por cada línea: importe = el escrito, si corresponde a su
+ * cantidad y unitario, o cantidad × precio (`importeVigente`); si está afecta, base = importe × 100 / (100 + igv) redondeada al céntimo (mitad hacia
  * arriba) e igv = importe − base; si no, base = importe. El redondeo es por línea: subtotal e IGV son
  * sumas, así que total = subtotal + igv = Σ importes siempre. Todo con enteros (`BigInt`).
  */
@@ -73,7 +74,7 @@ export function calcularTotalesDePedido(lineas: readonly LineaParaTotales[], igv
   let igv = 0n;
   const detalle = lineas.map((l): TotalesDeLinea => {
     if (l.cantidadMilesimas < 0 || l.precioUnitarioMilesimas < 0) throw new RangeError('Cantidad y precio no pueden ser negativos.');
-    const bruto = BigInt(importe(l.cantidadMilesimas, l.precioUnitarioMilesimas));
+    const bruto = BigInt(importeVigente(l.cantidadMilesimas, l.precioUnitarioMilesimas, l.importeCentimos));
     // Mitad hacia arriba con enteros no negativos: floor((2·n + d) / 2d).
     const base = l.afectoIgv ? (2n * bruto * 100n + divisor) / (2n * divisor) : bruto;
     subtotal += base;
@@ -96,9 +97,11 @@ export const lineaDeEntradaSchema = z
     cantidadMilesimas: z.number().int().safe().min(1, { error: 'La cantidad debe ser mayor que cero.' }),
     precioUnitarioMilesimas: z.number().int().safe().min(0, { error: 'El precio no puede ser negativo.' }).optional(),
     afectoIgv: z.boolean().optional(),
+    ...importeEscritoShape,
     // Ficha de máquina (opcional). En pedido_crear y pedido_editar lo que no llega queda vacío.
     ...fichaDeEntradaShape,
   })
+  .refine(importeEscritoValido, IMPORTE_NO_CORRESPONDE)
   .refine((l) => Boolean(l.productoId) || (Boolean(l.descripcion) && l.precioUnitarioMilesimas !== undefined), {
     error: 'Una línea sin producto necesita descripción y precio.',
   });
