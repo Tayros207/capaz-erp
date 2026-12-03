@@ -7,7 +7,7 @@ import {
   formatearCelda,
   lineasDelEncabezado,
   lineasDelPie,
-  nombreDelDocumento,
+  nombreDelDocumento, partirTitulo,
   normalizarEmpresa,
   renglonesDeDocumento,
   totalesConIgv,
@@ -99,5 +99,17 @@ describe('nombreDelDocumento (el que el navegador propone al guardar como PDF)',
   });
   it('quita los caracteres que un nombre de archivo no admite', () => {
     expect(nombreDelDocumento('Guía de entrega (por emitir)', 'A/B: "Hnos" <SAC>.')).toBe('Guía de entrega (por emitir) - A B Hnos SAC');
+  });
+});
+
+describe('partirTitulo', () => {
+  it('separa el tipo del número', () => {
+    expect(partirTitulo('Cotización COT-2026-0042')).toEqual({ tipo: 'Cotización', numero: 'COT-2026-0042', detalle: null });
+    expect(partirTitulo('Nota de pedido PED-PRI-2026-0010 · versión 2')).toEqual({ tipo: 'Nota de pedido', numero: 'PED-PRI-2026-0010', detalle: 'versión 2' });
+    expect(partirTitulo('Guía de entrega G001-000007 — ANULADA')).toEqual({ tipo: 'Guía de entrega', numero: 'G001-000007', detalle: 'ANULADA' });
+  });
+  it('un título sin número queda entero', () => {
+    expect(partirTitulo('Estado de cuenta')).toEqual({ tipo: 'Estado de cuenta', numero: null, detalle: null });
+    expect(partirTitulo('Guía de entrega (por emitir)')).toEqual({ tipo: 'Guía de entrega (por emitir)', numero: null, detalle: null });
   });
 });

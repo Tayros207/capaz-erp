@@ -1,10 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
 import './impresion.css';
+import './documento.css';
 import {
   AVISO_DOCUMENTO_INTERNO,
   alineacionPorDefecto,
   formatearCelda,
-  lineasDelEncabezado,
   lineasDelPie,
   nombreDelDocumento,
   normalizarEmpresa,
@@ -20,6 +20,7 @@ import { unir } from '../ui/unir.ts';
 import { Boton } from '../ui/boton.tsx';
 import { imprimirDocumento } from './imprimir.ts';
 import { BotonDeImagen } from './boton-de-imagen.tsx';
+import { EncabezadoDeDocumento } from './encabezado-de-documento.tsx';
 
 export type { DatosDeEmpresaImpresion } from './logica-impresion.ts';
 
@@ -37,6 +38,8 @@ type PropsHoja = {
   para?: string | null;
   /** Base del nombre del PDF cuando el título solo no distingue un documento de otro; si falta, el título. */
   nombre?: string;
+  /** Hasta cuándo vale lo que dice el documento (o a qué fecha está sacado); va en el recuadro del encabezado. */
+  vigencia?: string | null;
 };
 
 /** Mientras la hoja está en pantalla, la página se llama como el documento: de ahí sale el nombre al guardar como PDF. */
@@ -51,26 +54,16 @@ function useNombreDelDocumento(nombre: string) {
 }
 
 /** Hoja A4 con encabezado de la empresa, título, contenido y pie. En pantalla es la vista previa. */
-export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre }: PropsHoja) {
+export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre, vigencia }: PropsHoja) {
   useNombreDelDocumento(nombreDelDocumento(nombre ?? titulo, para));
   const datos = normalizarEmpresa(empresa);
-  const encabezado = lineasDelEncabezado(datos);
   const lineasPie = lineasDelPie(pie ?? datos.pieDeDocumento, aviso);
   return (
     <article className={unir('hoja-imprimible', formato !== 'a4' && `hoja-${formato}`)} aria-label={`Vista previa: ${titulo}`}>
-      <header className="flex items-start gap-4 border-b border-black pb-3" style={{ borderBottomWidth: '0.4mm' }}>
-        {datos.logoDataUrl && <img src={datos.logoDataUrl} alt="Logo de la empresa" className="max-h-20 max-w-40 object-contain" />}
-        <div className="min-w-0 flex-1">
-          <p className="text-[13pt] font-bold">{datos.razonSocial ?? 'Empresa sin nombre'}</p>
-          {encabezado.map((linea) => (
-            <p key={linea} className="text-[9pt]">{linea}</p>
-          ))}
-        </div>
-      </header>
-      <h1 className="my-4 text-center text-[15pt] font-bold uppercase tracking-wide">{titulo}</h1>
-      <div className="flex flex-col gap-4">{children}</div>
+      <EncabezadoDeDocumento titulo={titulo} empresa={datos} vigencia={vigencia} />
+      <div className="doc-cuerpo flex flex-col gap-4">{children}</div>
       {lineasPie.length > 0 && (
-        <footer className="evitar-corte mt-6 border-t border-black pt-2 text-center text-[8.5pt]">
+        <footer className="doc-pie evitar-corte">
           {lineasPie.map((l) => (
             <p key={l}>{l}</p>
           ))}
@@ -143,7 +136,7 @@ export function TablaImprimible<F extends Record<string, ValorDeCelda>>({ etique
         <table aria-label={`Totales: ${etiqueta}`} className="evitar-corte self-end" style={{ width: '70mm' }}>
           <tbody>
             {totales.map((t) => (
-              <tr key={t.etiqueta} className={unir(t.destacado && 'font-bold')}>
+              <tr key={t.etiqueta} className={unir(t.destacado && 'doc-total font-bold')}>
                 <th scope="row" className="text-left font-normal" style={t.destacado ? { fontWeight: 700 } : undefined}>{t.etiqueta}</th>
                 <td className="text-right tabular-nums">{t.valor}</td>
               </tr>
@@ -167,7 +160,7 @@ const COLUMNAS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' } as con
 /** Pares etiqueta/valor en rejilla (datos del cliente, fechas, condiciones). */
 export function BloqueDeDatos({ titulo, pares, columnas = 2 }: PropsBloque) {
   return (
-    <section className="evitar-corte" aria-label={titulo ?? 'Datos del documento'}>
+    <section className="doc-bloque evitar-corte" aria-label={titulo ?? 'Datos del documento'}>
       {titulo && <h2 className="mb-1 text-[10pt] font-bold uppercase">{titulo}</h2>}
       <dl className={unir('grid gap-x-6 gap-y-1', COLUMNAS[columnas])}>
         {pares.map((p) => (

@@ -9,7 +9,7 @@ import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { verCotizacion } from './api-cotizaciones.ts';
 import { CLAVE_COTIZADOR } from './claves.ts';
 import {
-  AVISO_DE_COTIZACION, TITULO_DE_DOCUMENTO, condicionesParaDocumento, filasDelDocumento, formatearDia, textoDeIgv, textoDeOpciones, totalesDelDocumento,
+  AVISO_DE_COTIZACION, TITULO_DE_DOCUMENTO, condicionesParaDocumento, filasDelDocumento, formatearDia, textoDeIgv, textoDeOpciones, totalesDelDocumento, vigenciaDeCotizacion,
 } from './documento-cotizacion.ts';
 import { ETIQUETA_DE_ESTADO, rutaDeFicha, sePuedeImprimir } from './logica-cotizaciones.ts';
 import { Cargando } from './marco.tsx';
@@ -37,13 +37,14 @@ function Documento({ c }: { c: CotizacionCompletaDto }) {
   const navegar = useNavigate();
   const { datos } = useDatosDeEmpresaParaImprimir();
   const empresa = normalizarEmpresa(datos);
-  const condiciones = condicionesParaDocumento(c);
+  // La vigencia va arriba, en el recuadro; no se repite entre las condiciones.
+  const condiciones = condicionesParaDocumento(c).filter((p) => p.etiqueta !== 'Válida hasta');
   return (
     <div className="flex flex-col">
       <BarraDeImpresion onVolver={() => void navegar(rutaDeFicha(c.id))} etiquetaVolver="Volver a la cotización" />
       <AvisoDeEmpresa razonSocial={empresa.razonSocial} ruc={empresa.ruc} />
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO} ${c.codigo}`} empresa={datos} aviso={AVISO_DE_COTIZACION} para={c.clienteNombre}>
+        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO} ${c.codigo}`} empresa={datos} aviso={AVISO_DE_COTIZACION} para={c.clienteNombre} vigencia={vigenciaDeCotizacion(c)}>
           <BloqueDeDatos titulo="Datos de la cotización" pares={[
             { etiqueta: 'Cliente', valor: c.clienteNombre ?? '' },
             { etiqueta: 'Cotización', valor: c.codigo },

@@ -182,7 +182,8 @@ export function correccionVigente(p: Pick<PedidoCompletoDto, 'version' | 'histor
 
 /** La orden de trabajo (sin precios) admite más líneas por hoja; su ficha cuenta como un renglón propio. */
 export function formatoDelDocumento(tipo: TipoDeDocumento, p: Pick<PedidoCompletoDto, 'detalle' | 'notas'>): FormatoDeHoja {
-  if (tipo !== 'orden-de-trabajo') return formatoDeHoja('con-precios', renglonesDeDocumento(p.detalle.map(descripcionConFicha), p.notas));
+  // La proforma y la nota las recibe el cliente: hoja completa. La orden de trabajo es interna y ahorra papel.
+  if (tipo !== 'orden-de-trabajo') return 'a4';
   const renglones = p.detalle.flatMap((x) => {
     const f = textoDeFichaConEtiquetas(x);
     return f ? [x.descripcion, f] : [x.descripcion];

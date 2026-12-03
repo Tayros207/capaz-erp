@@ -31,7 +31,7 @@ button.secundario{background:transparent;color:var(--texto);border-color:var(--l
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 a{color:var(--acento)}
 @media (min-width:640px){main{padding:32px 16px}.hoja{padding:28px}button{width:auto}}
-@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.hoja{border:0;padding:0;border-radius:0}.sin-imprimir{display:none!important}:root{--linea:#bbb;--suave:#444}}
+@media print{@page{margin:0}body{background:#fff;color:#000}main{max-width:none;padding:12mm 11mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}.hoja{border:0;padding:0;border-radius:0}.sin-imprimir{display:none!important}:root{--linea:#bbb;--suave:#444}}
 `;
 
 export const documento = ({ titulo, cuerpo, estilo = '' }: { titulo: string; cuerpo: string; estilo?: string }): string =>

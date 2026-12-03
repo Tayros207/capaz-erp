@@ -70,7 +70,7 @@ describe('documentos (W8, W9)', () => {
     const dos = { detalle: [dto({ material: 'couché' }), dto({ id: 'l2', material: 'bond' })], notas: null };
     expect(formatoDelDocumento('orden-de-trabajo', una)).toBe('a6');
     expect(formatoDelDocumento('orden-de-trabajo', dos)).toBe('a5');
-    expect(formatoDelDocumento('nota', una)).toBe('a6');
+    expect(formatoDelDocumento('nota', una)).toBe('a4');
   });
 });
 

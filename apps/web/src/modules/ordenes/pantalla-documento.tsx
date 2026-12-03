@@ -56,7 +56,6 @@ function DatosDelPedido({ p, tipo, deuda }: { p: PedidoCompletoDto; tipo: TipoDe
           { etiqueta: 'Cliente', valor: p.clienteNombre },
           { etiqueta: 'Pedido', valor: p.codigo },
           { etiqueta: 'Fecha', valor: formatearDia(p.fecha) },
-          { etiqueta: 'Vigencia', valor: textoDeVigencia(p.fecha) },
         ]
       : [
           { etiqueta: 'Cliente', valor: p.clienteNombre },
@@ -129,7 +128,7 @@ function Documento({ pedido, tipo, version }: { pedido: PedidoCompletoDto; tipo:
       <BarraDeImpresion onVolver={() => void navegar(`/m/ordenes/${p.id}`)} etiquetaVolver="Volver al pedido" />
       <AvisoDeEmpresa razonSocial={empresa.razonSocial} ruc={empresa.ruc} />
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO[tipo]} ${p.codigo}${p.version > 1 ? ` · versión ${p.version}` : ''}`} empresa={datos} aviso={aviso} formato={formatoDelDocumento(tipo, p)} para={p.clienteNombre}>
+        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO[tipo]} ${p.codigo}${p.version > 1 ? ` · versión ${p.version}` : ''}`} empresa={datos} aviso={aviso} formato={formatoDelDocumento(tipo, p)} vigencia={tipo === 'proforma' && !reimpresion ? textoDeVigencia(p.fecha) : null} para={p.clienteNombre}>
           <Cuerpo p={p} tipo={tipo} deuda={deuda.data ?? null} reimpresion={reimpresion} vigente={vigente} />
         </HojaImprimible>
       </VistaPreviaDeHoja>

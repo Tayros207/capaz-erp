@@ -154,16 +154,15 @@ describe('versiones', () => {
 describe('hoja del documento', () => {
   const p = (n: number, notas: string | null = null, descripcion = 'Polo') => ({ detalle: Array.from({ length: n }, () => l({ descripcion })), notas });
   it('elige la hoja más chica que cabe', () => {
-    expect(formatoDelDocumento('proforma', p(1))).toBe('a6');
-    expect(formatoDelDocumento('nota', p(2))).toBe('a5');
-    expect(formatoDelDocumento('nota', p(6))).toBe('a5');
-    expect(formatoDelDocumento('proforma', p(7))).toBe('a4');
+    // Lo que recibe el cliente sale siempre en hoja completa.
+    expect(formatoDelDocumento('proforma', p(1))).toBe('a4');
+    expect(formatoDelDocumento('nota', p(2))).toBe('a4');
     expect(formatoDelDocumento('orden-de-trabajo', p(2))).toBe('a6');
     expect(formatoDelDocumento('orden-de-trabajo', p(8))).toBe('a5');
     expect(formatoDelDocumento('orden-de-trabajo', p(9))).toBe('a4');
   });
   it('cuenta las notas y el texto largo', () => {
-    expect(formatoDelDocumento('proforma', p(1, 'Entregar en tienda'))).toBe('a5');
+    expect(formatoDelDocumento('orden-de-trabajo', p(2, 'Entregar en tienda'))).toBe('a5');
     expect(formatoDelDocumento('orden-de-trabajo', p(1, null, 'x'.repeat(161)))).toBe('a5');
   });
 });

@@ -67,6 +67,12 @@ export function condicionesParaDocumento(c: Pick<CotizacionCompletaDto, 'condici
   return pares.filter((p) => p.valor.trim() !== '');
 }
 
+/** Lo que va en el recuadro del encabezado: hasta cuándo se respeta el precio. */
+export function vigenciaDeCotizacion(c: Pick<CotizacionCompletaDto, 'condiciones' | 'validaHasta'>): string | null {
+  if (c.validaHasta) return `Válida hasta el ${formatearDia(c.validaHasta)}`;
+  return c.condiciones.validezDias ? `Válida por ${c.condiciones.validezDias} días desde la emisión` : null;
+}
+
 // --- WhatsApp ---
 
 /** Solo dígitos para `wa.me`. Un celular peruano de 9 dígitos (empieza en 9) recibe el 51. Menos de 8 dígitos no sirve. */

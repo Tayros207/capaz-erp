@@ -1,0 +1,54 @@
+/* Presentación del documento: membrete, recuadro, bloques, tabla y pie. Legible también en blanco y negro. */
+
+.hoja-imprimible { --doc-tinta: #14213d; --doc-fondo: #e9edf5; --doc-borde: #c5ccd9; --doc-suave: #4b5563; }
+
+.doc-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: 6mm; padding-bottom: 4mm; border-bottom: 0.9mm solid var(--doc-tinta); }
+.doc-empresa { display: flex; align-items: flex-start; gap: 4mm; min-width: 0; flex: 1; }
+.doc-empresa img { max-height: 22mm; max-width: 36mm; object-fit: contain; }
+.hoja-imprimible .doc-razon { font-size: 14pt; font-weight: 700; line-height: 1.2; color: var(--doc-tinta); margin-bottom: 1mm; }
+.doc-dato { font-size: 8.5pt; color: var(--doc-suave); }
+.doc-caja { flex: none; width: 60mm; border: 0.5mm solid var(--doc-tinta); border-radius: 1.5mm; text-align: center; overflow: hidden; }
+.doc-caja h1 { padding: 2.5mm 3mm; color: var(--doc-tinta); }
+.doc-tipo { display: block; font-size: 11pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.doc-numero { display: block; margin-top: 0.5mm; font-size: 12.5pt; font-weight: 700; }
+.doc-detalle { padding: 0 3mm 2mm; font-size: 8.5pt; font-weight: 600; text-transform: uppercase; }
+.doc-vigencia { padding: 1.8mm 3mm; border-top: 0.25mm solid var(--doc-tinta); background: var(--doc-fondo); font-size: 8.5pt; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+
+.hoja-imprimible .doc-cuerpo { margin-top: 5mm; }
+.doc-bloque { border: 0.25mm solid var(--doc-borde); border-radius: 1.5mm; padding: 2.5mm 3.5mm 3mm; }
+.hoja-imprimible .doc-bloque h2 { margin-bottom: 1.8mm; padding-bottom: 1mm; border-bottom: 0.2mm solid var(--doc-borde); font-size: 8.5pt; letter-spacing: 0.05em; color: var(--doc-tinta); }
+.hoja-imprimible .doc-bloque dt { font-size: 7.5pt; letter-spacing: 0.03em; color: var(--doc-suave); }
+
+.hoja-imprimible th, .hoja-imprimible td { border-bottom-color: var(--doc-borde); }
+.hoja-imprimible thead th { background: var(--doc-fondo); border-bottom: 0.5mm solid var(--doc-tinta); color: var(--doc-tinta); }
+.hoja-imprimible .doc-total th, .hoja-imprimible .doc-total td { background: var(--doc-fondo); color: var(--doc-tinta); font-size: 1.1em; border-bottom: 0.4mm solid var(--doc-tinta); }
+
+/* El pie baja al final de la hoja, como en un papel membretado. */
+.hoja-imprimible .doc-pie { margin-top: auto; padding-top: 2.5mm; border-top: 0.5mm solid var(--doc-tinta); text-align: center; font-size: 8.5pt; }
+.hoja-imprimible .doc-cuerpo:has(+ .doc-pie) { margin-bottom: 6mm; }
+.hoja-imprimible .doc-pie + .credito-erp { margin-top: 0; padding-top: 2mm; }
+
+/* Hojas compactas: A5 (media hoja) y A6 (cuarto de hoja). */
+.hoja-a5 .doc-encabezado, .hoja-a6 .doc-encabezado { gap: 3mm; padding-bottom: 2mm; border-bottom-width: 0.6mm; }
+.hoja-a5 .doc-empresa img { max-height: 16mm; max-width: 28mm; }
+.hoja-a6 .doc-empresa img { max-height: 12mm; max-width: 24mm; }
+.hoja-imprimible.hoja-a5 .doc-razon, .hoja-imprimible.hoja-a6 .doc-razon { font-size: 10pt; }
+.hoja-a5 .doc-dato, .hoja-a6 .doc-dato { font-size: 7pt; }
+.hoja-a5 .doc-caja { width: 46mm; }
+.hoja-a6 .doc-encabezado { flex-direction: column; align-items: stretch; gap: 2mm; }
+.hoja-a6 .doc-caja { width: auto; }
+.hoja-a5 .doc-caja h1, .hoja-a6 .doc-caja h1 { padding: 1.2mm 2mm; }
+.hoja-a5 .doc-tipo, .hoja-a6 .doc-tipo { font-size: 8pt; }
+.hoja-a5 .doc-numero, .hoja-a6 .doc-numero { font-size: 9pt; }
+.hoja-a5 .doc-vigencia, .hoja-a6 .doc-vigencia, .hoja-a5 .doc-detalle, .hoja-a6 .doc-detalle { font-size: 6.5pt; padding-block: 1mm; }
+.hoja-imprimible.hoja-a5 .doc-cuerpo, .hoja-imprimible.hoja-a6 .doc-cuerpo { margin-top: 2.5mm; gap: 2.5mm; }
+.hoja-a5 .doc-bloque, .hoja-a6 .doc-bloque { padding: 1.5mm 2mm; }
+.hoja-imprimible.hoja-a5 .doc-bloque h2, .hoja-imprimible.hoja-a6 .doc-bloque h2, .hoja-imprimible.hoja-a5 .doc-bloque dt, .hoja-imprimible.hoja-a6 .doc-bloque dt { font-size: 6.5pt; }
+.hoja-imprimible.hoja-a5 .doc-pie, .hoja-imprimible.hoja-a6 .doc-pie { font-size: 6.5pt; padding-top: 1.5mm; }
+
+@media print {
+  /* El color de la marca y los fondos suaves sí van al papel (el resto de la hoja se fuerza a negro). */
+  .hoja-imprimible .doc-razon, .hoja-imprimible .doc-caja h1, .hoja-imprimible .doc-caja h1 *, .hoja-imprimible .doc-bloque h2, .hoja-imprimible thead th, .hoja-imprimible .doc-total th, .hoja-imprimible .doc-total td { color: var(--doc-tinta) !important; }
+  .hoja-imprimible .doc-dato, .hoja-imprimible .doc-bloque dt { color: var(--doc-suave) !important; }
+  .hoja-imprimible .doc-vigencia, .hoja-imprimible thead th, .hoja-imprimible .doc-total th, .hoja-imprimible .doc-total td { background: var(--doc-fondo) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

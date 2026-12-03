@@ -61,8 +61,8 @@ export function PantallaEstadoDeCuenta() {
       {truncado ? <p role="status" className="no-imprimir m-2 rounded-md border border-borde bg-superficie p-3 text-sm">Hay más deudas de las que se muestran (máximo {PAGINAS_MAXIMAS * 100} por tipo); los totales pueden estar incompletos.</p> : null}
       {conPagadas && pagadas.isPending ? <p role="status" className="no-imprimir m-2 text-sm">Cargando pagadas…</p> : null}
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo="Estado de cuenta" nombre={`Estado de cuenta ${hoy}`} para={cliente.data.nombre} empresa={datos} aviso={AVISO_DE_ESTADO_DE_CUENTA}>
-          <BloqueDeDatos pares={[{ etiqueta: 'Cliente', valor: cliente.data.nombre }, { etiqueta: 'Documento', valor: cliente.data.documentoNumero }, { etiqueta: 'Fecha de emisión', valor: formatearDia(hoy) }, { etiqueta: 'Deudas', valor: String(deudas.length) }]} />
+        <HojaImprimible titulo="Estado de cuenta" nombre={`Estado de cuenta ${hoy}`} para={cliente.data.nombre} empresa={datos} aviso={AVISO_DE_ESTADO_DE_CUENTA} vigencia={`Saldos al ${formatearDia(hoy)}`}>
+          <BloqueDeDatos pares={[{ etiqueta: 'Cliente', valor: cliente.data.nombre }, { etiqueta: 'Documento', valor: cliente.data.documentoNumero }, { etiqueta: 'Deudas', valor: String(deudas.length) }]} />
           <TablaImprimible densa etiqueta="Deudas del cliente" columnas={[...COLUMNAS]} filas={filasDeEstadoDeCuenta(deudas)} totales={filasDeTotalesDeEstado(totales)} />
         </HojaImprimible>
       </VistaPreviaDeHoja>

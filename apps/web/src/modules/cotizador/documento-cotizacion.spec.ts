@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CotizacionCompletaDto } from '@capaz/shared';
-import { condicionesParaDocumento, enlaceDeWhatsApp, filasDelDocumento, mensajeDeWhatsApp, precioQueCuadra, telefonoParaWhatsApp, textoDeIgv, textoDeOpciones, totalesDelDocumento } from './documento-cotizacion.ts';
+import { condicionesParaDocumento, vigenciaDeCotizacion, enlaceDeWhatsApp, filasDelDocumento, mensajeDeWhatsApp, precioQueCuadra, telefonoParaWhatsApp, textoDeIgv, textoDeOpciones, totalesDelDocumento } from './documento-cotizacion.ts';
 
 const linea = (posicion: number, extra = {}) => ({
   posicion, tipo: 'manual', productoId: null, listaId: null, descripcion: `L${posicion}`, unidad: 'millar', cantidadMilesimas: 2500, precioUnitarioMilesimas: 138_552, importeCentimos: 34_638, igvCentimos: 6235, totalCentimos: 40_873, ...extra,
@@ -69,5 +69,14 @@ describe('precio unitario que cuadra con el importe', () => {
   it('no pierde los miles ni deja ceros de más', () => {
     expect(precioQueCuadra({ cantidadMilesimas: 3_000, precioUnitarioMilesimas: 1_234_567, importeCentimos: 370_370 })).toBe('S/ 1,234.567');
     expect(precioQueCuadra({ cantidadMilesimas: 1_000_000, precioUnitarioMilesimas: 5_400, importeCentimos: 540_030 })).toBe('S/ 5.4003');
+  });
+});
+
+describe('vigencia de la cotización', () => {
+  const condiciones = { validezDias: 15, plazoEntrega: '', formaPago: '', tolerancia: '', noIncluye: '' };
+  it('con fecha, dice hasta cuándo; sin fecha, por cuántos días; sin nada, no dice nada', () => {
+    expect(vigenciaDeCotizacion({ validaHasta: '2026-12-18', condiciones })).toBe('Válida hasta el 18/12/2026');
+    expect(vigenciaDeCotizacion({ validaHasta: null, condiciones })).toBe('Válida por 15 días desde la emisión');
+    expect(vigenciaDeCotizacion({ validaHasta: null, condiciones: { ...condiciones, validezDias: 0 } })).toBeNull();
   });
 });

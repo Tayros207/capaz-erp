@@ -92,6 +92,15 @@ export function nombreDelDocumento(titulo: string, para?: string | null): string
     .join(' - ');
 }
 
+export type TituloPartido = { tipo: string; numero: string | null; detalle: string | null };
+
+/** «Nota de pedido PED-2026-0010 · versión 2» en sus tres partes, para el recuadro del encabezado. */
+export function partirTitulo(titulo: string): TituloPartido {
+  const partes = /^(.+?)\s+([A-Z]{1,5}\d{0,4}(?:-[A-Z0-9]+)*-\d+)(?:\s+[·—]?\s*(.+))?$/.exec(titulo);
+  if (!partes) return { tipo: titulo, numero: null, detalle: null };
+  return { tipo: partes[1]!, numero: partes[2]!, detalle: partes[3] ?? null };
+}
+
 export type FormatoDeColumna = 'texto' | 'soles' | 'numero';
 export type AlineacionDeColumna = 'izquierda' | 'centro' | 'derecha';
 export type ValorDeCelda = string | number | null | undefined;
