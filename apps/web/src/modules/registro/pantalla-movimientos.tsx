@@ -21,6 +21,7 @@ import { HojaDeTransferencia } from './hoja-transferencia.tsx';
 import { errorDeRango, FILTROS_VACIOS, puedeTransferir, type FiltrosDeMovimientos, type TipoDeMovimiento } from './logica.ts';
 import { argumentosDeVista, ETIQUETA_DE_VISTA, rutaDeFila, vistaDe, type Vista } from './logica-movimientos.ts';
 import { useCuentas, usePuedeEditar } from './use-registro.ts';
+import { useMovimientosConTrabajo } from './use-trabajos.ts';
 
 const ENLACE = 'font-medium text-accion underline';
 const OPCIONES_DE_VISTA = (Object.keys(ETIQUETA_DE_VISTA) as Vista[]).map((valor) => ({ valor, texto: ETIQUETA_DE_VISTA[valor] }));
@@ -67,11 +68,11 @@ function ListaDeMovimientos({ filtros, inicial, vista, papelera, alNuevo }: Prop
     getNextPageParam: (p) => p.siguiente ?? undefined,
     enabled: !errorDeRango(filtros),
   });
+  const filas = useMovimientosConTrabajo<MovimientoDeListadoDto>(lista.data?.pages.flatMap((p) => p.items) ?? []);
   if (lista.isPending && lista.fetchStatus !== 'idle') {
     return <div aria-busy="true" aria-label="Cargando movimientos" className="flex flex-col gap-2"><Esqueleto className="h-12" /><Esqueleto className="h-12" /><Esqueleto className="h-12" /></div>;
   }
   if (lista.isError) return <EstadoVacio titulo="No pudimos cargar los movimientos" descripcion={lista.error.message} icono="caja" accion={<Boton onClick={() => void lista.refetch()}>Reintentar</Boton>} />;
-  const filas = lista.data?.pages.flatMap((p) => p.items) ?? [];
   // En «Por trabajo» el estado no cuenta (siempre se ve lo vigente).
   const conFiltros = JSON.stringify(vista === 'trabajo' ? { ...filtros, estado: inicial.estado } : filtros) !== JSON.stringify(inicial);
   const columnas: Array<Columna<MovimientoDeListadoDto>> = papelera ? COLUMNAS_DE_PAPELERA : vista === 'pagos' ? COLUMNAS_PAGO_POR_PAGO : columnasPorTrabajo({ puedeAbonar, ir: (ruta) => void navegar(ruta) });

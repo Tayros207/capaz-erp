@@ -17,6 +17,7 @@ import { CLAVE_REGISTRO } from './claves.ts';
 import { CoberturaDelMes } from './cobertura-del-mes.tsx';
 import { CuentaYMedio, DetalleDeMovimiento, Monto } from './detalle-de-movimiento.tsx';
 import { argumentosDeListado, diaEnZona, FILTROS_VACIOS, textoDeTransferenciasNetas } from './logica.ts';
+import { useMovimientosConTrabajo } from './use-trabajos.ts';
 
 const COLUMNAS: Array<Columna<MovimientoDto>> = [
   { id: 'codigo', titulo: 'Código', celda: (m) => m.codigo },
@@ -37,7 +38,7 @@ function Movimientos({ fecha }: { fecha: string }) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.siguiente ?? undefined,
   });
-  const filas = lista.data?.pages.flatMap((p) => p.items) ?? [];
+  const filas = useMovimientosConTrabajo<MovimientoDto>(lista.data?.pages.flatMap((p) => p.items) ?? []);
   if (lista.isPending) return <Esqueleto className="h-12" />;
   if (lista.isError) return <EstadoVacio titulo="No pudimos cargar los movimientos" descripcion={lista.error.message} icono="caja" accion={<Boton onClick={() => void lista.refetch()}>Reintentar</Boton>} />;
   return (

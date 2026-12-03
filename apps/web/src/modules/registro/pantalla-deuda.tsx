@@ -24,6 +24,7 @@ import { HojaMotivo } from './hoja-motivo.tsx';
 import { HistoriaDeLaDeuda } from './historia-de-la-deuda.tsx';
 import { estaAbierta, formatearDia, PASOS_DE_DEUDA, pasoDeDeuda, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda } from './logica.ts';
 import { useCuentas, usePuedeEditar } from './use-registro.ts';
+import { useDeudasConTrabajo } from './use-trabajos.ts';
 
 function Dato({ nombre, children }: { nombre: string; children: ReactNode }) {
   return (
@@ -49,6 +50,8 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
   const puedeAnular = usePuedeEditar('registro:anular');
   const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | null>(null);
   const abierta = estaAbierta(d);
+  // Para mostrar, con el trabajo del pedido; las hojas de editar y abonar siguen con la deuda tal como está anotada.
+  const [vista = d] = useDeudasConTrabajo([d]);
   const paso = pasoDeDeuda(d.estado);
   // «Cobrar» desde un pedido o desde la lista llega con `?nuevo=abono`. Espera a las cuentas: la hoja elige la principal al montarse.
   useAbrirPorEnlace(['abono'], abierta && puedeEditar && !cuentas.isPending, () => setHoja('abono'));
@@ -75,14 +78,14 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
       </GrupoDeCifras>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Dato nombre="Contacto">{d.contactoNombre}</Dato>
-        <Dato nombre="Concepto">{d.concepto}</Dato>
+        <Dato nombre="Concepto">{vista.concepto}</Dato>
         <Dato nombre="Fecha">{formatearDia(d.fecha)}</Dato>
         <Dato nombre="Vence">{d.venceEn ? formatearDia(d.venceEn) : '—'}</Dato>
         <Dato nombre="Notas">{d.notas ?? '—'}</Dato>
         <Dato nombre="Registrada">{formatearFechaHora(d.creadoEn)}</Dato>
         {d.anuladoEn ? <Dato nombre="Anulada">{formatearFechaHora(d.anuladoEn)} · {d.motivoAnulacion ?? 'Sin motivo'}</Dato> : null}
       </dl>
-      <HistoriaDeLaDeuda d={d} />
+      <HistoriaDeLaDeuda d={vista} />
       <HojaDeAbono abierto={hoja === 'abono'} deuda={d} abonos={d.abonos} cuentas={cuentas.data?.items ?? []} alCerrar={() => setHoja(null)} />
       <HojaDeDeuda abierto={hoja === 'editar'} deuda={d} alCerrar={() => setHoja(null)} />
       <HojaMotivo

@@ -19,6 +19,7 @@ import { resolverAccion } from './acciones.ts';
 import { HojaDeDeudaNueva } from './hoja-deuda-nueva.tsx';
 import { usePuedeEditar } from './use-registro.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
+import { useDeudasConTrabajo } from './use-trabajos.ts';
 import {
   argumentosDeListadoDeDeudas, diaEnZona, estaAbierta, ETIQUETA_DE_FILTRO_DE_DEUDAS, formatearDia, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda,
   textoDeFijosCopiados, type FiltroDeDeudas, type TipoDeDeuda,
@@ -101,7 +102,7 @@ function ListaDeDeudas({ tipo, estado }: { tipo: TipoDeDeuda; estado: FiltroDeDe
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.siguiente ?? undefined,
   });
-  const filas = lista.data?.pages.flatMap((p) => p.items) ?? [];
+  const filas = useDeudasConTrabajo<DeudaDto>(lista.data?.pages.flatMap((p) => p.items) ?? []);
   const titulo = TITULO_DE_DEUDAS[tipo];
   if (lista.isPending) {
     return (

@@ -76,6 +76,8 @@ export const movimientoSchema = z.strictObject({
   deudaCodigo: z.string().nullable(),
   /** Si es un abono: el concepto de su deuda (de qué fue el pago). `null` si no es abono. */
   deudaConcepto: z.string().nullable(),
+  /** Si la deuda del abono nació de un pedido: su id, para decir qué trabajo es. */
+  deudaPedidoId: z.string().nullable(),
   sucursalId: z.string().nullable(),
   /** Identificador común de las dos patas de una transferencia entre cuentas; `null` si no es una pata. */
   transferenciaId: z.string().nullable(),

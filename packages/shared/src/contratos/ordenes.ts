@@ -326,6 +326,8 @@ export const editarDatosDePedidoSchema = z
 
 export const listarPedidosSchema = z.strictObject({
   ...paginaSchema.shape,
+  /** Solo esos pedidos (para nombrar el trabajo en otras pantallas); respeta el alcance de quien pregunta. */
+  ids: z.array(z.uuid()).min(1).max(100).optional(),
   estado: z.enum(FILTROS_DE_ESTADO_DE_PEDIDO).default('abiertos'),
   clienteId: z.uuid().optional(),
   responsableId: texto(100).min(1).optional(),

@@ -2,6 +2,7 @@ import type { EntradaDe, ProductoDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { llamar, llamarConfirmando } from '../../shared/api/herramientas.ts';
 import type { Opcion } from '../../shared/ui/selector-de-registro.tsx';
+import { textoDelTrabajo } from './logica-trabajos.ts';
 
 // Llamadas del módulo: todo pasa por herramientas tipadas (`POST /api/v1/herramientas/:nombre`).
 
@@ -15,6 +16,21 @@ export const registrarMovimiento = (args: EntradaDe<'movimiento_registrar'>) => 
 export const transferirEntreCuentas = (args: EntradaDe<'cuentas_transferir'>) => llamar('cuentas_transferir', args);
 export const verMovimiento = (id: string) => llamar('movimiento_ver', { id });
 export const listarMovimientos = (args: EntradaDe<'movimientos_listar'>) => llamar('movimientos_listar', args);
+
+/** Qué trabajo es cada pedido (por la herramienta de Pedidos, con el permiso de quien mira). Lo que no se pueda leer, no sale. */
+export async function buscarTrabajos(ids: readonly string[]): Promise<Map<string, string>> {
+  const trabajos = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const grupo = ids.slice(i, i + 100);
+    const r = await llamar('pedidos_listar', { ids: grupo, estado: 'todos', limite: grupo.length });
+    if (!r.ok || !('datos' in r)) break;
+    for (const p of r.datos.items) {
+      const texto = textoDelTrabajo(p);
+      if (texto) trabajos.set(p.id, texto);
+    }
+  }
+  return trabajos;
+}
 
 /** Contactos (clientes y proveedores del núcleo) para el selector de la hoja de alta. */
 export async function buscarContactos(texto: string): Promise<Opcion[]> {

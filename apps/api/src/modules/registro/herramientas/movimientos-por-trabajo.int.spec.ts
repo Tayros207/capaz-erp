@@ -203,3 +203,17 @@ describe('alcance «propios»: nadie suma lo que no puede ver', () => {
     expect(filaDe(todo, V.id)[0].grupo).toMatchObject({ pagos: 2, sumaCentimos: 10_000, pagosEnTotal: 2, totalCentimos: 20_000, saldoCentimos: 10_000 });
   });
 });
+
+describe('el pedido de la deuda de un abono', () => {
+  it('un abono de una deuda nacida de un pedido dice su id; el de una deuda a mano, no', async () => {
+    const pedidoId = '0192f0c4-7b1e-7000-8000-0000000000aa';
+    const contactoId = (await datosDe(dueno, 'clientes_crear', { nombre: 'Colegio Nuevo' })).id;
+    const base = { tipo: 'por_cobrar', contactoId, totalCentimos: 5_000 };
+    const dePedido = await datosDe(dueno, 'deuda_crear', { ...base, concepto: 'Pedido PED-PRI-2026-0999', origenTipo: 'pedido', origenId: pedidoId });
+    const aMano = await datosDe(dueno, 'deuda_crear', { ...base, concepto: 'Trabajo suelto' });
+    expect((await abonar(dueno, dePedido.id, 1_000)).movimiento.deudaPedidoId).toBe(pedidoId);
+    expect((await abonar(dueno, aMano.id, 1_000)).movimiento.deudaPedidoId).toBeNull();
+    const filas = (await listar(dueno, { agrupar: true })).items;
+    expect(filaDe(filas, dePedido.id)[0].deudaPedidoId).toBe(pedidoId);
+  });
+});

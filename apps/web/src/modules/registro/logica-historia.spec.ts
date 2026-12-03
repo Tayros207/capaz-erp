@@ -10,7 +10,7 @@ function abonoDePrueba(extra: Partial<MovimientoDto> = {}): MovimientoDto {
   return {
     id: `m${n}`, codigo: `MOV-2026-${String(n).padStart(6, '0')}`, numero: n, anio: 2026, tipo: 'ingreso', fecha: '2026-03-02', montoCentimos: 10_000,
     cuentaId: 'caja', cuentaNombre: 'Caja', categoriaId: null, categoriaNombre: null, contactoId: 'c1', contactoNombre: 'Imprenta Lima', medioDePago: 'efectivo',
-    descripcion: 'Abono de CXC-2026-0007', deudaId: 'd1', deudaCodigo: 'CXC-2026-0007', deudaConcepto: 'Banner 3x2', sucursalId: null, transferenciaId: null,
+    descripcion: 'Abono de CXC-2026-0007', deudaId: 'd1', deudaCodigo: 'CXC-2026-0007', deudaConcepto: 'Banner 3x2', deudaPedidoId: null, sucursalId: null, transferenciaId: null,
     corregible: false, correccionDe: null, reemplazadoPor: null, lineas: [], origen: 'teclado', estado: 'activo', anuladoEn: null, motivoAnulacion: null,
     creadoPor: 'u1', creadoEn: `${extra.fecha ?? '2026-03-02'}T15:00:00.000Z`, ...extra,
   };

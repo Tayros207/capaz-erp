@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { ReactNode } from 'react';
+import type { MovimientoDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { formatearFechaHora } from '../../shared/formato/fechas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
@@ -18,6 +19,7 @@ import { useCuentas, usePuedeEditar } from './use-registro.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import { esTransferencia, ETIQUETA_DE_MEDIO, ETIQUETA_DE_TIPO, formatearDia } from './logica.ts';
 import { conPuntos } from './logica-movimientos.ts';
+import { useMovimientosConTrabajo } from './use-trabajos.ts';
 import { Monto } from './detalle-de-movimiento.tsx';
 import { ProductosDelMovimiento } from './productos-del-movimiento.tsx';
 
@@ -31,7 +33,9 @@ function Dato({ nombre, children }: { nombre: string; children: ReactNode }) {
 }
 
 /** De qué deuda es un abono (código y concepto, si la API los manda) y el camino a la deuda con todos sus pagos. */
-function PagoDeLaDeuda({ deudaId, texto }: { deudaId: string; texto: string | null }) {
+function PagoDeLaDeuda({ deudaId, movimiento }: { deudaId: string; movimiento: MovimientoDto }) {
+  const [m = movimiento] = useMovimientosConTrabajo([movimiento]);
+  const texto = conPuntos([m.deudaCodigo, m.deudaConcepto]);
   return (
     <Dato nombre="Pago de la deuda">
       <span className="flex flex-col gap-1">
@@ -110,7 +114,7 @@ export function PantallaMovimiento() {
         <Dato nombre="Descripción">{m.descripcion ?? '—'}</Dato>
         <Dato nombre="Registrado">{formatearFechaHora(m.creadoEn)}</Dato>
         {esTransferencia(m) ? <Dato nombre="Tipo"><Insignia tono="info">Transferencia entre cuentas</Insignia></Dato> : null}
-        {m.deudaId ? <PagoDeLaDeuda deudaId={m.deudaId} texto={conPuntos([m.deudaCodigo, m.deudaConcepto])} /> : null}
+        {m.deudaId ? <PagoDeLaDeuda deudaId={m.deudaId} movimiento={m} /> : null}
         {m.reemplazadoPor ? <Dato nombre="Corregido por"><Link to={`/m/registro/movimientos/${m.reemplazadoPor.id}`}>{m.reemplazadoPor.codigo}</Link></Dato> : null}
         {m.correccionDe ? <Dato nombre="Es una corrección"><Link to={`/m/registro/movimientos/${m.correccionDe}`}>Ver el movimiento original</Link></Dato> : null}
         {m.anuladoEn ? <Dato nombre="Anulado">{formatearFechaHora(m.anuladoEn)} · {m.motivoAnulacion ?? 'Sin motivo'}</Dato> : null}

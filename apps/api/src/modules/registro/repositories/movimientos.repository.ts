@@ -22,6 +22,8 @@ type Nombres = {
   deudaAnio: number | null;
   deudaNumero: number | null;
   deudaConcepto: string | null;
+  deudaOrigenTipo: string | null;
+  deudaOrigenId: string | null;
 };
 export type MovimientoConNombres = Movimiento & Nombres;
 
@@ -115,6 +117,8 @@ function conNombres(tx: Transaccion) {
       deudaAnio: registroDeudas.anio,
       deudaNumero: registroDeudas.numero,
       deudaConcepto: registroDeudas.concepto,
+      deudaOrigenTipo: registroDeudas.origenTipo,
+      deudaOrigenId: registroDeudas.origenId,
     })
     .from(m)
     .innerJoin(registroCuentas, and(eq(registroCuentas.tenantId, m.tenantId), eq(registroCuentas.id, m.cuentaId)))

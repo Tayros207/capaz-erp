@@ -6,7 +6,7 @@ import { columnasPorTrabajo, COLUMNAS_PAGO_POR_PAGO } from './columnas-de-movimi
 const fila = (extra: Partial<MovimientoDeListadoDto> = {}) =>
   ({
     id: 'm1', codigo: 'MOV-2026-000012', tipo: 'ingreso', fecha: '2026-03-04', montoCentimos: 10_000, cuentaNombre: 'Caja', categoriaNombre: 'Cobros', contactoNombre: 'Imprenta Lima',
-    medioDePago: 'efectivo', descripcion: 'Abono de CXC-2026-0007', deudaId: 'd1', deudaCodigo: 'CXC-2026-0007', deudaConcepto: 'Banner 3x2 con ojales', transferenciaId: null,
+    medioDePago: 'efectivo', descripcion: 'Abono de CXC-2026-0007', deudaId: 'd1', deudaPedidoId: null, deudaCodigo: 'CXC-2026-0007', deudaConcepto: 'Banner 3x2 con ojales', transferenciaId: null,
     reemplazadoPor: null, lineas: [], estado: 'activo', grupo: null, ...extra,
   }) as MovimientoDeListadoDto;
 const grupo: GrupoDeDeudaDto = { tipo: 'por_cobrar', pagos: 2, sumaCentimos: 40_000, pagosEnTotal: 3, cuentas: ['BCP Soles', 'Caja'], medios: ['efectivo', 'yape'], totalCentimos: 100_000, saldoCentimos: 40_000 };

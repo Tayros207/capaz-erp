@@ -164,6 +164,7 @@ export function decodificarCursor(cursor: string): { instante: string; id: strin
 
 export type FiltrosDePedidos = {
   limite: number;
+  ids?: readonly string[];
   cursor?: string;
   estado: EstadoDePedido | 'abiertos' | 'todos';
   clienteId?: string;
@@ -195,6 +196,7 @@ export async function listarPedidos(
         deEmpresa(ctx),
         deAlcance(ctx, alcance),
         filtroDeEstado(f.estado),
+        f.ids ? inArray(ordenesPedidos.id, [...f.ids]) : undefined,
         f.clienteId ? eq(ordenesPedidos.clienteId, f.clienteId) : undefined,
         f.responsableId ? eq(ordenesPedidos.responsableId, f.responsableId) : undefined,
         f.entregaDesde ? gte(ordenesPedidos.entregaEl, f.entregaDesde) : undefined,

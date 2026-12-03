@@ -55,6 +55,7 @@ export const aMovimientoDto = (f: MovimientoConNombres): MovimientoDto => ({
   deudaId: f.deudaId,
   deudaCodigo: f.deudaTipo && f.deudaAnio && f.deudaNumero ? codigoDeDeuda(f.deudaTipo as DeudaDto['tipo'], f.deudaAnio, f.deudaNumero) : null,
   deudaConcepto: f.deudaConcepto ?? null,
+  deudaPedidoId: f.deudaOrigenTipo === 'pedido' ? (f.deudaOrigenId ?? null) : null,
   sucursalId: f.sucursalId,
   transferenciaId: transferenciaDeReferencia(f.origenRef),
   corregible: esCorregible(f),
