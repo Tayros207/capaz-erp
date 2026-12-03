@@ -262,7 +262,7 @@ export const eventoDePedidoSchema = z.strictObject({
   /** Nombre de quien hizo el cambio, si todavía es miembro de la empresa. */
   usuarioNombre: z.string().nullable(),
   detalle: detalleDeEventoDePedidoSchema.nullable(),
-  /** La guía de remisión del evento (`guia_emitida`, `guia_anulada`). */
+  /** La guía de entrega del evento (`guia_emitida`, `guia_anulada`). */
   guia: z.strictObject({ id: z.string(), codigo: z.string() }).nullable(),
   creadoEn: z.iso.datetime(),
 });

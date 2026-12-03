@@ -3,7 +3,7 @@ import { contrato } from '../herramientas.js';
 import { listadoSchema, paginaSchema } from '../listado.js';
 import { ESTADOS_DE_PEDIDO, type EstadoDePedido } from './ordenes.js';
 
-// Guías de remisión del módulo «ordenes» (control interno, sin valor tributario). Un contrato por herramienta y un
+// Guías de entrega del módulo «ordenes» (control interno, sin valor tributario). Un contrato por herramienta y un
 // esquema por evento. `ordenes.ts` no importa este archivo.
 
 export const SERIE_DE_GUIA = 'G001';

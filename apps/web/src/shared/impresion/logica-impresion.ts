@@ -84,6 +84,14 @@ export function lineasDelPie(pieLibre: string | null | undefined, aviso: string 
   return [limpio(pieLibre), limpio(aviso)].filter((x): x is string => x !== null);
 }
 
+/** «Cotización COT-2026-0042 - Comercial Los Andes», sin los caracteres que un nombre de archivo no admite. */
+export function nombreDelDocumento(titulo: string, para?: string | null): string {
+  return [titulo, para ?? '']
+    .map((parte) => parte.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').replace(/[ .]+$/, '').trim())
+    .filter(Boolean)
+    .join(' - ');
+}
+
 export type FormatoDeColumna = 'texto' | 'soles' | 'numero';
 export type AlineacionDeColumna = 'izquierda' | 'centro' | 'derecha';
 export type ValorDeCelda = string | number | null | undefined;

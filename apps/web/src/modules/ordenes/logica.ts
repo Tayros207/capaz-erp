@@ -367,8 +367,8 @@ export function textoDeEvento(e: Pick<EventoDePedidoDto, 'tipo' | 'estadoAnterio
       const c = e.detalle?.correccion;
       return c ? `Se corrigió el pedido: ahora es la versión ${c.versionNueva}` : 'Se corrigió el pedido';
     }
-    case 'guia_emitida': return `Se emitió la guía de remisión ${e.guia?.codigo ?? ''}`.trim();
-    case 'guia_anulada': return `Se anuló la guía de remisión ${e.guia?.codigo ?? ''}`.trim() + (e.nota ? `: ${e.nota}` : '');
+    case 'guia_emitida': return `Se emitió la guía de entrega ${e.guia?.codigo ?? ''}`.trim();
+    case 'guia_anulada': return `Se anuló la guía de entrega ${e.guia?.codigo ?? ''}`.trim() + (e.nota ? `: ${e.nota}` : '');
     default: return e.tipo;
   }
 }

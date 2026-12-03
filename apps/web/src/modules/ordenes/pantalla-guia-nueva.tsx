@@ -62,7 +62,7 @@ function Armador({ origen }: { origen: ReturnType<typeof leerRutaDeGuiaNueva> })
         <h2 className="font-titulo font-semibold text-texto">Vista previa</h2>
       </div>
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={tituloDeGuia(previa)} empresa={a.empresa} aviso={AVISO_DE_GUIA} formato={formatoDeGuia(previa.lineas.length)}>
+        <HojaImprimible titulo={tituloDeGuia(previa)} empresa={a.empresa} aviso={AVISO_DE_GUIA} formato={formatoDeGuia(previa.lineas.length)} para={previa.destinatarioNombre}>
           <CuerpoDeGuia guia={previa} />
         </HojaImprimible>
       </VistaPreviaDeHoja>
@@ -80,7 +80,7 @@ export function PantallaNuevaGuia() {
   const volver = <Boton onClick={() => void navegar('/m/ordenes')}>Volver a Pedidos</Boton>;
   return (
     <div className="flex flex-col gap-4">
-      <EncabezadoDePagina titulo="Nueva guía de remisión" migas={[{ texto: 'Pedidos', a: '/m/ordenes' }, { texto: 'Guías', a: '/m/ordenes/guias' }, { texto: 'Nueva' }]} />
+      <EncabezadoDePagina titulo="Nueva guía de entrega" migas={[{ texto: 'Pedidos', a: '/m/ordenes' }, { texto: 'Guías', a: '/m/ordenes/guias' }, { texto: 'Nueva' }]} />
       {!editar ? (
         <EstadoVacio titulo="No puedes emitir guías" descripcion="Pídele a quien administra tu empresa el permiso para editar pedidos." icono="caja" accion={volver} />
       ) : sinOrigen ? (

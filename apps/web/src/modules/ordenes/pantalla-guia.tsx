@@ -53,7 +53,7 @@ function Guia({ guia }: { guia: GuiaCompletaDto }) {
         <div className="no-imprimir m-2"><Boton variante="peligro" onClick={() => setAnulando(true)}>Anular guía</Boton></div>
       ) : null}
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={tituloDeGuia(paraImprimir)} empresa={datos} aviso={AVISO_DE_GUIA} formato={formatoDeGuia(paraImprimir.lineas.length)}>
+        <HojaImprimible titulo={tituloDeGuia(paraImprimir)} empresa={datos} aviso={AVISO_DE_GUIA} formato={formatoDeGuia(paraImprimir.lineas.length)} para={paraImprimir.destinatarioNombre}>
           <CuerpoDeGuia guia={paraImprimir} />
         </HojaImprimible>
       </VistaPreviaDeHoja>

@@ -13,14 +13,14 @@ import { AVISO_DE_ESTADO_DE_CUENTA, deudasDelEstado, enlaceDeWhatsApp, filasDeEs
 import { PAGINAS_MAXIMAS, useEstadoDeCuenta } from './use-estado-de-cuenta.ts';
 
 const COLUMNAS = [
-  { clave: 'codigo', titulo: 'Código' },
+  { clave: 'codigo', titulo: 'Código', sinCorte: true },
   { clave: 'concepto', titulo: 'Concepto' },
-  { clave: 'fecha', titulo: 'Fecha' },
-  { clave: 'vence', titulo: 'Vence' },
+  { clave: 'fecha', titulo: 'Fecha', sinCorte: true },
+  { clave: 'vence', titulo: 'Vence', sinCorte: true },
   { clave: 'total', titulo: 'Total', formato: 'soles' },
   { clave: 'abonado', titulo: 'Abonado', formato: 'soles' },
   { clave: 'saldo', titulo: 'Saldo', formato: 'soles' },
-  { clave: 'estado', titulo: 'Estado' },
+  { clave: 'estado', titulo: 'Estado', sinCorte: true },
 ] as const;
 
 /** `/m/registro/estado-de-cuenta/:contactoId`: deudas por cobrar de un cliente, imprimible y enviable por WhatsApp. */
@@ -61,9 +61,9 @@ export function PantallaEstadoDeCuenta() {
       {truncado ? <p role="status" className="no-imprimir m-2 rounded-md border border-borde bg-superficie p-3 text-sm">Hay más deudas de las que se muestran (máximo {PAGINAS_MAXIMAS * 100} por tipo); los totales pueden estar incompletos.</p> : null}
       {conPagadas && pagadas.isPending ? <p role="status" className="no-imprimir m-2 text-sm">Cargando pagadas…</p> : null}
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo="Estado de cuenta" empresa={datos} aviso={AVISO_DE_ESTADO_DE_CUENTA}>
+        <HojaImprimible titulo="Estado de cuenta" nombre={`Estado de cuenta ${hoy}`} para={cliente.data.nombre} empresa={datos} aviso={AVISO_DE_ESTADO_DE_CUENTA}>
           <BloqueDeDatos pares={[{ etiqueta: 'Cliente', valor: cliente.data.nombre }, { etiqueta: 'Documento', valor: cliente.data.documentoNumero }, { etiqueta: 'Fecha de emisión', valor: formatearDia(hoy) }, { etiqueta: 'Deudas', valor: String(deudas.length) }]} />
-          <TablaImprimible etiqueta="Deudas del cliente" columnas={[...COLUMNAS]} filas={filasDeEstadoDeCuenta(deudas)} totales={filasDeTotalesDeEstado(totales)} />
+          <TablaImprimible densa etiqueta="Deudas del cliente" columnas={[...COLUMNAS]} filas={filasDeEstadoDeCuenta(deudas)} totales={filasDeTotalesDeEstado(totales)} />
         </HojaImprimible>
       </VistaPreviaDeHoja>
     </div>

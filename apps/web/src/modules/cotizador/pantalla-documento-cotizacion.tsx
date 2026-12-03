@@ -43,7 +43,7 @@ function Documento({ c }: { c: CotizacionCompletaDto }) {
       <BarraDeImpresion onVolver={() => void navegar(rutaDeFicha(c.id))} etiquetaVolver="Volver a la cotización" />
       <AvisoDeEmpresa razonSocial={empresa.razonSocial} ruc={empresa.ruc} />
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO} ${c.codigo}`} empresa={datos} aviso={AVISO_DE_COTIZACION}>
+        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO} ${c.codigo}`} empresa={datos} aviso={AVISO_DE_COTIZACION} para={c.clienteNombre}>
           <BloqueDeDatos titulo="Datos de la cotización" pares={[
             { etiqueta: 'Cliente', valor: c.clienteNombre ?? '' },
             { etiqueta: 'Cotización', valor: c.codigo },

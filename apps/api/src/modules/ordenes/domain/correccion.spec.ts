@@ -105,7 +105,7 @@ describe('líneas: emparejar, diferencias y solo precio', () => {
   });
 });
 
-describe('guías de remisión', () => {
+describe('guías de entrega', () => {
   const r = resolverLineas([actual('a'), actual('b')], [nueva('a', { cantidadMilesimas: 1500 })]);
   if (!r.ok) throw new Error('no resolvió');
   it('no se quita una línea que figura en una guía (aunque esté anulada)', () => {

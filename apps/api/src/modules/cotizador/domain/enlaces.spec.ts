@@ -45,14 +45,14 @@ const entrada = (): EntradaDeDetalle =>
     empresa: { razonSocial: 'Gráfica Sol', ruc: '20123456789', direccionFiscal: 'Av. Perú 1', telefono: '999', correo: 'a@b.pe', pieDeDocumento: 'Gracias', logoDataUrl: 'data:image/png;base64,AAAA', ...SECRETOS },
     cotizacion: { numero: 7, anio: 2026, estado: 'enviada', titulo: 'Volantes', clienteNombre: 'Cristina', validaHasta: '2026-12-01', lineasAceptadas: null, ...SECRETOS },
     version: { version: 2, conOpciones: false, igvPorcentaje: 18, subtotalCentimos: 10_000, igvCentimos: 1_800, totalCentimos: 11_800, condiciones: { validezDias: 15, plazoEntrega: '3 días', formaPago: '50 %', tolerancia: '', noIncluye: '', ...SECRETOS }, ...SECRETOS },
-    lineas: [{ posicion: 0, descripcion: 'Volantes A5', unidad: 'unidad', cantidadMilesimas: 2_500_000, totalCentimos: 11_800, ...SECRETOS }],
+    lineas: [{ posicion: 0, descripcion: 'Volantes A5', unidad: 'unidad', cantidadMilesimas: 2_500_000, importeCentimos: 10_000, totalCentimos: 11_800, ...SECRETOS }],
   }) as EntradaDeDetalle;
 
 describe('detalle público (lista blanca)', () => {
   it('copia lo que el cliente ve', () => {
     const d = armarDetallePublico(entrada());
     expect(d).toMatchObject({ codigo: 'COT-2026-0007 v2', estado: 'enviada', cliente: 'Cristina', puedeDecidir: true, totalCentimos: 11_800 });
-    expect(d.lineas).toEqual([{ posicion: 0, descripcion: 'Volantes A5', cantidad: '2.500 unidad', totalCentimos: 11_800, aceptada: false }]);
+    expect(d.lineas).toEqual([{ posicion: 0, descripcion: 'Volantes A5', cantidad: '2.500 unidad', importeCentimos: 10_000, totalCentimos: 11_800, aceptada: false }]);
     expect(d.condiciones).toEqual([{ etiqueta: 'Plazo de entrega', valor: '3 días' }, { etiqueta: 'Forma de pago', valor: '50 %' }]);
   });
   it('NUNCA deja salir costo, margen, lista, ajuste, notas ni identificadores internos, aunque la entrada los traiga', () => {
@@ -66,7 +66,7 @@ describe('detalle público (lista blanca)', () => {
     const d = armarDetallePublico(entrada());
     expect(Object.keys(d).sort()).toEqual(['cliente', 'codigo', 'condiciones', 'conOpciones', 'empresa', 'estado', 'igvCentimos', 'igvPorcentaje', 'lineas', 'puedeDecidir', 'subtotalCentimos', 'titulo', 'totalCentimos', 'validaHasta', 'version'].sort());
     expect(Object.keys(d.empresa).sort()).toEqual(['correo', 'direccion', 'logo', 'pie', 'razonSocial', 'ruc', 'telefono']);
-    expect(Object.keys(d.lineas[0]!).sort()).toEqual(['aceptada', 'cantidad', 'descripcion', 'posicion', 'totalCentimos']);
+    expect(Object.keys(d.lineas[0]!).sort()).toEqual(['aceptada', 'cantidad', 'descripcion', 'importeCentimos', 'posicion', 'totalCentimos']);
   });
   it('un logo que no es una imagen en base64 se descarta; un estado desconocido se trata como anulada', () => {
     const e = entrada();

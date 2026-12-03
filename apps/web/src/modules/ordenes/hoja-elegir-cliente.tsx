@@ -9,7 +9,7 @@ type Props = { abierto: boolean; alElegir: (clienteId: string) => void; alCerrar
 export function HojaElegirCliente({ abierto, alElegir, alCerrar }: Props) {
   const [cliente, setCliente] = useState<Opcion | null>(null);
   return (
-    <HojaInferior abierto={abierto} alCerrar={alCerrar} titulo="Nueva guía de remisión">
+    <HojaInferior abierto={abierto} alCerrar={alCerrar} titulo="Nueva guía de entrega">
       {abierto ? (
         <div className="flex flex-col gap-4">
           <SelectorDeCliente valor={cliente} alCambiar={(o) => { setCliente(o); if (o) alElegir(o.id); }} ayuda="Elige al cliente: verás sus pedidos listos para enviar." />

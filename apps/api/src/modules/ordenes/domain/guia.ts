@@ -2,7 +2,7 @@ import { ESTADOS_DE_PEDIDO_PARA_GUIA, type ArgsDe, type EstadoDeGuia, type Estad
 import { NOMBRE_DE_ESTADO } from './estados.js';
 import type { Comprobacion } from './pedido.js';
 
-// Reglas de las guías de remisión (control interno): sin base de datos, solo lo que se decide con los datos a la mano.
+// Reglas de las guías de entrega (control interno): sin base de datos, solo lo que se decide con los datos a la mano.
 
 export const CLAVE_DE_CORRELATIVO_DE_GUIA = 'ordenes.guia';
 /** Sin reinicio anual: el correlativo de las guías es continuo por empresa. */

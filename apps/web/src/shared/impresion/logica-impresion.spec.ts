@@ -7,6 +7,7 @@ import {
   formatearCelda,
   lineasDelEncabezado,
   lineasDelPie,
+  nombreDelDocumento,
   normalizarEmpresa,
   renglonesDeDocumento,
   totalesConIgv,
@@ -85,5 +86,18 @@ describe('formato de hoja', () => {
     expect(renglonesDeDocumento(['Polo'], '   ')).toBe(1);
     expect(renglonesDeDocumento(['Polo'], 'x'.repeat(100))).toBe(2);
     expect(renglonesDeDocumento(['Polo'], 'x'.repeat(101))).toBe(3);
+  });
+});
+
+describe('nombreDelDocumento (el que el navegador propone al guardar como PDF)', () => {
+  it('une el título con el cliente', () => {
+    expect(nombreDelDocumento('Cotización COT-2026-0042', 'Comercial Los Andes')).toBe('Cotización COT-2026-0042 - Comercial Los Andes');
+  });
+  it('sin cliente queda solo el título', () => {
+    expect(nombreDelDocumento('Ticket MOV-2026-0140', null)).toBe('Ticket MOV-2026-0140');
+    expect(nombreDelDocumento('Estado de cuenta', '   ')).toBe('Estado de cuenta');
+  });
+  it('quita los caracteres que un nombre de archivo no admite', () => {
+    expect(nombreDelDocumento('Guía de entrega (por emitir)', 'A/B: "Hnos" <SAC>.')).toBe('Guía de entrega (por emitir) - A B Hnos SAC');
   });
 });

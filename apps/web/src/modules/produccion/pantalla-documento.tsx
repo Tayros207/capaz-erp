@@ -59,7 +59,7 @@ function Documento({ o }: { o: OrdenDeProduccionCompletaDto }) {
         </p>
       )}
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={`Orden de trabajo ${o.codigo}`} empresa={datos} formato={formatoDeLaOrden(o)}>
+        <HojaImprimible titulo={`Orden de trabajo ${o.codigo}`} empresa={datos} formato={formatoDeLaOrden(o)} para={o.clienteNombre}>
           <BloqueDeDatos
             titulo="Datos de la orden"
             pares={[

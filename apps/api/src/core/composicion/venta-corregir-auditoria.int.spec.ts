@@ -257,7 +257,7 @@ describe('estados, guías y cliente', () => {
     expect((await deuda(d.id)).ajustes).toEqual([]);
     const r = datos(await corregir(dueno, { id: p.id, lineas: [l(0, { precioUnitarioMilesimas: 12_000 }), l(1)] }));
     expect(r.pedido.totalCentimos).toBe(5 * 1_200 + 10 * 200);
-    expect(r.avisos.join(' ')).toContain('guías de remisión');
+    expect(r.avisos.join(' ')).toContain('guías de entrega');
     await cuadra(p.id, d.id);
   });
 

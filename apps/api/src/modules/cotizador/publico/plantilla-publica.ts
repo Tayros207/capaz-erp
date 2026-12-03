@@ -44,13 +44,19 @@ function filasDeLineas(d: DetallePublico, conOpciones: boolean): string {
     .map((l) => {
       const marca = d.estado === 'aceptada' && l.aceptada ? ' <span class="estado aprobada">Aprobada</span>' : '';
       const celda = conOpciones ? `<label class="opcion"><input type="checkbox" name="posicion" value="${l.posicion}"><span>${escapar(l.descripcion)}</span></label>` : `${escapar(l.descripcion)}${marca}`;
-      return `<tr><td>${celda}</td><td class="der">${escapar(l.cantidad)}</td><td class="der">${formatearSoles(l.totalCentimos)}</td></tr>`;
+      // Con opciones no hay total general y cada una se ve con su IGV; con total, sin IGV para que las líneas sumen el subtotal.
+      return `<tr><td>${celda}</td><td class="der">${escapar(l.cantidad)}</td><td class="der">${formatearSoles(d.conOpciones ? l.totalCentimos : l.importeCentimos)}</td></tr>`;
     })
     .join('');
 }
 
+function tituloDeImporte(d: DetallePublico): string {
+  if (d.igvPorcentaje <= 0) return 'Importe';
+  return d.conOpciones ? 'Importe con IGV' : 'Importe sin IGV';
+}
+
 function tablaDeLineas(d: DetallePublico, conOpciones: boolean): string {
-  return `<table><thead><tr><th>Descripción</th><th class="der">Cantidad</th><th class="der">${d.conOpciones && d.igvPorcentaje > 0 ? 'Importe con IGV' : 'Importe'}</th></tr></thead><tbody>${filasDeLineas(d, conOpciones)}</tbody></table>`;
+  return `<table><thead><tr><th>Descripción</th><th class="der">Cantidad</th><th class="der">${tituloDeImporte(d)}</th></tr></thead><tbody>${filasDeLineas(d, conOpciones)}</tbody></table>`;
 }
 
 function totales(d: DetallePublico): string {

@@ -29,7 +29,7 @@ import { fichaNormalizada, type LineaACorregir } from '@capaz/shared';
 import { fichaCorregida } from '../domain/ficha.js';
 
 // `pedido_corregir`: la «versión 2» de un pedido confirmado. Mismo número; la versión anterior queda como foto inmutable en
-// `pedido_versiones`; las líneas se actualizan EN EL SITIO por id (las guías de remisión las citan); cada corrección deja
+// `pedido_versiones`; las líneas se actualizan EN EL SITIO por id (las guías de entrega las citan); cada corrección deja
 // huella en el historial (quién, cuándo, antes → después, motivo) y emite `pedido.corregido`. Todo en una transacción.
 
 type Args = ArgsDe<'pedido_corregir'>;
@@ -143,7 +143,7 @@ export const pedidoCorregir = definirHerramienta('pedido_corregir', {
     erroresComunes: [
       'Un pedido en borrador se edita con pedido_editar; uno cancelado ya no se corrige.',
       'Un pedido entregado solo admite cambios de precio e IGV, y solo del dueño o un administrador.',
-      'No se puede quitar una línea que ya figura en una guía de remisión, ni bajar su cantidad por debajo de lo enviado.',
+      'No se puede quitar una línea que ya figura en una guía de entrega, ni bajar su cantidad por debajo de lo enviado.',
       'Un trabajador corrige hasta 10 % del total y S/ 100 sin aprobación; más allá responde «requiere aprobación».',
       'El total no puede quedar en cero: para eso se cancela el pedido.',
       'Otra persona corrigió el pedido mientras tanto (ya va en otra versión): vuelve a verlo y corrige sobre lo último.',

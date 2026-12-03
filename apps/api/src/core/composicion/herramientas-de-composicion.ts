@@ -74,7 +74,7 @@ export function crearHerramientasDeComposicion(ejecutor: EjecutorDeHerramientas,
       erroresComunes: [
         'Un trabajador corrige hasta 10 % del total y S/ 100 sin aprobación; más allá hay que pedir al dueño o administrador.',
         'No se puede cambiar el cliente si el pedido tiene abonos.',
-        'No se puede quitar una línea que ya figura en una guía de remisión ni bajar su cantidad por debajo de lo enviado.',
+        'No se puede quitar una línea que ya figura en una guía de entrega ni bajar su cantidad por debajo de lo enviado.',
         'La confirmación venció o los datos cambiaron: vuelve a pedirla.',
         'Otra persona corrigió el pedido mientras tanto (ya va en otra versión): vuelve a verlo y corrige sobre lo último.',
       ],

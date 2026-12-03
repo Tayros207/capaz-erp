@@ -63,6 +63,9 @@ describe('precio unitario que cuadra con el importe', () => {
   it('un cuadro por partes (S/ 5,386.50 por 1,000 unidades) muestra 5.3865 y no 5.387', () => {
     expect(precioQueCuadra({ cantidadMilesimas: 1_000_000, precioUnitarioMilesimas: 5_387, importeCentimos: 538_650 })).toBe('S/ 5.3865');
   });
+  it('si cuatro decimales no bastan usa los necesarios: 850 por S/ 70.00 es 0.08235 y no 0.0824', () => {
+    expect(precioQueCuadra({ cantidadMilesimas: 850_000, precioUnitarioMilesimas: 82, importeCentimos: 7_000 })).toBe('S/ 0.08235');
+  });
   it('no pierde los miles ni deja ceros de más', () => {
     expect(precioQueCuadra({ cantidadMilesimas: 3_000, precioUnitarioMilesimas: 1_234_567, importeCentimos: 370_370 })).toBe('S/ 1,234.567');
     expect(precioQueCuadra({ cantidadMilesimas: 1_000_000, precioUnitarioMilesimas: 5_400, importeCentimos: 540_030 })).toBe('S/ 5.4003');

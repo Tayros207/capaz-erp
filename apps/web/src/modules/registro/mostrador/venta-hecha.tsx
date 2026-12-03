@@ -31,7 +31,7 @@ function PagoDelTicket({ venta }: { venta: Venta }) {
 function Ticket({ venta }: { venta: Venta }) {
   const empresa = useDatosDeEmpresaParaImprimir().datos;
   return (
-    <HojaImprimible titulo={`Ticket ${venta.codigo}`} empresa={empresa} formato="a6">
+    <HojaImprimible titulo={`Ticket ${venta.codigo}`} empresa={empresa} formato="a6" para={venta.cliente}>
       <p>{formatearDia(venta.fecha)}{venta.cliente ? ` · ${venta.cliente}` : ''}</p>
       <table>
         <thead><tr><th className="text-left">Detalle</th><th className="text-right">Importe</th></tr></thead>

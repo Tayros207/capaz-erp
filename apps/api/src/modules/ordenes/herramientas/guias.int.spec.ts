@@ -6,7 +6,7 @@ import { abrirPool, comoEmpresa } from '../../../pruebas/base-de-pruebas.js';
 import { emitirGuia, deLaGuia, libre, pedidoListo } from './pruebas-de-guias.js';
 import { codigo, crearBorrador, crearCliente, datos, eventosDe, mensaje } from './pruebas-de-pedidos.js';
 
-// Guías de remisión por HTTP real: preparar, emitir, tope de lo enviado, concurrencia, permisos y reimpresión idéntica.
+// Guías de entrega por HTTP real: preparar, emitir, tope de lo enviado, concurrencia, permisos y reimpresión idéntica.
 
 let app: AppDePruebas;
 let appPool: pg.Pool;

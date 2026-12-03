@@ -17,6 +17,9 @@
 .hoja-imprimible th,
 .hoja-imprimible td { padding: 1.5mm 2mm; border-bottom: 0.2mm solid #999; vertical-align: top; }
 .hoja-imprimible thead th { border-bottom: 0.4mm solid #000; background: #eee; font-weight: 600; }
+/* Montos y cantidades no se parten («S/» junto a su cifra), en ningún tamaño de hoja; tampoco las columnas cortas marcadas. */
+.hoja-imprimible th.text-right, .hoja-imprimible td.text-right, .hoja-imprimible .sin-corte { white-space: nowrap; }
+.hoja-imprimible table.densa th, .hoja-imprimible table.densa td { padding-inline: 1mm; font-size: 8.5pt; }
 
 @media print {
   @page { size: A4 portrait; margin: 12mm 10mm; }
@@ -30,6 +33,9 @@
   body :has(.hoja-imprimible):not(.hoja-imprimible) {
     display: block !important;
     position: static !important;
+    /* Sin esto, el contenedor de la vista previa (`w-fit`) deja angosta una hoja A4 de poco texto. */
+    width: auto !important;
+    max-width: none !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -88,8 +94,7 @@
 .hoja-a5 header img { max-height: 16mm !important; max-width: 40mm !important; }
 .hoja-a6 header img { max-height: 12mm !important; max-width: 30mm !important; }
 .hoja-a6 header { padding-bottom: 2mm !important; }
-/* Tablas angostas: montos y cantidades no se parten («S/» junto a su cifra); el texto largo sí, aunque sea una palabra sin espacios. */
-.hoja-a5 th.text-right, .hoja-a5 td.text-right, .hoja-a6 th.text-right, .hoja-a6 td.text-right { white-space: nowrap; }
+/* Tablas angostas: el texto largo se parte, aunque sea una palabra sin espacios. */
 .hoja-a5 td, .hoja-a6 td { overflow-wrap: anywhere; }
 .hoja-a6 .credito-erp { padding-top: 2mm; }
 /* Recuadro para escribir a mano (Especificaciones de la orden de trabajo): más bajo en las hojas compactas. */

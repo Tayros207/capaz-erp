@@ -30,7 +30,7 @@ function Recibo({ r, deudaId }: { r: ReciboDeAbono; deudaId: string }) {
       <BarraDeImpresion onVolver={() => void navegar(`/m/registro/deudas/${deudaId}`)} etiquetaVolver="Volver a la deuda" />
       <AvisoDeEmpresa razonSocial={empresa.razonSocial} ruc={empresa.ruc} />
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo="Recibo de pago" empresa={datos} aviso={AVISO_DE_RECIBO}>
+        <HojaImprimible titulo="Recibo de pago" nombre={`Recibo de pago ${r.codigoAbono}`} para={r.cliente} empresa={datos} aviso={AVISO_DE_RECIBO}>
           <BloqueDeDatos titulo="Datos del pago" pares={paresDelRecibo(r)} />
           <section className="evitar-corte" aria-label="Monto recibido">
             <p className="text-[8.5pt] font-semibold uppercase">Monto recibido en letras</p>

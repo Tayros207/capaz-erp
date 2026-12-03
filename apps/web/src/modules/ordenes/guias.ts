@@ -4,7 +4,7 @@ import { formatearCantidad } from '../../shared/formato/milesimas.ts';
 import type { TonoDeInsignia } from '../../shared/ui/insignia.tsx';
 import { formatearDia } from './logica.ts';
 
-// Lógica pura de la guía de remisión: etiquetas, datos de traslado y lo que se imprime. Sin React ni red.
+// Lógica pura de la guía de entrega: etiquetas, datos de traslado y lo que se imprime. Sin React ni red.
 
 export const ETIQUETA_DE_MOTIVO: Readonly<Record<MotivoDeTraslado, string>> = {
   venta: 'Venta',
@@ -106,10 +106,10 @@ export function guiaParaImprimirDesde(g: GuiaCompletaDto): GuiaParaImprimir {
   };
 }
 
-/** «Guía de remisión G001-000007», con «— ANULADA» si está anulada y «(por emitir)» en la vista previa. */
+/** «Guía de entrega G001-000007», con «— ANULADA» si está anulada y «(por emitir)» en la vista previa. */
 export function tituloDeGuia(g: Pick<GuiaParaImprimir, 'codigo' | 'estado'>): string {
-  if (!g.codigo) return 'Guía de remisión (por emitir)';
-  return `Guía de remisión ${g.codigo}${g.estado === 'anulada' ? ' — ANULADA' : ''}`;
+  if (!g.codigo) return 'Guía de entrega (por emitir)';
+  return `Guía de entrega ${g.codigo}${g.estado === 'anulada' ? ' — ANULADA' : ''}`;
 }
 
 export function paresDeDestinatario(g: GuiaParaImprimir): Array<{ etiqueta: string; valor: string }> {

@@ -7,7 +7,7 @@ import { codigoDeGuia, type DatosDeTraslado, type LineaDeGuiaPreparada, type Lin
 import { codigoDePedido } from '../domain/pedido.js';
 import { codificarCursor, decodificarCursor, deAlcance, type Alcance } from './pedidos.repository.js';
 
-// Repositorio de guías de remisión. Recibe la transacción del ejecutor (RLS aísla; el `where` por empresa es defensa en
+// Repositorio de guías de entrega. Recibe la transacción del ejecutor (RLS aísla; el `where` por empresa es defensa en
 // profundidad). Alcance «propios»: solo las guías que la persona creó.
 
 export type Guia = typeof ordenesGuias.$inferSelect;

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import './impresion.css';
 import {
   AVISO_DOCUMENTO_INTERNO,
@@ -6,6 +6,7 @@ import {
   formatearCelda,
   lineasDelEncabezado,
   lineasDelPie,
+  nombreDelDocumento,
   normalizarEmpresa,
   type AlineacionDeColumna,
   type DatosDeEmpresaImpresion,
@@ -31,10 +32,26 @@ type PropsHoja = {
   aviso?: string | null;
   /** Tamaño de la hoja. Por defecto A4; A5 y A6 achican la hoja, la letra y el vacío. */
   formato?: FormatoDeHoja;
+  /** Para quién es el documento: se suma al nombre del PDF. */
+  para?: string | null;
+  /** Base del nombre del PDF cuando el título solo no distingue un documento de otro; si falta, el título. */
+  nombre?: string;
 };
 
+/** Mientras la hoja está en pantalla, la página se llama como el documento: de ahí sale el nombre al guardar como PDF. */
+function useNombreDelDocumento(nombre: string) {
+  useEffect(() => {
+    const anterior = document.title;
+    document.title = nombre;
+    return () => {
+      document.title = anterior;
+    };
+  }, [nombre]);
+}
+
 /** Hoja A4 con encabezado de la empresa, título, contenido y pie. En pantalla es la vista previa. */
-export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4' }: PropsHoja) {
+export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre }: PropsHoja) {
+  useNombreDelDocumento(nombreDelDocumento(nombre ?? titulo, para));
   const datos = normalizarEmpresa(empresa);
   const encabezado = lineasDelEncabezado(datos);
   const lineasPie = lineasDelPie(pie ?? datos.pieDeDocumento, aviso);
@@ -70,6 +87,8 @@ export type ColumnaImprimible<F extends Record<string, ValorDeCelda>> = {
   alineacion?: AlineacionDeColumna;
   /** Ancho CSS opcional, p. ej. `'20%'`. */
   ancho?: string;
+  /** Códigos, fechas y estados: la columna nunca parte su texto en dos líneas. */
+  sinCorte?: boolean;
   /** Clave de un texto secundario impreso debajo, más chico (la ficha bajo la descripción). */
   secundaria?: keyof F & string;
 };
@@ -82,14 +101,16 @@ type PropsTabla<F extends Record<string, ValorDeCelda>> = {
   columnas: Array<ColumnaImprimible<F>>;
   filas: F[];
   totales?: FilaDeTotal[];
+  /** Muchas columnas: letra y márgenes menores para que el texto largo conserve su ancho. */
+  densa?: boolean;
 };
 
 /** Tabla del documento: encabezado que se repite, filas sin cortes y números a la derecha. */
-export function TablaImprimible<F extends Record<string, ValorDeCelda>>({ etiqueta, columnas, filas, totales }: PropsTabla<F>) {
-  const alinear = (c: ColumnaImprimible<F>) => ALINEA[c.alineacion ?? alineacionPorDefecto(c.formato ?? 'texto')];
+export function TablaImprimible<F extends Record<string, ValorDeCelda>>({ etiqueta, columnas, filas, totales, densa }: PropsTabla<F>) {
+  const alinear = (c: ColumnaImprimible<F>) => unir(ALINEA[c.alineacion ?? alineacionPorDefecto(c.formato ?? 'texto')], c.sinCorte && 'sin-corte');
   return (
     <div className="flex flex-col gap-2">
-      <table aria-label={etiqueta}>
+      <table aria-label={etiqueta} className={densa ? 'densa' : undefined}>
         <thead>
           <tr>
             {columnas.map((c) => (

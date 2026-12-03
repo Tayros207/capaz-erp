@@ -66,9 +66,9 @@ describe('guía guardada para imprimir', () => {
 
 describe('título', () => {
   it('con código, anulada y por emitir', () => {
-    expect(tituloDeGuia({ codigo: 'G001-000007', estado: 'emitida' })).toBe('Guía de remisión G001-000007');
-    expect(tituloDeGuia({ codigo: 'G001-000007', estado: 'anulada' })).toBe('Guía de remisión G001-000007 — ANULADA');
-    expect(tituloDeGuia({ codigo: null, estado: 'emitida' })).toBe('Guía de remisión (por emitir)');
+    expect(tituloDeGuia({ codigo: 'G001-000007', estado: 'emitida' })).toBe('Guía de entrega G001-000007');
+    expect(tituloDeGuia({ codigo: 'G001-000007', estado: 'anulada' })).toBe('Guía de entrega G001-000007 — ANULADA');
+    expect(tituloDeGuia({ codigo: null, estado: 'emitida' })).toBe('Guía de entrega (por emitir)');
   });
 });
 

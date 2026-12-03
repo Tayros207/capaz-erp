@@ -129,7 +129,7 @@ function Documento({ pedido, tipo, version }: { pedido: PedidoCompletoDto; tipo:
       <BarraDeImpresion onVolver={() => void navegar(`/m/ordenes/${p.id}`)} etiquetaVolver="Volver al pedido" />
       <AvisoDeEmpresa razonSocial={empresa.razonSocial} ruc={empresa.ruc} />
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO[tipo]} ${p.codigo}${p.version > 1 ? ` · versión ${p.version}` : ''}`} empresa={datos} aviso={aviso} formato={formatoDelDocumento(tipo, p)}>
+        <HojaImprimible titulo={`${TITULO_DE_DOCUMENTO[tipo]} ${p.codigo}${p.version > 1 ? ` · versión ${p.version}` : ''}`} empresa={datos} aviso={aviso} formato={formatoDelDocumento(tipo, p)} para={p.clienteNombre}>
           <Cuerpo p={p} tipo={tipo} deuda={deuda.data ?? null} reimpresion={reimpresion} vigente={vigente} />
         </HojaImprimible>
       </VistaPreviaDeHoja>

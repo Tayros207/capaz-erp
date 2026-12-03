@@ -71,6 +71,11 @@ export function resolverPrecioEImporte(
 export function textoDeUnitario(cantidadMilesimas: number, precioUnitarioMilesimas: number, importeCentimos: number | null): string {
   const guardado = milesimasATexto(precioUnitarioMilesimas);
   if (importeCentimos === null || !importeCorresponde(cantidadMilesimas, precioUnitarioMilesimas, importeCentimos) || importe(cantidadMilesimas, precioUnitarioMilesimas) === importeCentimos) return guardado;
+  return unitarioQueReproduce(cantidadMilesimas, importeCentimos) ?? guardado;
+}
+
+/** El unitario con los menos decimales (de 4 a 12) que multiplicado por la cantidad devuelve el importe; nulo si ninguno. */
+export function unitarioQueReproduce(cantidadMilesimas: number, importeCentimos: number): string | null {
   const cantidad = BigInt(cantidadMilesimas);
   for (let decimales = 4; decimales <= 12; decimales++) {
     // unitario × 10^decimales = importe × 10^(decimales+1) / cantidad (mitad hacia arriba); sirve si al multiplicar vuelve el importe.
@@ -79,7 +84,7 @@ export function textoDeUnitario(cantidadMilesimas: number, precioUnitarioMilesim
     if ((2n * cantidad * unitario + escala) / (2n * escala) !== BigInt(importeCentimos)) continue;
     const texto = unitario.toString().padStart(decimales + 1, '0');
     const enteros = texto.slice(0, -decimales).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return `${enteros}.${texto.slice(-decimales)}`;
+    return `${enteros}.${texto.slice(-decimales).replace(/(\d{2}\d*?)0+$/, '$1')}`;
   }
-  return guardado;
+  return null;
 }

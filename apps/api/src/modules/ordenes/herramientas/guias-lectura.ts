@@ -13,7 +13,7 @@ export const guiaPreparar = definirHerramienta('guia_preparar', {
   permiso: 'ordenes:ver',
   criticidad: 'lectura',
   ayuda: {
-    titulo: 'Preparar una guía de remisión',
+    titulo: 'Preparar una guía de entrega',
     paraQueSirve: 'Muestra, de uno o varios pedidos de un mismo cliente, qué se pidió, qué ya se envió y qué falta enviar, junto con los datos del cliente y otros pedidos que se pueden sumar.',
     cuandoUsarla: 'Antes de emitir una guía, para saber qué se puede enviar.',
     campos: [
@@ -51,7 +51,7 @@ export const guiaVer = definirHerramienta('guia_ver', {
   permiso: 'ordenes:ver',
   criticidad: 'lectura',
   ayuda: {
-    titulo: 'Ver una guía de remisión',
+    titulo: 'Ver una guía de entrega',
     paraQueSirve: 'Muestra una guía tal como se emitió: destinatario, traslado, líneas y pedidos que cita.',
     cuandoUsarla: 'Cuando necesitas revisar o reimprimir una guía.',
     campos: [ID_DE_GUIA],
@@ -68,7 +68,7 @@ export const guiasListar = definirHerramienta('guias_listar', {
   permiso: 'ordenes:ver',
   criticidad: 'lectura',
   ayuda: {
-    titulo: 'Listar guías de remisión',
+    titulo: 'Listar guías de entrega',
     paraQueSirve: 'Muestra las guías, de la más nueva a la más antigua, por páginas. Se pueden filtrar por estado, cliente o pedido.',
     cuandoUsarla: 'Cuando quieres ver qué se envió, a quién o qué guías tiene un pedido.',
     campos: [

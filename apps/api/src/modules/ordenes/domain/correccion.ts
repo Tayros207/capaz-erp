@@ -13,7 +13,7 @@ import { fichaNormalizada, mismaFicha, type FichaDeMaquina } from '@capaz/shared
 import { fichaTocada } from './ficha.js';
 
 // Reglas puras de «Corregir pedido confirmado» (versión 2): quién puede, en qué estado, qué líneas cambian, lo que impiden las
-// guías de remisión, el umbral del trabajador y el reparto de un total fijado. Sin base ni framework.
+// guías de entrega, el umbral del trabajador y el reparto de un total fijado. Sin base ni framework.
 //
 // Regla del trabajador: hoy los permisos son solo «completo/lectura» por módulo (core/modulos/acceso.ts), así que «quién es
 // dueño o administrador» se decide con `ctx.rol` (`owner` o `admin`). Cualquier otro rol corrige solo dentro del umbral.
@@ -139,7 +139,7 @@ export function diferenciasDeLineas(antes: readonly LineaActual[], despues: read
   return salida;
 }
 
-/** Lo que las guías de remisión (por línea) impiden. `codigosPorLinea`: guías de cualquier estado; `enviadas`: milésimas en guías emitidas. */
+/** Lo que las guías de entrega (por línea) impiden. `codigosPorLinea`: guías de cualquier estado; `enviadas`: milésimas en guías emitidas. */
 export function comprobarGuias(
   l: LineasResueltas,
   guias: { codigosPorLinea: ReadonlyMap<string, readonly string[]>; enviadas: ReadonlyMap<string, number> },
@@ -230,7 +230,7 @@ export function fijarTotal<T extends { cantidadMilesimas: number; precioUnitario
 export function avisosDeCorreccion(estado: EstadoDePedido, versionNueva: number, hayGuiasEmitidas: boolean): string[] {
   const avisos: string[] = [];
   if (estado === 'en_proceso' || estado === 'listo') avisos.push(`El taller ya trabaja en este pedido: reimprime la orden de trabajo versión ${versionNueva}.`);
-  if (hayGuiasEmitidas) avisos.push('Este pedido tiene guías de remisión emitidas: revisa que sigan de acuerdo con las líneas corregidas.');
+  if (hayGuiasEmitidas) avisos.push('Este pedido tiene guías de entrega emitidas: revisa que sigan de acuerdo con las líneas corregidas.');
   return avisos;
 }
 

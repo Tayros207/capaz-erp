@@ -21,7 +21,7 @@ import { Cargando, SeccionesDePedidos } from './marco.tsx';
 type Filtro = NonNullable<EntradaDe<'guias_listar'>['estado']>;
 const etiquetaDeFiltro = (f: Filtro) => (f === 'todas' ? 'Todas' : ETIQUETA_DE_ESTADO_DE_GUIA[f]);
 
-/** Lista de guías de remisión, de la más reciente a la más antigua. `/m/ordenes/guias`. */
+/** Lista de guías de entrega, de la más reciente a la más antigua. `/m/ordenes/guias`. */
 export function PantallaGuias() {
   const navegar = useNavigate();
   const { editar } = usePermisosDePedidos();
@@ -38,7 +38,7 @@ export function PantallaGuias() {
 
   return (
     <div className="flex flex-col gap-4">
-      <EncabezadoDePagina titulo="Guías de remisión" accionPrincipal={nueva} />
+      <EncabezadoDePagina titulo="Guías de entrega" accionPrincipal={nueva} />
       <SeccionesDePedidos />
       <div className="grid gap-3 sm:grid-cols-[14rem]">
         <CampoSelect etiqueta="Mostrar" value={estado} onChange={(e) => setEstado(e.target.value as Filtro)}>
@@ -52,7 +52,7 @@ export function PantallaGuias() {
       ) : (
         <>
           <Lista
-            etiqueta="Guías de remisión"
+            etiqueta="Guías de entrega"
             columnas={COLUMNAS_DE_GUIAS}
             filas={filas}
             clave={(g) => g.id}

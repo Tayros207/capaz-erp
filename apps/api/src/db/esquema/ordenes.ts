@@ -119,7 +119,7 @@ export const ordenesPedidoLineas = ordenes.table(
   ],
 );
 
-// Guías de remisión (control interno, sin SUNAT). Inmutables salvo la anulación.
+// Guías de entrega (control interno, sin SUNAT). Inmutables salvo la anulación.
 export const ordenesGuias = ordenes.table(
   'guias',
   {

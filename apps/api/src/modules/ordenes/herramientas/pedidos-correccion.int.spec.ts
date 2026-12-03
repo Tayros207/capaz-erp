@@ -153,7 +153,7 @@ describe('pedido_corregir: versión, foto y huella', () => {
   });
 });
 
-describe('pedido_corregir: guías de remisión', () => {
+describe('pedido_corregir: guías de entrega', () => {
   it('no borra ni reemplaza líneas con guías; no baja la cantidad por debajo de lo enviado; el precio sí cambia', async () => {
     const p = await pedidoListo(dueno, cliente, [['Tarjetas', 10, 5], ['Sobres', 2, 10]]);
     const g = datos(await emitirGuia(dueno, cliente, [deLaGuia(p, 3_000, 0), deLaGuia(p, 1_000, 1)]));
@@ -168,7 +168,7 @@ describe('pedido_corregir: guías de remisión', () => {
     const ok = datos(await corregir(dueno, { id: p.id, lineas: [delPedido(p, 0, { cantidadMilesimas: 3_000, precioUnitarioMilesimas: 12_000 }), delPedido(p, 1, { cantidadMilesimas: 20_000 })] }));
     expect(ok.pedido.detalle.map((l: any) => l.id)).toEqual([p.detalle[0].id, p.detalle[1].id]);
     expect(ok.pedido.totalCentimos).toBe(3 * 1_200 + 20 * 200);
-    expect(ok.avisos.some((a: string) => a.includes('guías de remisión'))).toBe(true);
+    expect(ok.avisos.some((a: string) => a.includes('guías de entrega'))).toBe(true);
     // La guía sigue citando las mismas líneas.
     expect(datos(await dueno.herramienta('guia_ver', { id: g.id })).lineas).toBe(2);
   });

@@ -6,7 +6,7 @@ import { nombresDeMiembros } from '../repositories/pedidos.repository.js';
 import { alcanceDePedidos } from './comunes.js';
 import { aGuiaCompleta } from './guia-mapeo.js';
 
-// Lo que comparten las herramientas de guías de remisión.
+// Lo que comparten las herramientas de guías de entrega.
 
 export const NO_EXISTE_GUIA = 'No existe esa guía.';
 export const ID_DE_GUIA = { nombre: 'id', queSeAnota: 'Identificador de la guía.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000020' };

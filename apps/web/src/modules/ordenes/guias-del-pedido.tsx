@@ -6,7 +6,7 @@ import { listarGuias } from './api.ts';
 import { CLAVE_PEDIDOS } from './claves.ts';
 import { COLUMNAS_DE_GUIAS } from './columnas-de-guias.tsx';
 
-/** Sección «Guías de remisión» de la ficha del pedido. No muestra nada si el pedido no tiene guías (ni si falla la consulta). */
+/** Sección «Guías de entrega» de la ficha del pedido. No muestra nada si el pedido no tiene guías (ni si falla la consulta). */
 export function GuiasDelPedido({ pedidoId }: { pedidoId: string }) {
   const navegar = useNavigate();
   const consulta = useQuery({
@@ -17,8 +17,8 @@ export function GuiasDelPedido({ pedidoId }: { pedidoId: string }) {
   const guias = consulta.data?.items ?? [];
   if (guias.length === 0) return null;
   return (
-    <section aria-label="Guías de remisión del pedido" className="flex flex-col gap-2">
-      <h2 className="font-titulo font-semibold text-texto">Guías de remisión</h2>
+    <section aria-label="Guías de entrega del pedido" className="flex flex-col gap-2">
+      <h2 className="font-titulo font-semibold text-texto">Guías de entrega</h2>
       <Lista etiqueta="Guías del pedido" columnas={COLUMNAS_DE_GUIAS} filas={guias} clave={(g) => g.id} onAbrir={(g) => void navegar(`/m/ordenes/guias/${g.id}`)} />
     </section>
   );

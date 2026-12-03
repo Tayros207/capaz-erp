@@ -39,7 +39,7 @@ export const listarMiembros = () => llamar('miembros_listar', {});
 /** Las cuentas de Finanzas donde puede entrar un cobro (por herramienta: Pedidos no importa nada de Registro). */
 export const listarCuentasParaCobrar = () => llamar('cuentas_listar', { incluirArchivadas: false });
 
-// Guías de remisión (control interno).
+// Guías de entrega (control interno).
 export const prepararGuia = (args: EntradaDe<'guia_preparar'>) => llamar('guia_preparar', args);
 export const emitirGuia = (args: EntradaDe<'guia_emitir'>) => llamar('guia_emitir', args);
 export const verGuia = (id: string) => llamar('guia_ver', { id });

@@ -87,8 +87,8 @@ export const guiaEmitir = definirHerramienta('guia_emitir', {
   criticidad: 'normal',
   idempotente: true,
   ayuda: {
-    titulo: 'Emitir una guía de remisión',
-    paraQueSirve: 'Emite una guía de entrega interna (sin valor tributario) para un cliente, con lo que se envía de uno o varios de sus pedidos y, si hace falta, líneas libres. Guarda destinatario, traslado y líneas para reimprimirla idéntica. No cambia el estado del pedido.',
+    titulo: 'Emitir una guía de entrega',
+    paraQueSirve: 'Emite una guía de entrega interna (sin valor tributario; no es la guía de remisión de SUNAT) para un cliente, con lo que se envía de uno o varios de sus pedidos y, si hace falta, líneas libres. Guarda destinatario, traslado y líneas para reimprimirla idéntica. No cambia el estado del pedido.',
     cuandoUsarla: 'Cuando el trabajo sale hacia el cliente y quieres dejar constancia de lo que se envía.',
     campos: [
       { nombre: 'clienteId', queSeAnota: 'El cliente destinatario: todos los pedidos citados son suyos.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000001' },
@@ -119,7 +119,7 @@ export const guiaAnular = definirHerramienta('guia_anular', {
   permiso: 'ordenes:cancelar',
   criticidad: 'critica',
   ayuda: {
-    titulo: 'Anular una guía de remisión',
+    titulo: 'Anular una guía de entrega',
     paraQueSirve: 'Anula una guía emitida y guarda el motivo. La guía no se borra ni su número se vuelve a usar; lo que enviaba vuelve a quedar pendiente en sus pedidos.',
     cuandoUsarla: 'Cuando la guía se emitió por error o el envío no se hizo.',
     campos: [ID_DE_GUIA, { nombre: 'motivo', queSeAnota: 'Por qué se anula.', ejemplo: 'Se emitió con la cantidad equivocada' }],

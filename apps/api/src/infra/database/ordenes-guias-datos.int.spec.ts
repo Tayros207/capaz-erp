@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { abrirPool, comoEmpresa, empresaDePrueba } from '../../pruebas/base-de-pruebas.js';
 
-// Reglas de las guías de remisión (0034): inmutables salvo la anulación, líneas solo de inserción, CHECK, número único,
+// Reglas de las guías de entrega (0034): inmutables salvo la anulación, líneas solo de inserción, CHECK, número único,
 // llave compuesta de línea de pedido, eventos con guía y módulo en baja. Todo con `capaz_app` y su empresa fijada.
 
 let app: pg.Pool;

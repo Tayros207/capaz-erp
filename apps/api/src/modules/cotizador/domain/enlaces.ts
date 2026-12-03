@@ -21,7 +21,7 @@ export type EntradaDeDetalle = {
   empresa: { razonSocial: string | null; ruc: string | null; direccionFiscal: string | null; telefono: string | null; correo: string | null; pieDeDocumento: string | null; logoDataUrl: string | null } | null;
   cotizacion: { numero: number | null; anio: number | null; estado: string; titulo: string; clienteNombre: string | null; validaHasta: string | null; lineasAceptadas: unknown };
   version: { version: number; conOpciones: boolean; igvPorcentaje: number; subtotalCentimos: number; igvCentimos: number; totalCentimos: number; condiciones: unknown };
-  lineas: ReadonlyArray<{ posicion: number; descripcion: string; unidad: string; cantidadMilesimas: number; totalCentimos: number }>;
+  lineas: ReadonlyArray<{ posicion: number; descripcion: string; unidad: string; cantidadMilesimas: number; importeCentimos: number; totalCentimos: number }>;
 };
 
 export type DetallePublico = {
@@ -34,7 +34,7 @@ export type DetallePublico = {
   validaHasta: string | null;
   conOpciones: boolean;
   igvPorcentaje: number;
-  lineas: Array<{ posicion: number; descripcion: string; cantidad: string; totalCentimos: number; aceptada: boolean }>;
+  lineas: Array<{ posicion: number; descripcion: string; cantidad: string; importeCentimos: number; totalCentimos: number; aceptada: boolean }>;
   subtotalCentimos: number;
   igvCentimos: number;
   totalCentimos: number;
@@ -85,7 +85,7 @@ export function armarDetallePublico(e: EntradaDeDetalle): DetallePublico {
     igvPorcentaje: e.version.igvPorcentaje,
     lineas: [...e.lineas]
       .sort((a, b) => a.posicion - b.posicion)
-      .map((l) => ({ posicion: l.posicion, descripcion: l.descripcion, cantidad: cantidadLegible(l.cantidadMilesimas, l.unidad), totalCentimos: l.totalCentimos, aceptada: aceptadas.includes(l.posicion) })),
+      .map((l) => ({ posicion: l.posicion, descripcion: l.descripcion, cantidad: cantidadLegible(l.cantidadMilesimas, l.unidad), importeCentimos: l.importeCentimos, totalCentimos: l.totalCentimos, aceptada: aceptadas.includes(l.posicion) })),
     subtotalCentimos: e.version.subtotalCentimos,
     igvCentimos: e.version.igvCentimos,
     totalCentimos: e.version.totalCentimos,

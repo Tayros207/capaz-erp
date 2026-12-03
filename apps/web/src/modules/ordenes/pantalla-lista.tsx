@@ -73,7 +73,7 @@ export function PantallaPedidos() {
       {seleccion.size > 0 ? (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-borde bg-superficie p-3">
           <span className="font-medium text-texto">{seleccion.size === 1 ? '1 seleccionado' : `${seleccion.size} seleccionados`}</span>
-          <Boton variante="primario" onClick={crearGuia}>Guía de remisión</Boton>
+          <Boton variante="primario" onClick={crearGuia}>Guía de entrega</Boton>
           <Boton variante="fantasma" onClick={() => setSeleccion(new Set())}>Quitar selección</Boton>
         </div>
       ) : null}

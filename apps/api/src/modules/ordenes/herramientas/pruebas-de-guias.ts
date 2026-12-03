@@ -1,7 +1,7 @@
 import type { Sesion } from '../../../core/herramientas/http-de-pruebas.js';
 import { confirmarCritica, crearBorrador, datos, linea } from './pruebas-de-pedidos.js';
 
-// Ayudantes de las pruebas por HTTP de guías de remisión (solo los importan los `*.int.spec.ts` de esta carpeta).
+// Ayudantes de las pruebas por HTTP de guías de entrega (solo los importan los `*.int.spec.ts` de esta carpeta).
 
 export const TRASLADO_BASE = {
   fechaTraslado: '2099-01-10',
