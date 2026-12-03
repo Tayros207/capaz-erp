@@ -85,6 +85,19 @@ export function enLista(partes: readonly string[]): string {
   return `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
 }
 
+/** Los cobros importados del sistema anterior nombran el trabajo en su descripción («Cobro: 500 volantes»). */
+const COBRO_IMPORTADO = /^Cobro:\s*/;
+
+/**
+ * De qué trabajo es una fila «Por trabajo»: lo que dice el cobro importado (el concepto de esas deudas solo es «Pedido
+ * PED-…»), el concepto y el código de la deuda.
+ */
+export function detalleDeTrabajo(m: Pick<MovimientoDto, 'descripcion' | 'deudaConcepto' | 'deudaCodigo'>): string {
+  const desc = m.descripcion?.trim() ?? '';
+  const trabajo = COBRO_IMPORTADO.test(desc) ? desc.replace(COBRO_IMPORTADO, '') : null;
+  return conPuntos([trabajo, m.deudaConcepto, m.deudaCodigo]) ?? '';
+}
+
 /** Cuentas y medios de una fila «Por trabajo»; el medio no se repite si se llama igual que la única cuenta. */
 export function cuentasYMedios(g: Pick<GrupoDeDeudaDto, 'cuentas' | 'medios'>): { cuentas: string; medios: string | null } {
   const cuentas = enLista(g.cuentas);

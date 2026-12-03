@@ -3,7 +3,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { TextoConCodigos } from './detalle-de-movimiento.tsx';
 import { formatearDia } from './logica.ts';
-import { accionDeAbono, avanceDeDeuda, conPuntos, cuentasYMedios, rutaParaAbonar, textoDePagos, textosDeMovimiento, type Agrupada } from './logica-movimientos.ts';
+import { accionDeAbono, avanceDeDeuda, cuentasYMedios, detalleDeTrabajo, rutaParaAbonar, textoDePagos, textosDeMovimiento, type Agrupada } from './logica-movimientos.ts';
 
 // Celdas de una fila «Por trabajo» (los pagos vigentes de una deuda juntos). La principal no lleva botones: en el celular
 // va dentro de uno; «Cobrar»/«Pagar» va en la celda del avance.
@@ -16,7 +16,7 @@ export function DetalleDeTrabajo({ m }: { m: Agrupada }) {
         <span className="break-words">{textosDeMovimiento(m).titulo}</span>
         <Insignia tono="info">{textoDePagos(m.grupo)}<span aria-hidden="true">&nbsp;›</span></Insignia>
       </span>
-      <span className="text-sm font-normal break-words text-texto-suave"><TextoConCodigos texto={conPuntos([m.deudaConcepto, m.deudaCodigo]) ?? ''} /></span>
+      <span className="text-sm font-normal break-words text-texto-suave"><TextoConCodigos texto={detalleDeTrabajo(m)} /></span>
     </span>
   );
 }
@@ -40,18 +40,21 @@ export function AvanceDeTrabajo({ m, acciones }: { m: Agrupada; acciones: Accion
   const accion = accionDeAbono(m.grupo, acciones.puedeAbonar);
   const deudaId = m.deudaId;
   return (
-    <span className="flex min-w-40 flex-col gap-1">
+    <span className="flex min-w-60 flex-col gap-1">
       <span className="text-sm tabular-nums">Pagado <span className="whitespace-nowrap">{avance.pagado}</span> de <span className="whitespace-nowrap">{avance.total}</span></span>
       <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-superficie-alta">
         <span className={`block h-full rounded-full ${avance.falta ? 'bg-aviso' : 'bg-exito'}`} style={{ width: `${avance.porcentaje}%` }} />
       </span>
-      <span className={`text-xs tabular-nums ${avance.falta ? 'text-texto-suave' : 'text-exito'}`}>{avance.falta ? `Falta ${avance.falta}` : 'Pagado completo'}</span>
-      {accion && deudaId ? (
-        // El botón no debe abrir además la ficha (la fila entera es clicable en la tabla).
-        <span className="mt-1" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-          <Boton variante="primario" aria-label={`${accion} ${m.deudaCodigo ?? ''}`.trim()} onClick={() => acciones.ir(rutaParaAbonar(deudaId))}>{accion}</Boton>
-        </span>
-      ) : null}
+      {/* Lo que falta y el botón van en la misma línea: la fila queda baja y entran más trabajos en la pantalla. */}
+      <span className="flex items-center justify-between gap-2">
+        <span className={`text-xs tabular-nums ${avance.falta ? 'text-texto-suave' : 'text-exito'}`}>{avance.falta ? `Falta ${avance.falta}` : 'Pagado completo'}</span>
+        {accion && deudaId ? (
+          // El botón no debe abrir además la ficha (la fila entera es clicable en la tabla).
+          <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <Boton variante="primario" aria-label={`${accion} ${m.deudaCodigo ?? ''}`.trim()} onClick={() => acciones.ir(rutaParaAbonar(deudaId))}>{accion}</Boton>
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }

@@ -3,7 +3,7 @@ import type { GrupoDeDeudaDto } from '@capaz/shared';
 import { FILTROS_VACIOS } from './logica.ts';
 import {
   accionDeAbono, argumentosDeVista, avanceDeDeuda, conPuntos, cuentaYMedio, cuentasYMedios, enLista, esAdelanto, esDescripcionAutomatica, rutaDeFila, rutaParaAbonar,
-  textoDePagos, textosDeMovimiento, vistaDe,
+  textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo,
 } from './logica-movimientos.ts';
 
 const base = { tipo: 'ingreso' as const, descripcion: null, contactoNombre: null, deudaId: null };
@@ -114,5 +114,18 @@ describe('vista «Por trabajo»', () => {
     expect(rutaDeFila({ id: 'm1', deudaId: 'd1', grupo: grupo({ totalCentimos: null, saldoCentimos: null }) })).toBe('/m/registro/movimientos/m1');
     expect(rutaDeFila({ id: 'm1', deudaId: 'd1', grupo: null })).toBe('/m/registro/movimientos/m1');
     expect(rutaDeFila({ id: 'm2', deudaId: null })).toBe('/m/registro/movimientos/m2');
+  });
+});
+
+describe('de qué trabajo es una fila «Por trabajo»', () => {
+  it('un cobro importado dice el trabajo antes del pedido y la deuda', () => {
+    expect(detalleDeTrabajo({ descripcion: 'Cobro: 400 troquelados de sobres', deudaConcepto: 'Pedido PED-SF-2026-0012', deudaCodigo: 'CXC-2026-0100' }))
+      .toBe('400 troquelados de sobres · Pedido PED-SF-2026-0012 · CXC-2026-0100');
+  });
+
+  it('los demás abonos dicen el concepto y el código', () => {
+    expect(detalleDeTrabajo({ descripcion: 'Cobro al confirmar el pedido', deudaConcepto: 'Pedido PED-PRI-2026-0031', deudaCodigo: 'CXC-2026-0166' }))
+      .toBe('Pedido PED-PRI-2026-0031 · CXC-2026-0166');
+    expect(detalleDeTrabajo({ descripcion: null, deudaConcepto: '500 volantes', deudaCodigo: null })).toBe('500 volantes');
   });
 });
