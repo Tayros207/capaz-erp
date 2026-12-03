@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Centimos, CuentaDto, DeudaDto } from '@capaz/shared';
+import type { Centimos, CuentaDto, DeudaDto, MovimientoDto } from '@capaz/shared';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Campo } from '../../shared/ui/campo.tsx';
 import { CampoMonto } from '../../shared/ui/campo-monto.tsx';
@@ -8,16 +8,25 @@ import { CampoTextarea } from '../../shared/ui/campo-textarea.tsx';
 import { HojaInferior } from '../../shared/ui/hoja-inferior.tsx';
 import { abonarDeuda } from './api.ts';
 import { resolverAccion } from './acciones.ts';
+import { avisoDePagoRepetido, pagoRepetido } from './logica-historia.ts';
 import { abonoInicial, argumentosDeAbono, diaEnZona, ETIQUETA_DE_CUENTA, ETIQUETA_DE_MEDIO, validarAbono, type ErroresDeAbono, type FormularioDeAbono, type MedioDePago } from './logica.ts';
 
-type Props = { abierto: boolean; deuda: DeudaDto; cuentas: readonly CuentaDto[]; alCerrar: () => void };
+type Props = {
+  abierto: boolean;
+  deuda: DeudaDto;
+  /** Los abonos ya anotados en la deuda: para avisar de un posible pago repetido (mismo monto y misma fecha). */
+  abonos?: readonly Pick<MovimientoDto, 'codigo' | 'fecha' | 'montoCentimos' | 'estado'>[];
+  cuentas: readonly CuentaDto[];
+  alCerrar: () => void;
+};
 
-function Contenido({ deuda, cuentas, alCerrar }: Omit<Props, 'abierto'>) {
+function Contenido({ deuda, abonos = [], cuentas, alCerrar }: Omit<Props, 'abierto'>) {
   const [hoy] = useState(() => diaEnZona(new Date()));
   const [form, setForm] = useState<FormularioDeAbono>(() => abonoInicial(deuda.saldoCentimos as Centimos, hoy, cuentas));
   const [errores, setErrores] = useState<ErroresDeAbono>({});
   const [guardando, setGuardando] = useState(false);
   const cambiar = (c: Partial<FormularioDeAbono>) => setForm((f) => ({ ...f, ...c }));
+  const repetido = pagoRepetido(abonos, form.monto, form.fecha);
 
   async function guardar() {
     const e = validarAbono(form, deuda.saldoCentimos, hoy);
@@ -41,6 +50,7 @@ function Contenido({ deuda, cuentas, alCerrar }: Omit<Props, 'abierto'>) {
           {Object.entries(ETIQUETA_DE_MEDIO).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
         </CampoSelect>
       </div>
+      {repetido ? <p role="status" className="rounded-control border border-aviso/40 bg-aviso/10 px-3 py-2 text-sm text-texto">{avisoDePagoRepetido(repetido)}</p> : null}
       <CampoTextarea etiqueta="Descripción (opcional)" filas={2} maxLength={500} value={form.descripcion} onChange={(e) => cambiar({ descripcion: e.target.value })} error={errores.descripcion} />
       <div className="flex justify-end gap-2">
         <Boton variante="fantasma" onClick={alCerrar}>Cerrar</Boton>

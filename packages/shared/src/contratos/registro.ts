@@ -72,6 +72,10 @@ export const movimientoSchema = z.strictObject({
   medioDePago: z.enum(MEDIOS_DE_PAGO),
   descripcion: z.string().nullable(),
   deudaId: z.string().nullable(),
+  /** Si es un abono: el código de su deuda (`CXC-2026-0166`). `null` si no es abono. */
+  deudaCodigo: z.string().nullable(),
+  /** Si es un abono: el concepto de su deuda (de qué fue el pago). `null` si no es abono. */
+  deudaConcepto: z.string().nullable(),
   sucursalId: z.string().nullable(),
   /** Identificador común de las dos patas de una transferencia entre cuentas; `null` si no es una pata. */
   transferenciaId: z.string().nullable(),
@@ -91,6 +95,32 @@ export const movimientoSchema = z.strictObject({
   creadoEn: z.iso.datetime(),
 });
 export type MovimientoDto = z.infer<typeof movimientoSchema>;
+
+/**
+ * Una fila «Por trabajo» de `movimientos_listar` (con `agrupar`): los pagos vigentes de una deuda que cumplen los filtros,
+ * juntos. La fila es su pago más reciente. Nadie suma lo que no puede ver: con alcance «propios» cuentan solo sus pagos
+ * (y los de las deudas que anotó él mismo, como en `deuda_ver`).
+ */
+export const grupoDeDeudaSchema = z.strictObject({
+  tipo: z.enum(TIPOS_DE_DEUDA),
+  /** Pagos vigentes de la deuda que cumplen los filtros del listado. */
+  pagos: z.number().int(),
+  /** Suma de esos pagos. */
+  sumaCentimos: z.number().int(),
+  /** Pagos vigentes de la deuda que la persona puede ver, sin mirar los filtros (fechas, cuenta, tipo…). */
+  pagosEnTotal: z.number().int(),
+  /** Nombres de las cuentas y medios de pago distintos de los pagos que cumplen los filtros, en orden alfabético. */
+  cuentas: z.array(z.string()),
+  medios: z.array(z.enum(MEDIOS_DE_PAGO)),
+  /** Total vigente y lo que falta de la deuda; `null` si la persona no puede ver la deuda en `deuda_ver`. */
+  totalCentimos: z.number().int().nullable(),
+  saldoCentimos: z.number().int().nullable(),
+});
+export type GrupoDeDeudaDto = z.infer<typeof grupoDeDeudaSchema>;
+
+/** Un movimiento de `movimientos_listar`: `grupo` solo en las filas «Por trabajo»; en cualquier otro caso, `null`. */
+export const movimientoDeListadoSchema = z.strictObject({ ...movimientoSchema.shape, grupo: grupoDeDeudaSchema.nullable() });
+export type MovimientoDeListadoDto = z.infer<typeof movimientoDeListadoSchema>;
 
 export const deudaSchema = z.strictObject({
   id: z.string(),
@@ -226,6 +256,11 @@ export const listarMovimientosSchema = z.strictObject({
   contactoId: z.uuid().optional(),
   deudaId: z.uuid().optional(),
   estado: z.enum(FILTROS_DE_MOVIMIENTOS).default('activos'),
+  /**
+   * «Por trabajo»: los pagos vigentes de una misma deuda salen en UNA fila (la de su pago más reciente dentro de los
+   * filtros) con `grupo`. El orden y el cursor `(fecha, id)` no cambian. Solo agrupa con `estado: 'activos'`.
+   */
+  agrupar: z.boolean().default(false),
 });
 
 export const crearDeudaSchema = z
@@ -393,7 +428,7 @@ export const contratosDeRegistro = {
   categoria_archivar: contrato(soloId, categoriaSchema),
   movimiento_registrar: contrato(registrarMovimientoSchema, movimientoSchema),
   movimiento_ver: contrato(soloId, movimientoSchema),
-  movimientos_listar: contrato(listarMovimientosSchema, listadoSchema(movimientoSchema)),
+  movimientos_listar: contrato(listarMovimientosSchema, listadoSchema(movimientoDeListadoSchema)),
   cuentas_transferir: contrato(transferirCuentasSchema, transferenciaSchema),
   movimiento_anular: contrato(z.strictObject({ id: z.uuid(), motivo }), movimientoSchema),
   movimiento_corregir: contrato(corregirMovimientoSchema, correccionDeMovimientoSchema),

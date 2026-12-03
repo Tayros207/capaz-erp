@@ -1,4 +1,4 @@
-import { saldoDeCierreSchema, type CategoriaDto, type CierreDto, type CuentaDto, type DeudaDto, type MovimientoDeSemanaDto, type MovimientoDto } from '@capaz/shared';
+import { saldoDeCierreSchema, type CategoriaDto, type CierreDto, type CuentaDto, type DeudaDto, type GrupoDeDeudaDto, type MovimientoDeSemanaDto, type MovimientoDto } from '@capaz/shared';
 import { codigoDeDeuda, codigoDeMovimiento } from '../domain/codigos.js';
 import { correccionDeReferencia, esCorregible } from '../domain/correccion.js';
 import { transferenciaDeReferencia } from '../domain/transferencia.js';
@@ -7,7 +7,7 @@ import type { Categoria } from '../repositories/categorias.repository.js';
 import type { Cierre } from '../repositories/cierres.repository.js';
 import type { Cuenta } from '../repositories/cuentas.repository.js';
 import type { Deuda, DeudaConContacto } from '../repositories/deudas.repository.js';
-import type { Movimiento, MovimientoConNombres } from '../repositories/movimientos.repository.js';
+import type { AgregadoDeDeuda, Movimiento, MovimientoConNombres } from '../repositories/movimientos.repository.js';
 
 // Fila → DTO. El código visible y la marca «vencida» se calculan aquí con las funciones del dominio.
 
@@ -53,6 +53,8 @@ export const aMovimientoDto = (f: MovimientoConNombres): MovimientoDto => ({
   medioDePago: f.medioDePago as MovimientoDto['medioDePago'],
   descripcion: f.descripcion,
   deudaId: f.deudaId,
+  deudaCodigo: f.deudaTipo && f.deudaAnio && f.deudaNumero ? codigoDeDeuda(f.deudaTipo as DeudaDto['tipo'], f.deudaAnio, f.deudaNumero) : null,
+  deudaConcepto: f.deudaConcepto ?? null,
   sucursalId: f.sucursalId,
   transferenciaId: transferenciaDeReferencia(f.origenRef),
   corregible: esCorregible(f),
@@ -65,6 +67,18 @@ export const aMovimientoDto = (f: MovimientoConNombres): MovimientoDto => ({
   motivoAnulacion: f.motivoAnulacion,
   creadoPor: f.creadoPor,
   creadoEn: f.creadoEn.toISOString(),
+});
+
+/** Lo que junta una fila «Por trabajo» de `movimientos_listar`. */
+export const aGrupoDeDeuda = (a: AgregadoDeDeuda): GrupoDeDeudaDto => ({
+  tipo: a.tipo as GrupoDeDeudaDto['tipo'],
+  pagos: a.pagos,
+  sumaCentimos: a.sumaCentimos,
+  pagosEnTotal: a.pagosEnTotal,
+  cuentas: a.cuentas,
+  medios: a.medios as GrupoDeDeudaDto['medios'],
+  totalCentimos: a.totalCentimos,
+  saldoCentimos: a.saldoCentimos,
 });
 
 /** Marca, en un movimiento anulado, la versión vigente de su cadena de correcciones (la calcula quien lista). */

@@ -8,7 +8,7 @@ import { LIKE_DE_TRANSFERENCIA } from '../domain/transferencia.js';
 // Lecturas agregadas del módulo (resumen del periodo y deudas abiertas). No escriben. Las sumas salen de la base
 // como enteros (`bigint`) y se convierten comprobando el rango seguro.
 
-const aEntero = (valor: string | number | null): number => {
+export const aEntero = (valor: string | number | null): number => {
   const n = Number(valor ?? 0);
   if (!Number.isSafeInteger(n)) throw new RangeError('Una suma de céntimos salió del rango seguro.');
   return n;

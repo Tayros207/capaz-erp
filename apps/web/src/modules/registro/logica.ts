@@ -45,9 +45,6 @@ export function montoConSigno(m: Pick<MovimientoDto, 'tipo' | 'montoCentimos' | 
   return { texto: `${signo} ${formatearSoles(m.montoCentimos)}`, tono, anulado };
 }
 
-/** Lo que identifica a un movimiento en la lista: su descripción o, si no tiene, el contacto. */
-export const detalleDeMovimiento = (m: Pick<MovimientoDto, 'descripcion' | 'contactoNombre'>): string => m.descripcion ?? m.contactoNombre ?? '—';
-
 export type FormularioDeMovimiento = {
   tipo: TipoDeMovimiento;
   monto: Centimos | null;
@@ -151,10 +148,11 @@ export function argumentosDeAdelanto(f: FormularioDeMovimiento): EntradaDe<'deud
 
 export type EstadoDeListado = EntradaDe<'movimientos_listar'>['estado'] & string;
 export type FiltrosDeMovimientos = { desde: string; hasta: string; tipo: '' | TipoDeMovimiento; cuentaId: string; estado: EstadoDeListado };
-export const FILTROS_VACIOS: FiltrosDeMovimientos = { desde: '', hasta: '', tipo: '', cuentaId: '', estado: 'todos' };
-export const ETIQUETA_DE_ESTADO_DE_LISTADO: Record<EstadoDeListado, string> = { todos: 'Vigentes y anulados', activos: 'Solo vigentes', anulados: 'Solo anulados' };
+/** Por defecto la lista del día a día muestra solo lo vigente: lo anulado y lo corregido está en la Papelera. */
+export const FILTROS_VACIOS: FiltrosDeMovimientos = { desde: '', hasta: '', tipo: '', cuentaId: '', estado: 'activos' };
+export const ETIQUETA_DE_ESTADO_DE_LISTADO: Record<EstadoDeListado, string> = { activos: 'Solo vigentes', todos: 'Vigentes y anulados', anulados: 'Solo anulados' };
 
-/** Argumentos de `movimientos_listar`: los filtros vacíos no viajan. Por defecto se ven también los anulados, marcados. */
+/** Argumentos de `movimientos_listar`: los filtros vacíos no viajan; el estado sí (los filtros vacíos piden solo los vigentes). */
 export function argumentosDeListado(f: FiltrosDeMovimientos, limite: number, cursor?: string): EntradaDe<'movimientos_listar'> {
   const args: EntradaDe<'movimientos_listar'> = { limite, estado: f.estado };
   if (f.desde) args.desde = f.desde;

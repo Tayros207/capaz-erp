@@ -1,11 +1,13 @@
-import { exito, rechazo } from '@capaz/shared';
+import { exito, rechazo, type GrupoDeDeudaDto } from '@capaz/shared';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
 import { decodificarCursorPorFecha } from '../domain/cursor.js';
 import { raizDeFamilia } from '../domain/correccion.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
-import { listarMovimientos, verMovimiento, vigentesDeFamilias, type MovimientoConNombres } from '../repositories/movimientos.repository.js';
+import {
+  agregadosDeDeudas, listarMovimientos, verMovimiento, vigentesDeFamilias, type CriteriosDeMovimientos, type MovimientoConNombres,
+} from '../repositories/movimientos.repository.js';
 import { ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
-import { aMovimientoDto, codigoDe, conReemplazo } from './mapeo.js';
+import { aGrupoDeDeuda, aMovimientoDto, codigoDe, conReemplazo } from './mapeo.js';
 import { conLineas } from './movimientos-lineas.js';
 
 /** Los DTO; en cada anulado, la versión vigente de su cadena de correcciones (una sola consulta para toda la página). */
@@ -57,7 +59,9 @@ export const movimientosListar = definirHerramienta('movimientos_listar', {
       { nombre: 'hasta', queSeAnota: 'Último día (AAAA-MM-DD, opcional).', ejemplo: '2026-03-31' },
       { nombre: 'tipo', queSeAnota: 'ingreso o egreso (opcional).', ejemplo: 'egreso' },
       { nombre: 'cuentaId', queSeAnota: 'Solo los de una cuenta (opcional).', ejemplo: ID_DE_EJEMPLO },
+      { nombre: 'contactoId', queSeAnota: 'Solo los de un cliente o proveedor (opcional).', ejemplo: ID_DE_EJEMPLO },
       { nombre: 'estado', queSeAnota: 'activos, anulados o todos (por defecto, activos).', ejemplo: 'activos' },
+      { nombre: 'agrupar', queSeAnota: 'true para ver una línea por trabajo: los pagos de una misma deuda juntos, con su suma (solo con activos).', ejemplo: 'true' },
     ],
     ejemploTecleado: 'ver los egresos de marzo',
     ejemploHablado: 'qué gastos tuve este mes',
@@ -67,8 +71,20 @@ export const movimientosListar = definirHerramienta('movimientos_listar', {
   async ejecutar(args, ctx, tx) {
     const cursor = args.cursor ? decodificarCursorPorFecha(args.cursor) : null;
     if (args.cursor && !cursor) return rechazo('argumentos_invalidos', 'El cursor no es válido.');
-    const { cursor: _c, ...filtros } = args;
-    const r = await listarMovimientos(tx, ctx, { ...filtros, cursor }, propietarioDe(ctx));
-    return exito({ items: await conReemplazos(tx, ctx, r.items), siguiente: r.siguiente });
+    const { cursor: _c, agrupar, ...criterios } = args;
+    const propietario = propietarioDe(ctx);
+    // Solo se agrupa lo vigente: con anulados, cada fila es un movimiento y se ve suelto.
+    const porTrabajo = agrupar && criterios.estado === 'activos';
+    const r = await listarMovimientos(tx, ctx, { ...criterios, cursor, agrupar: porTrabajo }, propietario);
+    const items = await conReemplazos(tx, ctx, r.items);
+    const grupos = porTrabajo ? await gruposDeLaPagina(tx, ctx, r.items, criterios, propietario) : new Map<string, GrupoDeDeudaDto>();
+    return exito({ items: items.map((dto) => ({ ...dto, grupo: (dto.deudaId && grupos.get(dto.deudaId)) || null })), siguiente: r.siguiente });
   },
 });
+
+/** Los agregados de las deudas de una página «Por trabajo», por id de deuda (una sola consulta). */
+async function gruposDeLaPagina(tx: Transaccion, ctx: ContextoDeEmpresa, filas: readonly MovimientoConNombres[], criterios: CriteriosDeMovimientos, propietario: string | null) {
+  const deudas = [...new Set(filas.flatMap((f) => (f.deudaId ? [f.deudaId] : [])))];
+  const agregados = await agregadosDeDeudas(tx, ctx, deudas, criterios, propietario);
+  return new Map(agregados.map((a) => [a.deudaId, aGrupoDeDeuda(a)]));
+}

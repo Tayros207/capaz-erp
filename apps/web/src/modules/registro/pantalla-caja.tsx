@@ -15,9 +15,8 @@ import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
 import { listarMovimientos, POR_PAGINA, verCajaDelDia } from './api.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import { CoberturaDelMes } from './cobertura-del-mes.tsx';
-import { DetalleDeMovimiento } from './detalle-de-movimiento.tsx';
+import { CuentaYMedio, DetalleDeMovimiento, Monto } from './detalle-de-movimiento.tsx';
 import { argumentosDeListado, diaEnZona, FILTROS_VACIOS, textoDeTransferenciasNetas } from './logica.ts';
-import { Monto } from './pantalla-movimientos.tsx';
 
 const COLUMNAS: Array<Columna<MovimientoDto>> = [
   { id: 'codigo', titulo: 'Código', celda: (m) => m.codigo },
@@ -25,7 +24,7 @@ const COLUMNAS: Array<Columna<MovimientoDto>> = [
     id: 'detalle', titulo: 'Detalle', principal: true,
     celda: (m) => <DetalleDeMovimiento m={m} />,
   },
-  { id: 'cuenta', titulo: 'Cuenta', celda: (m) => m.cuentaNombre },
+  { id: 'cuenta', titulo: 'Cuenta', celda: (m) => <CuentaYMedio m={m} /> },
   { id: 'monto', titulo: 'Monto', alinear: 'derecha', celda: (m) => <Monto m={m} /> },
 ];
 

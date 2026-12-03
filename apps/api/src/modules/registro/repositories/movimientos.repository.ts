@@ -1,17 +1,29 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, notExists, or, sql, type SQL } from 'drizzle-orm';
+import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { clientes } from '../../../db/esquema/core-maestros.js';
-import { registroCategorias, registroCuentas, registroMovimientos } from '../../../db/esquema/registro.js';
+import { registroCategorias, registroCuentas, registroDeudas, registroMovimientos } from '../../../db/esquema/registro.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
 import { codificarCursorPorFecha, type CursorPorFecha } from '../domain/cursor.js';
 import { raizDeFamilia, referenciaDeCorreccion } from '../domain/correccion.js';
 import { insertarLineasDeMovimiento } from './movimiento-lineas.repository.js';
+import { aEntero } from './reportes.repository.js';
 import type { LineaCalculada } from '@capaz/shared';
 
 // Repositorio de movimientos de dinero. Un movimiento no se edita ni se borra: se anula (la base solo deja
 // cambiar las columnas de anulación). `propietario`: con alcance «propios», el usuario dueño de las filas.
 
 export type Movimiento = typeof registroMovimientos.$inferSelect;
-export type MovimientoConNombres = Movimiento & { cuentaNombre: string; categoriaNombre: string | null; contactoNombre: string | null };
+/** Nombres de la cuenta, categoría y contacto y, si es un abono, los datos de su deuda (para el código y el concepto). */
+type Nombres = {
+  cuentaNombre: string;
+  categoriaNombre: string | null;
+  contactoNombre: string | null;
+  deudaTipo: string | null;
+  deudaAnio: number | null;
+  deudaNumero: number | null;
+  deudaConcepto: string | null;
+};
+export type MovimientoConNombres = Movimiento & Nombres;
 
 export type DatosDeMovimiento = {
   numero: number;
@@ -45,23 +57,73 @@ export type FiltrosDeMovimientos = {
   contactoId?: string;
   deudaId?: string;
   estado: 'activos' | 'anulados' | 'todos';
+  /** «Por trabajo»: de cada deuda sale solo su abono más reciente dentro de los filtros (quien llama lo pide solo con `activos`). */
+  agrupar?: boolean;
 };
+/** Los filtros sin la página: deciden qué movimientos cuentan, en el listado y en los agregados de sus deudas. */
+export type CriteriosDeMovimientos = Omit<FiltrosDeMovimientos, 'limite' | 'cursor' | 'agrupar'>;
 
 const m = registroMovimientos;
 const deEmpresa = (ctx: ContextoDeEmpresa) => eq(m.tenantId, ctx.empresaId);
 const delPropietario = (propietario: string | null): SQL | undefined => (propietario === null ? undefined : eq(m.creadoPor, propietario));
 
-/** El movimiento con los nombres de su cuenta, categoría y contacto (uniones siempre dentro de la misma empresa). */
+/** Las columnas que filtran, de la tabla o de un alias suyo (la subconsulta «Por trabajo» compara la fila con las demás). */
+type ColumnasFiltrables = Record<'tenantId' | 'creadoPor' | 'fecha' | 'tipo' | 'cuentaId' | 'categoriaId' | 'contactoId' | 'deudaId' | 'estado', AnyPgColumn>;
+
+/** Las condiciones de los filtros (todo menos el cursor), siempre dentro de la empresa y del alcance. */
+function condiciones(t: ColumnasFiltrables, ctx: ContextoDeEmpresa, f: CriteriosDeMovimientos, propietario: string | null): SQL | undefined {
+  return and(
+    eq(t.tenantId, ctx.empresaId),
+    propietario === null ? undefined : eq(t.creadoPor, propietario),
+    f.desde ? gte(t.fecha, f.desde) : undefined,
+    f.hasta ? lte(t.fecha, f.hasta) : undefined,
+    f.tipo ? eq(t.tipo, f.tipo) : undefined,
+    f.cuentaId ? eq(t.cuentaId, f.cuentaId) : undefined,
+    f.categoriaId ? eq(t.categoriaId, f.categoriaId) : undefined,
+    f.contactoId ? eq(t.contactoId, f.contactoId) : undefined,
+    f.deudaId ? eq(t.deudaId, f.deudaId) : undefined,
+    f.estado === 'activos' ? eq(t.estado, 'activo') : f.estado === 'anulados' ? eq(t.estado, 'anulado') : undefined,
+  );
+}
+
+const posterior = alias(registroMovimientos, 'posterior');
+
+/**
+ * «Por trabajo»: la fila no es abono, o es el abono más reciente `(fecha, id)` de su deuda entre los que cumplen los mismos
+ * filtros. No depende del cursor: cada deuda sale una sola vez en todo el listado y el orden de las páginas no cambia.
+ */
+function ultimoDeSuDeuda(tx: Transaccion, ctx: ContextoDeEmpresa, f: CriteriosDeMovimientos, propietario: string | null): SQL | undefined {
+  const otroMasReciente = tx
+    .select({ uno: sql`1` })
+    .from(posterior)
+    .where(and(condiciones(posterior, ctx, f, propietario), eq(posterior.deudaId, m.deudaId), sql`(${posterior.fecha}, ${posterior.id}) > (${m.fecha}, ${m.id})`));
+  return or(isNull(m.deudaId), notExists(otroMasReciente));
+}
+
+/**
+ * El movimiento con los nombres de su cuenta, categoría y contacto y, si es un abono, el código y concepto de su deuda
+ * (uniones siempre dentro de la misma empresa). La deuda se ve aunque la haya anotado otra persona: el abono es parte de ella.
+ */
 function conNombres(tx: Transaccion) {
   return tx
-    .select({ fila: m, cuentaNombre: registroCuentas.nombre, categoriaNombre: registroCategorias.nombre, contactoNombre: clientes.nombre })
+    .select({
+      fila: m,
+      cuentaNombre: registroCuentas.nombre,
+      categoriaNombre: registroCategorias.nombre,
+      contactoNombre: clientes.nombre,
+      deudaTipo: registroDeudas.tipo,
+      deudaAnio: registroDeudas.anio,
+      deudaNumero: registroDeudas.numero,
+      deudaConcepto: registroDeudas.concepto,
+    })
     .from(m)
     .innerJoin(registroCuentas, and(eq(registroCuentas.tenantId, m.tenantId), eq(registroCuentas.id, m.cuentaId)))
     .leftJoin(registroCategorias, and(eq(registroCategorias.tenantId, m.tenantId), eq(registroCategorias.id, m.categoriaId)))
-    .leftJoin(clientes, and(eq(clientes.tenantId, m.tenantId), eq(clientes.id, m.contactoId)));
+    .leftJoin(clientes, and(eq(clientes.tenantId, m.tenantId), eq(clientes.id, m.contactoId)))
+    .leftJoin(registroDeudas, and(eq(registroDeudas.tenantId, m.tenantId), eq(registroDeudas.id, m.deudaId)));
 }
-type FilaConNombres = { fila: Movimiento; cuentaNombre: string; categoriaNombre: string | null; contactoNombre: string | null };
-const aplanar = (f: FilaConNombres): MovimientoConNombres => ({ ...f.fila, cuentaNombre: f.cuentaNombre, categoriaNombre: f.categoriaNombre, contactoNombre: f.contactoNombre });
+type FilaConNombres = { fila: Movimiento } & Nombres;
+const aplanar = ({ fila, ...nombres }: FilaConNombres): MovimientoConNombres => ({ ...fila, ...nombres });
 
 export async function insertarMovimiento(tx: Transaccion, ctx: ContextoDeEmpresa, datos: DatosDeMovimiento): Promise<string> {
   const { lineas, ...columnas } = datos;
@@ -86,26 +148,82 @@ export async function listarMovimientos(
   f: FiltrosDeMovimientos,
   propietario: string | null,
 ): Promise<{ items: MovimientoConNombres[]; siguiente: string | null }> {
-  const donde: (SQL | undefined)[] = [
-    deEmpresa(ctx),
-    delPropietario(propietario),
-    f.desde ? gte(m.fecha, f.desde) : undefined,
-    f.hasta ? lte(m.fecha, f.hasta) : undefined,
-    f.tipo ? eq(m.tipo, f.tipo) : undefined,
-    f.cuentaId ? eq(m.cuentaId, f.cuentaId) : undefined,
-    f.categoriaId ? eq(m.categoriaId, f.categoriaId) : undefined,
-    f.contactoId ? eq(m.contactoId, f.contactoId) : undefined,
-    f.deudaId ? eq(m.deudaId, f.deudaId) : undefined,
-    f.estado === 'activos' ? eq(m.estado, 'activo') : f.estado === 'anulados' ? eq(m.estado, 'anulado') : undefined,
-    f.cursor ? sql`(${m.fecha}, ${m.id}) < (${f.cursor.fecha}::date, ${f.cursor.id}::uuid)` : undefined,
-  ];
   const filas = await conNombres(tx)
-    .where(and(...donde))
+    .where(
+      and(
+        condiciones(m, ctx, f, propietario),
+        f.agrupar ? ultimoDeSuDeuda(tx, ctx, f, propietario) : undefined,
+        f.cursor ? sql`(${m.fecha}, ${m.id}) < (${f.cursor.fecha}::date, ${f.cursor.id}::uuid)` : undefined,
+      ),
+    )
     .orderBy(desc(m.fecha), desc(m.id))
     .limit(f.limite + 1);
   const pagina = filas.slice(0, f.limite).map(aplanar);
   const ultima = pagina.at(-1);
   return { items: pagina, siguiente: filas.length > f.limite && ultima ? codificarCursorPorFecha({ fecha: ultima.fecha, id: ultima.id }) : null };
+}
+
+export type AgregadoDeDeuda = {
+  deudaId: string;
+  tipo: string;
+  pagos: number;
+  sumaCentimos: number;
+  pagosEnTotal: number;
+  cuentas: string[];
+  medios: string[];
+  /** `null` si la persona no puede ver la deuda (alcance «propios» y la anotó otra persona). */
+  totalCentimos: number | null;
+  saldoCentimos: number | null;
+};
+
+/**
+ * Lo que juntan las filas «Por trabajo» de una página, en UNA consulta: por deuda, sus abonos vigentes dentro de los mismos
+ * filtros y alcance (cuántos, suma, cuentas y medios), cuántos vigentes puede ver la persona sin filtros y el total y saldo.
+ * Con alcance «propios» ve sus abonos y, si la deuda la anotó ella, todos los de la deuda (igual que en `deuda_ver`).
+ */
+export async function agregadosDeDeudas(
+  tx: Transaccion,
+  ctx: ContextoDeEmpresa,
+  deudaIds: readonly string[],
+  f: CriteriosDeMovimientos,
+  propietario: string | null,
+): Promise<AgregadoDeDeuda[]> {
+  if (deudaIds.length === 0) return [];
+  const d = registroDeudas;
+  const dentro = condiciones(m, ctx, { ...f, estado: 'activos' }, propietario);
+  const visible = propietario === null ? sql`true` : or(eq(m.creadoPor, propietario), eq(d.creadoPor, propietario));
+  const filas = await tx
+    .select({
+      deudaId: d.id,
+      tipo: d.tipo,
+      total: d.totalCentimos,
+      abonado: d.abonadoCentimos,
+      creadoPor: d.creadoPor,
+      pagos: sql<string>`count(*) filter (where ${dentro})`,
+      suma: sql<string>`coalesce(sum(${m.montoCentimos}) filter (where ${dentro}), 0)::bigint`,
+      pagosEnTotal: sql<string>`count(*) filter (where ${visible})`,
+      cuentas: sql<string[]>`coalesce(array_agg(distinct ${registroCuentas.nombre} order by ${registroCuentas.nombre}) filter (where ${dentro}), '{}')::text[]`,
+      medios: sql<string[]>`coalesce(array_agg(distinct ${m.medioDePago} order by ${m.medioDePago}) filter (where ${dentro}), '{}')::text[]`,
+    })
+    .from(m)
+    .innerJoin(d, and(eq(d.tenantId, m.tenantId), eq(d.id, m.deudaId)))
+    .innerJoin(registroCuentas, and(eq(registroCuentas.tenantId, m.tenantId), eq(registroCuentas.id, m.cuentaId)))
+    .where(and(deEmpresa(ctx), inArray(m.deudaId, [...deudaIds]), eq(m.estado, 'activo')))
+    .groupBy(d.id, d.tipo, d.totalCentimos, d.abonadoCentimos, d.creadoPor);
+  return filas.map((x) => {
+    const puedeVerla = propietario === null || x.creadoPor === propietario;
+    return {
+      deudaId: x.deudaId,
+      tipo: x.tipo,
+      pagos: aEntero(x.pagos),
+      sumaCentimos: aEntero(x.suma),
+      pagosEnTotal: aEntero(x.pagosEnTotal),
+      cuentas: x.cuentas,
+      medios: x.medios,
+      totalCentimos: puedeVerla ? x.total : null,
+      saldoCentimos: puedeVerla ? x.total - x.abonado : null,
+    };
+  });
 }
 
 /** Los abonos de una deuda (vivos y anulados), del más antiguo al más reciente. */

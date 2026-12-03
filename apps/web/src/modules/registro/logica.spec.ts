@@ -4,7 +4,7 @@ import type { CategoriaDto, Centimos, CuentaDto } from '@capaz/shared';
 import {
   abonoInicial, argumentosDeAbono, argumentosDeCuentaEditada, argumentosDeCuentaNueva, argumentosDeEdicionDeDeuda, argumentosDeListadoDeDeudas, cuentaEnBlanco,
   estaAbierta, formularioDeCuenta, formularioDeDeuda, pasoDeDeuda, textoDeEstadoDeDeuda, tonoDeEstadoDeDeuda, validarAbono, validarCuenta, validarDeuda, validarMotivo, validarNombre,
-  argumentosDeListado, argumentosDeAdelanto, argumentosDeMovimiento, faltaCancelar, categoriasDe, debeIniciar, detalleDeMovimiento, diaEnZona, errorDeRango, FILTROS_VACIOS, formatearDia,
+  argumentosDeListado, argumentosDeAdelanto, argumentosDeMovimiento, faltaCancelar, categoriasDe, debeIniciar, diaEnZona, errorDeRango, FILTROS_VACIOS, formatearDia,
   conAdelantoActivado, formularioInicial, llevaProductos, mensajeDeRechazo, montoConSigno, montoDelFormulario, siguienteFormulario, validarMovimiento,
   argumentosDeDeudaNueva, deudaNuevaEnBlanco, textoDeFijosCopiados, validarDeudaNueva,
   argumentosDeTransferencia, cuentasDeDestino, esCategoriaDeTransferencia, esTransferencia, invertirTransferencia, puedeTransferir, siguienteTransferencia,
@@ -35,11 +35,6 @@ describe('signo y tono de los montos', () => {
     expect(montoConSigno({ tipo: 'ingreso', montoCentimos: 15_000, estado: 'activo' })).toEqual({ texto: '+ S/ 150.00', tono: 'exito', anulado: false });
     expect(montoConSigno({ tipo: 'egreso', montoCentimos: 4_550, estado: 'activo' })).toEqual({ texto: '− S/ 45.50', tono: 'peligro', anulado: false });
     expect(montoConSigno({ tipo: 'egreso', montoCentimos: 1, estado: 'anulado' })).toEqual({ texto: '− S/ 0.01', tono: 'neutro', anulado: true });
-  });
-  it('el detalle es la descripción o, si falta, el contacto', () => {
-    expect(detalleDeMovimiento({ descripcion: 'Tinta', contactoNombre: 'José' })).toBe('Tinta');
-    expect(detalleDeMovimiento({ descripcion: null, contactoNombre: 'José' })).toBe('José');
-    expect(detalleDeMovimiento({ descripcion: null, contactoNombre: null })).toBe('—');
   });
 });
 
@@ -111,15 +106,16 @@ describe('formulario de movimiento', () => {
 });
 
 describe('listado', () => {
-  it('los filtros vacíos no viajan y se piden también los anulados', () => {
-    expect(argumentosDeListado(FILTROS_VACIOS, 25)).toEqual({ limite: 25, estado: 'todos' });
+  it('los filtros vacíos no viajan y piden solo los vigentes', () => {
+    expect(FILTROS_VACIOS.estado).toBe('activos');
+    expect(argumentosDeListado(FILTROS_VACIOS, 25)).toEqual({ limite: 25, estado: 'activos' });
     expect(argumentosDeListado({ desde: '2026-03-01', hasta: '2026-03-31', tipo: 'egreso', cuentaId: 'caja', estado: 'todos' }, 25, 'abc')).toEqual({
       limite: 25, estado: 'todos', desde: '2026-03-01', hasta: '2026-03-31', tipo: 'egreso', cuentaId: 'caja', cursor: 'abc',
     });
   });
-  it('la papelera pide solo los anulados y el filtro «solo vigentes» solo los activos', () => {
+  it('la papelera pide solo los anulados y «Pago por pago» puede pedir también los anulados', () => {
     expect(argumentosDeListado({ ...FILTROS_VACIOS, estado: 'anulados' }, 25)).toEqual({ limite: 25, estado: 'anulados' });
-    expect(argumentosDeListado({ ...FILTROS_VACIOS, estado: 'activos' }, 25)).toEqual({ limite: 25, estado: 'activos' });
+    expect(argumentosDeListado({ ...FILTROS_VACIOS, estado: 'todos' }, 25)).toEqual({ limite: 25, estado: 'todos' });
   });
   it('avisa de un rango al revés', () => {
     expect(errorDeRango({ desde: '2026-03-10', hasta: '2026-03-01' })).toBe('La fecha final es anterior a la inicial.');
