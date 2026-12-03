@@ -19,6 +19,7 @@ import {
 import { unir } from '../ui/unir.ts';
 import { Boton } from '../ui/boton.tsx';
 import { imprimirDocumento } from './imprimir.ts';
+import { BotonDeImagen } from './boton-de-imagen.tsx';
 
 export type { DatosDeEmpresaImpresion } from './logica-impresion.ts';
 
@@ -204,6 +205,7 @@ export function BarraDeImpresion({ onVolver, etiquetaVolver = 'Volver' }: PropsB
       <Boton variante="primario" tamano="grande" className="w-full sm:w-auto" onClick={() => imprimirDocumento()}>
         Imprimir / Guardar como PDF
       </Boton>
+      <BotonDeImagen className="w-full sm:w-auto" />
       {onVolver && (
         <Boton tamano="grande" className="w-full sm:w-auto" onClick={onVolver}>
           {etiquetaVolver}

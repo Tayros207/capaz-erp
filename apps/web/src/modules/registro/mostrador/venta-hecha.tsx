@@ -2,6 +2,7 @@ import { CircleCheck, Printer } from 'lucide-react';
 import { Link } from 'react-router';
 import { formatearCantidad, milesimasATexto } from '../../../shared/formato/milesimas.ts';
 import { formatearSoles } from '../../../shared/formato/soles.ts';
+import { BotonDeImagen } from '../../../shared/impresion/boton-de-imagen.tsx';
 import { HojaImprimible } from '../../../shared/impresion/hoja-imprimible.tsx';
 import { imprimirDocumento } from '../../../shared/impresion/imprimir.ts';
 import { useDatosDeEmpresaParaImprimir } from '../../../shared/impresion/usar-datos-de-empresa.ts';
@@ -71,6 +72,7 @@ export function VentaHecha({ venta, alNueva }: { venta: Venta; alNueva: () => vo
       <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
         <Boton variante="primario" tamano="grande" onClick={alNueva}>Nueva venta</Boton>
         <Boton tamano="grande" onClick={() => void imprimirDocumento()}><Printer aria-hidden className="size-4" />Imprimir ticket</Boton>
+        <BotonDeImagen etiqueta="Ticket como imagen" />
         {venta.fiado ? <Link to={`/m/registro/deudas/${venta.fiado.deudaId}`} className="inline-flex min-h-11 items-center px-3 font-medium text-accion hover:underline">Ver la deuda</Link> : null}
       </div>
       <div className="max-w-full overflow-x-auto"><Ticket venta={venta} /></div>
