@@ -153,6 +153,8 @@ Si quieres automatizar 1 a 6, escribe `apps/api/scripts/verificar-neon.ts` (solo
 | 2026-12-02 | ensayo-0041-0042 (nueva, desde production) | 5 (migraciones 0041 enlace de seguimiento y 0042 máquinas, 2 corridas) y comparación de catálogo contra la base local verificada | OK | `core.migraciones` = 43; 0 diferencias en columnas, restricciones, índices, políticas, RLS, disparadores, permisos y funciones. Pendiente de decidir si se borra |
 | 2026-12-02 | production | 5 (migraciones 0041 y 0042, 2 corridas) y la misma comparación | OK | Orden directa del usuario («súbelo con la base»). `core.migraciones` = 43 (antes 41); 0 diferencias; 0 roles `capaz_*` con super/bypass/createrole, 0 tablas con `tenant_id` sin RLS forzada, 0 funciones `security definer` |
 | 2026-12-05 | ensayo-0043 (nueva, desde production) | 5 (migración 0043 conexiones MCP, 2 corridas) y comparación de catálogo contra la base local de pruebas | OK | `core.migraciones` = 44; 5 tablas `core.mcp_*`; 0 diferencias en columnas, restricciones, índices, políticas, RLS, disparadores, permisos y funciones; 0 roles `capaz_*` con super/bypass/createrole, 0 tablas con `tenant_id` sin RLS forzada, 0 funciones `security definer`. Pendiente de decidir si se borra |
+| 2026-12-05 | respaldo-antes-de-0043-2026-12-05 | Rama de respaldo sin cómputo, desde production antes de migrar | OK | Pendiente de que el usuario decida cuándo borrarla |
+| 2026-12-05 | production | 5 (migración 0043, 2 corridas) y la misma comparación | OK | Orden directa del usuario («sí, publica»). `core.migraciones` = 44 (antes 43); 0 diferencias; 0 roles `capaz_*` con super/bypass/createrole, 0 tablas con `tenant_id` sin RLS forzada, 0 funciones `security definer` |
 
 ## Copias de seguridad y aviso de caídas (2026-12-01)
 
