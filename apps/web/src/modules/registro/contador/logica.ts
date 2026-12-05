@@ -1,5 +1,4 @@
-import type { DeudaDto, MovimientoDto } from '@capaz/shared';
-import { aSolesDeHoja } from '../../../shared/formato/csv.ts';
+import type { MovimientoDto } from '@capaz/shared';
 import { ETIQUETA_DE_MEDIO } from '../logica.ts';
 
 // El mes para el contador: el dinero que entró y salió (no las ventas facturadas) y lo que quedó por cobrar y pagar.
@@ -32,19 +31,3 @@ export function resumirMes(movimientos: readonly MovimientoDto[]): Resumen {
     ingresos: sumar(entran, categoria), egresos: sumar(salen, categoria), medios: sumar(entran, (m) => ETIQUETA_DE_MEDIO[m.medioDePago]),
   };
 }
-
-export function filasDeMovimientos(movimientos: readonly MovimientoDto[]): string[][] {
-  const orden = [...movimientos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.codigo.localeCompare(b.codigo));
-  return [
-    ['Fecha', 'Código', 'Tipo', 'Detalle', 'Categoría', 'Cuenta', 'Medio de pago', 'Cliente o proveedor', 'Monto S/'],
-    ...orden.map((m) => [
-      m.fecha, m.codigo, m.transferenciaId !== null ? 'Transferencia propia' : m.tipo === 'ingreso' ? 'Ingreso' : 'Egreso', m.descripcion ?? '', m.categoriaNombre ?? '', m.cuentaNombre,
-      ETIQUETA_DE_MEDIO[m.medioDePago], m.contactoNombre ?? '', aSolesDeHoja(m.tipo === 'egreso' ? -m.montoCentimos : m.montoCentimos),
-    ]),
-  ];
-}
-
-export const filasDeDeudas = (deudas: readonly DeudaDto[]): string[][] => [
-  ['Tipo', 'Código', 'Cliente o proveedor', 'Concepto', 'Fecha', 'Vence', 'Total S/', 'Falta S/'],
-  ...deudas.map((d) => [d.tipo === 'por_cobrar' ? 'Por cobrar' : 'Por pagar', d.codigo, d.contactoNombre, d.concepto, d.fecha, d.venceEn ?? '', aSolesDeHoja(d.totalCentimos), aSolesDeHoja(d.saldoCentimos)]),
-];
