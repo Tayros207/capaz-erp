@@ -63,6 +63,12 @@ export const editarDeuda = (args: EntradaDe<'deuda_editar'>) => llamar('deuda_ed
 export const abonarDeuda = (args: EntradaDe<'deuda_abonar'>) => llamar('deuda_abonar', args);
 export const anularDeuda = (id: string, motivo: string) =>
   llamarConfirmando('deuda_anular', { id, motivo }, { titulo: 'Anular deuda', textoConfirmar: 'Anular', peligroso: true });
+export const anularDeudaConPagos = (id: string, motivo: string) =>
+  llamarConfirmando('deuda_anular_con_pagos', { id, motivo }, { titulo: 'Anular todo', textoConfirmar: 'Anular todo', peligroso: true });
+/** El pedido del que nació una deuda y cancelarlo, por las herramientas de Pedidos (con los permisos de quien mira). */
+export const buscarPedido = (id: string) => llamar('pedidos_listar', { ids: [id], estado: 'todos', limite: 1 });
+export const cancelarPedidoDeLaDeuda = (id: string, motivo: string) =>
+  llamarConfirmando('pedido_cancelar', { id, motivo }, { titulo: 'Cancelar el pedido', textoConfirmar: 'Cancelar pedido', peligroso: true });
 export const copiarPagosFijos = () =>
   llamarConfirmando('deudas_copiar_fijos', {}, { titulo: 'Copiar pagos fijos del mes anterior', textoConfirmar: 'Copiar' });
 export const revisarSemana = (fecha?: string) => llamar('semana_revisar', fecha ? { fecha } : {});

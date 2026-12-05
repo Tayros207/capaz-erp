@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { MovimientoDto } from '@capaz/shared';
+import { formatearFechaHora } from '../../shared/formato/fechas.ts';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { esTransferencia, formatearDia, montoConSigno } from './logica.ts';
 import { cuentaYMedio, renglonesDeProductos, textosDeMovimiento } from './logica-movimientos.ts';
@@ -56,6 +57,7 @@ export function DetalleDeMovimiento({ m }: { m: MovimientoDto }) {
       </span>
       {detalle ? <span className="text-sm font-normal break-words text-texto-suave"><TextoConCodigos texto={detalle} /></span> : null}
       <RenglonesDeProductos lineas={m.lineas} />
+      {m.tipo === 'egreso' && !esTransferencia(m) ? <span className="text-xs font-normal text-texto-suave">Anotado el {formatearFechaHora(m.creadoEn)}</span> : null}
     </span>
   );
 }

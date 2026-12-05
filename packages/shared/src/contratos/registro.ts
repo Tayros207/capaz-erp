@@ -444,6 +444,7 @@ export const contratosDeRegistro = {
   deuda_abonar: contrato(abonarDeudaSchema, z.strictObject({ deuda: deudaSchema, movimiento: movimientoSchema })),
   deuda_crear_con_adelanto: contrato(crearDeudaConAdelantoSchema, z.strictObject({ deuda: deudaSchema, movimiento: movimientoSchema })),
   deuda_anular: contrato(z.strictObject({ id: z.uuid(), motivo }), deudaSchema),
+  deuda_anular_con_pagos: contrato(z.strictObject({ id: z.uuid(), motivo }), deudaSchema),
   deudas_copiar_fijos: contrato(copiarFijosSchema, fijosCopiadosSchema),
   caja_del_dia: contrato(z.strictObject({ fecha: dia.optional(), cuentaId: z.uuid().optional() }), cajaDelDiaSchema),
   registro_resumen: contrato(pedirResumenSchema, resumenDeRegistroSchema),

@@ -113,8 +113,8 @@ export function detalleDeTrabajo(m: Pick<MovimientoDto, 'descripcion' | 'deudaCo
   return conPuntos([trabajo, m.deudaConcepto, m.deudaCodigo]) ?? '';
 }
 
-/** Una fila «Por trabajo» que junta varios pagos: antes de mandar algo a la Papelera hay que elegir cuál. */
-export const juntaVariosPagos = (m: { grupo?: Pick<GrupoDeDeudaDto, 'pagos'> | null }): boolean => (m.grupo?.pagos ?? 0) > 1;
+/** Una fila «Por trabajo»: antes de mandar algo a la Papelera se elige entre un pago suelto o todo junto. */
+export const esFilaDeTrabajo = (m: { grupo?: Pick<GrupoDeDeudaDto, 'pagos'> | null }): boolean => !!m.grupo;
 
 /** El título de la hoja que pide el motivo: qué se va (monto y quién), para no equivocarse de fila. */
 export function tituloDeQuitar(m: ParaTextos & Pick<MovimientoDto, 'montoCentimos' | 'transferenciaId'>): string {

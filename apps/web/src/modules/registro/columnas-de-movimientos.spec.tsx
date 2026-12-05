@@ -27,8 +27,9 @@ describe('columnas de Movimientos', () => {
 
   it('un egreso con productos dice en la fila qué fue', () => {
     const lineas = [{ id: 'l1', orden: 0, productoId: null, descripcion: 'Placas offset', unidad: 'und', cantidadMilesimas: 4000, precioUnitarioMilesimas: 150_000, subtotalCentimos: 60_000 }];
-    const detalle = celda(COLUMNAS_PAGO_POR_PAGO, 'detalle', fila({ tipo: 'egreso', deudaId: null, deudaCodigo: null, deudaConcepto: null, descripcion: null, lineas }));
+    const detalle = celda(COLUMNAS_PAGO_POR_PAGO, 'detalle', fila({ tipo: 'egreso', deudaId: null, deudaCodigo: null, deudaConcepto: null, descripcion: null, lineas, creadoEn: '2026-03-04T15:30:00.000Z' }));
     expect(texto(detalle)).toContain('Placas offset · 4 und × S/ 150.00');
+    expect(texto(detalle)).toContain('Anotado el 04/03/2026');
   });
 
   it('el botón de la papelera sale en las filas vigentes y no en las anuladas', () => {

@@ -19,6 +19,7 @@ import { queSigueDeLaDeuda } from './que-sigue.ts';
 import { resolverAccion } from './acciones.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import { HojaDeAbono } from './hoja-abono.tsx';
+import { HojaParaAnularTodo } from './hoja-anular-todo.tsx';
 import { HojaDeDeuda } from './hoja-deuda.tsx';
 import { HojaMotivo } from './hoja-motivo.tsx';
 import { HistoriaDeLaDeuda } from './historia-de-la-deuda.tsx';
@@ -48,8 +49,10 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
   const cuentas = useCuentas();
   const puedeEditar = usePuedeEditar('registro:editar');
   const puedeAnular = usePuedeEditar('registro:anular');
-  const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | null>(null);
+  const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | 'todo' | null>(null);
   const abierta = estaAbierta(d);
+  // Con pagos vigentes, anular la deuda sola no se puede: se ofrece «Anular todo».
+  const conPagos = d.estado !== 'anulada' && d.abonos.some((a) => a.estado === 'activo');
   // Para mostrar, con el trabajo del pedido; las hojas de editar y abonar siguen con la deuda tal como está anotada.
   const [vista = d] = useDeudasConTrabajo([d]);
   const paso = pasoDeDeuda(d.estado);
@@ -65,7 +68,8 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
           <>
             <Insignia tono={tonoDeEstadoDeDeuda(d)}>{textoDeEstadoDeDeuda(d)}</Insignia>
             {abierta && puedeEditar ? <Boton onClick={() => setHoja('editar')}>Editar</Boton> : null}
-            {abierta && puedeAnular ? <MenuDeAcciones etiqueta="Más acciones de la deuda" texto="Más" acciones={[{ etiqueta: 'Anular', peligro: true, onSeleccionar: () => setHoja('anular') }]} /> : null}
+            {abierta && puedeAnular && !conPagos ? <MenuDeAcciones etiqueta="Más acciones de la deuda" texto="Más" acciones={[{ etiqueta: 'Anular', peligro: true, onSeleccionar: () => setHoja('anular') }]} /> : null}
+            {conPagos && puedeAnular ? <Boton variante="peligro" icono="borrar" onClick={() => setHoja('todo')}>Anular todo</Boton> : null}
           </>
         }
       />
@@ -88,6 +92,7 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
       <HistoriaDeLaDeuda d={vista} />
       <HojaDeAbono abierto={hoja === 'abono'} deuda={d} abonos={d.abonos} cuentas={cuentas.data?.items ?? []} alCerrar={() => setHoja(null)} />
       <HojaDeDeuda abierto={hoja === 'editar'} deuda={d} alCerrar={() => setHoja(null)} />
+      <HojaParaAnularTodo deudaId={hoja === 'todo' ? d.id : null} alCerrar={() => setHoja(null)} />
       <HojaMotivo
         abierto={hoja === 'anular'}
         titulo={`Anular ${d.codigo}`}
@@ -99,7 +104,7 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
   );
 }
 
-/** Ficha de una deuda: estado, cifras, historia (abonos y cambios de total) y acciones. Con abonos vivos, el servidor rechaza la anulación y su mensaje se muestra. */
+/** Ficha de una deuda: estado, cifras, historia (abonos y cambios de total) y acciones. Con abonos vivos se anula todo junto. */
 export function PantallaDeuda() {
   const { id = '' } = useParams();
   const consulta = useQuery({ queryKey: [...CLAVE_REGISTRO, 'deuda', id], queryFn: async () => datosOError(await verDeuda(id)) });

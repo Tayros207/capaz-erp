@@ -10,25 +10,26 @@ import { resolverAccion } from './acciones.ts';
 import { anularMovimiento, listarMovimientos } from './api.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
 import { CuentaYMedio, Monto } from './detalle-de-movimiento.tsx';
+import { HojaParaAnularTodo } from './hoja-anular-todo.tsx';
 import { HojaMotivo } from './hoja-motivo.tsx';
 import { formatearDia } from './logica.ts';
-import { juntaVariosPagos, tituloDeQuitar } from './logica-movimientos.ts';
+import { esFilaDeTrabajo, tituloDeQuitar } from './logica-movimientos.ts';
 
 // Mandar a la Papelera desde la lista: pide el motivo y anula el movimiento (el servidor confirma con lo que cambia).
-// En una fila «Por trabajo» con varios pagos, primero se elige cuál: nunca se quitan todos de un toque.
+// En una fila «Por trabajo» se elige: quitar un pago suelto o «Anular todo» (los pagos y la deuda de una vez).
 
-type PropsDeElegir = { fila: MovimientoDeListadoDto; alElegir: (m: MovimientoDto) => void; alCerrar: () => void };
+type PropsDeElegir = { fila: MovimientoDeListadoDto; alElegir: (m: MovimientoDto) => void; alAnularTodo: () => void; alCerrar: () => void };
 
 /** Los pagos vigentes de la deuda (todos, aunque la lista esté filtrada), cada uno con su botón. */
-function ElegirPago({ fila, alElegir, alCerrar }: PropsDeElegir) {
+function ElegirPago({ fila, alElegir, alAnularTodo, alCerrar }: PropsDeElegir) {
   const deudaId = fila.deudaId ?? '';
   const pagos = useQuery({ queryKey: [...CLAVE_REGISTRO, 'pagos-de-deuda', deudaId], queryFn: async () => datosOError(await listarMovimientos({ deudaId, estado: 'activos', limite: 100 })) });
   return (
-    <HojaInferior abierto alCerrar={alCerrar} titulo="¿Qué pago quieres mandar a la papelera?">
+    <HojaInferior abierto alCerrar={alCerrar} titulo="¿Qué quieres mandar a la papelera?">
       <div className="flex flex-col gap-4">
         <p className="text-sm text-texto-suave">
-          Se quita solo el pago que elijas y su monto vuelve a quedar pendiente. La deuda sigue anotada: para dar de baja el trabajo entero,{' '}
-          <Link to={`/m/registro/deudas/${deudaId}`} className="font-medium text-accion underline">abre la deuda {fila.deudaCodigo}</Link>.
+          «Quitar» saca solo ese pago: su monto vuelve a quedar pendiente en{' '}
+          <Link to={`/m/registro/deudas/${deudaId}`} className="font-medium text-accion underline">la deuda {fila.deudaCodigo}</Link> y puedes restaurarlo desde la Papelera.
         </p>
         {pagos.isPending ? <Esqueleto className="h-24" /> : null}
         {pagos.isError ? <p role="alert" className="text-sm font-medium text-peligro">{pagos.error.message}</p> : null}
@@ -45,14 +46,23 @@ function ElegirPago({ fila, alElegir, alCerrar }: PropsDeElegir) {
             </li>
           ))}
         </ul>
+        {/* Solo quien ve la deuda puede anularla entera. */}
+        {fila.grupo?.totalCentimos != null ? (
+          <div className="flex flex-col gap-2 border-t border-borde pt-4">
+            <Boton variante="peligro" icono="borrar" onClick={alAnularTodo}>Anular todo de una vez</Boton>
+            <p className="text-sm text-texto-suave">Todos los pagos y la deuda juntos.</p>
+          </div>
+        ) : null}
       </div>
     </HojaInferior>
   );
 }
 
 function Contenido({ fila, alCerrar }: { fila: MovimientoDeListadoDto; alCerrar: () => void }) {
-  const [elegido, setElegido] = useState<MovimientoDto | null>(juntaVariosPagos(fila) ? null : fila);
-  if (!elegido) return <ElegirPago fila={fila} alElegir={setElegido} alCerrar={alCerrar} />;
+  const [elegido, setElegido] = useState<MovimientoDto | null>(esFilaDeTrabajo(fila) ? null : fila);
+  const [todo, setTodo] = useState(false);
+  if (todo) return <HojaParaAnularTodo deudaId={fila.deudaId} alCerrar={alCerrar} />;
+  if (!elegido) return <ElegirPago fila={fila} alElegir={setElegido} alAnularTodo={() => setTodo(true)} alCerrar={alCerrar} />;
   return (
     <HojaMotivo
       abierto

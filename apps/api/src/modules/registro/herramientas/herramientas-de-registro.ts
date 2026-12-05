@@ -11,6 +11,7 @@ import { categoriaArchivar, categoriaCrear, categoriaEditar, categoriasListar } 
 import { cuentaArchivar, cuentaCrear, cuentaEditar, cuentaMarcarPrincipal, cuentasListar, registroIniciar } from './cuentas-herramientas.js';
 import { registroPendientes } from './pendientes-herramientas.js';
 import { deudaAbonar } from './deudas-abonar.js';
+import { deudaAnularConPagos } from './deudas-anular-todo.js';
 import { deudaCrearConAdelanto } from './deudas-con-adelanto.js';
 import { deudaAnular, deudaCrear, deudaEditar } from './deudas-escritura.js';
 import { deudaAjustar, deudaAjustesListar } from './deudas-ajuste.js';
@@ -55,6 +56,7 @@ export const HERRAMIENTAS_DE_REGISTRO = [
   deudaAbonar,
   deudaCrearConAdelanto,
   deudaAnular,
+  deudaAnularConPagos,
   cajaDelDia,
   registroResumen,
   registroCoberturaDelMes,

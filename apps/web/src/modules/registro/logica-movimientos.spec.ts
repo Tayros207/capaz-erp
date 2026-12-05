@@ -3,7 +3,7 @@ import type { GrupoDeDeudaDto } from '@capaz/shared';
 import { FILTROS_VACIOS } from './logica.ts';
 import {
   accionDeAbono, argumentosDeVista, avanceDeDeuda, conPuntos, cuentaYMedio, cuentasYMedios, enLista, esAdelanto, esDescripcionAutomatica, rutaDeFila, rutaParaAbonar,
-  textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo, juntaVariosPagos, renglonesDeProductos, tituloDeQuitar,
+  textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo, esFilaDeTrabajo, renglonesDeProductos, tituloDeQuitar,
 } from './logica-movimientos.ts';
 
 const base = { tipo: 'ingreso' as const, descripcion: null, contactoNombre: null, deudaId: null };
@@ -145,10 +145,10 @@ describe('productos a la vista y mandar a la papelera', () => {
     expect(renglonesDeProductos([])).toEqual({ renglones: [], restantes: 0 });
   });
 
-  it('solo una fila que junta varios pagos pide elegir cuál', () => {
-    expect(juntaVariosPagos({ grupo: grupo() })).toBe(true);
-    expect(juntaVariosPagos({ grupo: grupo({ pagos: 1 }) })).toBe(false);
-    expect(juntaVariosPagos({ grupo: null })).toBe(false);
+  it('una fila «Por trabajo» pide elegir (un pago o todo); una suelta va directo', () => {
+    expect(esFilaDeTrabajo({ grupo: grupo() })).toBe(true);
+    expect(esFilaDeTrabajo({ grupo: grupo({ pagos: 1 }) })).toBe(true);
+    expect(esFilaDeTrabajo({ grupo: null })).toBe(false);
   });
 
   it('el título dice qué se va: monto y quién; de una transferencia, sus dos partes', () => {
