@@ -42,6 +42,8 @@ import { HttpModule } from './infra/http/http.module.js';
 import { manifiestoProduccion } from './modules/produccion/produccion.manifest.js';
 import { ProduccionModule } from './modules/produccion/produccion.module.js';
 import { LoggerModule } from './infra/logger/logger.module.js';
+import { manifiestoMcp } from './modules/mcp/mcp.manifest.js';
+import { McpModule } from './modules/mcp/mcp.module.js';
 
 @Module({
   imports: [
@@ -60,6 +62,7 @@ import { LoggerModule } from './infra/logger/logger.module.js';
       manifiestoReportes,
       manifiestoWebhooks,
       manifiestoProduccion,
+      manifiestoMcp,
     ]),
     HerramientasModule,
     AuthModule,
@@ -89,6 +92,7 @@ import { LoggerModule } from './infra/logger/logger.module.js';
     ReportesModule,
     WebhooksModule,
     ProduccionModule,
+    McpModule,
   ],
 })
 export class AppModule {}

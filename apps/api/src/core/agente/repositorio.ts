@@ -19,7 +19,8 @@ const MAXIMO_DE_CONTENIDO = 40_000;
 export const SEGUNDOS_PARA_DAR_POR_MUERTO = 150;
 const POR_PAGINA = 50;
 
-export type ListaDeAnotaciones = 'acciones' | 'borradores' | 'herramientas';
+/** `fuentesExternas`: la marca del freno por contenido externo (ver `freno-externo.ts`), guardada ANTES de entregarle el contenido al modelo. */
+export type ListaDeAnotaciones = 'acciones' | 'borradores' | 'herramientas' | 'fuentesExternas';
 
 export type TurnoAbierto =
   | { tipo: 'sin_conversacion' }

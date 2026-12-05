@@ -30,6 +30,7 @@ export const FLUJOS_DEL_ERP: readonly FlujoDelErp[] = [
   { consumidor: 'registro_produccion_orden_entregada', modulos: ['produccion', 'registro'], cuando: 'Se entrega una orden de trabajo', efecto: 'Finanzas propone cobrar lo que falta.', herramientas: ['produccion_orden_estado'] },
   { consumidor: 'registro_produccion_cobro_pedido', modulos: ['produccion', 'registro'], cuando: 'Se anota que el cliente ya pagó una orden de trabajo', efecto: 'Finanzas propone cobrar lo que falta de la orden.', herramientas: ['produccion_orden_cobrar'] },
   { consumidor: 'registro_produccion_orden_anulada', modulos: ['produccion', 'registro'], cuando: 'Se anula una orden de trabajo', efecto: 'Finanzas propone anular su deuda viva, con prioridad alta; si había adelanto, el resumen dice qué se hizo con él.', herramientas: ['produccion_orden_anular'] },
+  { consumidor: 'mcp_miembro_quitado', modulos: ['core', 'mcp'], cuando: 'Se quita a una persona de la empresa', efecto: 'Se borran sus cuentas conectadas a servicios externos y las escrituras que tenía por aprobar.', herramientas: ['miembro_quitar'] },
   { consumidor: 'registro_produccion_orden_corregida', modulos: ['produccion', 'registro'], cuando: 'Se corrige una orden de trabajo', efecto: 'Finanzas propone un aviso sobre su deuda; la persona decide después si la anula y la vuelve a crear.', herramientas: ['produccion_orden_editar'] },
 ];
 

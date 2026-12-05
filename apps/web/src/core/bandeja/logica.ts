@@ -40,8 +40,12 @@ function capitalizar(texto: string): string {
   return texto ? texto.charAt(0).toLocaleUpperCase('es') + texto.slice(1) : texto;
 }
 
+/** Las que no se entienden armando el nombre por piezas. */
+const TITULARES: Record<string, string> = { mcp_ejecutar: 'Cambio en otra plataforma' };
+
 /** `clientes_crear` pasa a «Crear · clientes». Sin guion bajo, se deja el nombre capitalizado. */
 export function titularDeHerramienta(herramienta: string): string {
+  if (Object.hasOwn(TITULARES, herramienta)) return TITULARES[herramienta]!;
   const corte = herramienta.lastIndexOf('_');
   if (corte < 1) return capitalizar(herramienta.replaceAll('_', ' '));
   const entidad = herramienta.slice(0, corte).replaceAll('_', ' ');

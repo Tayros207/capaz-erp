@@ -3,6 +3,8 @@ export type PedidoDeConfirmacion = {
   mensaje: string;
   textoConfirmar: string;
   peligroso: boolean;
+  /** `tecnico`: el mensaje es lo que se va a enviar, tal cual: letra de ancho fijo y con desplazamiento. */
+  formato?: 'tecnico';
   resolver: (acepto: boolean) => void;
 };
 
@@ -18,11 +20,11 @@ function fijar(pedido: PedidoDeConfirmacion | null) {
 export function confirmar(
   titulo: string,
   mensaje: string,
-  opciones: { textoConfirmar?: string; peligroso?: boolean } = {},
+  opciones: { textoConfirmar?: string; peligroso?: boolean; formato?: 'tecnico' } = {},
 ): Promise<boolean> {
   actual?.resolver(false); // una confirmación nueva cancela la pendiente
   return new Promise((resolver) => {
-    fijar({ titulo, mensaje, textoConfirmar: opciones.textoConfirmar ?? 'Confirmar', peligroso: opciones.peligroso ?? false, resolver });
+    fijar({ titulo, mensaje, textoConfirmar: opciones.textoConfirmar ?? 'Confirmar', peligroso: opciones.peligroso ?? false, formato: opciones.formato, resolver });
   });
 }
 

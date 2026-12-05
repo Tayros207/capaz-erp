@@ -191,6 +191,15 @@ describe('envío firmado al servidor simulado', () => {
     expect(recibidas).toHaveLength(3);
   });
 
+  it('a quién se sacó de la empresa no sale a ningún destino, ni suscrito a todo, a la familia o al evento exacto', async () => {
+    await crear(['*']);
+    await crear(['miembro.*']);
+    await crear(['miembro.quitado']);
+    await entregar({ ...(await nuevoEvento()), tipo: 'miembro.quitado', carga: { id: randomUUID() } });
+    expect(recibidas).toEqual([]);
+    expect(await envios()).toEqual([]);
+  });
+
   it('si uno falla lanza (el relevo reintenta), conserva lo enviado y el reintento solo repite lo que falló', async () => {
     const bueno = await crear();
     const malo = await crear();

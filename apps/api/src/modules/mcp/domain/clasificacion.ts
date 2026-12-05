@@ -65,7 +65,8 @@ export function canonico(valor: unknown): string {
   return `{${pares.join(',')}}`;
 }
 
-const loQueDefine = ({ name, title, description, inputSchema, outputSchema, annotations, execution }: DefinicionDeOperacion) => ({ name, title, description, inputSchema, outputSchema, annotations, execution });
+/** Solo lo que entra en la huella: es lo único que se guarda al fijar una operación. */
+export const loQueDefine = ({ name, title, description, inputSchema, outputSchema, annotations, execution }: DefinicionDeOperacion) => ({ name, title, description, inputSchema, outputSchema, annotations, execution });
 
 /**
  * ¿Se puede recorrer sin agotar la pila ni la memoria? Se mide SIN recursión antes de serializar (auditoría A6:

@@ -136,6 +136,12 @@ describe('catálogo de Notion (sin confirmar)', () => {
     expect(sospechosas).toEqual([]);
   });
 
+  it('abrir páginas (notion-fetch) no se sugiere como lectura hasta probarla con una cuenta real: podría abrir direcciones de fuera', () => {
+    expect(NOTION.operaciones['notion-fetch']?.clasificacion).toBe('escritura');
+    const [v] = clasificarOperaciones([{ name: 'notion-fetch', inputSchema: { type: 'object' } }], { catalogo: NOTION, fijadas: [], operacionesNuevas: NOTION.operacionesNuevas });
+    expect(v).toMatchObject({ clasificacion: 'escritura', sugerida: 'escritura' });
+  });
+
   it('mientras no se confirme, todas sus operaciones son escritura (con aprobación de una persona)', () => {
     const defs = ops.map(([name]) => ({ name, inputSchema: { type: 'object' } }));
     const v = clasificarOperaciones(defs, { catalogo: NOTION, fijadas: [], operacionesNuevas: NOTION.operacionesNuevas });

@@ -65,6 +65,9 @@ export function aplicarEvento(hilo: readonly ElementoDeHilo[], e: EventoDelAgent
       return alTerminarConError(hilo, e, turnoId);
     case 'uso':
       return [...hilo];
+    // El freno por contenido de fuera no es una línea del hilo: lo lleva `useFreno` y el panel lo muestra fijo junto a la caja.
+    case 'freno':
+      return [...hilo];
   }
 }
 

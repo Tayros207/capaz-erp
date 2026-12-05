@@ -28,6 +28,7 @@ import { rutas as personal } from '../modules/personal/rutas.tsx';
 import { rutas as produccion } from '../modules/produccion/rutas.tsx';
 import { rutas as reportes } from '../modules/reportes/rutas.tsx';
 import { rutas as cotizador } from '../modules/cotizador/rutas.tsx';
+import { rutas as mcp } from '../modules/mcp/rutas.tsx';
 import { rutas as plataforma } from '../plataforma/rutas.tsx';
 
 // Registro único de pantallas: cada área exporta `rutas` desde su propio `rutas.tsx` y aquí solo se
@@ -37,7 +38,7 @@ import { rutas as plataforma } from '../plataforma/rutas.tsx';
 const DE_AREAS: RouteObject[] = [
   ...acceso, ...inicio, ...agenda, ...clientes, ...productos, ...bandeja, ...captura, ...precios, ...conecta, ...automatizaciones, ...invitaciones,
   ...ajustesEmpresa, ...ajustesHistorial, ...ajustesUsuarios, ...ajustesSucursales,
-  ...registro, ...crm, ...ordenes, ...insumos, ...compras, ...personal, ...produccion, ...reportes, ...cotizador,
+  ...registro, ...crm, ...ordenes, ...insumos, ...compras, ...personal, ...produccion, ...reportes, ...cotizador, ...mcp,
   ...plataforma,
 ];
 

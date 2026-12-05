@@ -1,4 +1,4 @@
-import type { CapturaPropuesta } from '@capaz/shared';
+import type { CapturaPropuesta, ResultadoMcp } from '@capaz/shared';
 
 // El hilo del asistente: lo que se ve en pantalla, como una lista que solo crece. Lógica pura, sin React: se prueba sin DOM.
 
@@ -9,7 +9,8 @@ export type EnlaceDeAviso = { texto: string; ruta: string };
 export type ElementoDeHilo =
   | { id: string; tipo: 'persona'; texto: string }
   | { id: string; tipo: 'agente'; texto: string; estado: 'escribiendo' | 'completo' | 'error' | 'interrumpido' }
-  | { id: string; tipo: 'borrador'; propuesta: CapturaPropuesta['borradores'][number]; resuelto: Resolucion | null }
+  /** `resultado`: lo que respondió la plataforma ajena al aprobar un cambio allá; se queda a la vista. */
+  | { id: string; tipo: 'borrador'; propuesta: CapturaPropuesta['borradores'][number]; resuelto: Resolucion | null; resultado?: ResultadoMcp }
   | { id: string; tipo: 'aviso'; tono: TonoDeAviso; texto: string; enlace?: EnlaceDeAviso }
   /** Algo que el asistente HIZO (lo confirmó el servidor): se pinta como una tarjeta con un enlace a lo creado. */
   | { id: string; tipo: 'accion'; titulo: string; ruta: string | null }
@@ -20,7 +21,7 @@ export type AccionDeHilo =
   | { tipo: 'persona_envia'; id: string; texto: string }
   | { tipo: 'captura_respondio'; id: string; propuesta: CapturaPropuesta }
   | { tipo: 'aviso'; id: string; tono: TonoDeAviso; texto: string; enlace?: EnlaceDeAviso }
-  | { tipo: 'borrador_resuelto'; borradorId: string; resolucion: Resolucion }
+  | { tipo: 'borrador_resuelto'; borradorId: string; resolucion: Resolucion; resultado?: ResultadoMcp }
   | { tipo: 'limpiar' };
 
 /** Frases de ejemplo que el vacío del panel ofrece; rellenan la caja, no envían. */
@@ -60,7 +61,7 @@ export function reducirHilo(hilo: readonly ElementoDeHilo[], a: AccionDeHilo): E
     case 'aviso':
       return [...hilo, { id: a.id, tipo: 'aviso', tono: a.tono, texto: a.texto, ...(a.enlace ? { enlace: a.enlace } : {}) }];
     case 'borrador_resuelto':
-      return hilo.map((e) => (e.tipo === 'borrador' && e.propuesta.id === a.borradorId ? { ...e, resuelto: a.resolucion } : e));
+      return hilo.map((e) => (e.tipo === 'borrador' && e.propuesta.id === a.borradorId ? { ...e, resuelto: a.resolucion, ...(a.resultado ? { resultado: a.resultado } : {}) } : e));
     case 'limpiar':
       return [];
   }

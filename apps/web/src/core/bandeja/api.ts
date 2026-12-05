@@ -1,5 +1,7 @@
-import type { Borrador, EntradaDe, Respuesta } from '@capaz/shared';
-import { llamar, llamarConfirmando } from '../../shared/api/herramientas.ts';
+import type { Borrador, EntradaDe, Respuesta, SalidaDe } from '@capaz/shared';
+import { llamar } from '../../shared/api/herramientas.ts';
+import { ejecutarConConfirmacion, type ResultadoConfirmado } from '../../shared/api/llamador/confirmacion.ts';
+import { confirmar } from '../../shared/ui/confirmar.ts';
 
 export const POR_PAGINA = 25;
 
@@ -35,11 +37,12 @@ export const descartarBorrador = (id: string, motivo: string) => llamar('borrado
 
 /**
  * Aprueba un borrador. Si la herramienta propuesta es crítica, el servidor responde `requiereConfirmacion`
- * y se pide la confirmación a la persona en dos pasos.
+ * y se pide la confirmación a la persona en dos pasos. La confirmación viaja DENTRO de los argumentos:
+ * `borrador_aprobar` es quien la pasa a la herramienta propuesta.
  */
-export const aprobarBorrador = (id: string, resumen: string) =>
-  llamarConfirmando('borrador_aprobar', { id }, {
-    titulo: 'Confirmar operación crítica',
-    textoConfirmar: `Aprobar «${resumen}»`,
-    peligroso: true,
-  });
+export function aprobarBorrador(id: string, resumen: string): Promise<ResultadoConfirmado<SalidaDe<'borrador_aprobar'>>> {
+  return ejecutarConConfirmacion(
+    (confirmacion) => llamar('borrador_aprobar', confirmacion ? { id, confirmacion } : { id }),
+    (texto, vencio) => confirmar('Confirmar operación crítica', vencio ? `La confirmación anterior venció. ${texto}` : texto, { textoConfirmar: `Aprobar «${resumen}»`, peligroso: true }),
+  ) as Promise<ResultadoConfirmado<SalidaDe<'borrador_aprobar'>>>;
+}

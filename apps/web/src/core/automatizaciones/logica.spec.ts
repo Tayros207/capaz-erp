@@ -35,8 +35,8 @@ describe('resúmenes', () => {
 });
 
 describe('herramientas para acciones', () => {
-  it('excluye las de la bandeja y las reglas', () => {
-    expect(herramientasParaAcciones(['regla_activar', 'borrador_aprobar', 'clientes_crear', 'borradores_listar', 'a_b'])).toEqual(['a_b', 'clientes_crear']);
+  it('excluye las de la bandeja, las reglas y los servicios externos', () => {
+    expect(herramientasParaAcciones(['regla_activar', 'borrador_aprobar', 'clientes_crear', 'borradores_listar', 'a_b', 'mcp_ejecutar', 'mcp_consultar'])).toEqual(['a_b', 'clientes_crear']);
   });
   it('incluye herramientas reales del registro compartido', () => {
     const todas = herramientasParaAcciones();

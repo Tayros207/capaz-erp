@@ -31,7 +31,22 @@ export async function escribirHuellaAparte(tx: Transaccion, o: OrigenDelTurno, f
 
 /** Lo que se dictó o escribió a mano nunca se guarda en la huella (el borrador ya lo lleva con sus propias reglas de privacidad). */
 const SIN_ARGUMENTOS_EN_LA_HUELLA: ReadonlySet<string> = new Set(['captura_proponer']);
-const argumentosParaLaHuella = (herramienta: string, args: unknown): unknown => (SIN_ARGUMENTOS_EN_LA_HUELLA.has(herramienta) ? { redactado: true } : (args ?? {}));
+/**
+ * Un cambio en un servicio externo lleva contenido de la cuenta PERSONAL de quien lo pidió (p. ej. el texto de una página de su
+ * Notion). Su borrador solo lo ve esa persona (política `mcp_solo_propias`), pero la huella es de toda la empresa e inmutable y la
+ * lee cualquiera con `auditoria:ver` (todo miembro: está en el nivel «lectura» del núcleo). Aquí queda a qué servidor y qué
+ * operación; los datos, solo en el borrador. `hashArgs` sigue identificando la llamada exacta.
+ */
+const SOLO_DESTINO_EN_LA_HUELLA: ReadonlySet<string> = new Set(['mcp_ejecutar']);
+
+const objeto = (x: unknown): Record<string, unknown> => (x !== null && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
+
+function argumentosParaLaHuella(herramienta: string, args: unknown): unknown {
+  if (SIN_ARGUMENTOS_EN_LA_HUELLA.has(herramienta)) return { redactado: true };
+  if (!SOLO_DESTINO_EN_LA_HUELLA.has(herramienta)) return args ?? {};
+  const { servidorId, operacion } = objeto(args);
+  return { servidorId: typeof servidorId === 'string' ? servidorId : null, operacion: typeof operacion === 'string' ? operacion : null, argumentos: { redactado: true } };
+}
 
 /** Los argumentos de lo que esta persona hizo con éxito con esta herramienta en los últimos minutos (para comparar la operación). */
 export async function argumentosRecientes(tx: Transaccion, herramienta: string, minutos = 10): Promise<unknown[]> {

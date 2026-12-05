@@ -10,9 +10,11 @@ type Props = {
   children: ReactNode;
   /** Botones de la parte baja (el de cerrar no hace falta: está arriba). */
   acciones?: ReactNode;
+  /** Más ancho en pantallas grandes, para leer datos largos. */
+  ancho?: boolean;
 };
 
-export function Dialogo({ abierto, alCerrar, titulo, children, acciones }: Props) {
+export function Dialogo({ abierto, alCerrar, titulo, children, acciones, ancho }: Props) {
   const ref = useDialogo(abierto, alCerrar);
   const idTitulo = useId();
   // Va a `document.body`: si la hoja se abre desde dentro de un formulario, su propio <form> no queda anidado en el de la
@@ -24,7 +26,7 @@ export function Dialogo({ abierto, alCerrar, titulo, children, acciones }: Props
       ref={ref}
       aria-labelledby={idTitulo}
       onClick={(e) => e.target === e.currentTarget && alCerrar()}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-tarjeta border border-borde bg-superficie p-0 text-texto shadow-elevada backdrop:bg-black/40 backdrop:backdrop-blur-[2px] open:animate-[aparecer_160ms_ease-out]"
+      className={`m-auto ${ancho ? 'w-[min(44rem,calc(100%-2rem))]' : 'w-[min(32rem,calc(100%-2rem))]'} rounded-tarjeta border border-borde bg-superficie p-0 text-texto shadow-elevada backdrop:bg-black/40 backdrop:backdrop-blur-[2px] open:animate-[aparecer_160ms_ease-out]`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-borde px-5 py-3">
         <h2 id={idTitulo} className="font-titulo text-base font-semibold tracking-tight">

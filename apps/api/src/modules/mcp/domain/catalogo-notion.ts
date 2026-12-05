@@ -19,7 +19,10 @@ const BUSCAR_Y_LEER = {
   'notion-search': L('Busca páginas y bases de datos por tema o título.'),
   'notion-ai-search': L('Busca en el espacio de trabajo (conexiones de la organización).'),
   'notion-connector-search': L('Busca en las aplicaciones conectadas a Notion (por ejemplo Slack o Google Drive).'),
-  'notion-fetch': L('Abre una página, una base de datos o un resultado de una fuente conectada.'),
+  // Sugerida como ESCRITURA (cada uso lo aprueba una persona) hasta probarla con una cuenta real: según su documentación abre
+  // «un resultado de una fuente conectada» y no se sabe si acepta direcciones fuera de Notion. Si las acepta, tras leer una
+  // página con órdenes escondidas podría llevar datos del ERP en la dirección a un tercero (auditoría del MCP, E3, 2026-12-03).
+  'notion-fetch': E('Abre una página, una base de datos o un resultado de una fuente conectada.'),
   'notion-list-private-pages': L('Lista las páginas privadas de la persona.'),
   'notion-list-shared-pages': L('Lista las páginas compartidas con la persona.'),
   'notion-list-favorite-pages': L('Lista las páginas favoritas de la persona.'),

@@ -105,4 +105,7 @@ export const contratosDeMiembros = {
   invitacion_anular: contrato(anularInvitacionSchema, invitacionAnuladaSchema),
   invitaciones_listar: contrato(z.strictObject({}), listaDeInvitacionesSchema),
 } as const;
-export const eventosDeMiembros = {} as const;
+export const eventosDeMiembros = {
+  /** `id`: la persona que dejó la empresa. Lo escucha quien guarda algo SUYO (p. ej. sus cuentas conectadas). */
+  'miembro.quitado': z.strictObject({ id: z.string() }),
+} as const;

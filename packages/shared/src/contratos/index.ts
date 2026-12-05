@@ -39,6 +39,7 @@ import { contratosDeCotizadorEnlaces } from './cotizador-enlaces.js';
 import { contratosDePreciosAnteriores } from './precios-anteriores.js';
 import { contratosDeMiDia } from './mi-dia.js';
 import { contratosDeAgente } from './agente.js';
+import { contratosDeMcp, eventosDeMcp } from './mcp.js';
 
 export * from './ficha-de-maquina.js';
 export * from './empresa.js';
@@ -81,6 +82,7 @@ export * from './cotizador-enlaces.js';
 export * from './precios-anteriores.js';
 export * from './mi-dia.js';
 export * from './agente.js';
+export * from './mcp.js';
 
 // Cada área aporta sus contratos y sus eventos; agregar uno solo obliga a editar el archivo del área.
 export const CONTRATOS = {
@@ -122,6 +124,7 @@ export const CONTRATOS = {
   ...contratosDePreciosAnteriores,
   ...contratosDeMiDia,
   ...contratosDeAgente,
+  ...contratosDeMcp,
 } as const satisfies Record<string, ContratoDeHerramienta>;
 
 /** Herramientas de la consola de plataforma: viven aparte (rol de plataforma). */
@@ -156,6 +159,7 @@ export const EVENTOS = {
   ...eventosDeReportes,
   ...eventosDeCaptura,
   ...eventosDeCotizador,
+  ...eventosDeMcp,
 } as const satisfies Record<string, z.ZodType>;
 
 export type NombreDeHerramienta = keyof typeof CONTRATOS;
@@ -164,3 +168,9 @@ export type ArgsDe<N extends NombreDeHerramienta> = z.output<(typeof CONTRATOS)[
 export type SalidaDe<N extends NombreDeHerramienta> = z.output<(typeof CONTRATOS)[N]['salida']>;
 export type TipoDeEvento = keyof typeof EVENTOS;
 export type CargaDe<T extends TipoDeEvento> = z.output<(typeof EVENTOS)[T]>;
+
+/**
+ * Eventos que NUNCA salen del ERP: solo los escuchan consumidores internos y los webhooks de salida no los entregan, aunque
+ * estén suscritos a todo (`*`) o a su familia. `miembro.quitado` lleva el id interno de una persona y existe para purgar lo suyo.
+ */
+export const EVENTOS_SOLO_INTERNOS: ReadonlySet<string> = new Set<TipoDeEvento>(['miembro.quitado']);

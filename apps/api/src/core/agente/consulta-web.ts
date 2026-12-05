@@ -44,9 +44,19 @@ export function direccionesEnTexto(texto: string): string[] {
  * Una que el modelo arma o adivina no pasa: ahí podría ir pegado un dato privado («abre malo.com/?x=<lo que sabes>»). Las direcciones de una
  * página recién leída NO se heredan: seguir enlaces a ciegas es justo el camino de la fuga.
  */
-export function puedeLeerLaDireccion(url: string, vistas: ReadonlySet<string>): boolean {
+export function puedeLeerLaDireccion(url: string, vistas: { has(clave: string): boolean }): boolean {
   const clave = claveDeDireccion(url);
   return clave !== null && vistas.has(clave);
+}
+
+/**
+ * La dirección que de verdad se lee: la que se VIO (la que escribió la persona o devolvió la búsqueda), nunca el texto que manda el
+ * modelo. La clave iguala variantes (`#fragmento`, `//`, `./`, `b/../`, espacios y saltos que el analizador quita): si se leyera el
+ * texto del modelo, en un `#…` viajaría cualquier dato al modelo que lee la página. `null` si no se vio.
+ */
+export function direccionVista(url: string, vistas: ReadonlyMap<string, string>): string | null {
+  const clave = claveDeDireccion(url);
+  return clave === null ? null : (vistas.get(clave) ?? null);
 }
 
 function fuentesDe(mensaje: unknown): Fuente[] {

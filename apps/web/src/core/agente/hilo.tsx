@@ -3,6 +3,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { Icono } from '../../shared/ui/icono.tsx';
 import { unir } from '../../shared/ui/unir.ts';
 import { TarjetaDeBorrador } from '../captura/tarjeta-de-borrador.tsx';
+import { ResultadoDelCambio } from '../externo/resultado-del-cambio.tsx';
 import { respuestasRapidas } from './logica-acciones.ts';
 import type { ElementoDeHilo, Resolucion, TonoDeAviso } from './logica-hilo.ts';
 import { ETIQUETA_DE_RESOLUCION, SALUDO_VACIO } from './logica-panel.ts';
@@ -119,9 +120,12 @@ function Elemento({ e, alResolver, alNavegar, conReintento, alReintentar }: Prop
       );
     case 'borrador':
       return e.resuelto ? (
-        <p className="ml-9 text-sm text-texto-suave">{`${e.propuesta.resumen} · ${ETIQUETA_DE_RESOLUCION[e.resuelto]}`}</p>
+        <div className="ml-9 flex min-w-0 flex-col gap-2">
+          <p className="text-sm text-texto-suave">{`${e.propuesta.resumen} · ${ETIQUETA_DE_RESOLUCION[e.resuelto]}`}</p>
+          {e.resultado ? <ResultadoDelCambio resultado={e.resultado} /> : null}
+        </div>
       ) : (
-        <div className={unir('ml-9', ENTRA)}><TarjetaDeBorrador propuesta={e.propuesta} alResolver={alResolver} /></div>
+        <div className={unir('ml-9 min-w-0', ENTRA)}><TarjetaDeBorrador propuesta={e.propuesta} alResolver={alResolver} /></div>
       );
     case 'herramienta':
       return null;

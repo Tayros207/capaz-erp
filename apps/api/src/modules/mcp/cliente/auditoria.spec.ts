@@ -40,12 +40,13 @@ describe('auditoría A2 · el esquema de salida también se sanea', () => {
     const s = await simulado({ requiereToken: false });
     const def = { name: 'buscar', inputSchema: { type: 'object' }, outputSchema: { type: 'object', properties: { t: { default: { pattern: '^(a+)+$' }, $ref: '#/properties/t/default' } } } };
     s.herramientas = [def];
-    // Con 26 «a» y un «!», esa expresión tarda segundos si se evalúa.
-    s.estructurado.buscar = { t: `${'a'.repeat(26)}!` };
+    // Con 28 «a» y un «!», esa expresión tarda muchos segundos si se evalúa; sin evaluarla, aun con la máquina cargada
+    // la llamada entera queda muy por debajo del margen.
+    s.estructurado.buscar = { t: `${'a'.repeat(28)}!` };
     const o = { servidor: { url: new URL(s.url), hostsPermitidos: [s.host], version: 'auto' as const }, red: { permitirLocales: true }, autenticacion: null };
     const inicio = Date.now();
     expect((await error(conConexionMcp(o, (c) => c.llamar(def as Tool, {})))).codigo).toBe('protocolo');
-    expect(Date.now() - inicio).toBeLessThan(400);
+    expect(Date.now() - inicio).toBeLessThan(2_000);
   });
 });
 

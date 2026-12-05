@@ -2,6 +2,8 @@ import type { UsoDelTurno } from '@capaz/shared';
 import { atenderLlamada } from './atender-llamada.js';
 import { catalogoDelTurno } from './catalogo-del-turno.js';
 import { claveDeDireccion, direccionesEnTexto } from './consulta-web.js';
+import { estaFrenado, rechazoDeInternet } from './freno-externo.js';
+import { frenoInicial } from './marca-externa.js';
 import { ErrorDeModelo, type LlamadaDeModelo, type MensajeDeModelo, type TrozoDeModelo, type UsoDeRonda } from './modelo-de-chat.js';
 import type { DependenciasDelBucle, EntradaDelBucle, EstadoDelTurno, ResultadoDeTurno } from './tipos-del-turno.js';
 
@@ -19,9 +21,11 @@ const SOBRAN_LLAMADAS = 'Demasiadas llamadas a la vez. Pide menos herramientas p
 type FinDeRonda = Extract<TrozoDeModelo, { tipo: 'fin' }>;
 type Mensajes = MensajeDeModelo[];
 
-const estadoInicial = (): EstadoDelTurno => ({
+const estadoInicial = (e: EntradaDelBucle): EstadoDelTurno => ({
   texto: '', corte: null, uso: { entrada: 0, salida: 0, cache: 0, costoMicrousd: 0, rondas: 0 }, herramientas: [], acciones: [], borradores: [], intentos: [],
-  escrituras: 0, escriturasDeDinero: 0, vistas: new Set(), confirmaciones: new Map(), direccionesVistas: new Set(), fallosDeArgumentos: new Map(),
+  escrituras: 0, escriturasDeDinero: 0, vistas: new Set(), confirmaciones: new Map(), direccionesVistas: new Map(), fallosDeArgumentos: new Map(),
+  // Lo de fuera que ya leyó la conversación: con algo aquí, el turno empieza frenado (ver `freno-externo.ts`).
+  ...frenoInicial(e.contenidoExternoPrevio),
 });
 
 /** El prefijo fijo va primero y solo (se cachea entre turnos); lo que cambia con la hora y la pantalla va después. */
@@ -91,16 +95,22 @@ async function atenderLlamadas(dep: DependenciasDelBucle, e: EntradaDelBucle, es
   }
 }
 
-/** Devuelve `true` si el turno terminó normalmente (el modelo contestó sin pedir más herramientas). */
-async function rondas(dep: DependenciasDelBucle, e: EntradaDelBucle, est: EstadoDelTurno): Promise<void> {
-  // Solo las direcciones que escribió la PERSONA (en esta conversación) se pueden leer; las de las búsquedas se suman durante el turno.
+/** Solo las direcciones que escribió la PERSONA (en esta conversación) se pueden leer; las de las búsquedas se suman durante el turno. */
+function direccionesDeLaPersona(e: EntradaDelBucle, est: EstadoDelTurno): void {
   for (const texto of [e.mensaje, ...e.historial.filter((m) => m.role === 'user').map((m) => m.content)]) {
     for (const d of direccionesEnTexto(texto)) {
       const clave = claveDeDireccion(d);
-      if (clave) est.direccionesVistas.add(clave);
+      if (clave && !est.direccionesVistas.has(clave)) est.direccionesVistas.set(clave, d);
     }
   }
-  const { tools } = catalogoDelTurno({ herramientas: dep.registro.todas(), ctx: e.ctx, pantalla: e.pantalla, modo: e.modo, internet: dep.web !== undefined });
+}
+
+/** Devuelve `true` si el turno terminó normalmente (el modelo contestó sin pedir más herramientas). */
+async function rondas(dep: DependenciasDelBucle, e: EntradaDelBucle, est: EstadoDelTurno): Promise<void> {
+  direccionesDeLaPersona(e, est);
+  // Una conversación que ya venía frenada se anuncia al empezar; si la frenó algo que no es internet, internet no se ofrece (igual se rechazaría).
+  if (estaFrenado(est)) dep.emitir({ type: 'freno', enEsteTurno: false, fuentes: est.contenidoExterno });
+  const { tools } = catalogoDelTurno({ herramientas: dep.registro.todas(), ctx: e.ctx, pantalla: e.pantalla, modo: e.modo, internet: dep.web !== undefined && rechazoDeInternet(est) === null });
   const mensajes = mensajesIniciales(e);
   for (let ronda = 1; ronda <= e.maxRondas; ronda++) {
     if (ronda > 1 && !(await dep.permitirRonda(est.uso.costoMicrousd))) {
@@ -133,6 +143,7 @@ function resultadoFinal(est: EstadoDelTurno, duracionMs: number, falla: { estado
   return {
     texto: est.texto, estado, corte: est.corte, motivo: falla?.motivo ?? null, mensajeDeError: falla?.mensaje ?? null,
     uso: usoDelTurno(est, duracionMs), herramientas: est.herramientas, acciones: est.acciones, borradores: est.borradores, intentos: est.intentos,
+    contenidoExterno: est.contenidoExterno,
   };
 }
 
@@ -149,7 +160,7 @@ function comoFalla(err: unknown, est: EstadoDelTurno): { estado: ResultadoDeTurn
 
 export async function correrTurno(dep: DependenciasDelBucle, entrada: EntradaDelBucle): Promise<ResultadoDeTurno> {
   const inicio = dep.reloj();
-  const est = estadoInicial();
+  const est = estadoInicial(entrada);
   try {
     await rondas(dep, entrada, est);
     return resultadoFinal(est, dep.reloj() - inicio, null);

@@ -4,18 +4,17 @@ import { contrato } from '../herramientas.js';
 // Contratos del área «mcp» (Capaz como CLIENTE de servidores MCP remotos: Notion y otros). Un contrato por
 // herramienta (`entidad_accion`).
 //
-// BLOQUE A: este archivo todavía NO se exporta desde `contratos/index.ts`. El bloque B lo agrega en el mismo paso en
-// que registra las herramientas (si hay contrato sin herramienta registrada, la API no arranca).
+// Las herramientas viven en `apps/api/src/modules/mcp/herramientas/`.
 //
-// Reglas que el bloque B debe respetar al implementar:
+// Reglas que cumplen:
 //  - Cuentas POR PERSONA: la empresa y la persona salen de la sesión; ningún contrato las pide.
 //  - Ninguna salida lleva tokens, verificadores, secretos de cliente ni el `state` en claro.
 //  - `mcp_consultar` (criticidad `lectura`) solo ejecuta operaciones cuya clasificación vigente sea `lectura` y estén
 //    activas; cualquier otra se rechaza. `mcp_ejecutar` es `critica`: SIEMPRE la aprueba una persona en pantalla
 //    viendo el servidor, la operación y los argumentos EXACTOS (política `SIEMPRE_PERSONA` del asistente).
 //  - Lo que devuelve el servidor externo va en `contenido`, ya limpio y envuelto como información externa.
-//  - Permisos propuestos: `mcp:usar` (cuentas propias, operaciones, consultar, ejecutar) y `mcp:administrar`
-//    (servidores y revisión de operaciones).
+//  - Permisos: `mcp:usar` (cuentas propias, operaciones, consultar, ejecutar) y `mcp:administrar`
+//    (servidores y revisión de operaciones), que además exige ser propietario o administrador de la empresa.
 
 export const ESTADOS_DE_SERVIDOR_MCP = ['activo', 'apagado'] as const;
 export const POLITICAS_DE_OPERACIONES_NUEVAS = ['escritura', 'apagada'] as const;

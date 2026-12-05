@@ -148,6 +148,11 @@ export const coincidenciaDeConversacionSchema = z.strictObject({
   /** Cuándo se habló por última vez en esa conversación. */
   fecha: z.string(),
   fragmentos: z.array(fragmentoDeConversacionSchema),
+  /**
+   * Esa conversación leyó contenido de fuera (está frenada): sus fragmentos pueden traer instrucciones escritas para engañar al
+   * asistente. Quien los lee queda frenado también (`core/agente/freno-externo.ts`).
+   */
+  contenidoDeFuera: z.boolean(),
 });
 export type CoincidenciaDeConversacion = z.infer<typeof coincidenciaDeConversacionSchema>;
 

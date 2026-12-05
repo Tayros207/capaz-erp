@@ -6,6 +6,13 @@ import { crearConEmpresa, type AlConfirmarEventos, type BaseDeDatos, type ConEmp
 
 export type DatabaseStatus = 'up' | 'down';
 
+/**
+ * Lo más que se espera una conexión: un lugar libre en el grupo o abrir una nueva. Sin tope, una petición que retiene una
+ * conexión y pide otra con el grupo lleno esperaba para siempre (y con ella todas las demás). Alcanza para despertar Neon
+ * tras la pausa por inactividad (arranque en frío de segundos) y corta un grupo agotado con un error en vez de colgarlo.
+ */
+export const ESPERA_DE_CONEXION_MS = 15_000;
+
 // Grupos de conexiones (`pg.Pool`, TCP normal: el servidor corre permanente). `pg` solo se importa
 // aquí (prueba de arquitectura). Tres grupos, tres roles (ADR-011):
 //   aplicacion → capaz_app (negocio, bajo RLS)   · siempre
@@ -22,9 +29,10 @@ export class DatabaseService implements OnModuleDestroy {
   alConfirmarEventos?: AlConfirmarEventos;
 
   constructor(@Inject(CONFIG) config: Config) {
-    this.aplicacion = new pg.Pool({ connectionString: config.DATABASE_URL_APP, max: 10 });
-    this.auth = new pg.Pool({ connectionString: config.DATABASE_URL_AUTH, max: 5 });
-    this.sistema = new pg.Pool({ connectionString: config.DATABASE_URL_SISTEMA, max: 5 });
+    const espera = { connectionTimeoutMillis: ESPERA_DE_CONEXION_MS };
+    this.aplicacion = new pg.Pool({ connectionString: config.DATABASE_URL_APP, max: 10, ...espera });
+    this.auth = new pg.Pool({ connectionString: config.DATABASE_URL_AUTH, max: 5, ...espera });
+    this.sistema = new pg.Pool({ connectionString: config.DATABASE_URL_SISTEMA, max: 5, ...espera });
     this.db = drizzle(this.aplicacion);
     this.conEmpresa = crearConEmpresa(this.db, () => this.alConfirmarEventos);
   }

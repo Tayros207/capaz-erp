@@ -4,13 +4,15 @@ import { core } from './core.js';
 
 // Módulo MCP: Capaz como cliente de servidores MCP remotos (Notion y otros), con cuenta POR PERSONA.
 //
-// BLOQUE A: este archivo NO se exporta desde `esquema/index.ts` todavía ni tiene migración. El bloque B lo agrega al
-// índice, corre `db:generar` (migración 0043, reclamada) y añade a mano, al final del SQL:
+// La seguridad se agrega a mano al final de la migración 0043:
 //  - `select core.aplicar_aislamiento('core.mcp_…', 'completo')` en las cinco tablas;
 //  - en `mcp_cuentas` y `mcp_autorizaciones`, además, la política RESTRICTIVA `solo_propias` por `usuario_id`
 //    (la misma receta que `core.agente_conversaciones`, migración 0039);
-//  - `capaz_sistema` sin permiso sobre las columnas cifradas (`*_cifrado`, `credenciales_cifradas`);
-//  - disparadores `core.tocar_actualizado_en()` donde hay `actualizado_en`.
+//  - ninguna se abre a `capaz_sistema`: la plataforma no lee credenciales, direcciones ni definiciones. Lo de quien
+//    sale de la empresa se purga con la transacción de la aplicación, a nombre de esa persona (`modules/mcp/purga.ts`);
+//  - disparadores: `actualizado_en`; la dirección, el origen y el emisor de un servidor no cambian; una definición que
+//    cambia pierde su revisión; una autorización usada no se vuelve a usar.
+// Un servidor no se borra, se apaga: las llaves foráneas impiden borrarlo mientras alguien tenga cuenta en él.
 // Todo índice empieza por `tenant_id` y toda llave foránea entre tablas con `tenant_id` es compuesta (AGENTS.md, regla 5).
 
 const ESTADO_SERVIDOR = sql.raw(`'activo', 'apagado'`);
@@ -30,6 +32,8 @@ export const mcpServidores = core.table(
     tenantId: text('tenant_id').notNull(),
     catalogo: text('catalogo'),
     url: text('url'),
+    /** Servidor a medida: el emisor OAuth que el administrador vio y aprobó al agregarlo. En catálogo manda el código. */
+    emisor: text('emisor'),
     nombre: text('nombre').notNull(),
     estado: text('estado').notNull().default('activo'),
     /** Qué pasa con una operación que nadie clasificó: nunca lectura. A medida, apagadas hasta revisar. */
@@ -43,6 +47,7 @@ export const mcpServidores = core.table(
     uniqueIndex('uq_mcp_servidores_catalogo').on(t.tenantId, t.catalogo).where(sql`${t.catalogo} is not null`),
     uniqueIndex('uq_mcp_servidores_url').on(t.tenantId, t.url).where(sql`${t.url} is not null`),
     check('mcp_servidor_origen', sql`(${t.catalogo} is null) <> (${t.url} is null)`),
+    check('mcp_servidor_emisor', sql`(${t.url} is null) = (${t.emisor} is null) and (${t.emisor} is null or length(${t.emisor}) <= 2000)`),
     // https lo exige el código (http solo con PERMITIR_DESTINOS_LOCALES, en pruebas); aquí solo la forma general.
     check('mcp_servidor_url', sql`${t.url} is null or (length(${t.url}) <= 2000 and ${t.url} ~ '^https?://')`),
     check('mcp_servidor_catalogo', sql`${t.catalogo} is null or ${t.catalogo} ~ '^[a-z][a-z0-9_-]{0,59}$'`),
@@ -70,6 +75,8 @@ export const mcpOperaciones = core.table(
     estado: text('estado').notNull().default('activa'),
     revisadaPor: text('revisada_por'),
     revisadaEn: timestamp('revisada_en', { withTimezone: true }),
+    /** El servidor publicó algo distinto de lo fijado: apagada, sin revisión, hasta que un administrador la revise. */
+    cambiada: boolean('cambiada').notNull().default(false),
     /** Última vez que el servidor la listó. */
     vistaEn: timestamp('vista_en', { withTimezone: true }).notNull().defaultNow(),
     creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
@@ -84,6 +91,7 @@ export const mcpOperaciones = core.table(
     check('mcp_operacion_estado', sql`${t.estado} IN (${ESTADO_OPERACION})`),
     check('mcp_operacion_lectura_revisada', sql`${t.clasificacion} <> 'lectura' or ${t.revisadaPor} is not null`),
     check('mcp_operacion_revision', sql`(${t.revisadaPor} is null) = (${t.revisadaEn} is null)`),
+    check('mcp_operacion_cambiada', sql`not ${t.cambiada} or (${t.revisadaPor} is null and ${t.estado} = 'apagada')`),
     check('mcp_operacion_definicion', sql`jsonb_typeof(${t.definicion}) = 'object' and octet_length(${t.definicion}::text) <= 200000`),
   ],
 );
@@ -131,6 +139,11 @@ export const mcpCuentas = core.table(
     accesoExpiraEn: timestamp('acceso_expira_en', { withTimezone: true }),
     refrescadoEn: timestamp('refrescado_en', { withTimezone: true }),
     ultimoUsoEn: timestamp('ultimo_uso_en', { withTimezone: true }),
+    /**
+     * Escrituras enviadas al servidor. Sube, en su propia transacción, justo antes de enviar: entra en la huella de la
+     * confirmación, así una confirmación nunca sirve para dos envíos aunque el primero haya terminado en error.
+     */
+    escriturasEnviadas: integer('escrituras_enviadas').notNull().default(0),
     ultimoError: text('ultimo_error'),
     /** La persona aceptó que el contenido del servidor pase por el proveedor del modelo (plan §5.7). */
     consentimiento: boolean('consentimiento').notNull().default(false),
@@ -144,7 +157,7 @@ export const mcpCuentas = core.table(
     check('mcp_cuenta_estado', sql`${t.estado} IN (${ESTADO_CUENTA})`),
     check('mcp_cuenta_activa', sql`${t.estado} <> 'activa' or (${t.credencialesCifradas} is not null and ${t.claveVersion} is not null and ${t.consentimiento})`),
     check('mcp_cuenta_cifrado', sql`(${t.credencialesCifradas} is null) = (${t.claveVersion} is null)`),
-    check('mcp_cuenta_version', sql`${t.versionCredencial} >= 0`),
+    check('mcp_cuenta_version', sql`${t.versionCredencial} >= 0 and ${t.escriturasEnviadas} >= 0`),
     check('mcp_cuenta_error', sql`${t.ultimoError} is null or ${t.ultimoError} ~ '^[a-z_]{1,60}$'`),
     index('idx_mcp_cuentas_servidor').on(t.tenantId, t.servidorId),
   ],

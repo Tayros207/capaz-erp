@@ -14,7 +14,10 @@ export const AYUDAS = {
     ],
     ejemploTecleado: 'ver los borradores pendientes',
     ejemploHablado: 'qué tengo pendiente de aprobar',
-    erroresComunes: ['Solo ves los borradores de módulos a los que puedes entrar.'],
+    erroresComunes: [
+      'Solo ves los borradores de módulos a los que puedes entrar.',
+      'Por el asistente, un borrador que él mismo propuso en otra conversación después de leer contenido de fuera sale sin sus datos: se revisa en la Bandeja.',
+    ],
     relacionadas: ['borrador_ver', 'borrador_aprobar'],
   },
   resumen: {

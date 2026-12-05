@@ -1,6 +1,6 @@
 import {
   BriefcaseBusiness, Building2, Calculator, ClipboardList, Handshake, ChartColumn, Clock3, Inbox, Link2, Lock, LogOut, MapPin, Network, PanelLeft, Package, ShieldCheck,
-  ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
+  Plug, ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
 } from 'lucide-react';
 import { Icono } from '../../shared/ui/icono.tsx';
 import { unir } from '../../shared/ui/unir.ts';
@@ -39,6 +39,7 @@ const GLIFOS: Record<string, LucideIcon> = {
   insumos: Warehouse,
   reportes: ChartColumn,
   cotizador: Calculator,
+  mcp: Plug,
 };
 
 export function IconoMenu({ nombre, className }: { nombre: string; className?: string }) {

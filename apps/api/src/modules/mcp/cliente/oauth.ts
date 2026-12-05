@@ -21,6 +21,7 @@ import {
   validarUrlDeRetorno,
   vencimiento,
   verificarEmisor,
+  OAuthNoValido,
   type MetadatosDelEmisor,
 } from '../domain/reglas-oauth.js';
 import { aErrorMcp, ErrorMcp } from './errores.js';
@@ -66,7 +67,13 @@ export type CredencialesMcp = {
 };
 
 /** El servidor a conectar: su URL, sus hosts y su entrada de catálogo (`null` si es a medida). */
-export type ServidorParaOAuth = { url: URL; hostsPermitidos: readonly string[] | null; catalogo: Pick<ServidorDeCatalogo, 'emisor'> | null };
+export type ServidorParaOAuth = {
+  url: URL;
+  hostsPermitidos: readonly string[] | null;
+  catalogo: Pick<ServidorDeCatalogo, 'emisor'> | null;
+  /** Servidor a medida: el emisor que el administrador aprobó al agregarlo. Si anuncia otro, no se conecta. */
+  emisorFijado?: string | null;
+};
 
 /** Tope total (nunca más que `TIEMPO_TOTAL_OAUTH_MS`) y señal de cancelación de una operación OAuth. */
 export type TopeOAuth = { tiempoMs?: number; senal?: AbortSignal };
@@ -89,7 +96,16 @@ async function descubrir(servidor: ServidorParaOAuth, red: PoliticaDeRed, hostsR
   // Antes de registrarse o de mandar a la persona a ninguna parte.
   // Sin entrada de catálogo (también si falta el campo), se trata como servidor a medida: lo más estricto.
   verificarEmisor(metadatos, { emisorEsperado: servidor.catalogo?.emisor ?? null, deCatalogo: Boolean(servidor.catalogo), hostsReservados });
+  if (servidor.emisorFijado && metadatos.emisor !== servidor.emisorFijado) throw new OAuthNoValido('emisor_inesperado');
   return { fetchFn, crudos: info.authorizationServerMetadata, metadatos, recurso: recursoPara(servidor.url, info.resourceMetadata?.resource) };
+}
+
+/**
+ * Solo averigua (con las mismas comprobaciones, sin registrar nada) con qué emisor OAuth se iniciaría sesión en un
+ * servidor: es lo que el administrador ve y aprueba al agregarlo, y lo que queda fijado.
+ */
+export async function descubrirEmisor(e: { servidor: ServidorParaOAuth; red: Omit<PoliticaDeRed, 'hostsPermitidos'>; hostsReservados?: readonly string[] } & TopeOAuth): Promise<string> {
+  return conTopeOAuth(e, { ...e.red, hostsPermitidos: e.servidor.hostsPermitidos }, async (red) => (await descubrir(e.servidor, red, e.hostsReservados ?? hostsDelCatalogo())).metadatos.emisor);
 }
 
 /**

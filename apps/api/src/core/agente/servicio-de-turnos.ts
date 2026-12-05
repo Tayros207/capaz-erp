@@ -22,6 +22,8 @@ import { armarPrompt, MAXIMO_DE_LECCIONES } from './prompt.js';
 import { ConsultaWeb } from './consulta-web.js';
 import { META_WEB_BUSCAR, META_WEB_LEER } from './meta-herramientas.js';
 import { guardarLeccion, leccionesVigentes } from './repositorio-de-memoria.js';
+import { contenidoExternoDeLaConversacion, esServidorDeCatalogo } from './repositorio-de-freno.js';
+import { soloDeInternet } from './freno-externo.js';
 import { claveDeNegocio, mayorImporteEnCentimos, TOPE_POR_OPERACION_POR_OMISION } from './guardas-de-dinero.js';
 import { CRITICAS_DE_DINERO, DINERO } from './politica.js';
 import { crearProponerDesdeAgente } from './proponer-desde-agente.js';
@@ -182,15 +184,20 @@ export class ServicioDeTurnos {
     return rows[0]?.name ?? 'la empresa';
   }
 
-  /** Lo que el prompt y el modelo necesitan, leído en una transacción corta (nunca abierta mientras se espera al modelo). */
+  /**
+   * Lo que el prompt y el modelo necesitan, leído en una transacción corta (nunca abierta mientras se espera al modelo). La marca del
+   * freno por contenido externo se lee de TODOS los mensajes de la conversación, fuera del punto de guardado: si esa lectura falla, el
+   * turno no corre (nunca corre sin saber si está frenado).
+   */
   private async leerContexto(c: ContextoDeHerramienta, marcha: Marcha, turnoId: string) {
-    const { historial, empresa, moneda, zona, lecciones } = await this.conTx(c, async (tx) => {
+    const { historial, empresa, moneda, zona, lecciones, contenidoExterno } = await this.conTx(c, async (tx) => {
       const filas = await tx.execute<{ razon: string | null; moneda: string; zona: string }>(sql`select razon_social as razon, moneda, zona_horaria as zona from core.empresa_config where tenant_id = current_setting('app.tenant_id', true)`);
       const f = filas.rows[0];
+      const contenidoExterno = await contenidoExternoDeLaConversacion(tx, marcha.conversacionId);
       const lecciones = await this.lecciones(tx);
-      return { historial: await historialParaElModelo(tx, marcha.conversacionId, turnoId, this.tituloDeConsulta), empresa: f?.razon ?? null, moneda: f?.moneda ?? 'PEN', zona: f?.zona ?? 'America/Lima', lecciones };
+      return { historial: await historialParaElModelo(tx, marcha.conversacionId, turnoId, this.tituloDeConsulta), empresa: f?.razon ?? null, moneda: f?.moneda ?? 'PEN', zona: f?.zona ?? 'America/Lima', lecciones, contenidoExterno };
     });
-    return { historial, moneda, zona, lecciones, empresa: await this.nombreDeLaEmpresa(c, empresa) };
+    return { historial, moneda, zona, lecciones, contenidoExterno, empresa: await this.nombreDeLaEmpresa(c, empresa) };
   }
 
   private consultaWebCreada: ConsultaWeb | null = null;
@@ -230,8 +237,12 @@ export class ServicioDeTurnos {
     }
   }
 
-  /** Lo que el asistente aprendió en este turno: errores que corrigió él mismo. Después de cerrar: nunca afecta al turno. */
+  /**
+   * Lo que el asistente aprendió en este turno: errores que corrigió él mismo. Después de cerrar: nunca afecta al turno. Un turno frenado
+   * (leyó contenido de fuera) no deja lecciones: un texto de fuera podría provocar esos fallos a propósito y quedaría como memoria.
+   */
   private async aprender(c: ContextoDeHerramienta, r: ResultadoDeTurno): Promise<void> {
+    if (r.contenidoExterno.length > 0) return;
     const camposDe = (herramienta: string): ReadonlySet<string> => {
       const h = this.registro.obtener(herramienta);
       return new Set(h ? Object.keys((esquemaParaElModelo(h.nombre, h.entrada).properties as Record<string, unknown> | undefined) ?? {}) : []);
@@ -248,16 +259,17 @@ export class ServicioDeTurnos {
   }
 
   private async ejecutarYCerrar(c: ContextoDeHerramienta, cuerpo: TurnoDelAgente, marcha: Marcha, limites: Limites, modelo: string, emitir: Emitir): Promise<void> {
-    const { historial, moneda, zona, empresa, lecciones } = await this.leerContexto(c, marcha, cuerpo.turnoId);
+    const { historial, moneda, zona, empresa, lecciones, contenidoExterno } = await this.leerContexto(c, marcha, cuerpo.turnoId);
     const modo = modoDeEscritura(modelo, escrituraEfectiva(this.config, limites.fila));
     const prompt = armarPrompt({
       empresa, moneda, zona, modo, ahora: new Date(), rol: c.rol, lecciones, internet: this.hayInternet(limites.fila),
+      frenado: contenidoExterno.length === 0 ? null : soloDeInternet(contenidoExterno) ? 'internet' : 'otro',
       pantallas: pantallasPara(c.modulos.filter((m) => m.puedeEntrar)),
       modulos: c.modulos.filter((m) => m.puedeEntrar && m.codigo !== 'core').map((m) => ({ nombre: this.catalogo.porCodigo(m.codigo)?.nombre ?? m.codigo, puedeEscribir: m.puedeEscribir })),
       pantalla: cuerpo.pantalla ? { nombreDeModulo: (cuerpo.pantalla.modulo && this.catalogo.porCodigo(cuerpo.pantalla.modulo)?.nombre) || null, entidad: cuerpo.pantalla.entidad } : null,
     });
     const resultado = await correrTurno(this.dependencias(c, marcha, cuerpo.turnoId, modelo, emitir, limites), {
-      turnoId: cuerpo.turnoId, ctx: c, modelo, modo, pantalla: cuerpo.pantalla ?? null, origen: cuerpo.origen, prompt, historial, mensaje: cuerpo.mensaje,
+      turnoId: cuerpo.turnoId, conversacionId: marcha.conversacionId, ctx: c, modelo, modo, pantalla: cuerpo.pantalla ?? null, origen: cuerpo.origen, prompt, historial, contenidoExternoPrevio: contenidoExterno, mensaje: cuerpo.mensaje,
       maxRondas: this.config.AGENTE_MAX_RONDAS, senal: AbortSignal.timeout(MILISEGUNDOS_POR_TURNO), sesion: marcha.conversacionId,
     });
     try {
@@ -287,6 +299,7 @@ export class ServicioDeTurnos {
           agente: { politica: o.politica, registrarHuella: (tx, d) => escribirHuellaDeAccion(tx, { ...origen, ronda: o.ronda, indice: o.indice, politica: o.politica }, d) },
         }),
       ...(this.hayInternet(limites.fila) ? { web: this.consultaWeb() } : {}),
+      freno: { deCatalogo: (servidorId) => this.conTx(c, (tx) => esServidorDeCatalogo(tx, servidorId)), internetEsExterno: this.config.AGENTE_FRENO_INTERNET === 'activo' },
       proponer: crearProponerDesdeAgente({ ejecutor: this.ejecutor, db: this.db, conversacionId: marcha.conversacionId, turnoId }),
       huella: {
         aparte: (f) => this.conTx(c, (tx) => escribirHuellaAparte(tx, origen, f)),
@@ -323,7 +336,8 @@ export class ServicioDeTurnos {
       cerrarTurno(tx, {
         mensajeId: marcha.mensajeAgenteId, conversacionId: marcha.conversacionId, estado, contenido: r.texto,
         // Las acciones y borradores ya se anotaron al ocurrir; aquí se repiten completos por si alguna anotación falló.
-        metadatos: { modelo, uso: r.uso, pantalla: cuerpo.pantalla ?? null, herramientas: r.herramientas, acciones: r.acciones, borradores: r.borradores, corte: r.corte },
+        // `fuentesExternas` NO se repite aquí: se anotó al llegar cada fuente y la mezcla de `cerrarTurno` no la pisa.
+        metadatos: { modelo, uso: r.uso, pantalla: cuerpo.pantalla ?? null, herramientas: r.herramientas, acciones: r.acciones, borradores: r.borradores, corte: r.corte, frenado: r.contenidoExterno.length > 0 },
         uso: { origen: 'agente', turnoId: cuerpo.turnoId, modelo, ...usoPlano(r), resultado: estado === 'completo' ? 'ok' : estado === 'error' ? 'error' : 'cortado' },
       }),
     );

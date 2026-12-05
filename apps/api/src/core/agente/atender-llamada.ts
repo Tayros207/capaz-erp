@@ -5,9 +5,10 @@ import { META_HERRAMIENTA_DESCRIBIR, META_HERRAMIENTA_LLAMAR, META_SOFTWARE_MAPA
 import { atenderWeb } from './atender-web.js';
 import { conAyuda, frenoPorFallos } from './ayuda-para-corregir.js';
 import { esquemaParaElModelo } from './esquema-limpio.js';
+import { politicaConFreno, rechazoPorFreno } from './freno-externo.js';
 import type { LlamadaDeModelo } from './modelo-de-chat.js';
 import { atenderEscritura } from './atender-escritura.js';
-import { politicaDe } from './politica.js';
+import { politicaDe, type Politica } from './politica.js';
 import { objeto } from './registrar-resultado.js';
 import { recortar } from './recorte.js';
 import { argumentosDeLaPuertaGeneral, repararSegunEsquema } from './reparar-argumentos.js';
@@ -68,15 +69,32 @@ async function ejecutarNegocio(c: ContextoDeLlamada, nombre: string, args: unkno
   return frenoPorFallos(c.estado, nombre) ?? conAyuda(c.estado, h, args, await aplicarPolitica(c, h, args));
 }
 
+/** Un intento de hacer lo prohibido (o lo que el freno cierra) es lo que una persona más quiere ver: queda en la huella. */
+async function huellaDeRechazo(c: ContextoDeLlamada, h: HerramientaRegistrada, args: unknown, resumen: string): Promise<void> {
+  if (h.criticidad === 'lectura') return;
+  await c.dep.huella?.aparte({ ronda: c.ronda, indice: c.indice, herramienta: h.nombre, politica: 'directo', resultado: 'rechazada', codigo: 'sin_permiso', hashArgs: hashCanonico(args ?? {}), args, resumenConfirmado: resumen }).catch(() => undefined);
+}
+
 async function aplicarPolitica(c: ContextoDeLlamada, h: HerramientaRegistrada, args: unknown): Promise<Respuesta<unknown>> {
-  const { nombre } = h;
-  const politica = politicaDe(h, args, c.entrada.modo);
+  // Con la conversación frenada (leyó contenido de fuera), lo que cambia algo pasa a borrador: ver `freno-externo.ts`.
+  const politica = politicaConFreno(h, politicaDe(h, args, c.entrada.modo), c.estado);
   if (politica === 'prohibido') {
-    // Un intento de hacer lo prohibido es lo que una persona más quiere ver: queda en la huella.
-    if (h.criticidad !== 'lectura') await c.dep.huella?.aparte({ ronda: c.ronda, indice: c.indice, herramienta: nombre, politica: 'directo', resultado: 'rechazada', codigo: 'sin_permiso', hashArgs: hashCanonico(args ?? {}), args, resumenConfirmado: 'Lo que el asistente no puede hacer.' }).catch(() => undefined);
+    await huellaDeRechazo(c, h, args, 'Lo que el asistente no puede hacer.');
     return rechazo('sin_permiso', MENSAJE_PROHIBIDO);
   }
-  return atenderEscritura(c, h, args, politica);
+  const frenada = rechazoPorFreno(h, args, c.estado);
+  if (frenada) {
+    await huellaDeRechazo(c, h, args, 'Cerrado por el freno: la conversación leyó contenido de fuera.');
+    return frenada;
+  }
+  return pasadaDeVueltas(c, h, politica) ?? atenderEscritura(c, h, args, politica);
+}
+
+/** Las que salen a un servicio externo tienen tope por turno. Proponer un borrador no sale a ninguna parte: no cuenta. */
+function pasadaDeVueltas(c: ContextoDeLlamada, h: HerramientaRegistrada, politica: Politica): Respuesta<never> | null {
+  if (h.maximoPorTurno === undefined || politica === 'borrador') return null;
+  if (c.estado.herramientas.filter((x) => x.nombre === h.nombre).length < h.maximoPorTurno) return null;
+  return rechazo('conflicto', `Ya llamaste ${h.maximoPorTurno} veces a «${h.nombre}» en este turno. Responde con lo que ya tienes y di qué faltó.`);
 }
 
 function resolver(c: ContextoDeLlamada, nombre: string, args: unknown): Promise<Respuesta<unknown>> | Respuesta<unknown> {

@@ -21,6 +21,9 @@ export const PROHIBIDAS: ReadonlySet<string> = new Set([
   'pedidos_importar_historial', 'regla_activar', 'regla_desactivar', 'regla_ejecutar', 'regla_guardar',
   'regla_probar', 'webhook_envio_reintentar', 'webhooks_salientes_archivar', 'webhooks_salientes_crear',
   'webhooks_salientes_editar', 'pedido_enlace_generar', 'agente_configurar', 'memoria_aprobar', 'memoria_archivar', 'memoria_editar',
+  // Servicios externos (MCP): conectar o quitar una cuenta y administrar servidores y operaciones es de la persona.
+  'mcp_cuenta_completar', 'mcp_cuenta_conectar', 'mcp_cuenta_quitar', 'mcp_operacion_revisar', 'mcp_servidor_activar',
+  'mcp_servidor_agregar', 'mcp_servidor_editar',
 ]);
 
 /** Crear o editar lo que nace o sigue en borrador, datos maestros reversibles y cambios de estado que se pueden deshacer. */
@@ -68,7 +71,7 @@ export const DIRECTAS: ReadonlySet<string> = new Set([...DIRECTAS_DE_LA_AUDITORI
  * Todas son críticas o están pendientes de serlo: mientras no haya confirmación propia del asistente (T3/T6) quedan como borrador.
  */
 export const SIEMPRE_PERSONA: ReadonlySet<string> = new Set([
-  'clientes_fusionar', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque',
+  'clientes_fusionar', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
   'modulo_solicitar', 'semana_cerrar', 'sucursal_marcar_principal', 'taller_sembrar',
 ]);
 

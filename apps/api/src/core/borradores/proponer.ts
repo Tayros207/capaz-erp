@@ -36,6 +36,9 @@ export const HERRAMIENTAS_CON_SECRETOS: readonly string[] = [
   'clave_api_crear',
   'webhooks_salientes_crear',
   'webhooks_salientes_editar',
+  // La vuelta del inicio de sesión lleva el `state` y el código; la ida, una dirección de un solo uso.
+  'mcp_cuenta_completar',
+  'mcp_cuenta_conectar',
 ];
 
 /**

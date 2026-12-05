@@ -40,6 +40,9 @@ export type DatosDeAuditoria = {
 export type ResultadoDeResumen =
   { ok: true; resumen: Resumen } | { ok: false; error: ErrorDeRespuesta };
 
+/** `true`: trae texto de un servicio externo. `'definiciones'`: solo lo que un servidor publicó sobre sus operaciones. */
+export type ContenidoExterno = boolean | 'definiciones';
+
 export type Herramienta<N extends NombreDeHerramienta> = {
   /** Código de manifiesto; `core` para el núcleo. */
   modulo: string;
@@ -50,6 +53,19 @@ export type Herramienta<N extends NombreDeHerramienta> = {
   idempotente?: boolean;
   /** Una regla automática nunca la ejecuta en modo `automatico`. */
   mueveDinero?: boolean;
+  /**
+   * Lo que devuelve trae texto de un servicio externo (no confiable, puede llevar instrucciones escritas para engañar
+   * al asistente). Es la marca en la que se apoya el freno por contenido externo. `'definiciones'`: solo lo que el
+   * servidor publicó sobre sus operaciones; frena igual, pero deja seguir consultando ESE servidor.
+   */
+  contenidoExterno?: ContenidoExterno;
+  /** Veces que el asistente puede llamarla en un mismo turno (p. ej. las que salen a un servicio externo). */
+  maximoPorTurno?: number;
+  /**
+   * Para las que salen a un servicio externo y no se deshacen: lo que se responde si algo falla de forma inesperada, en
+   * lugar de «no se aplicó ningún cambio» (falso si la petición ya salió).
+   */
+  siFallaInesperadamente?: string;
   ayuda: Ayuda;
   /** Obligatorio si es crítica. */
   resumir?: (
@@ -74,6 +90,9 @@ export type HerramientaRegistrada = {
   criticidad: Criticidad;
   idempotente: boolean;
   mueveDinero: boolean;
+  contenidoExterno?: ContenidoExterno;
+  maximoPorTurno?: number;
+  siFallaInesperadamente?: string;
   ayuda: Ayuda;
   entrada: z.ZodType;
   salida: z.ZodType;

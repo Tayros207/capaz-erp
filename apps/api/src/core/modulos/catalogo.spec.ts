@@ -9,6 +9,7 @@ import { manifiestoReportes } from '../../modules/reportes/reportes.manifest.js'
 import { manifiestoWebhooks } from '../../modules/webhooks/webhooks.manifest.js';
 import { manifiestoCotizador } from '../../modules/cotizador/cotizador.manifest.js';
 import { manifiestoRegistro } from '../../modules/registro/registro.manifest.js';
+import { manifiestoMcp } from '../../modules/mcp/mcp.manifest.js';
 import { CatalogoDeModulos, CatalogoInvalido, validarCatalogo } from './catalogo.js';
 import { manifiestoCore } from './manifiesto-core.js';
 
@@ -62,6 +63,15 @@ describe('los nueve manifiestos', () => {
     const c = new CatalogoDeModulos(todos);
     expect(c.contratables().filter((m) => m.enConstruccion)).toHaveLength(0);
     expect(c.porDefecto().map((m) => m.codigo)).toEqual(['registro']);
+  });
+});
+
+describe('el módulo de servicios externos (MCP)', () => {
+  it('cabe en el catálogo, no se le da a nadie por defecto y ya tiene sus pantallas', () => {
+    const c = new CatalogoDeModulos([manifiestoCore, manifiestoWebhooks, manifiestoMcp]);
+    expect(c.porCodigo('mcp')).toMatchObject({ familia: 'conexiones', orden: 2, enConstruccion: false, icono: 'mcp', permisos: ['mcp:usar', 'mcp:administrar'] });
+    expect(c.porCodigo('mcp')?.secciones.map((s) => [s.ruta, s.construida])).toEqual([['/m/mcp', true], ['/m/mcp/administrar', true]]);
+    expect(c.porDefecto().map((m) => m.codigo)).not.toContain('mcp');
   });
 });
 

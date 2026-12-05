@@ -144,3 +144,9 @@ describe('lo que se lee antes de aprobar', () => {
     expect(filasParaLeer({ clienteId: '01a1e543-ca4b-7a46-9df8-73847e4d4426' }).map((f) => f.clave)).toEqual(['clienteId']);
   });
 });
+
+describe('cambio en otra plataforma', () => {
+  it('tiene un titular que se entiende', () => {
+    expect(titularDeHerramienta('mcp_ejecutar')).toBe('Cambio en otra plataforma');
+  });
+});

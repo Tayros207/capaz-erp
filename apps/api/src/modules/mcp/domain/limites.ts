@@ -29,3 +29,24 @@ export const MAX_TEXTO_DESCRIPCION = 2_000;
 export const TIEMPO_DE_AUTORIZACION_MS = 10 * 60_000;
 /** Se refresca el acceso cuando le queda menos que esto. */
 export const MARGEN_DE_REFRESCO_MS = 2 * 60_000;
+/** Espera máxima por el candado de una cuenta (`lock_timeout`). */
+export const ESPERA_DEL_CANDADO_MS = 10_000;
+/**
+ * Llamadas externas a la vez, en este proceso. Cada una puede usar DOS conexiones (la de la herramienta y la del
+ * refresco), así que el total queda por debajo de las 10 del grupo de la aplicación: nunca lo agotan entre ellas.
+ */
+export const MAX_SIMULTANEAS = { persona: 2, empresa: 3, total: 4 } as const;
+/** Ventana de los topes de intentos de abajo. */
+export const VENTANA_DE_INTENTOS_MS = 10 * 60_000;
+/** Inicios de conexión por persona en la ventana. */
+export const MAX_CONEXIONES_POR_VENTANA = 8;
+/** Refrescos del listado de operaciones (`tools/list`) por empresa en la ventana. */
+export const MAX_REFRESCOS_POR_VENTANA = 12;
+/** Descubrimientos al agregar un servidor a medida, por empresa en la ventana (cada alta usa dos). */
+export const MAX_DESCUBRIMIENTOS_POR_VENTANA = 20;
+/** Servidores a medida por empresa. */
+export const MAX_SERVIDORES_A_MEDIDA = 20;
+/** Argumentos de una escritura, tal como se muestran para aprobarla: más largo que esto nadie lo revisa. */
+export const MAX_CARACTERES_A_REVISAR = 50_000;
+/** Esquemas de entrada que caben en la respuesta de un listado (Vercel corta en 4.5 MB); pasado el tope, van vacíos. */
+export const MAX_BYTES_DE_ESQUEMAS_POR_LISTADO = 2_000_000;

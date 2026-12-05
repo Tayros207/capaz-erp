@@ -270,7 +270,7 @@ export class EjecutorDeHerramientas {
     }
     if (!r.ok) throw new Revertir({ respuesta: r, resultado: 'rechazada', codigo: r.error.codigo });
     const salida = h.salida.safeParse(r.datos, OPCIONES_EN_ESPANOL);
-    if (!salida.success) throw rechazar('error_interno', `La salida de «${h.nombre}» no cumple su esquema.`);
+    if (!salida.success) throw rechazar('error_interno', [`La salida de «${h.nombre}» no cumple su esquema.`, h.siFallaInesperadamente].filter(Boolean).join(' '));
     return { ...r, datos: salida.data };
   }
 
@@ -345,7 +345,8 @@ export class EjecutorDeHerramientas {
       { herramienta: nombre, requestId: ctx.requestId, tipo: e instanceof Error ? e.name : typeof e },
       'Falló una herramienta',
     );
-    return falloDe('error_interno', 'Ocurrió un error inesperado; no se aplicó ningún cambio.');
+    // Lo de la base se revierte, pero lo que ya salió a un servicio externo no: esa herramienta dice qué responder.
+    return falloDe('error_interno', this.registro.obtener(nombre)?.siFallaInesperadamente ?? 'Ocurrió un error inesperado; no se aplicó ningún cambio.');
   }
 
   private eventoDeFallo(

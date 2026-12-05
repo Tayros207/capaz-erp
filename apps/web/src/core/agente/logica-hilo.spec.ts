@@ -82,3 +82,11 @@ describe('SUGERENCIAS_INICIALES', () => {
     expect(SUGERENCIAS_INICIALES[0]).toBe('Ingreso 500 soles, cliente Juan Pérez, flyers');
   });
 });
+
+describe('un cambio externo aprobado', () => {
+  it('guarda la respuesta de la plataforma junto a la tarjeta resuelta', () => {
+    const resultado = { servidor: 'Notion', operacion: 'x', contenido: 'c', esError: true, recortado: false, omitidos: 0 };
+    const hilo: ElementoDeHilo[] = [{ id: 'b', tipo: 'borrador', propuesta: { id: 'b1', herramienta: 'mcp_ejecutar', resumen: 'r', args: {}, sugerencias: [] }, resuelto: null }];
+    expect(reducirHilo(hilo, { tipo: 'borrador_resuelto', borradorId: 'b1', resolucion: 'aprobado', resultado })[0]).toMatchObject({ resuelto: 'aprobado', resultado });
+  });
+});

@@ -1,5 +1,6 @@
 import { AsyncResource } from 'node:async_hooks';
 import { Inject, Injectable, Optional } from '@nestjs/common';
+import { EVENTOS_SOLO_INTERNOS } from '@capaz/shared';
 import { CONFIG, type Config } from '../../infra/config/config.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../infra/database/con-empresa.js';
 import { DatabaseService } from '../../infra/database/database.service.js';
@@ -54,6 +55,8 @@ export class EntregaDeWebhooks {
   }
 
   async alEvento(e: EventoEntregado, empresaId: string, tx: Transaccion): Promise<void> {
+    // Lo que es solo del ERP (p. ej. a quién se sacó de la empresa) no sale a ningún destino externo, ni con `*`.
+    if (EVENTOS_SOLO_INTERNOS.has(e.tipo)) return;
     const suscritos = await repo.suscritosA(tx, e.tipo);
     const errores: string[] = [];
     for (const s of suscritos) {

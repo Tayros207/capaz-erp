@@ -9,7 +9,7 @@ const FRAGMENTOS_POR_CONVERSACION = 3;
 const LARGO_DEL_FRAGMENTO = 260;
 const FILAS_A_REVISAR = 80;
 
-type Fila = { conversacion_id: string; titulo: string; rol: string; contenido: string; creado_en: string | Date };
+type Fila = { conversacion_id: string; titulo: string; rol: string; contenido: string; creado_en: string | Date; de_fuera: boolean };
 
 /** Escapa lo que significa algo en un `like` (% _ \) para que lo que la persona escribió se busque tal cual. */
 export const comoPatron = (texto: string): string => `%${texto.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -28,8 +28,10 @@ const aTexto = (f: string | Date): string => (f instanceof Date ? f.toISOString(
 
 export async function buscarEnConversaciones(tx: Transaccion, p: { texto: string | null; limite: number }): Promise<CoincidenciaDeConversacion[]> {
   const filtro = p.texto ? sql`and m.contenido ilike ${comoPatron(p.texto)} escape '\\'` : sql``;
+  // `de_fuera`: la conversación leyó contenido externo (algún mensaje suyo tiene la marca del freno). Quien lea sus fragmentos se frena.
   const r = await tx.execute<Fila>(sql`
-    select m.conversacion_id, c.titulo, m.rol, m.contenido, m.creado_en
+    select m.conversacion_id, c.titulo, m.rol, m.contenido, m.creado_en,
+      exists (select 1 from core.agente_mensajes x where x.tenant_id = m.tenant_id and x.usuario_id = m.usuario_id and x.conversacion_id = m.conversacion_id and x.metadatos ? 'fuentesExternas') as de_fuera
     from core.agente_mensajes m
     join core.agente_conversaciones c on c.tenant_id = m.tenant_id and c.usuario_id = m.usuario_id and c.id = m.conversacion_id
     where m.estado in ('completo', 'interrumpido') and m.contenido <> '' ${filtro}
@@ -40,7 +42,7 @@ export async function buscarEnConversaciones(tx: Transaccion, p: { texto: string
     let c = porConversacion.get(f.conversacion_id);
     if (!c) {
       if (porConversacion.size >= p.limite) continue;
-      c = { conversacionId: f.conversacion_id, titulo: f.titulo, fecha: aTexto(f.creado_en), fragmentos: [] };
+      c = { conversacionId: f.conversacion_id, titulo: f.titulo, fecha: aTexto(f.creado_en), fragmentos: [], contenidoDeFuera: f.de_fuera === true };
       porConversacion.set(f.conversacion_id, c);
     }
     // Sin búsqueda («¿qué hablamos últimamente?») basta lo más reciente de cada chat.

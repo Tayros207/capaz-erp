@@ -17,7 +17,7 @@ describe('politicaDe', () => {
     for (const nombre of PROHIBIDAS) {
       for (const modo of ['ninguna', 'borradores', 'directa'] as const) expect(politicaDe(h(nombre), {}, modo), `${nombre}/${modo}`).toBe('prohibido');
     }
-    expect(PROHIBIDAS.size).toBe(29);
+    expect(PROHIBIDAS.size).toBe(36);
   });
 
   it('2. el asistente no puede cambiar su propio modelo ni su tope', () => {
@@ -26,6 +26,15 @@ describe('politicaDe', () => {
 
   it('2. aprobar, corregir y descartar borradores es de la persona', () => {
     for (const n of ['borrador_aprobar', 'borrador_corregir', 'borrador_descartar']) expect(politicaDe(h(n), {}, 'directa')).toBe('prohibido');
+  });
+
+  it('servicios externos: las cuentas y su administración son de la persona; escribir siempre lo aprueba una persona', () => {
+    const prohibidas = ['mcp_cuenta_conectar', 'mcp_cuenta_completar', 'mcp_cuenta_quitar', 'mcp_servidor_activar', 'mcp_servidor_agregar', 'mcp_servidor_editar', 'mcp_operacion_revisar'];
+    for (const n of prohibidas) for (const modo of ['ninguna', 'borradores', 'directa'] as const) expect(politicaDe(h(n), {}, modo), `${n}/${modo}`).toBe('prohibido');
+    expect(politicaDe(h('mcp_ejecutar', 'critica'), {}, 'directa')).toBe('borrador');
+    expect(politicaDe(h('mcp_ejecutar', 'critica'), {}, 'borradores')).toBe('borrador');
+    expect(politicaDe(h('mcp_ejecutar', 'critica'), {}, 'ninguna')).toBe('prohibido');
+    for (const n of ['mcp_consultar', 'mcp_operaciones_listar', 'mcp_servidores_listar', 'mcp_cuentas_listar']) expect(politicaDe(h(n, 'lectura'), {}, 'directa'), n).toBe('directo');
   });
 
   it('3. sin permiso de escritura, todo lo que cambia algo queda prohibido', () => {

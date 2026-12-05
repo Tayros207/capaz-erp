@@ -1,4 +1,4 @@
-import { MAXIMO_DE_ESPERA_DE_CAPTURA_MS, type MetricasDeBorradores, type OrigenDeCaptura } from '@capaz/shared';
+import { MAXIMO_DE_ESPERA_DE_CAPTURA_MS, type MetricasDeBorradores, type OrigenDeCaptura, type ResultadoMcp } from '@capaz/shared';
 import { destinoDePreguntaDePrecio } from '../precios/logica.ts';
 
 // Lógica pura de la pantalla de dictado.
@@ -48,7 +48,11 @@ export const hayTexto = (texto: string): boolean => texto.trim().length > 0;
 export const destinoSiEsPreguntaDePrecio = (texto: string): string | null => destinoDePreguntaDePrecio(texto);
 
 /** El aviso al aprobar un borrador y qué consultas refrescar: un pedido queda en borrador en Pedidos, lo demás se registra. */
-export function avisoAlAprobar(herramienta: string | undefined): { texto: string; clave: readonly string[] } {
+export function avisoAlAprobar(herramienta: string | undefined, resultado?: Pick<ResultadoMcp, 'esError'>): { texto: string; clave: readonly string[]; tono?: 'aviso' } {
+  // Un cambio en una plataforma ajena no «se registra»: se envía, y puede volver con un error.
+  if (herramienta === 'mcp_ejecutar') {
+    return resultado?.esError ? { texto: 'Se envió, pero la plataforma respondió con un error.', clave: ['mcp'], tono: 'aviso' } : { texto: 'Enviado', clave: ['mcp'] };
+  }
   if (herramienta === 'pedido_crear') return { texto: 'Pedido creado en borrador. Confírmalo en Pedidos.', clave: ['ordenes'] };
   return { texto: 'Registrado', clave: ['registro'] };
 }

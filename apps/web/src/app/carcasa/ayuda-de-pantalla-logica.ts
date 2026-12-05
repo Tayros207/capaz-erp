@@ -25,6 +25,7 @@ export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/m/produccion': 'Las órdenes de trabajo del taller: qué se está haciendo y qué sigue.',
   '/m/personal': 'Tu equipo: asistencia, adelantos y vacaciones.',
   '/m/reportes': 'Cómo va el negocio: ventas, cobros y gastos en gráficos.',
+  '/m/mcp': 'Aquí se conecta Notion u otro servicio para pedirle cosas al asistente, por ejemplo «busca en Notion cómo se calibra la plotter».',
 };
 
 export const ayudaDe = (ruta: string): string | null => AYUDA_DE_PANTALLA[ruta.replace(/(.)\/+$/, '$1')] ?? null;

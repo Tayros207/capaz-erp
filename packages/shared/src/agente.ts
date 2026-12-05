@@ -58,6 +58,31 @@ const usoDelTurnoSchema = z.strictObject({
 });
 export type UsoDelTurno = z.infer<typeof usoDelTurnoSchema>;
 
+/**
+ * De dónde vino el contenido de FUERA que leyó una conversación (freno por contenido externo, `core/agente/freno-externo.ts`):
+ * `mcp` un servicio externo (Notion u otro: `servidorId`, y si es del catálogo revisado), `mcp_operaciones` solo la lista de
+ * operaciones que publicó un servidor (nombres, descripciones y esquemas: deja seguir consultando ESE servidor aunque sea agregado
+ * a mano), `internet` (solo si el freno de internet está encendido), `chat_anterior` un fragmento de otra conversación que ya
+ * estaba frenada, `borrador` un borrador propuesto tras leer contenido de fuera. Un `mcp` sin `servidorId` es «no se sabe de
+ * cuál»: cuenta como de otro servidor.
+ */
+export const TIPOS_DE_FUENTE_EXTERNA = ['mcp', 'mcp_operaciones', 'internet', 'chat_anterior', 'borrador'] as const;
+export const fuenteExternaSchema = z.strictObject({
+  tipo: z.enum(TIPOS_DE_FUENTE_EXTERNA),
+  servidorId: z.string().nullable(),
+  /** Solo `mcp` y `mcp_operaciones`: el servidor es del catálogo revisado (Notion), no uno agregado a mano. */
+  catalogo: z.boolean(),
+});
+export type FuenteExterna = z.infer<typeof fuenteExternaSchema>;
+
+/** Lo que la pantalla muestra junto a un borrador del asistente propuesto con la conversación frenada. Va al inicio de su resumen. */
+export const AVISO_TRAS_CONTENIDO_EXTERNO = 'Propuesto después de leer contenido de fuera';
+/** Fin de la referencia (`origenRef`) de un borrador del asistente propuesto con la conversación frenada. */
+export const REFERENCIA_TRAS_CONTENIDO_EXTERNO = ':contenido-externo';
+/** ¿Este borrador lo propuso el asistente después de leer contenido de fuera? (por su `origenRef`). */
+export const esBorradorTrasContenidoExterno = (origenRef: string | null | undefined): boolean =>
+  typeof origenRef === 'string' && origenRef.startsWith('agente:') && origenRef.endsWith(REFERENCIA_TRAS_CONTENIDO_EXTERNO);
+
 /** Cada evento viaja como `event: <type>` + `data: <JSON>`; el JSON ya trae `type`. */
 export const eventoDelAgenteSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('inicio'), conversacionId: z.uuid(), turnoId: z.uuid(), modelo: z.string() }),
@@ -70,6 +95,12 @@ export const eventoDelAgenteSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('uso'), modelo: z.string(), ...usoDelTurnoSchema.shape }),
   z.strictObject({ type: z.literal('fin'), mensajeId: z.uuid(), estado: z.enum(['completo', 'interrumpido']) }),
   z.strictObject({ type: z.literal('error'), motivo: z.enum(MOTIVOS_DE_ERROR_DEL_AGENTE), mensaje: z.string() }),
+  /**
+   * La conversación está FRENADA: leyó contenido de fuera y, desde ahí, todo lo que cambie algo queda como borrador que aprueba una
+   * persona. Llega al empezar el turno si ya venía frenada (`enEsteTurno: false`) y cada vez que este turno suma una fuente nueva.
+   * Una web vieja que no lo conoce lo ignora (ver `eventoDeBloque`).
+   */
+  z.strictObject({ type: z.literal('freno'), enEsteTurno: z.boolean(), fuentes: z.array(fuenteExternaSchema) }),
 ]);
 export type EventoDelAgente = z.infer<typeof eventoDelAgenteSchema>;
 
@@ -83,6 +114,13 @@ export const metadatosDelAgenteSchema = z.strictObject({
   acciones: z.array(z.strictObject({ herramienta: z.string(), titulo: z.string(), entidadTipo: z.string().nullable(), entidadId: z.string().nullable() })),
   borradores: z.array(z.strictObject({ id: z.string(), herramienta: z.string(), resumen: z.string(), critica: z.boolean() })),
   corte: z.enum(['rondas', 'tiempo', 'tope', 'error']).nullable(),
+  /**
+   * Lo de fuera que leyó ESTE turno, anotado en cuanto llegó (antes de dárselo al modelo). Es la marca que frena la conversación:
+   * basta que un mensaje la tenga para que toda la conversación quede frenada, aunque el historial se recorte o el turno falle.
+   */
+  fuentesExternas: z.array(fuenteExternaSchema).optional(),
+  /** El turno corrió con la conversación frenada (heredado o desde este turno). */
+  frenado: z.boolean().optional(),
 });
 export type MetadatosDelAgente = z.infer<typeof metadatosDelAgenteSchema>;
 

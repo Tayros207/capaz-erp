@@ -1,4 +1,5 @@
-import { exito, type NombreDeHerramienta, type Respuesta } from '@capaz/shared';
+import { AVISO_TRAS_CONTENIDO_EXTERNO, exito, REFERENCIA_TRAS_CONTENIDO_EXTERNO, type NombreDeHerramienta, type Respuesta } from '@capaz/shared';
+import { NOTA_TRAS_CONTENIDO_EXTERNO } from './freno-externo.js';
 import type { DatabaseService } from '../../infra/database/database.service.js';
 import { proponerBorrador } from '../borradores/proponer.js';
 import type { EjecutorDeHerramientas } from '../herramientas/ejecutor.js';
@@ -14,14 +15,18 @@ export const NOTA_DE_BORRADOR = 'Quedó como borrador en la Bandeja. Una persona
 type Dependencias = { ejecutor: Pick<EjecutorDeHerramientas, 'validar'>; db: Pick<DatabaseService, 'conEmpresa'>; conversacionId: string; turnoId: string };
 
 export function crearProponerDesdeAgente({ ejecutor, db, conversacionId, turnoId }: Dependencias): ProponerDelBucle {
-  return async (nombre: string, args: unknown, ctx: ContextoDeHerramienta): Promise<Respuesta<unknown>> => {
+  return async (nombre: string, args: unknown, ctx: ContextoDeHerramienta, opciones = {}): Promise<Respuesta<unknown>> => {
     // Lo que ya no podría ejecutarse (sin permiso, módulo cerrado, argumentos mal formados) no se propone: el error vuelve al modelo.
     const v = ejecutor.validar(nombre, args, ctx);
     if (!v.ok) return v.respuesta;
-    const resumen = v.herramienta.ayuda.titulo;
+    // Con la conversación frenada, el borrador queda identificado en su resumen (lo ve la persona) y en su referencia (para la pantalla).
+    const fuera = opciones.trasContenidoExterno === true;
+    const resumen = fuera ? `${AVISO_TRAS_CONTENIDO_EXTERNO}: ${v.herramienta.ayuda.titulo}` : v.herramienta.ayuda.titulo;
+    const origenRef = `agente:${conversacionId}:${turnoId}${fuera ? REFERENCIA_TRAS_CONTENIDO_EXTERNO : ''}`;
     const { id } = await db.conEmpresa({ empresaId: ctx.empresaId, usuarioId: ctx.usuarioId }, (tx) =>
-      proponerBorrador(tx, { herramienta: nombre as NombreDeHerramienta, args: v.datos, resumen, origen: 'agente', origenRef: `agente:${conversacionId}:${turnoId}`, propuestoPor: ctx.usuarioId }),
+      proponerBorrador(tx, { herramienta: nombre as NombreDeHerramienta, args: v.datos, resumen, origen: 'agente', origenRef, propuestoPor: ctx.usuarioId }),
     );
-    return exito({ propuesto: true, nota: NOTA_DE_BORRADOR, borradores: [{ id, herramienta: nombre, resumen, args: v.datos, sugerencias: [] }] });
+    const nota = fuera ? `${NOTA_DE_BORRADOR} ${NOTA_TRAS_CONTENIDO_EXTERNO}` : NOTA_DE_BORRADOR;
+    return exito({ propuesto: true, nota, borradores: [{ id, herramienta: nombre, resumen, args: v.datos, sugerencias: [] }] });
   };
 }

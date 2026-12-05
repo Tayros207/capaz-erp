@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { MAXIMO_DE_TEXTO_DE_CAPTURA, type EstadoDelAgente } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
+import { AvisoDeFreno } from '../externo/aviso-de-freno.tsx';
 import { HojaInferior } from '../../shared/ui/hoja-inferior.tsx';
 import { useEsAncho } from '../../shared/ui/use-ancho.ts';
 import type { ReconocedorDeVoz } from '../captura/reconocedor.ts';
@@ -182,11 +183,18 @@ export function PanelDelAgente({ abierto, alCerrar, migas, puedeDictar }: Props)
   const alAbrir = async (id: string) => {
     if (c.abrir && (await c.abrir(id))) setVista('conversacion');
   };
+  const alNueva = () => { olvidarConversacion(almacenDelNavegador()); c.nueva(); setVista('conversacion'); };
   const cabecera = (
-    <Cabecera conOrbe={vista !== 'conversacion' || c.hilo.length > 0} pista={migas.join(' › ')} vivo={estadoVivo(c.hilo, c.ocupado)} conectado={estado.data?.activo === true} alNueva={() => { olvidarConversacion(almacenDelNavegador()); c.nueva(); setVista('conversacion'); }} alHistorial={() => setVista('historial')} alModelo={() => setVista('modelo')} alCerrar={ancho ? alCerrar : undefined} amplio={amplio} alAmpliar={ancho ? () => setAmplio((a) => !a) : undefined} />
+    <Cabecera conOrbe={vista !== 'conversacion' || c.hilo.length > 0} pista={migas.join(' › ')} vivo={estadoVivo(c.hilo, c.ocupado)} conectado={estado.data?.activo === true} alNueva={alNueva} alHistorial={() => setVista('historial')} alModelo={() => setVista('modelo')} alCerrar={ancho ? alCerrar : undefined} amplio={amplio} alAmpliar={ancho ? () => setAmplio((a) => !a) : undefined} />
   );
   const cuerpo = <Cuerpo c={c} vista={vista} estado={estado.data} alVolver={() => setVista('conversacion')} alNavegar={alNavegar} alAbrir={(id) => void alAbrir(id)} alElegirSugerencia={entrada.alEscribir} />;
-  const pie = vista === 'conversacion' ? <Pie c={c} voz={voz} entrada={entrada} puedeDictar={puedeDictar} refTexto={refTexto} /> : null;
+  // Frenada la conversación, el aviso queda fijo sobre la caja: se ve siempre, también al volver a abrirla.
+  const pie = vista !== 'conversacion' ? null : (
+    <>
+      {c.freno ? <AvisoDeFreno freno={c.freno} alNueva={alNueva} /> : null}
+      <Pie c={c} voz={voz} entrada={entrada} puedeDictar={puedeDictar} refTexto={refTexto} />
+    </>
+  );
 
   if (!ancho) {
     return (

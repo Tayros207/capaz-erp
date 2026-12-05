@@ -302,6 +302,13 @@
       "when": 1796147563857,
       "tag": "0042_maquinas_y_mantenimiento",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796224090677,
+      "tag": "0043_core_mcp",
+      "breakpoints": true
     }
   ]
 }

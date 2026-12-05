@@ -2,8 +2,11 @@ import { EVENTOS, type Accion, type Disparador, type ModoDeRegla } from '@capaz/
 import type { RegistroDeHerramientas } from '../herramientas/registro.js';
 import type { RegistroDeFuentesDeTiempo } from './tipos.js';
 
-/** Una regla no puede manejar la bandeja ni a otras reglas: se pierde el humano que aprueba. */
-const PREFIJOS_PROHIBIDOS = ['borrador_', 'borradores_', 'regla_', 'reglas_'];
+/**
+ * Una regla no puede manejar la bandeja ni a otras reglas: se pierde el humano que aprueba. Tampoco los servicios
+ * externos: las cuentas son de cada persona y una regla no es ninguna.
+ */
+const PREFIJOS_PROHIBIDOS = ['borrador_', 'borradores_', 'regla_', 'reglas_', 'mcp_'];
 
 /**
  * Problemas de las acciones frente al registro y al modo. Reglas de ADR-014 §5: una acción que mueve

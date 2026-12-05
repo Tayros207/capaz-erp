@@ -66,8 +66,8 @@ export function fechaHora(iso: string | null | undefined): string {
 
 // ---- Catálogos para el formulario ----
 
-/** Una regla no puede manejar la bandeja ni a otras reglas (el servidor lo vuelve a comprobar). */
-const PREFIJOS_PROHIBIDOS = ['borrador_', 'borradores_', 'regla_', 'reglas_'];
+/** Una regla no maneja la bandeja, otras reglas ni las cuentas de una persona en otras plataformas (el servidor lo vuelve a comprobar). */
+const PREFIJOS_PROHIBIDOS = ['borrador_', 'borradores_', 'regla_', 'reglas_', 'mcp_'];
 
 /** Herramientas que puede usar como acción: las registradas, menos las que gobiernan la bandeja y las reglas. */
 export function herramientasParaAcciones(nombres: readonly string[] = Object.keys(CONTRATOS)): string[] {

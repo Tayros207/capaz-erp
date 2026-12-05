@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react';
-import type { CapturaPropuesta } from '@capaz/shared';
+import type { CapturaPropuesta, ResultadoMcp } from '@capaz/shared';
 import { Boton } from '../../shared/ui/boton.tsx';
-import { aprobarBorrador, corregirBorrador, descartarBorrador } from '../bandeja/api.ts';
-import { mensajeDeRechazo, mensajeDeRechazoAlAprobar, titularDeHerramienta } from '../bandeja/logica.ts';
+import { corregirBorrador, descartarBorrador } from '../bandeja/api.ts';
+import { aprobarPropuesta } from '../bandeja/aprobar.ts';
+import { mensajeDeRechazo, titularDeHerramienta } from '../bandeja/logica.ts';
+import { AvisoTrasExterno } from '../externo/aviso-tras-externo.tsx';
+import { esCambioExterno, esPropuestaTrasExterno, resultadoDelCambio } from '../externo/logica-cambio.ts';
+import { VistaDelCambio } from '../externo/vista-del-cambio.tsx';
 import { comoArgs, sinCambios, type ArgsEditables } from './logica-tarjeta.ts';
 import { FormularioDeudaAbonar } from './tarjetas/formulario-deuda-abonar.tsx';
 import { FormularioDeudaCrear } from './tarjetas/formulario-deuda-crear.tsx';
@@ -26,12 +30,15 @@ function Formulario({ herramienta, ...props }: PropsDeFormulario & { herramienta
       return <FormularioDeudaCrear {...props} conAdelanto />;
     case 'pedido_crear':
       return <FormularioPedido {...props} />;
+    // Lo que va a otra plataforma se lee tal cual y no se edita: se aprueba o se descarta y se vuelve a pedir.
+    case 'mcp_ejecutar':
+      return <VistaDelCambio args={props.args} />;
     default:
       return <FormularioGenerico {...props} />;
   }
 }
 
-type Props = { propuesta: PropuestaDeCaptura; alResolver: (id: string, resolucion: Resolucion) => void };
+type Props = { propuesta: PropuestaDeCaptura; alResolver: (id: string, resolucion: Resolucion, resultado?: ResultadoMcp) => void };
 
 /** Un borrador propuesto: se revisa con nombres (no identificadores) y se aprueba, se deja para después o se descarta. */
 export function TarjetaDeBorrador({ propuesta, alResolver }: Props) {
@@ -58,10 +65,10 @@ export function TarjetaDeBorrador({ propuesta, alResolver }: Props) {
         }
         guardado.current = args;
       }
-      const r = await aprobarBorrador(propuesta.id, propuesta.resumen || titularDeHerramienta(propuesta.herramienta));
+      const { respuesta: r, mensajeDeFallo } = await aprobarPropuesta(propuesta);
       if ('cancelada' in r) return;
-      if (r.ok && 'datos' in r) alResolver(propuesta.id, 'aprobado');
-      else if ('error' in r) setFallo(mensajeDeRechazoAlAprobar(r.error.codigo, r.error.mensaje));
+      if (r.ok && 'datos' in r) alResolver(propuesta.id, 'aprobado', (esCambioExterno(propuesta.herramienta) ? resultadoDelCambio(r.datos.resultado) : null) ?? undefined);
+      else if ('error' in r) setFallo(mensajeDeFallo(r.error.codigo, r.error.mensaje));
       else setFallo('El servidor pidió una confirmación que no se pudo completar. El borrador sigue pendiente.');
     } finally {
       enCurso.current = false;
@@ -90,6 +97,7 @@ export function TarjetaDeBorrador({ propuesta, alResolver }: Props) {
         <p className="text-sm text-texto-suave">{titularDeHerramienta(propuesta.herramienta)}</p>
         <h3 className="font-titulo text-base font-semibold text-texto">{propuesta.resumen}</h3>
       </header>
+      {esPropuestaTrasExterno(propuesta.resumen) ? <AvisoTrasExterno /> : null}
       <Formulario herramienta={propuesta.herramienta} args={args} sugerencias={propuesta.sugerencias} alCambiar={setArgs} alInvalidar={setInvalido} deshabilitado={ocupado !== null} />
       {fallo ? <p role="alert" className="rounded-control border border-peligro/40 bg-peligro/10 p-3 text-sm font-medium text-peligro">{fallo}</p> : null}
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

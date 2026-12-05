@@ -46,8 +46,12 @@ export const esquemaDeConfig = z.object({
   /** Clave de cifrado de las credenciales de conexiones. Opcional hasta la fase 11a; luego obligatoria en producción. */
   CONEXIONES_CLAVE: claveDe32Bytes.optional(),
   CONEXIONES_CLAVE_VERSION: z.coerce.number().int().min(1).default(1),
-  /** Solo las pruebas lo activan, para el servidor simulado de conexiones. */
+  /** Solo las pruebas lo activan, para el servidor simulado de conexiones. Nunca en producción. */
   PERMITIR_DESTINOS_LOCALES: z.stringbool().default(false),
+  /** Capaz como cliente de servidores MCP (Notion y otros). `apagada` (por defecto) no sale a ninguno, en ninguna empresa. */
+  MCP_CLIENTE: z.enum(['activa', 'apagada']).default('apagada'),
+  /** Tiempo máximo de cada llamada a un servidor MCP o a su servidor de autorización. Solo se puede bajar de 15 s. */
+  MCP_TIEMPO_MS: z.coerce.number().int().min(500).max(15_000).default(15_000),
   /** Asistente: `apagado` (por defecto) no llama a nadie; `simulado` es solo para pruebas; `openrouter` llama al modelo de verdad. */
   AGENTE_PROVEEDOR: z.enum(['apagado', 'simulado', 'openrouter']).default('apagado'),
   /** Llave del proveedor del modelo. Solo en `.env` o en las variables de Vercel; nunca en el código. */
@@ -68,6 +72,12 @@ export const esquemaDeConfig = z.object({
   AGENTE_MAX_RONDAS: z.coerce.number().int().min(1).max(25).default(12),
   /** Internet para el asistente (buscar y leer páginas). `apagada` lo quita en todas las empresas: cada consulta cuesta y sale a un tercero. */
   AGENTE_INTERNET: z.enum(['activa', 'apagada']).default('activa'),
+  /**
+   * Freno por contenido externo también para internet (aprobado por Moisés el 2026-12-02): `activo` (por defecto) hace que lo que traen
+   * `web_buscar` y `web_leer_pagina` frene la conversación: todo cambio queda en borrador, sin memoria ni servicios externos; se puede
+   * seguir buscando y abriendo páginas. `apagado` deja internet como antes; una conversación frenada por un servicio externo igual lo cierra.
+   */
+  AGENTE_FRENO_INTERNET: z.enum(['activo', 'apagado']).default('activo'),
   /** El modelo que hace la búsqueda y la lectura de páginas (con las herramientas de servidor de OpenRouter). */
   AGENTE_WEB_MODELO: z
     .string()
@@ -100,6 +110,12 @@ const esquemaCompleto = esquemaDeConfig.superRefine((c, ctx) => {
   }
   if (c.AGENTE_PROVEEDOR === 'openrouter' && !c.OPENROUTER_API_KEY) {
     ctx.addIssue({ code: 'custom', path: ['OPENROUTER_API_KEY'], message: 'Falta la llave del proveedor.' });
+  }
+  if (c.PERMITIR_DESTINOS_LOCALES && c.NODE_ENV === 'production') {
+    ctx.addIssue({ code: 'custom', path: ['PERMITIR_DESTINOS_LOCALES'], message: 'En producción nunca se permiten destinos locales.' });
+  }
+  if (c.MCP_CLIENTE === 'activa' && !c.CONEXIONES_CLAVE) {
+    ctx.addIssue({ code: 'custom', path: ['CONEXIONES_CLAVE'], message: 'Sin clave de cifrado no se guardan cuentas conectadas.' });
   }
 });
 

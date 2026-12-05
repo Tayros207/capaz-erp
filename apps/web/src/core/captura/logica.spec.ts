@@ -63,3 +63,10 @@ describe('avisoAlAprobar', () => {
     expect(avisoAlAprobar(undefined)).toEqual({ texto: 'Registrado', clave: ['registro'] });
   });
 });
+
+describe('aviso al aprobar un cambio externo', () => {
+  it('no dice «registrado» y avisa si la plataforma respondió con un error', () => {
+    expect(avisoAlAprobar('mcp_ejecutar', { esError: false })).toEqual({ texto: 'Enviado', clave: ['mcp'] });
+    expect(avisoAlAprobar('mcp_ejecutar', { esError: true })).toMatchObject({ tono: 'aviso' });
+  });
+});

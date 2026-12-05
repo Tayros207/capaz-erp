@@ -20,6 +20,7 @@ afterAll(() => pool.end());
 const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let criticaFalla = true;
+const AVISO_TRAS_SALIR = 'No se sabe si el cambio llegó a hacerse en el servicio externo: revísalo allí antes de repetirlo.';
 
 const nuevo = () => {
   criticaFalla = true;
@@ -39,6 +40,19 @@ const nuevo = () => {
         throw new Error('boom');
       },
     }),
+    {
+      ...herramientaDePrueba({
+        nombre: 'sale_y_lanza',
+        ejecutar: async () => {
+          throw new Error('falló después de enviar');
+        },
+      }),
+      siFallaInesperadamente: AVISO_TRAS_SALIR,
+    },
+    {
+      ...herramientaDePrueba({ nombre: 'sale_y_responde_mal', salida: z.strictObject({ id: z.string() }), ejecutar: async () => exito({ otra: 1 }) }),
+      siFallaInesperadamente: AVISO_TRAS_SALIR,
+    },
     herramientaDePrueba({
       nombre: 'critica_falla',
       criticidad: 'critica',
@@ -233,6 +247,18 @@ describe('una transacción por llamada', () => {
     expect(codigoDe(await e.llamar('lanza_a_medias', {}))).toBe('error_interno');
     expect(await e.marcas()).toEqual([]);
     expect(await e.auditoria()).toMatchObject([{ resultado: 'rechazada', codigo: 'error_interno' }]);
+  });
+
+  it('una que ya salió a un servicio externo no dice «no se aplicó ningún cambio» si falla después', async () => {
+    nuevo();
+    const mensaje = (r: Awaited<ReturnType<typeof e.llamar>>) => (!r.ok && 'error' in r ? r.error.mensaje : '');
+    expect(mensaje(await e.llamar('lanza_a_medias', {}))).toContain('no se aplicó ningún cambio');
+    const lanza = await e.llamar('sale_y_lanza', {});
+    expect(codigoDe(lanza)).toBe('error_interno');
+    expect(mensaje(lanza)).toBe(AVISO_TRAS_SALIR);
+    const responde = await e.llamar('sale_y_responde_mal', {});
+    expect(mensaje(responde)).toContain(AVISO_TRAS_SALIR);
+    expect(mensaje(responde)).not.toContain('no se aplicó');
   });
 
   it('un rechazo tras reservar la confirmación la devuelve: se puede volver a intentar con el mismo token', async () => {

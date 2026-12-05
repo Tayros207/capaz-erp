@@ -10,6 +10,11 @@ const inicio: EventoDelAgente = { type: 'inicio', conversacionId: ID, turnoId: T
 const texto = (delta: string): EventoDelAgente => ({ type: 'texto', delta });
 
 describe('aplicarEvento', () => {
+  it('«freno» no agrega líneas al hilo: el aviso va fijo junto a la caja', () => {
+    const antes = aplicar([], inicio);
+    expect(aplicar(antes, { type: 'freno', enEsteTurno: true, fuentes: [] })).toEqual(antes);
+  });
+
   it('«inicio» abre la burbuja del asistente, vacía y escribiendo', () => {
     expect(aplicar([], inicio)).toEqual([{ id: idDelAgente(T), tipo: 'agente', texto: '', estado: 'escribiendo' }]);
   });

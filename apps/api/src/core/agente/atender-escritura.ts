@@ -1,7 +1,10 @@
 import { exito, rechazo, type Respuesta } from '@capaz/shared';
 import { hashCanonico } from '../herramientas/confirmacion.js';
 import type { HerramientaRegistrada } from '../herramientas/tipos.js';
+import { sinTextoDeBorradoresAjenos } from './borradores-ajenos.js';
+import { estaFrenado } from './freno-externo.js';
 import { frenoDelTurno, guardasDeDinero } from './guardas-de-dinero.js';
+import { vigilarContenidoExterno } from './marca-externa.js';
 import { CRITICAS_DE_DINERO, DINERO, type Politica } from './politica.js';
 import { completarArgumentos, objeto, registrarBorradores, registrarResultado } from './registrar-resultado.js';
 import type { ContextoDeLlamada, FilaDeHuella, PoliticaDeEjecucion } from './tipos-del-turno.js';
@@ -35,7 +38,7 @@ async function comoBorrador(c: ContextoDeLlamada, nombre: string, args: unknown,
   const llave = `borrador:${nombre}:${hashCanonico(finales ?? {})}`;
   const freno = frenoDelTurno(c.estado, llave, false);
   if (freno) return rechazo('conflicto', freno);
-  const propuesta = await c.dep.proponer(nombre, finales, c.entrada.ctx);
+  const propuesta = await c.dep.proponer(nombre, finales, c.entrada.ctx, { trasContenidoExterno: estaFrenado(c.estado) });
   if (!propuesta.ok) {
     await dejarHuella(c, nombre, finales, { politica: 'propuesta', resultado: 'rechazada', codigo: codigoDe(propuesta), resumenConfirmado: null });
     return propuesta;
@@ -69,10 +72,12 @@ function contarEscritura(c: ContextoDeLlamada, h: HerramientaRegistrada, args: u
 }
 
 async function ejecutar(c: ContextoDeLlamada, h: HerramientaRegistrada, args: unknown, politica: PoliticaDeEjecucion, confirmacion?: string): Promise<Respuesta<unknown>> {
-  const r = await c.dep.ejecutar(h.nombre, args, {
+  const crudo = await c.dep.ejecutar(h.nombre, args, {
     ctx: { ...c.entrada.ctx, canal: 'agente' as const }, claveDeIdempotencia: `${c.entrada.turnoId}:${c.ronda}:${c.indice}`,
     ronda: c.ronda, indice: c.indice, politica, ...(confirmacion ? { confirmacion } : {}),
   });
+  // Un borrador que el asistente propuso tras contenido de fuera en OTRA conversación llega sin su texto (`borradores-ajenos.ts`).
+  const r = sinTextoDeBorradoresAjenos(h.nombre, crudo, c.entrada.conversacionId ?? null);
   if (r.ok) {
     await registrarResultado(c, h, r.datos);
     // Se cuenta SOLO lo que de verdad se hizo: un intento que falló se puede corregir y repetir sin que el freno lo bloquee.
@@ -80,7 +85,8 @@ async function ejecutar(c: ContextoDeLlamada, h: HerramientaRegistrada, args: un
   } else if (!('requiereConfirmacion' in r) && h.criticidad !== 'lectura') {
     await dejarHuella(c, h.nombre, args, { politica: politica === 'confirmada' ? 'confirmada' : 'directo', resultado: 'rechazada', codigo: codigoDe(r), resumenConfirmado: null });
   }
-  return r;
+  // Si trajo algo de fuera, el turno queda frenado y la marca guardada ANTES de que el modelo lo lea (si no se pudo guardar, no lo lee).
+  return vigilarContenidoExterno(c, h, args, r);
 }
 
 /** Aplica las guardas del dinero: pasa (`null`), queda como borrador (con motivo) o se rechaza (error para el modelo, con su huella). */

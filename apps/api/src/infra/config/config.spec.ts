@@ -92,6 +92,25 @@ describe('leerConfig', () => {
     expect(c.AGENTE_WEB_MODELO).toBe('anthropic/claude-sonnet-5.5');
   });
 
+  it('el freno por contenido externo para internet nace ENCENDIDO, se puede apagar y solo acepta activo o apagado', () => {
+    expect(leerConfig(base).AGENTE_FRENO_INTERNET).toBe('activo');
+    expect(leerConfig({ ...base, AGENTE_FRENO_INTERNET: 'apagado' }).AGENTE_FRENO_INTERNET).toBe('apagado');
+    expect(() => leerConfig({ ...base, AGENTE_FRENO_INTERNET: 'si' })).toThrow(/AGENTE_FRENO_INTERNET/);
+  });
+
+  it('los servicios externos (MCP) nacen apagados; encenderlos exige la clave de cifrado; el tiempo solo se puede bajar', () => {
+    const clave = Buffer.alloc(32, 7).toString('base64');
+    expect(leerConfig(base)).toMatchObject({ MCP_CLIENTE: 'apagada', MCP_TIEMPO_MS: 15_000 });
+    expect(() => leerConfig({ ...base, MCP_CLIENTE: 'activa' })).toThrow(/CONEXIONES_CLAVE/);
+    expect(leerConfig({ ...base, MCP_CLIENTE: 'activa', CONEXIONES_CLAVE: clave, MCP_TIEMPO_MS: '5000' }).MCP_TIEMPO_MS).toBe(5000);
+    expect(() => leerConfig({ ...base, MCP_TIEMPO_MS: '15001' })).toThrow(/MCP_TIEMPO_MS/);
+  });
+
+  it('en producción nunca se permiten destinos locales', () => {
+    expect(() => leerConfig({ ...base, NODE_ENV: 'production', PERMITIR_DESTINOS_LOCALES: 'true' })).toThrow(/PERMITIR_DESTINOS_LOCALES/);
+    expect(leerConfig({ ...base, NODE_ENV: 'production', PERMITIR_DESTINOS_LOCALES: 'false' }).PERMITIR_DESTINOS_LOCALES).toBe(false);
+  });
+
   it('el proveedor simulado se rechaza en producción y se acepta en pruebas', () => {
     expect(() => leerConfig({ ...base, NODE_ENV: 'production', AGENTE_PROVEEDOR: 'simulado' })).toThrow(/AGENTE_PROVEEDOR/);
     expect(leerConfig({ ...base, NODE_ENV: 'test', AGENTE_PROVEEDOR: 'simulado' }).AGENTE_PROVEEDOR).toBe('simulado');

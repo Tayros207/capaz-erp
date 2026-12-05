@@ -308,4 +308,10 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     sql: `insert into core.agente_lecciones (tenant_id, usuario_id, tipo, clave, texto, origen) values ($1, 'prueba', 'preferencia', 'k', 'Prefiere el RUC', 'persona')`,
     modo: 'completo',
   },
+  // Servicios externos (MCP). Cuentas y autorizaciones en curso, además, solo las ve su dueña (`prueba`).
+  'core.mcp_servidores': { sql: `insert into core.mcp_servidores (id, tenant_id, url, emisor, nombre, creado_por) values (md5($1::text || 'ms')::uuid, $1, 'https://mcp.ejemplo.test/mcp', 'https://mcp.ejemplo.test', 'Ejemplo', 'u1')`, modo: 'completo' },
+  'core.mcp_operaciones': { sql: `insert into core.mcp_operaciones (tenant_id, servidor_id, nombre, hash_esquema, definicion) values ($1, md5($1::text || 'ms')::uuid, 'buscar', repeat('a', 64), '{}')`, modo: 'completo' },
+  'core.mcp_registros': { sql: `insert into core.mcp_registros (tenant_id, servidor_id, emisor, redirect_uri, origen, registro_cifrado, clave_version) values ($1, md5($1::text || 'ms')::uuid, 'https://mcp.ejemplo.test', 'https://capaz.test/conecta/retorno', 'dinamico', 'cifrado', 1)`, modo: 'completo' },
+  'core.mcp_cuentas': { sql: `insert into core.mcp_cuentas (id, tenant_id, usuario_id, servidor_id) values (md5($1::text || 'mc')::uuid, $1, 'prueba', md5($1::text || 'ms')::uuid)`, modo: 'completo' },
+  'core.mcp_autorizaciones': { sql: `insert into core.mcp_autorizaciones (tenant_id, usuario_id, cuenta_id, estado_hash, pendiente_cifrado, clave_version, expira_en) values ($1, 'prueba', md5($1::text || 'mc')::uuid, repeat('b', 64), 'cifrado', 1, now() + interval '10 minutes')`, modo: 'completo' },
 };

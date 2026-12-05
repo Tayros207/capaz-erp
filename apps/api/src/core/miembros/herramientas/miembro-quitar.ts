@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { exito, rechazo } from '@capaz/shared';
 import { usuarioModulos } from '../../../db/esquema/core-modulos.js';
 import { hashCanonico } from '../../herramientas/confirmacion.js';
+import { emitir } from '../../eventos/emisor.js';
 import { definirHerramienta } from '../../herramientas/tipos.js';
 import { puedeQuitar } from '../reglas.js';
 import type { ServicioDeMiembros } from '../miembros.service.js';
@@ -50,6 +51,8 @@ export const crearMiembroQuitar = (servicio: ServicioDeMiembros) =>
         .delete(usuarioModulos)
         .where(and(eq(usuarioModulos.tenantId, ctx.empresaId), eq(usuarioModulos.usuarioId, args.personaId)));
       const r = await servicio.quitar(ctx.empresaId, objetivo.id);
-      return r.ok ? exito({ personaId: args.personaId, quitado: true as const }) : r;
+      if (!r.ok) return r;
+      await emitir(tx, 'miembro.quitado', { id: args.personaId });
+      return exito({ personaId: args.personaId, quitado: true as const });
     },
   });
