@@ -3,7 +3,7 @@ import type { GrupoDeDeudaDto } from '@capaz/shared';
 import { FILTROS_VACIOS } from './logica.ts';
 import {
   accionDeAbono, argumentosDeVista, avanceDeDeuda, conPuntos, cuentaYMedio, cuentasYMedios, enLista, esAdelanto, esDescripcionAutomatica, rutaDeFila, rutaParaAbonar,
-  textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo,
+  textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo, juntaVariosPagos, renglonesDeProductos, tituloDeQuitar,
 } from './logica-movimientos.ts';
 
 const base = { tipo: 'ingreso' as const, descripcion: null, contactoNombre: null, deudaId: null };
@@ -127,5 +127,33 @@ describe('de qué trabajo es una fila «Por trabajo»', () => {
     expect(detalleDeTrabajo({ descripcion: 'Cobro al confirmar el pedido', deudaConcepto: 'Pedido PED-PRI-2026-0031', deudaCodigo: 'CXC-2026-0166' }))
       .toBe('Pedido PED-PRI-2026-0031 · CXC-2026-0166');
     expect(detalleDeTrabajo({ descripcion: null, deudaConcepto: '500 volantes', deudaCodigo: null })).toBe('500 volantes');
+  });
+});
+
+describe('productos a la vista y mandar a la papelera', () => {
+  const linea = (descripcion: string) => ({ id: descripcion, orden: 0, productoId: null, descripcion, unidad: 'millar', cantidadMilesimas: 2000, precioUnitarioMilesimas: 300_000, subtotalCentimos: 60_000 });
+
+  it('un solo producto: qué, cuánto y a qué precio (el importe ya es el monto de la fila)', () => {
+    expect(renglonesDeProductos([linea('Papel couché')])).toEqual({ renglones: ['Papel couché · 2 millar × S/ 300.00'], restantes: 0 });
+  });
+
+  it('con varios, cada uno con su importe; salen tres y se dice cuántos quedan', () => {
+    const r = renglonesDeProductos(['A', 'B', 'C', 'D', 'E'].map(linea));
+    expect(r.renglones).toHaveLength(3);
+    expect(r.renglones[0]).toBe('A · 2 millar × S/ 300.00 = S/ 600.00');
+    expect(r.restantes).toBe(2);
+    expect(renglonesDeProductos([])).toEqual({ renglones: [], restantes: 0 });
+  });
+
+  it('solo una fila que junta varios pagos pide elegir cuál', () => {
+    expect(juntaVariosPagos({ grupo: grupo() })).toBe(true);
+    expect(juntaVariosPagos({ grupo: grupo({ pagos: 1 }) })).toBe(false);
+    expect(juntaVariosPagos({ grupo: null })).toBe(false);
+  });
+
+  it('el título dice qué se va: monto y quién; de una transferencia, sus dos partes', () => {
+    const egreso = { ...base, tipo: 'egreso' as const, contactoNombre: 'Layli Zuñiga', montoCentimos: 60_000, transferenciaId: null };
+    expect(tituloDeQuitar(egreso)).toBe('A la papelera: egreso de S/ 600.00 · Layli Zuñiga');
+    expect(tituloDeQuitar({ ...egreso, transferenciaId: 't1' })).toBe('A la papelera: transferencia de S/ 600.00 (sus dos partes)');
   });
 });

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { GrupoDeDeudaDto, MovimientoDeListadoDto } from '@capaz/shared';
-import { columnasPorTrabajo, COLUMNAS_PAGO_POR_PAGO } from './columnas-de-movimientos.tsx';
+import { columnaDePapelera, columnasPorTrabajo, COLUMNAS_PAGO_POR_PAGO } from './columnas-de-movimientos.tsx';
 
 const fila = (extra: Partial<MovimientoDeListadoDto> = {}) =>
   ({
@@ -23,6 +23,18 @@ describe('columnas de Movimientos', () => {
     expect(celda(COLUMNAS_PAGO_POR_PAGO, 'fecha', m)).toContain('MOV-2026-000012');
     expect(celda(COLUMNAS_PAGO_POR_PAGO, 'cuenta', m)).toContain('Efectivo');
     expect(COLUMNAS_PAGO_POR_PAGO.map((c) => c.id)).toEqual(['fecha', 'detalle', 'categoria', 'cuenta', 'monto']);
+  });
+
+  it('un egreso con productos dice en la fila qué fue', () => {
+    const lineas = [{ id: 'l1', orden: 0, productoId: null, descripcion: 'Placas offset', unidad: 'und', cantidadMilesimas: 4000, precioUnitarioMilesimas: 150_000, subtotalCentimos: 60_000 }];
+    const detalle = celda(COLUMNAS_PAGO_POR_PAGO, 'detalle', fila({ tipo: 'egreso', deudaId: null, deudaCodigo: null, deudaConcepto: null, descripcion: null, lineas }));
+    expect(texto(detalle)).toContain('Placas offset · 4 und × S/ 150.00');
+  });
+
+  it('el botón de la papelera sale en las filas vigentes y no en las anuladas', () => {
+    const columnas = [columnaDePapelera(() => undefined)];
+    expect(celda(columnas, 'quitar', fila())).toContain('aria-label="Mover a la papelera MOV-2026-000012"');
+    expect(celda(columnas, 'quitar', fila({ estado: 'anulado' }))).toBe('');
   });
 
   it('«Por trabajo»: la fila de una deuda junta sus pagos, sin botones en la celda principal', () => {

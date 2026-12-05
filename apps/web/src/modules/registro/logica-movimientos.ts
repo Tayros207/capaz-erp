@@ -1,4 +1,5 @@
-import { formatearSoles, type EntradaDe, type GrupoDeDeudaDto, type MovimientoDeListadoDto, type MovimientoDto } from '@capaz/shared';
+import { formatearSoles, type EntradaDe, type GrupoDeDeudaDto, type LineaDeMovimientoDto, type MovimientoDeListadoDto, type MovimientoDto } from '@capaz/shared';
+import { formatearCantidad, milesimasATexto } from '../../shared/formato/milesimas.ts';
 import { argumentosDeListado, ETIQUETA_DE_MEDIO, ETIQUETA_DE_TIPO, type FiltrosDeMovimientos } from './logica.ts';
 
 // Lógica pura de las filas de Movimientos: qué dice cada fila (quién, de qué, por qué cuenta y con qué medio) y la vista
@@ -53,6 +54,20 @@ export function textosDeMovimiento(m: ParaTextos): TextosDeMovimiento {
   return { titulo: ETIQUETA_DE_TIPO[m.tipo], detalle: null };
 }
 
+const RENGLONES_A_LA_VISTA = 3;
+
+/**
+ * Los productos de un movimiento, un renglón por cada uno: qué, cuánto y a qué precio (con su importe si hay varios: con
+ * uno solo ya es el monto de la fila). Salen los primeros; `restantes` dice cuántos quedan para la ficha.
+ */
+export function renglonesDeProductos(lineas: ReadonlyArray<LineaDeMovimientoDto>): { renglones: string[]; restantes: number } {
+  const renglones = lineas.slice(0, RENGLONES_A_LA_VISTA).map((l) => {
+    const cuenta = `${formatearCantidad(l.cantidadMilesimas, l.unidad)} × S/ ${milesimasATexto(l.precioUnitarioMilesimas)}`;
+    return conPuntos([l.descripcion, lineas.length > 1 ? `${cuenta} = ${formatearSoles(l.subtotalCentimos)}` : cuenta]) ?? cuenta;
+  });
+  return { renglones, restantes: lineas.length - renglones.length };
+}
+
 const mismoNombre = (a: string, b: string): boolean => a.trim().toLocaleLowerCase('es') === b.trim().toLocaleLowerCase('es');
 
 /** Cuenta y medio de pago de una fila. Sin medio en una pata de transferencia o si se llama igual que la cuenta («Yape» / «Yape»). */
@@ -96,6 +111,15 @@ export function detalleDeTrabajo(m: Pick<MovimientoDto, 'descripcion' | 'deudaCo
   const desc = m.descripcion?.trim() ?? '';
   const trabajo = COBRO_IMPORTADO.test(desc) ? desc.replace(COBRO_IMPORTADO, '') : null;
   return conPuntos([trabajo, m.deudaConcepto, m.deudaCodigo]) ?? '';
+}
+
+/** Una fila «Por trabajo» que junta varios pagos: antes de mandar algo a la Papelera hay que elegir cuál. */
+export const juntaVariosPagos = (m: { grupo?: Pick<GrupoDeDeudaDto, 'pagos'> | null }): boolean => (m.grupo?.pagos ?? 0) > 1;
+
+/** El título de la hoja que pide el motivo: qué se va (monto y quién), para no equivocarse de fila. */
+export function tituloDeQuitar(m: ParaTextos & Pick<MovimientoDto, 'montoCentimos' | 'transferenciaId'>): string {
+  if ((m.transferenciaId ?? null) !== null) return `A la papelera: transferencia de ${formatearSoles(m.montoCentimos)} (sus dos partes)`;
+  return `A la papelera: ${ETIQUETA_DE_TIPO[m.tipo].toLowerCase()} de ${formatearSoles(m.montoCentimos)} · ${textosDeMovimiento(m).titulo}`;
 }
 
 /** Cuentas y medios de una fila «Por trabajo»; el medio no se repite si se llama igual que la única cuenta. */

@@ -1,4 +1,5 @@
 import type { MovimientoDeListadoDto, MovimientoDto } from '@capaz/shared';
+import { Boton } from '../../shared/ui/boton.tsx';
 import type { Columna } from '../../shared/ui/datos/lista-tipos.ts';
 import { AvanceDeTrabajo, CuentasDeTrabajo, DetalleDeTrabajo, FechaDeTrabajo, type Acciones } from './celdas-por-trabajo.tsx';
 import { CuentaYMedio, DetalleDeMovimiento, FechaYCodigo, Monto } from './detalle-de-movimiento.tsx';
@@ -16,6 +17,19 @@ export const COLUMNAS_PAGO_POR_PAGO: Array<Columna<MovimientoDto>> = [
 ];
 
 export const COLUMNAS_DE_PAPELERA: Array<Columna<MovimientoDto>> = [...COLUMNAS_PAGO_POR_PAGO, { id: 'motivo', titulo: 'Motivo', celda: (m) => m.motivoAnulacion ?? '—' }];
+
+/** El botón de cada fila vigente para mandarla a la Papelera (no borra: anula, y desde allí se restaura). */
+export function columnaDePapelera<T extends MovimientoDto>(alQuitar: (m: T) => void): Columna<T> {
+  return {
+    id: 'quitar', titulo: 'Quitar', alinear: 'derecha',
+    celda: (m) => (m.estado === 'anulado' ? null : (
+      // El botón no debe abrir además la ficha (la fila entera es clicable en la tabla).
+      <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <Boton variante="fantasma" icono="borrar" aria-label={`Mover a la papelera ${m.codigo}`} title="Mover a la papelera" onClick={() => alQuitar(m)} />
+      </span>
+    )),
+  };
+}
 
 /** «Por trabajo»: las filas sueltas (sin deuda, transferencias) se ven igual que en «Pago por pago». */
 export function columnasPorTrabajo(acciones: Acciones): Array<Columna<MovimientoDeListadoDto>> {

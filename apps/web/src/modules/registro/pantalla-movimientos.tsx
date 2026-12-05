@@ -14,10 +14,11 @@ import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
 import { useAbrirPorEnlace } from '../../shared/rutas/use-abrir-por-enlace.ts';
 import { listarMovimientos, POR_PAGINA } from './api.ts';
 import { CLAVE_REGISTRO } from './claves.ts';
-import { columnasPorTrabajo, COLUMNAS_DE_PAPELERA, COLUMNAS_PAGO_POR_PAGO } from './columnas-de-movimientos.tsx';
+import { columnaDePapelera, columnasPorTrabajo, COLUMNAS_DE_PAPELERA, COLUMNAS_PAGO_POR_PAGO } from './columnas-de-movimientos.tsx';
 import { CamposDeFiltro } from './filtros-de-movimientos.tsx';
 import { HojaDeMovimiento } from './hoja-movimiento.tsx';
 import { HojaDeTransferencia } from './hoja-transferencia.tsx';
+import { HojaParaQuitar } from './hoja-quitar.tsx';
 import { errorDeRango, FILTROS_VACIOS, puedeTransferir, type FiltrosDeMovimientos, type TipoDeMovimiento } from './logica.ts';
 import { argumentosDeVista, ETIQUETA_DE_VISTA, rutaDeFila, vistaDe, type Vista } from './logica-movimientos.ts';
 import { useCuentas, usePuedeEditar } from './use-registro.ts';
@@ -57,10 +58,21 @@ function NotasDeLaLista({ vista }: { vista: Vista }) {
   );
 }
 
+/** Las columnas de la vista; fuera de la Papelera, quien puede anular tiene además el botón para mandar la fila allí. */
+function useColumnas(vista: Vista, papelera: boolean, alQuitar: (m: MovimientoDeListadoDto) => void): Array<Columna<MovimientoDeListadoDto>> {
+  const navegar = useNavigate();
+  const puedeAbonar = usePuedeEditar('registro:editar');
+  const puedeAnular = usePuedeEditar('registro:anular');
+  if (papelera) return COLUMNAS_DE_PAPELERA;
+  const base: Array<Columna<MovimientoDeListadoDto>> = vista === 'pagos' ? COLUMNAS_PAGO_POR_PAGO : columnasPorTrabajo({ puedeAbonar, ir: (ruta) => void navegar(ruta) });
+  return puedeAnular ? [...base, columnaDePapelera(alQuitar)] : base;
+}
+
 /** La lista con sus estados de carga, error y vacío, «Cargar más» y las notas del pie. */
 function ListaDeMovimientos({ filtros, inicial, vista, papelera, alNuevo }: PropsDeLista) {
   const navegar = useNavigate();
-  const puedeAbonar = usePuedeEditar('registro:editar');
+  const [aQuitar, setAQuitar] = useState<MovimientoDeListadoDto | null>(null);
+  const columnas = useColumnas(vista, papelera, setAQuitar);
   const lista = useInfiniteQuery({
     queryKey: [...CLAVE_REGISTRO, 'movimientos', vista, filtros],
     queryFn: async ({ pageParam }) => datosOError(await listarMovimientos(argumentosDeVista(filtros, vista, POR_PAGINA, pageParam))),
@@ -75,7 +87,6 @@ function ListaDeMovimientos({ filtros, inicial, vista, papelera, alNuevo }: Prop
   if (lista.isError) return <EstadoVacio titulo="No pudimos cargar los movimientos" descripcion={lista.error.message} icono="caja" accion={<Boton onClick={() => void lista.refetch()}>Reintentar</Boton>} />;
   // En «Por trabajo» el estado no cuenta (siempre se ve lo vigente).
   const conFiltros = JSON.stringify(vista === 'trabajo' ? { ...filtros, estado: inicial.estado } : filtros) !== JSON.stringify(inicial);
-  const columnas: Array<Columna<MovimientoDeListadoDto>> = papelera ? COLUMNAS_DE_PAPELERA : vista === 'pagos' ? COLUMNAS_PAGO_POR_PAGO : columnasPorTrabajo({ puedeAbonar, ir: (ruta) => void navegar(ruta) });
   const n = filas.length;
   return (
     <>
@@ -87,6 +98,7 @@ function ListaDeMovimientos({ filtros, inicial, vista, papelera, alNuevo }: Prop
         resumen={vista === 'trabajo' ? `Mostrando ${n} ${n === 1 ? 'línea' : 'líneas'}` : `Mostrando ${n}`}
       />
       {papelera ? null : <NotasDeLaLista vista={vista} />}
+      <HojaParaQuitar fila={aQuitar} alCerrar={() => setAQuitar(null)} />
     </>
   );
 }

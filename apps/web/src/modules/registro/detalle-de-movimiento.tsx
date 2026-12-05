@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { MovimientoDto } from '@capaz/shared';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { esTransferencia, formatearDia, montoConSigno } from './logica.ts';
-import { cuentaYMedio, textosDeMovimiento } from './logica-movimientos.ts';
+import { cuentaYMedio, renglonesDeProductos, textosDeMovimiento } from './logica-movimientos.ts';
 
 // Celdas de un movimiento en las listas del módulo. Sin enlaces ni botones dentro: en el celular la celda principal va
 // dentro de un botón (la tarjeta entera abre la ficha).
@@ -31,7 +31,19 @@ export function Monto({ m }: { m: Pick<MovimientoDto, 'tipo' | 'montoCentimos' |
   return <span className={`font-medium tabular-nums ${CLASE_DE_TONO[tono]}`}>{texto}</span>;
 }
 
-/** Arriba quién (o qué) con las insignias «Transferencia», «N productos», «Anulado»/«Corregido»; abajo, de qué fue. */
+/** Qué se compró o vendió: un renglón por producto y, si no caben todos, cuántos más hay en la ficha. */
+function RenglonesDeProductos({ lineas }: { lineas: MovimientoDto['lineas'] }) {
+  if (lineas.length === 0) return null;
+  const { renglones, restantes } = renglonesDeProductos(lineas);
+  return (
+    <span className="flex flex-col text-sm font-normal break-words text-texto-suave">
+      {renglones.map((r, i) => <span key={lineas[i]!.id}>{r}</span>)}
+      {restantes > 0 ? <span>y {restantes === 1 ? '1 producto más' : `${restantes} productos más`}</span> : null}
+    </span>
+  );
+}
+
+/** Arriba quién (o qué) con las insignias «Transferencia», «N productos», «Anulado»/«Corregido»; abajo, de qué fue y sus productos. */
 export function DetalleDeMovimiento({ m }: { m: MovimientoDto }) {
   const { titulo, detalle } = textosDeMovimiento(m);
   return (
@@ -43,6 +55,7 @@ export function DetalleDeMovimiento({ m }: { m: MovimientoDto }) {
         {m.estado === 'anulado' ? <Insignia tono="neutro">{m.reemplazadoPor ? 'Corregido' : 'Anulado'}</Insignia> : null}
       </span>
       {detalle ? <span className="text-sm font-normal break-words text-texto-suave"><TextoConCodigos texto={detalle} /></span> : null}
+      <RenglonesDeProductos lineas={m.lineas} />
     </span>
   );
 }
