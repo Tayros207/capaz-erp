@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { Invitacion, ListaDeMiembros, Miembro } from '@capaz/shared';
+import type { AccesoDeModulo, Invitacion, ListaDeMiembros, Miembro, ModuloDeYo } from '@capaz/shared';
 import {
   argumentosDeAsignacion,
   enlaceAbsoluto,
   estadoDeInvitacion,
   mensajeDeRechazo,
+  modulosAsignables,
   nivelActual,
   puedeQuitar,
   resumenDeModulos,
@@ -79,5 +80,23 @@ describe('mensajeDeRechazo', () => {
     expect(mensajeDeRechazo('conflicto', 'No se puede quitar al último propietario.')).toBe('No se puede quitar al último propietario.');
     expect(mensajeDeRechazo('sin_conexion', '')).toMatch(/conexión/);
     expect(mensajeDeRechazo('error_interno', '')).toMatch(/No se pudo/);
+  });
+});
+
+describe('modulosAsignables', () => {
+  const mod = (codigo: string, acceso: Partial<AccesoDeModulo>): ModuloDeYo => ({
+    codigo, nombre: codigo, descripcion: 'd', familia: 'ventas', orden: 0, acento: 'gris', icono: codigo, enConstruccion: false, secciones: [],
+    acceso: { codigo, motivo: 'activo', visible: true, puedeEntrar: true, puedeEscribir: true, nivel: 'completo', alcance: 'todos', diasDePrueba: null, ...acceso },
+  });
+
+  it('deja fuera lo no contratado, lo suspendido y lo dado de baja; la prueba terminada sí se asigna', () => {
+    const modulos = [
+      mod('activo', {}),
+      mod('no-contratado', { motivo: 'no_contratado', puedeEntrar: false }),
+      mod('suspendido', { motivo: 'suspendido', puedeEscribir: false }),
+      mod('dado-de-baja', { motivo: 'baja_solo_lectura', visible: false, puedeEscribir: false }),
+      mod('prueba-terminada', { motivo: 'baja_solo_lectura', puedeEscribir: false }),
+    ];
+    expect(modulosAsignables(modulos).map((m) => m.codigo)).toEqual(['activo', 'prueba-terminada']);
   });
 });

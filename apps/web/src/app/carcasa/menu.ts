@@ -28,7 +28,10 @@ export type ItemDeMenu = {
 
 export type FamiliaDeMenu = { familia: Familia; nombre: string; items: ItemDeMenu[] };
 
-export type MenuDeYo = { nucleo: ItemDeMenu[]; familias: FamiliaDeMenu[]; ajustes: ItemDeMenu[]; operador?: ItemDeMenu[] };
+/** `dadosDeBaja`: módulos que la empresa dio de baja y que esta persona aún puede consultar (fuera del menú). */
+export type MenuDeYo = { nucleo: ItemDeMenu[]; familias: FamiliaDeMenu[]; ajustes: ItemDeMenu[]; operador?: ItemDeMenu[]; dadosDeBaja: ItemDeMenu[] };
+
+export const RUTA_DE_DADOS_DE_BAJA = '/ajustes/dados-de-baja';
 
 export const RUTA_DE_MODULO = (codigo: string) => `/m/${codigo}`;
 
@@ -100,9 +103,12 @@ export function itemDeModulo(m: ModuloDeYo): ItemDeMenu {
       return { ...base, ruta, estado: 'prueba', etiqueta, nota: '', accion: null };
     }
     case 'baja_solo_lectura':
-      return { ...base, ruta, estado: 'solo_lectura', etiqueta: 'Solo lectura', nota: 'El módulo está dado de baja: puedes consultar, no cambiar.', accion: null };
+      // Visible = la prueba terminó (sigue en el menú para poder contratarlo); oculto = dado de baja.
+      if (a.visible) return { ...base, ruta, estado: 'solo_lectura', etiqueta: 'Prueba terminada', nota: 'La prueba terminó: puedes consultar lo que registraste, no cambiar.', accion: null };
+      if (!a.puedeEntrar) return { ...base, ruta: null, estado: 'bloqueado', etiqueta: 'Dado de baja', nota: 'Tu empresa dio de baja este módulo.', accion: null };
+      return { ...base, ruta, estado: 'solo_lectura', etiqueta: 'Dado de baja', nota: 'Tu empresa dio de baja este módulo: puedes consultar todo lo que registraste, no cambiar.', accion: null };
     case 'suspendido':
-      return { ...base, ruta, estado: 'solo_lectura', etiqueta: 'Suspendido', nota: 'El módulo está suspendido: puedes consultar, no cambiar.', accion: null };
+      return { ...base, ruta, estado: 'solo_lectura', etiqueta: 'Suspendido', nota: 'El módulo está suspendido: puedes consultar, no cambiar. Comunícate con Capaz para reactivarlo.', accion: null };
     case 'no_contratado':
       return { ...base, ruta: null, estado: 'bloqueado', etiqueta: 'No contratado', nota: 'Tu empresa aún no tiene este módulo.', accion: { tipo: 'solicitar', codigo: m.codigo } };
     case 'sin_asignar':
@@ -136,7 +142,15 @@ export function menuDesdeYo(yo: Yo): MenuDeYo {
   }
   // La agenda va después de la Bandeja.
   const nucleo = [...NUCLEO.slice(0, 2), ...extra.agenda, ...NUCLEO.slice(2)];
-  return { nucleo, familias, ajustes: [...AJUSTES], operador: yo.operador ? [...OPERADOR] : [] };
+  // Dados de baja: fuera de su familia; si queda alguno para consultar, Ajustes ofrece la entrada.
+  const dadosDeBaja = yo.modulos
+    .filter((m) => !m.acceso.visible && m.acceso.motivo === 'baja_solo_lectura' && m.acceso.puedeEntrar && !m.enConstruccion)
+    .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'))
+    .map(itemDeModulo);
+  const ajustes = dadosDeBaja.length > 0
+    ? [...AJUSTES, fijo('ajustes-dados-de-baja', 'Dados de baja', RUTA_DE_DADOS_DE_BAJA, 'archivo', 'Módulos que ya no usas: solo para consultar')]
+    : [...AJUSTES];
+  return { nucleo, familias, ajustes, operador: yo.operador ? [...OPERADOR] : [], dadosDeBaja };
 }
 
 /** Los cuatro destinos de la barra inferior móvil (el resto va en «Más»). */

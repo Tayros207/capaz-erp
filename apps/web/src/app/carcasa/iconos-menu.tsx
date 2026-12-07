@@ -1,5 +1,5 @@
 import {
-  BriefcaseBusiness, Building2, Calculator, ClipboardList, Handshake, ChartColumn, Clock3, Inbox, Link2, Lock, LogOut, MapPin, Network, PanelLeft, Package, ShieldCheck,
+  Archive, BriefcaseBusiness, Building2, Calculator, ClipboardList, Handshake, ChartColumn, Clock3, Inbox, Link2, Lock, LogOut, MapPin, Network, PanelLeft, Package, ShieldCheck,
   Plug, ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
 } from 'lucide-react';
 import { Icono } from '../../shared/ui/icono.tsx';
@@ -20,6 +20,7 @@ const GLIFOS: Record<string, LucideIcon> = {
   conecta: Link2,
   automatizaciones: Zap,
   historial: Clock3,
+  archivo: Archive,
   ventas: ChartColumn,
   compras: ShoppingCart,
   inventario: Warehouse,

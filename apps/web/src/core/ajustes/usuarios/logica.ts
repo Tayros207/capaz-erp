@@ -26,9 +26,9 @@ export function puedeQuitar(rolDeQuien: string, objetivo: Miembro, yoId: string)
   return rolDeQuien === 'owner' || (rolDeQuien === 'admin' && objetivo.rol !== 'owner');
 }
 
-/** Módulos a los que se puede asignar un nivel: los contratados y no dados de baja ni suspendidos. */
+/** Módulos a los que se puede asignar un nivel: los contratados y no dados de baja ni suspendidos (dado de baja = oculto). */
 export function modulosAsignables(modulos: readonly ModuloDeYo[]): ModuloDeYo[] {
-  return modulos.filter((m) => !['no_contratado', 'suspendido'].includes(m.acceso.motivo)).sort((a, b) => a.orden - b.orden);
+  return modulos.filter((m) => m.acceso.visible && !['no_contratado', 'suspendido'].includes(m.acceso.motivo)).sort((a, b) => a.orden - b.orden);
 }
 
 export function nivelActual(m: Miembro, modulo: string): NivelDeModulo {

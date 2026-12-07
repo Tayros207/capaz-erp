@@ -130,6 +130,11 @@ describe('guardas por módulo y permiso', () => {
     await asignar('completo');
     expect((await c.get('/api/v1/prueba/editar-registro')).estado).toBe(200);
     expect((await c.get('/api/v1/yo')).cuerpo.datos.permisos).toContain('registro:editar');
+
+    // Dado de baja: el member deja de verlo y de entrar, aunque conserve su asignación.
+    await sistema.query(`select core.dar_baja_modulo($1, 'registro', 'cancelación', 'op')`, [empresaId]);
+    expect(modulo(await c.get('/api/v1/yo'), 'registro')).toMatchObject({ motivo: 'baja_solo_lectura', visible: false, puedeEntrar: false });
+    expect((await c.get('/api/v1/prueba/registro')).cuerpo.error.codigo).toBe('modulo_no_disponible');
   });
 });
 
@@ -148,7 +153,8 @@ describe('cambios desde la plataforma se notan en la siguiente petición', () =>
     expect(await estado()).toMatchObject({ motivo: 'activo', puedeEscribir: true });
 
     await sistema.query(`select core.dar_baja_modulo($1, 'registro', 'cancelación', 'op')`, [empresaId]);
-    expect(await estado()).toMatchObject({ motivo: 'baja_solo_lectura', puedeEscribir: false });
+    expect(await estado()).toMatchObject({ motivo: 'baja_solo_lectura', visible: false, puedeEntrar: true, puedeEscribir: false });
+    expect((await c.get('/api/v1/prueba/registro')).estado).toBe(200); // el dueño sigue consultando
   });
 
   it('una prueba vencida equivale a baja', async () => {

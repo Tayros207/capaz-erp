@@ -19,6 +19,7 @@ import { rutas as ajustesEmpresa } from '../core/ajustes/empresa/rutas.tsx';
 import { rutas as ajustesHistorial } from '../core/ajustes/historial/rutas.tsx';
 import { rutas as ajustesUsuarios } from '../core/ajustes/usuarios/rutas.tsx';
 import { rutas as ajustesSucursales } from '../core/ajustes/sucursales/rutas.tsx';
+import { rutas as ajustesDadosDeBaja } from '../core/ajustes/dados-de-baja/rutas.tsx';
 import { rutas as registro } from '../modules/registro/rutas.tsx';
 import { rutas as crm } from '../modules/crm/rutas.tsx';
 import { rutas as ordenes } from '../modules/ordenes/rutas.tsx';
@@ -37,7 +38,7 @@ import { rutas as plataforma } from '../plataforma/rutas.tsx';
 
 const DE_AREAS: RouteObject[] = [
   ...acceso, ...inicio, ...agenda, ...clientes, ...productos, ...bandeja, ...captura, ...precios, ...conecta, ...automatizaciones, ...invitaciones,
-  ...ajustesEmpresa, ...ajustesHistorial, ...ajustesUsuarios, ...ajustesSucursales,
+  ...ajustesEmpresa, ...ajustesHistorial, ...ajustesUsuarios, ...ajustesSucursales, ...ajustesDadosDeBaja,
   ...registro, ...crm, ...ordenes, ...insumos, ...compras, ...personal, ...produccion, ...reportes, ...cotizador, ...mcp,
   ...plataforma,
 ];

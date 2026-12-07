@@ -39,7 +39,18 @@ describe('accesoAModulo', () => {
 
   it('baja y suspensión: entran en solo lectura', () => {
     expect(acceso('owner', contrato('baja'))).toMatchObject({ motivo: 'baja_solo_lectura', puedeEntrar: true, puedeEscribir: false });
-    expect(acceso('owner', contrato('suspendido'))).toMatchObject({ motivo: 'suspendido', puedeEntrar: true, puedeEscribir: false });
+    expect(acceso('owner', contrato('suspendido'))).toMatchObject({ motivo: 'suspendido', visible: true, puedeEntrar: true, puedeEscribir: false });
+  });
+
+  it('dado de baja sale del menú: owner y admin siguen consultando; un member ya no entra', () => {
+    for (const rol of ['owner', 'admin']) {
+      expect(acceso(rol, contrato('baja'))).toMatchObject({ visible: false, puedeEntrar: true, puedeEscribir: false, nivel: 'completo' });
+    }
+    expect(acceso('member', contrato('baja'), { nivel: 'completo', alcance: 'todos' })).toMatchObject({ motivo: 'baja_solo_lectura', visible: false, puedeEntrar: false, puedeEscribir: false, nivel: null });
+  });
+
+  it('una prueba vencida sigue en el menú (se puede contratar), en solo lectura', () => {
+    expect(acceso('owner', contrato('prueba', en(-1)))).toMatchObject({ visible: true });
   });
 
   it('el núcleo siempre está activo: escribe solo el administrador', () => {
@@ -65,6 +76,7 @@ describe('permisosEfectivos', () => {
 
   it('en baja solo quedan los de lectura; con escritura en un módulo se puede editar clientes', () => {
     expect(permisosEfectivos(manifiestos, [acceso('owner', contrato('baja'))])).toEqual(['registro:ver']);
+    expect(permisosEfectivos(manifiestos, [acceso('member', contrato('baja'), { nivel: 'completo', alcance: 'todos' })])).toEqual([]);
     expect(permisosEfectivos(manifiestos, [acceso('owner', contrato('activo'))])).toEqual(['clientes:editar', 'registro:editar', 'registro:ver']);
   });
 });

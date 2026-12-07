@@ -43,6 +43,30 @@ describe('menuDesdeYo', () => {
   });
 });
 
+describe('módulos dados de baja', () => {
+  const baja = (codigo: string, ac: Partial<AccesoDeModulo> = {}) => modulo(codigo, 'ventas', 'baja_solo_lectura', {}, { visible: false, ...ac });
+
+  it('salen de su familia y Ajustes ofrece «Dados de baja» para consultarlos', () => {
+    const m = menuDesdeYo(yoCon([modulo('a', 'ventas', 'activo'), baja('crm')]));
+    expect(m.familias.find((f) => f.familia === 'ventas')?.items.map((i) => i.clave)).toEqual(['modulo-a']);
+    expect(m.dadosDeBaja).toEqual([expect.objectContaining({ clave: 'modulo-crm', ruta: '/m/crm', estado: 'solo_lectura' })]);
+    expect(m.ajustes.at(-1)).toMatchObject({ clave: 'ajustes-dados-de-baja', ruta: '/ajustes/dados-de-baja' });
+  });
+
+  it('sin módulos que consultar (o para un member, que ya no entra) no aparece la entrada', () => {
+    expect(menuDesdeYo(yoCon([])).ajustes.map((i) => i.clave)).not.toContain('ajustes-dados-de-baja');
+    const m = menuDesdeYo(yoCon([baja('crm', { puedeEntrar: false, nivel: null })]));
+    expect(m.dadosDeBaja).toEqual([]);
+    expect(m.ajustes.map((i) => i.clave)).not.toContain('ajustes-dados-de-baja');
+  });
+
+  it('la prueba terminada sigue en su familia', () => {
+    const m = menuDesdeYo(yoCon([modulo('crm', 'ventas', 'baja_solo_lectura')]));
+    expect(m.familias.find((f) => f.familia === 'ventas')?.items.map((i) => i.clave)).toEqual(['modulo-crm']);
+    expect(m.dadosDeBaja).toEqual([]);
+  });
+});
+
 describe('entrada «Plataforma» del operador', () => {
   it('no aparece para quien no es operador', () => {
     expect(menuDesdeYo(yoCon([])).operador ?? []).toEqual([]);
@@ -64,9 +88,14 @@ describe('itemDeModulo: los seis motivos y «en construcción»', () => {
     expect(i).toMatchObject({ estado: 'prueba', ruta: '/m/crm', etiqueta: 'Prueba · 5 días' });
     expect(itemDeModulo(modulo('crm', 'ventas', 'prueba', {}, { diasDePrueba: 1 })).etiqueta).toBe('Prueba · 1 día');
   });
-  it('baja_solo_lectura y suspendido entran en solo lectura', () => {
-    expect(itemDeModulo(modulo('a', 'ventas', 'baja_solo_lectura'))).toMatchObject({ estado: 'solo_lectura', ruta: '/m/a', etiqueta: 'Solo lectura' });
+  it('prueba terminada, dado de baja y suspendido entran en solo lectura', () => {
+    expect(itemDeModulo(modulo('a', 'ventas', 'baja_solo_lectura'))).toMatchObject({ estado: 'solo_lectura', ruta: '/m/a', etiqueta: 'Prueba terminada' });
+    expect(itemDeModulo(modulo('a', 'ventas', 'baja_solo_lectura', {}, { visible: false }))).toMatchObject({ estado: 'solo_lectura', ruta: '/m/a', etiqueta: 'Dado de baja' });
     expect(itemDeModulo(modulo('a', 'ventas', 'suspendido'))).toMatchObject({ estado: 'solo_lectura', ruta: '/m/a', etiqueta: 'Suspendido' });
+    expect(itemDeModulo(modulo('a', 'ventas', 'suspendido')).nota).toContain('Comunícate con Capaz');
+  });
+  it('dado de baja sin entrada (un member) queda bloqueado', () => {
+    expect(itemDeModulo(modulo('a', 'ventas', 'baja_solo_lectura', {}, { visible: false, puedeEntrar: false, nivel: null }))).toMatchObject({ estado: 'bloqueado', ruta: null, accion: null });
   });
   it('no_contratado se bloquea con la acción «solicitar»', () => {
     expect(itemDeModulo(modulo('a', 'ventas', 'no_contratado'))).toMatchObject({ estado: 'bloqueado', ruta: null, accion: { tipo: 'solicitar', codigo: 'a' } });
