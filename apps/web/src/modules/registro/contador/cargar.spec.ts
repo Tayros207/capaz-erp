@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Yo } from '@capaz/shared';
+
+const llamar = vi.hoisted(() => vi.fn());
+vi.mock('../../../shared/api/herramientas.ts', () => ({ llamar, llamarConfirmando: vi.fn() }));
+
+const { cargarExtras } = await import('./cargar.ts');
+
+const bien = (datos: unknown) => ({ ok: true, datos });
+const modulo = (codigo: string, alcance = 'todos') => ({ codigo, acceso: { puedeEntrar: true, alcance } });
+const yo = (...modulos: object[]) => ({ modulos }) as unknown as Yo;
+const base = { movimientos: [{ contactoId: 'a', cuentaId: 'k', tipo: 'ingreso', montoCentimos: 100 }], deudas: [], completo: true };
+const datos = base as never;
+const pedido = (id: string) => ({ id, codigo: id, estado: 'confirmado', fecha: '2026-11-10', clienteId: 'b' });
+
+/** Responde como el servidor, con los pedidos en dos páginas. */
+function servidor(nombre: string, args: { cursor?: string; fecha?: string; cuentaId?: string }) {
+  if (nombre === 'empresa_ver_configuracion') return bien({ razonSocial: 'X', ruc: null });
+  if (nombre === 'caja_del_dia' && 'cuentaId' in args) return bien({ cuentas: [{ cuentaId: 'v', nombre: 'Vieja', saldoInicialCentimos: 50, saldoFinalCentimos: 50 }] });
+  if (nombre === 'caja_del_dia') return bien({ cuentas: [{ cuentaId: 'k', nombre: 'Caja', saldoInicialCentimos: 10, saldoFinalCentimos: 110 }] });
+  if (nombre === 'pedidos_listar') return bien(args.cursor ? { items: [pedido('2')], siguiente: null } : { items: [pedido('1')], siguiente: 'c' });
+  if (nombre === 'facturas_listar') return { ok: false, error: { codigo: 'sin_permiso', mensaje: 'Sin permiso.' } };
+  return bien({ items: [{ id: 'a', documentoTipo: 'dni', documentoNumero: '1' }, { id: 'b', documentoTipo: null, documentoNumero: null }, { id: 'z', documentoTipo: 'dni', documentoNumero: '9' }], siguiente: 'mas' });
+}
+
+beforeEach(() => llamar.mockReset().mockImplementation(async (n: string, a: object) => servidor(n, a)));
+
+describe('lo que se lee al descargar', () => {
+  it('junta todas las páginas, los saldos y solo los documentos que hacen falta', async () => {
+    const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('ordenes'), modulo('compras')));
+    expect(e.pedidos?.map((p) => p.id)).toEqual(['1', '2']);
+    expect(e.saldos).toEqual([{ cuentaId: 'k', nombre: 'Caja', inicialCentimos: 10, finalCentimos: 110 }]);
+    expect([...e.documentos!]).toEqual([['a', 'DNI 1'], ['b', '']]);
+    // Ya estaban todos en la primera página: no se siguen pidiendo contactos.
+    expect(llamar.mock.calls.filter(([n]) => n === 'clientes_listar')).toHaveLength(1);
+  });
+
+  it('una cuenta archivada que se movió a mitad de mes también tiene su saldo', async () => {
+    const conVieja = { ...base, movimientos: [...base.movimientos, { cuentaId: 'v', tipo: 'egreso', montoCentimos: 20 }] } as never;
+    const e = await cargarExtras('2026-11', conVieja, yo(modulo('registro')));
+    expect(e.saldos).toContainEqual({ cuentaId: 'v', nombre: 'Vieja', inicialCentimos: 50, finalCentimos: 30 });
+  });
+
+  it('si algo no se puede leer, sigue sin eso y lo dice', async () => {
+    const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('compras')));
+    expect(e.facturas).toBeNull();
+    expect(e.pedidos).toBeNull();
+    expect(e.avisos).toEqual(['Sin las ventas: no tienes acceso a ese módulo.', 'Sin las facturas de compra: Sin permiso.']);
+  });
+
+  it('con acceso solo a lo propio, avisa que está recortado', async () => {
+    const e = await cargarExtras('2026-11', datos, yo(modulo('registro', 'propios'), modulo('ordenes', 'propios')));
+    expect(e.avisos).toContain('En Finanzas solo está lo tuyo.');
+    expect(e.avisos).toContain('En las ventas solo está lo tuyo.');
+  });
+});

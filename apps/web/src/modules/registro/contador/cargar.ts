@@ -1,0 +1,111 @@
+import type { ClienteDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto, Yo } from '@capaz/shared';
+import { datosOError } from '../../../shared/api/consultas.ts';
+import { llamar } from '../../../shared/api/herramientas.ts';
+import { accesoA } from '../../../shared/sesion/acceso.ts';
+import { buscarTrabajos, listarDeudas, listarMovimientos, verCajaDelDia } from '../api.ts';
+import { deudaConTrabajo, idsDePedidos, movimientoConTrabajo, pedidoDeLaDeuda } from '../logica-trabajos.ts';
+import { documentoDe, facturasDelMes, saldosDelMes, SIN_EXTRAS, ventasDelMes, type Extras } from './extras.ts';
+import { rangoDelMes } from './logica.ts';
+
+// Todo lo que se lee para el Excel del mes. La pantalla pide lo básico; lo demás, recién al descargar.
+
+const PAGINAS = 20;
+/** Pedidos, facturas y contactos no se pueden pedir por mes: se recorren enteros. */
+const PAGINAS_DE_TODO = 100;
+
+type Pagina<T> = { items: T[]; siguiente: string | null };
+
+/** Todas las páginas hasta el tope; `completo` en falso avisa de que quedó algo fuera. */
+async function todas<T>(pedir: (cursor?: string) => Promise<Pagina<T>>, paginas = PAGINAS, basta?: (items: T[]) => boolean): Promise<{ items: T[]; completo: boolean }> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < paginas; i++) {
+    const p = await pedir(cursor);
+    items.push(...p.items);
+    if (!p.siguiente || basta?.(items)) return { items, completo: true };
+    cursor = p.siguiente;
+  }
+  return { items, completo: false };
+}
+
+const con = (cursor: string | undefined) => ({ limite: 100, ...(cursor && { cursor }) });
+
+export async function cargarMes(mes: string) {
+  const { desde, hasta } = rangoDelMes(mes);
+  const movimientos = await todas<MovimientoDto>(async (c) => datosOError(await listarMovimientos({ desde, hasta, estado: 'activos', ...con(c) })));
+  const abiertas = (tipo: 'por_cobrar' | 'por_pagar') => todas<DeudaDto>(async (c) => datosOError(await listarDeudas({ tipo, estado: 'abiertas', ...con(c) })));
+  const [cobrar, pagar] = await Promise.all([abiertas('por_cobrar'), abiertas('por_pagar')]);
+  const deudas = [...cobrar.items, ...pagar.items];
+  // El nombre del trabajo sale de Pedidos; sin ese permiso queda el concepto de siempre.
+  const trabajos = await buscarTrabajos(idsDePedidos([...movimientos.items.map((m) => m.deudaPedidoId), ...deudas.map(pedidoDeLaDeuda)]));
+  return {
+    movimientos: movimientos.items.map((m) => movimientoConTrabajo(m, trabajos)),
+    deudas: deudas.map((d) => deudaConTrabajo(d, trabajos)),
+    completo: movimientos.completo && cobrar.completo && pagar.completo,
+  };
+}
+
+export type Datos = Awaited<ReturnType<typeof cargarMes>>;
+
+/** Una parte opcional del archivo: si no se puede leer, el Excel sale sin ella y lo dice. */
+async function opcional<T>(avisos: string[], nombre: string, leer: () => Promise<T>): Promise<T | null> {
+  try {
+    return await leer();
+  } catch (e) {
+    avisos.push(`Sin ${nombre}: ${e instanceof Error ? e.message : 'no se pudo leer.'}`);
+    return null;
+  }
+}
+
+/** Lo mismo, para algo que vive en otro módulo: sin acceso no se pide, y con acceso «propios» se avisa que está recortado. */
+async function deModulo<T>(avisos: string[], yo: Yo, codigo: string, nombre: string, leer: () => Promise<T>): Promise<T | null> {
+  const acceso = accesoA(yo, codigo);
+  if (!acceso) {
+    avisos.push(`Sin ${nombre}: no tienes acceso a ese módulo.`);
+    return null;
+  }
+  if (acceso.alcance === 'propios') avisos.push(`En ${nombre} solo está lo tuyo.`);
+  return opcional(avisos, nombre, leer);
+}
+
+async function lista<T>(avisos: string[], nombre: string, pedir: (cursor?: string) => Promise<Pagina<T>>): Promise<T[]> {
+  const r = await todas(pedir, PAGINAS_DE_TODO);
+  if (!r.completo) avisos.push(`En ${nombre} no entró todo: hay demasiadas filas.`);
+  return r.items;
+}
+
+async function leerDocumentos(ids: ReadonlySet<string>): Promise<Map<string, string>> {
+  const tiene = (items: ClienteDto[]) => {
+    const vistos = new Set(items.map((c) => c.id));
+    return [...ids].every((id) => vistos.has(id));
+  };
+  const r = ids.size === 0 ? { items: [] } : await todas<ClienteDto>(async (c) => datosOError(await llamar('clientes_listar', { estado: 'todos', ...con(c) })), PAGINAS_DE_TODO, tiene);
+  return new Map(r.items.filter((c) => ids.has(c.id)).map((c) => [c.id, documentoDe(c)]));
+}
+
+/**
+ * La caja del primer y del último día. Una cuenta archivada solo sale en la caja de un día si ese día tuvo movimientos: la
+ * que se movió a mitad de mes se pide aparte, para que ninguna fila quede fuera de «Caja y bancos».
+ */
+async function leerSaldos(rango: { desde: string; hasta: string }, movimientos: readonly MovimientoDto[]) {
+  const [primero, ultimo] = await Promise.all([rango.desde, rango.hasta].map(async (dia) => datosOError(await verCajaDelDia(dia))));
+  const vistas = new Set([...primero!.cuentas, ...ultimo!.cuentas].map((c) => c.cuentaId));
+  const faltan = [...new Set(movimientos.map((m) => m.cuentaId))].filter((id) => !vistas.has(id));
+  const sueltas = await Promise.all(faltan.map(async (cuentaId) => datosOError(await llamar('caja_del_dia', { fecha: rango.desde, cuentaId })).cuentas));
+  return saldosDelMes({ ...primero!, cuentas: [...primero!.cuentas, ...sueltas.flat()] }, ultimo!, movimientos);
+}
+
+export async function cargarExtras(mes: string, datos: Datos, yo: Yo): Promise<Extras> {
+  const rango = rangoDelMes(mes);
+  const avisos: string[] = [];
+  if (accesoA(yo, 'registro')?.alcance === 'propios') avisos.push('En Finanzas solo está lo tuyo.');
+  const fiscal = await opcional(avisos, 'los datos de tu empresa', async () => datosOError(await llamar('empresa_ver_configuracion', {})));
+  const saldos = await opcional(avisos, 'los saldos de las cuentas', () => leerSaldos(rango, datos.movimientos));
+  const pedidos = await deModulo(avisos, yo, 'ordenes', 'las ventas', async () =>
+    ventasDelMes(await lista<PedidoDeListaDto>(avisos, 'las ventas', async (c) => datosOError(await llamar('pedidos_listar', { estado: 'todos', ...con(c) }))), rango));
+  const facturas = await deModulo(avisos, yo, 'compras', 'las facturas de compra', async () =>
+    facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango));
+  const ids = [...datos.movimientos.map((m) => m.contactoId), ...datos.deudas.map((d) => d.contactoId), ...(pedidos ?? []).map((p) => p.clienteId), ...(facturas ?? []).map((f) => f.proveedorId)];
+  const documentos = await opcional(avisos, 'los RUC y DNI', () => leerDocumentos(new Set(ids.filter((id): id is string => !!id))));
+  return { ...SIN_EXTRAS, fiscal, documentos, saldos, pedidos, facturas, avisos };
+}

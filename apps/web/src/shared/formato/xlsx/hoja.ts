@@ -2,8 +2,8 @@ import { ESTILO } from './estilos.ts';
 
 // El XML de una hoja: título, notas, encabezado fijo con filtro, filas con su formato, totales y ajuste de impresión.
 
-/** `soles` y `precio` reciben céntimos y milésimas enteras; `fecha`, `AAAA-MM-DD`. */
-export type TipoDeColumna = 'texto' | 'entero' | 'soles' | 'precio' | 'fecha';
+/** `soles` y `precio` reciben céntimos y milésimas enteras; `porcentaje`, milésimas (1000 = 100 %); `fecha`, `AAAA-MM-DD`. */
+export type TipoDeColumna = 'texto' | 'entero' | 'soles' | 'precio' | 'porcentaje' | 'fecha';
 export type ColumnaDeHoja = { titulo: string; tipo: TipoDeColumna; ancho: number; total?: boolean };
 export type ValorDeCelda = string | number | null;
 export type FilaDeHoja = readonly ValorDeCelda[] | { seccion: string };
@@ -35,7 +35,7 @@ export function serieDeFecha(dia: string): number | null {
   return m ? (Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) - Date.UTC(1899, 11, 30)) / 86_400_000 : null;
 }
 
-const DIVISOR: Partial<Record<TipoDeColumna, number>> = { soles: 100, precio: 1000 };
+const DIVISOR: Partial<Record<TipoDeColumna, number>> = { soles: 100, precio: 1000, porcentaje: 1000 };
 
 const deTexto = (ref: string, texto: string, estilo: number): string => `<c r="${ref}" s="${estilo}" t="inlineStr"><is><t xml:space="preserve">${escaparXml(texto)}</t></is></c>`;
 
