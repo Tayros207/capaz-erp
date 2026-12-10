@@ -1,6 +1,6 @@
 import type { DeudaDto, MovimientoDto } from '@capaz/shared';
 import type { Hoja } from '../../../shared/formato/xlsx/libro.ts';
-import type { Extras, SaldoDeCuenta } from './extras.ts';
+import { notaDeCuenta, type Extras, type SaldoDeCuenta } from './extras.ts';
 import { juntar, sinContacto, sinTransferencias, sumarMontos, sumarSaldos } from './desglose.ts';
 
 // Las hojas que cortan el mes por día, por cliente o proveedor y por cuenta.
@@ -72,11 +72,12 @@ export function hojaDeCuentas(movimientos: readonly MovimientoDto[], saldos: rea
     c.lista.push(m);
     porCuenta.set(m.cuentaId, c);
   }
-  const filas = [...porCuenta.values()].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(({ nombre, lista, saldo }) => {
+  const filas = [...porCuenta.entries()].sort(([, a], [, b]) => a.nombre.localeCompare(b.nombre)).map(([id, { nombre, lista, saldo }]) => {
     const [entro, salio] = entradaYSalida(sinTransferencias(lista));
     const [llego, paso] = entradaYSalida(lista.filter((m) => m.transferenciaId !== null));
     const mes = [lista.length, entro, salio, llego, paso];
-    return saldos ? [nombre, saldo?.inicialCentimos ?? null, ...mes, saldo?.finalCentimos ?? null] : [nombre, ...mes, entro - salio + llego - paso];
+    const nota = notaDeCuenta(id, movimientos, saldo);
+    return saldos ? [nombre, saldo?.inicialCentimos ?? null, ...mes, saldo?.finalCentimos ?? null, nota] : [nombre, ...mes, entro - salio + llego - paso, nota];
   });
   const plata = (titulo: string) => ({ titulo, tipo: 'soles' as const, ancho: 20, total: true });
   const delMes = [{ titulo: 'Movimientos', tipo: 'entero' as const, ancho: 13, total: true }, plata('Entró'), plata('Salió'), plata('Llegó de otra cuenta'), plata('Pasó a otra cuenta')];
@@ -84,7 +85,7 @@ export function hojaDeCuentas(movimientos: readonly MovimientoDto[], saldos: rea
     nombre: 'Por cuenta',
     titulo: 'Lo que pasó por cada cuenta',
     notas: saldos ? notas : [...notas, '«Cambio en el mes» no es el saldo de la cuenta: no incluye lo que ya había.'],
-    columnas: [{ titulo: 'Cuenta', tipo: 'texto', ancho: 28 }, ...(saldos ? [plata('Empezó con'), ...delMes, plata('Terminó con')] : [...delMes, plata('Cambio en el mes')])],
+    columnas: [{ titulo: 'Cuenta', tipo: 'texto', ancho: 28 }, ...(saldos ? [plata('Empezó con'), ...delMes, plata('Terminó con')] : [...delMes, plata('Cambio en el mes')]), { titulo: 'Atención', tipo: 'texto', ancho: 34 }],
     filas,
   };
 }

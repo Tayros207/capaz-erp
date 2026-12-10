@@ -1,4 +1,4 @@
-import type { CajaDelDiaDto, ClienteDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
+import type { CajaDelDiaDto, ClienteDto, ComprobanteDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
 import { ETIQUETA_DE_DOCUMENTO } from '../../../core/clientes/logica.ts';
 
 // Lo que el contador pide además del dinero: quién es cada uno, los saldos, las ventas y las facturas de compra.
@@ -6,18 +6,27 @@ import { ETIQUETA_DE_DOCUMENTO } from '../../../core/clientes/logica.ts';
 
 export type SaldoDeCuenta = { cuentaId: string; nombre: string; inicialCentimos: number; finalCentimos: number };
 
+export type Cobro = { abonadoCentimos: number; saldoCentimos: number };
+
 export type Extras = {
   fiscal: { razonSocial: string | null; ruc: string | null } | null;
   /** «RUC 20…» o «DNI 4…» por id de contacto; `null` si no se pudieron leer los contactos. */
   documentos: ReadonlyMap<string, string> | null;
   saldos: readonly SaldoDeCuenta[] | null;
+  /** Las ventas del mes. */
   pedidos: readonly PedidoDeListaDto[] | null;
+  /** La fecha de cada pedido (de cualquier mes), para saber de cuándo es la venta que se cobró. */
+  fechasDePedidos: ReadonlyMap<string, string> | null;
+  /** Lo cobrado y lo que falta de cada pedido, según su deuda en Finanzas. */
+  cobros: ReadonlyMap<string, Cobro> | null;
   facturas: readonly FacturaDto[] | null;
+  /** Los comprobantes de venta y de compra anotados, anulados incluidos, hasta el fin del mes. */
+  comprobantes: readonly ComprobanteDto[] | null;
   /** Lo que no pudo entrar en el archivo, dicho en palabras. */
   avisos: readonly string[];
 };
 
-export const SIN_EXTRAS: Extras = { fiscal: null, documentos: null, saldos: null, pedidos: null, facturas: null, avisos: [] };
+export const SIN_EXTRAS: Extras = { fiscal: null, documentos: null, saldos: null, pedidos: null, fechasDePedidos: null, cobros: null, facturas: null, comprobantes: null, avisos: [] };
 
 export const documentoDe = (c: Pick<ClienteDto, 'documentoTipo' | 'documentoNumero'>): string =>
   c.documentoTipo && c.documentoNumero ? `${ETIQUETA_DE_DOCUMENTO[c.documentoTipo]} ${c.documentoNumero}` : '';
@@ -51,4 +60,25 @@ export function saldosDelMes(primero: CajaDelDiaDto, ultimo: CajaDelDiaDto, movi
       return { cuentaId: id, nombre: (a ?? z)!.nombre, inicialCentimos, finalCentimos: z?.saldoFinalCentimos ?? inicialCentimos + cambio };
     })
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+
+/** Por pedido, lo cobrado y lo que falta, sumando sus deudas vivas (una venta corregida conserva su deuda). */
+export function cobrosDePedidos(deudas: readonly DeudaDto[]): Map<string, Cobro> {
+  const cobros = new Map<string, Cobro>();
+  for (const d of deudas) {
+    if (d.origenTipo !== 'pedido' || !d.origenId || d.estado === 'anulada') continue;
+    const c = cobros.get(d.origenId) ?? { abonadoCentimos: 0, saldoCentimos: 0 };
+    cobros.set(d.origenId, { abonadoCentimos: c.abonadoCentimos + d.abonadoCentimos, saldoCentimos: c.saldoCentimos + d.saldoCentimos });
+  }
+  return cobros;
+}
+
+/** Lo que el contador debe saber de una cuenta antes de creerle el saldo. Vacío si no hay nada raro. */
+export function notaDeCuenta(cuentaId: string, movimientos: readonly MovimientoDto[], saldo?: SaldoDeCuenta): string {
+  const suyos = movimientos.filter((m) => m.cuentaId === cuentaId);
+  const notas = [
+    suyos.length > 0 && suyos.every((m) => m.origen === 'importacion') ? 'Todo lo del mes vino importado de otro sistema' : '',
+    saldo && (saldo.inicialCentimos < 0 || saldo.finalCentimos < 0) ? 'Estuvo en negativo: ese saldo no es dinero real' : '',
+  ];
+  return notas.filter(Boolean).join(' · ');
 }

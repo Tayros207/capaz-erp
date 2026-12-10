@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CajaDelDiaDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
 import { detalleDeMovimiento } from './detalle.ts';
-import { SIN_EXTRAS, saldosDelMes, ventasDelMes } from './extras.ts';
+import { cobrosDePedidos, SIN_EXTRAS, saldosDelMes, ventasDelMes } from './extras.ts';
 import { hojasDelMes, nombreDelMes } from './hojas.ts';
 
 const mov = (c: object) => ({ creadoEn: '2026-11-05T10:00:00Z', fecha: '2026-11-05', codigo: 'MOV-1', tipo: 'ingreso', montoCentimos: 1000, transferenciaId: null, categoriaNombre: null, cuentaNombre: 'Caja', medioDePago: 'efectivo', descripcion: null, contactoNombre: null, deudaId: null, deudaCodigo: null, deudaConcepto: null, lineas: [], ...c }) as unknown as MovimientoDto;
@@ -61,7 +61,7 @@ describe('el Excel del mes', () => {
   it('día por día acumula, y por cuenta la transferencia no cuenta como ingreso', () => {
     const h = hojasDelMes(datos({ movimientos: [mov({ cuentaId: 'k' }), mov({ cuentaId: 'k', fecha: '2026-11-06', tipo: 'egreso', montoCentimos: 300 }), mov({ cuentaId: 'k', transferenciaId: 't', montoCentimos: 50 })] }));
     expect(hoja(h, 'Día por día').filas).toEqual([['2026-11-05', 1, 1000, 0, 1000, 1000], ['2026-11-06', 1, 0, 300, -300, 700]]);
-    expect(hoja(h, 'Por cuenta').filas).toEqual([['Caja', 3, 1000, 300, 50, 0, 750]]);
+    expect(hoja(h, 'Por cuenta').filas).toEqual([['Caja', 3, 1000, 300, 50, 0, 750, '']]);
   });
 
   it('avisa dentro del archivo si no está completo', () => {
@@ -87,7 +87,7 @@ describe('lo que pide el contador', () => {
 
   it('la caja empieza con el saldo, corre fila por fila y termina en el saldo del sistema', () => {
     expect(hoja(h, 'Caja y bancos').filas.slice(1).map((f) => (f as unknown[]).at(-1))).toEqual([500, 1500, 1200, 1200]);
-    expect(hoja(h, 'Por cuenta').filas).toEqual([['Caja', 500, 2, 1000, 300, 0, 0, 1200]]);
+    expect(hoja(h, 'Por cuenta').filas).toEqual([['Caja', 500, 2, 1000, 300, 0, 0, 1200, '']]);
   });
 
   it('si las filas no llegan al saldo del sistema, lo dice', () => {
@@ -100,7 +100,7 @@ describe('lo que pide el contador', () => {
   });
 
   it('separa el IGV y no suma como soles una factura en otra moneda', () => {
-    expect((hoja(h, 'Ventas').filas[0] as unknown[]).slice(-3)).toEqual([1000, 180, 1180]);
+    expect((hoja(h, 'Ventas').filas[0] as unknown[]).slice(6)).toEqual([1000, 180, 1180, null, null]);
     expect(hoja(h, 'Facturas de compra').filas.map((f) => (f as unknown[]).slice(-4))).toEqual([[500, 90, 590, ''], [null, null, null, 'USD 5.90 (IGV 0.90)']]);
     expect(hoja(h, 'Resumen').filas).toContainEqual(['Total facturado', 1, 590, null]);
   });
@@ -114,5 +114,52 @@ describe('lo que pide el contador', () => {
     const sin = hojasDelMes(datos({ movimientos, extras: { ...extras, documentos: new Map(), avisos: ['Sin las ventas: no tienes acceso a ese módulo.'] } }));
     expect(hoja(sin, 'Resumen').filas).toContainEqual(['Ingresos de clientes sin RUC ni DNI', 1, 1000, 1000]);
     expect(hoja(sin, 'Resumen').notas.join(' ')).toContain('Sin las ventas');
+  });
+});
+
+describe('con los datos de verdad', () => {
+  const importado = (c: object) => mov({ cuentaId: 'h', cuentaNombre: 'Histórico SF', origen: 'importacion', medioDePago: 'otro', ...c });
+  const saldos = [{ cuentaId: 'h', nombre: 'Histórico SF', inicialCentimos: -1000, finalCentimos: 0 }, { cuentaId: 'k', nombre: 'Caja', inicialCentimos: 0, finalCentimos: 470 }];
+  const ventas = [pedido({ id: 'p1' }), pedido({ id: 'p2', igvCentimos: 0, subtotalCentimos: 2000, totalCentimos: 2000 }), pedido({ id: 'p3', igvCentimos: 0, subtotalCentimos: 500, totalCentimos: 500 })];
+  const extras = {
+    ...SIN_EXTRAS, fiscal: { razonSocial: null, ruc: null }, saldos, facturas: [], pedidos: ventas,
+    fechasDePedidos: new Map([['p1', '2026-11-10'], ['p2', '2026-11-12'], ['p9', '2026-10-02']]),
+    cobros: cobrosDePedidos([deuda({ origenTipo: 'pedido', origenId: 'p1', estado: 'parcial', abonadoCentimos: 180, saldoCentimos: 1000 }), deuda({ origenTipo: 'pedido', origenId: 'p2', estado: 'pagada', abonadoCentimos: 2000, saldoCentimos: 0 }), deuda({ origenTipo: 'pedido', origenId: 'p2', estado: 'anulada', abonadoCentimos: 99, saldoCentimos: 99 })]),
+  };
+  const movimientos = [importado({ deudaId: 'd', deudaPedidoId: 'p9', montoCentimos: 600 }), importado({ codigo: 'MOV-2', deudaId: 'd', deudaPedidoId: 'p2', montoCentimos: 400 }), mov({ codigo: 'MOV-3', cuentaId: 'k', medioDePago: 'efectivo', montoCentimos: 470 })];
+  const filas = hoja(hojasDelMes(datos({ movimientos, extras })), 'Resumen').filas;
+  const nombres = filas.map((f) => ('seccion' in f ? f.seccion : f[0]));
+
+  it('no suma un saldo de entrada negativo: lo explica en la cuenta', () => {
+    expect(filas).toContainEqual(['Histórico SF · empezó con -S/ 10.00 · Todo lo del mes vino importado de otro sistema · Estuvo en negativo: ese saldo no es dinero real', 2, 0, null]);
+    expect(filas).toContainEqual(['Total en tus cuentas', null, 470, null]);
+  });
+
+  it('sin egresos no muestra promedios en cero y lo pone entre lo que falta', () => {
+    expect(nombres.some((n) => String(n).startsWith('Egreso promedio'))).toBe(false);
+    expect(nombres).toContain('Ingreso más grande · sin cliente');
+    expect(nombres).toContain('No hay ningún egreso anotado en el mes (compras, sueldos, alquiler, servicios)');
+  });
+
+  it('separa las ventas con y sin IGV y dice cuánto ya se cobró', () => {
+    expect(filas).toContainEqual(['Pedidos con IGV', 1, 1180, 321]);
+    expect(filas).toContainEqual(['Pedidos sin IGV', 2, 2500, 679]);
+    expect(filas).toContainEqual(['Ya cobrado de esas ventas (al día de la descarga)', null, 2180, 592]);
+    expect(filas).toContainEqual(['Falta cobrar de esas ventas', null, 1000, 272]);
+    expect(filas).toContainEqual(['Sin deuda en Finanzas (no se sabe si se cobró)', 1, 500, 136]);
+  });
+
+  it('distingue lo cobrado de ventas de este mes y de meses anteriores', () => {
+    expect(filas).toContainEqual(['Cobros de ventas de meses anteriores', 1, 600, 408]);
+    expect(filas).toContainEqual(['Cobros de ventas de este mes', 1, 400, 272]);
+    expect(filas).toContainEqual(['Ingresos sin deuda (al contado u otros)', 1, 470, 320]);
+  });
+
+  it('pide completar el RUC, las compras y el medio de lo importado', () => {
+    expect(nombres).toContain('Tu razón social y tu RUC: anótalos en Ajustes › Empresa');
+    expect(filas).toContainEqual(['Ninguna registrada en Compras', 0, null, null]);
+    expect(nombres).toContain('No hay facturas de compra registradas en Compras');
+    expect(filas).toContainEqual(['Ingresos traídos de otro sistema, sin medio de pago (no se sabe si fue efectivo, Yape o banco)', 2, 1000, 680]);
+    expect(nombres).not.toContain('Ingresos con medio de pago «Otro»');
   });
 });

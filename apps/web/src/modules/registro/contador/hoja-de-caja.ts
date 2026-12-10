@@ -1,7 +1,7 @@
 import type { MovimientoDto } from '@capaz/shared';
 import type { FilaDeHoja, Hoja } from '../../../shared/formato/xlsx/libro.ts';
 import { detalleDeMovimiento } from './detalle.ts';
-import type { Extras, SaldoDeCuenta } from './extras.ts';
+import { notaDeCuenta, type Extras, type SaldoDeCuenta } from './extras.ts';
 
 // El libro de caja y bancos: cada cuenta con su saldo al empezar, sus movimientos y el saldo después de cada uno.
 
@@ -19,7 +19,7 @@ function filasDeCuenta(c: SaldoDeCuenta, movimientos: readonly MovimientoDto[], 
   // Si lo sumado no llega al saldo del sistema, se dice: no se esconde.
   const falta = c.finalCentimos - saldo;
   return [
-    { seccion: c.nombre },
+    { seccion: [c.nombre, notaDeCuenta(c.cuentaId, movimientos, c)].filter(Boolean).join(' · ') },
     marca('Saldo al empezar el mes', c.inicialCentimos),
     ...filas,
     ...(falta !== 0 ? [marca('Diferencia que no está en estas filas', falta)] : []),

@@ -1,0 +1,73 @@
+import { and, asc, count, eq, gte, lte, type SQL } from 'drizzle-orm';
+import { MAXIMO_DE_COMPROBANTES } from '@capaz/shared';
+import { clientes } from '../../../db/esquema/core-maestros.js';
+import { registroComprobantes } from '../../../db/esquema/registro.js';
+import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
+
+// Repositorio de comprobantes de venta y de compra anotados a mano. Un comprobante no se edita: se anula y se anota otro.
+
+export type Comprobante = typeof registroComprobantes.$inferSelect;
+export type ComprobanteConContacto = { comprobante: Comprobante; contactoNombre: string | null; contactoDocumentoTipo: string | null; contactoDocumentoNumero: string | null };
+export type DatosDeComprobante = Omit<typeof registroComprobantes.$inferInsert, 'id' | 'tenantId' | 'creadoPor' | 'creadoEn' | 'actualizadoEn' | 'estado' | 'anuladoPor' | 'anuladoEn' | 'motivoAnulacion'>;
+export type FiltrosDeComprobantes = { desde?: string | undefined; hasta?: string | undefined; sentido?: string | undefined; origenTipo?: string | undefined; origenId?: string | undefined; incluirAnulados: boolean };
+
+const c = registroComprobantes;
+const deEmpresa = (ctx: ContextoDeEmpresa) => eq(c.tenantId, ctx.empresaId);
+
+/** `null` si ya hay un comprobante vigente con el mismo tipo, serie y número (la restricción única lo frenó). */
+export async function insertarComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, datos: DatosDeComprobante): Promise<Comprobante | null> {
+  const [fila] = await tx.insert(c).values({ ...datos, tenantId: ctx.empresaId, creadoPor: ctx.usuarioId }).onConflictDoNothing().returning();
+  return fila ?? null;
+}
+
+async function conContacto(tx: Transaccion, ctx: ContextoDeEmpresa, donde: SQL | undefined, limite: number): Promise<ComprobanteConContacto[]> {
+  const filas = await tx
+    .select({ comprobante: c, nombre: clientes.nombre, documentoTipo: clientes.documentoTipo, documentoNumero: clientes.documentoNumero })
+    .from(c)
+    .leftJoin(clientes, and(eq(clientes.tenantId, c.tenantId), eq(clientes.id, c.contactoId)))
+    .where(and(deEmpresa(ctx), donde))
+    .orderBy(asc(c.fechaEmision), asc(c.serie), asc(c.numero), asc(c.id))
+    .limit(limite);
+  return filas.map((f) => ({ comprobante: f.comprobante, contactoNombre: f.nombre, contactoDocumentoTipo: f.documentoTipo, contactoDocumentoNumero: f.documentoNumero }));
+}
+
+export async function verComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, id: string): Promise<ComprobanteConContacto | null> {
+  const [fila] = await conContacto(tx, ctx, eq(c.id, id), 1);
+  return fila ?? null;
+}
+
+/** Con `for update`: nadie más lo anula mientras se decide. */
+export async function bloquearComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, id: string): Promise<Comprobante | null> {
+  const [fila] = await tx.select().from(c).where(and(deEmpresa(ctx), eq(c.id, id))).for('update');
+  return fila ?? null;
+}
+
+export async function anularComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, motivo: string): Promise<boolean> {
+  const filas = await tx
+    .update(c)
+    .set({ estado: 'anulado', anuladoPor: ctx.usuarioId, anuladoEn: new Date(), motivoAnulacion: motivo })
+    .where(and(deEmpresa(ctx), eq(c.id, id), eq(c.estado, 'vigente')))
+    .returning({ id: c.id });
+  return filas.length > 0;
+}
+
+function condiciones(f: FiltrosDeComprobantes): SQL[] {
+  const cs: SQL[] = [];
+  if (!f.incluirAnulados) cs.push(eq(c.estado, 'vigente'));
+  if (f.desde) cs.push(gte(c.fechaEmision, f.desde));
+  if (f.hasta) cs.push(lte(c.fechaEmision, f.hasta));
+  if (f.sentido) cs.push(eq(c.sentido, f.sentido));
+  if (f.origenTipo) cs.push(eq(c.origenTipo, f.origenTipo));
+  if (f.origenId) cs.push(eq(c.origenId, f.origenId));
+  return cs;
+}
+
+/** Por fecha de emisión, del más antiguo al más reciente, con el total aunque la lista se corte en el máximo. */
+export async function listarComprobantes(tx: Transaccion, ctx: ContextoDeEmpresa, filtros: FiltrosDeComprobantes): Promise<{ items: ComprobanteConContacto[]; total: number }> {
+  const donde = and(...condiciones(filtros));
+  const [items, [total]] = await Promise.all([
+    conContacto(tx, ctx, donde, MAXIMO_DE_COMPROBANTES),
+    tx.select({ n: count() }).from(c).where(and(deEmpresa(ctx), donde)),
+  ]);
+  return { items, total: total?.n ?? 0 };
+}

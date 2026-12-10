@@ -309,6 +309,13 @@
       "when": 1796224090677,
       "tag": "0043_core_mcp",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796915717052,
+      "tag": "0044_comprobantes",
+      "breakpoints": true
     }
   ]
 }

@@ -250,3 +250,66 @@ export const registroCierres = registro.table(
     index('idx_registro_cierres_cerrado').on(t.tenantId, t.cerradoEn.desc()),
   ],
 );
+
+/**
+ * Comprobantes de venta y de compra anotados a mano (0044): tipo, serie, número, fecha e importes del comprobante real.
+ * Alimentan el borrador de declaración del contador. No emiten nada: el comprobante se hizo fuera de Capaz.
+ * `origen_tipo`/`origen_id` apuntan al pedido o al egreso de donde se anotó, sin llave foránea (como las deudas).
+ */
+export const registroComprobantes = registro.table(
+  'comprobantes',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    tenantId: text('tenant_id').notNull(),
+    sentido: text('sentido').notNull(),
+    tipo: text('tipo').notNull(),
+    serie: text('serie').notNull(),
+    numero: text('numero').notNull(),
+    fechaEmision: date('fecha_emision', { mode: 'string' }).notNull(),
+    fechaVencimiento: date('fecha_vencimiento', { mode: 'string' }),
+    contactoId: uuid('contacto_id'),
+    baseCentimos: bigint('base_centimos', { mode: 'number' }).notNull(),
+    igvCentimos: bigint('igv_centimos', { mode: 'number' }).notNull(),
+    noGravadoCentimos: bigint('no_gravado_centimos', { mode: 'number' }).notNull().default(0),
+    totalCentimos: bigint('total_centimos', { mode: 'number' }).notNull(),
+    moneda: text('moneda').notNull().default('PEN'),
+    tipoCambioMilesimas: bigint('tipo_cambio_milesimas', { mode: 'number' }),
+    modificaTipo: text('modifica_tipo'),
+    modificaSerie: text('modifica_serie'),
+    modificaNumero: text('modifica_numero'),
+    origenTipo: text('origen_tipo'),
+    origenId: text('origen_id'),
+    notas: text('notas'),
+    estado: text('estado').notNull().default('vigente'),
+    anuladoPor: text('anulado_por'),
+    anuladoEn: timestamp('anulado_en', { withTimezone: true }),
+    motivoAnulacion: text('motivo_anulacion'),
+    creadoPor: text('creado_por').notNull(),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('registro_comprobantes_empresa_id').on(t.tenantId, t.id),
+    foreignKey({ name: 'comprobantes_contacto_fk', columns: [t.tenantId, t.contactoId], foreignColumns: [clientes.tenantId, clientes.id] }),
+    check('comprobante_sentido', sql`${t.sentido} in ('venta', 'compra')`),
+    check('comprobante_tipo', sql`${t.tipo} in ('01', '03', '07', '08', '12', '14', '00')`),
+    check('comprobante_serie', sql`length(${t.serie}) between 1 and 20`),
+    check('comprobante_numero', sql`${t.numero} ~ '^[0-9]{1,20}$'`),
+    check('comprobante_moneda', sql`${t.moneda} in ('PEN', 'USD', 'EUR')`),
+    check('comprobante_tipo_cambio', sql`(${t.moneda} = 'PEN' and ${t.tipoCambioMilesimas} is null) or (${t.moneda} <> 'PEN' and (${t.tipoCambioMilesimas} is null or ${t.tipoCambioMilesimas} > 0))`),
+    check('comprobante_importes', sql`${t.baseCentimos} >= 0 and ${t.igvCentimos} >= 0 and ${t.noGravadoCentimos} >= 0 and ${t.totalCentimos} >= 0`),
+    check('comprobante_total', sql`${t.totalCentimos} = ${t.baseCentimos} + ${t.igvCentimos} + ${t.noGravadoCentimos}`),
+    check('comprobante_vencimiento', sql`${t.fechaVencimiento} is null or ${t.fechaVencimiento} >= ${t.fechaEmision}`),
+    check('comprobante_modifica', sql`${t.tipo} in ('07', '08') or (${t.modificaTipo} is null and ${t.modificaSerie} is null and ${t.modificaNumero} is null)`),
+    check('comprobante_origen', sql`(${t.origenTipo} is null) = (${t.origenId} is null)`),
+    check('comprobante_notas', sql`${t.notas} is null or length(${t.notas}) <= 500`),
+    check('comprobante_estado', sql`${t.estado} in ('vigente', 'anulado')`),
+    check('comprobante_anulacion', sql`(${t.estado} = 'vigente' and ${t.anuladoEn} is null and ${t.anuladoPor} is null) or (${t.estado} = 'anulado' and ${t.anuladoEn} is not null and ${t.anuladoPor} is not null)`),
+    // Un mismo comprobante no se anota dos veces. En compras, el número lo pone el proveedor: se distingue por proveedor.
+    uniqueIndex('uq_registro_comprobantes_numero')
+      .on(t.tenantId, t.sentido, t.tipo, t.serie, t.numero, sql`coalesce(case when ${t.sentido} = 'compra' then ${t.contactoId} end, '00000000-0000-0000-0000-000000000000'::uuid)`)
+      .where(sql`${t.estado} = 'vigente'`),
+    index('idx_registro_comprobantes_periodo').on(t.tenantId, t.sentido, t.fechaEmision),
+    index('idx_registro_comprobantes_origen').on(t.tenantId, t.origenTipo, t.origenId),
+  ],
+);

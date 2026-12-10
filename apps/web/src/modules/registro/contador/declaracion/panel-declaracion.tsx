@@ -1,0 +1,146 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { centimosSchema, formatearSoles, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, REGIMENES, type ComprobanteDto, type Regimen, type Yo } from '@capaz/shared';
+import { clienteDeConsultas } from '../../../../shared/api/cliente-de-consultas.ts';
+import { llamar } from '../../../../shared/api/herramientas.ts';
+import { Boton } from '../../../../shared/ui/boton.tsx';
+import { CampoMonto } from '../../../../shared/ui/campo-monto.tsx';
+import { CampoSelect } from '../../../../shared/ui/campo-select.tsx';
+import { Cifra, GrupoDeCifras } from '../../../../shared/ui/cifra.tsx';
+import { confirmar } from '../../../../shared/ui/confirmar.ts';
+import { Esqueleto } from '../../../../shared/ui/esqueleto.tsx';
+import { Insignia } from '../../../../shared/ui/insignia.tsx';
+import { notificar } from '../../../../shared/ui/notificar.ts';
+import { mensajeDeRechazo } from '../../logica.ts';
+import { cargarExtras, type Datos } from '../cargar.ts';
+import { declaracionDelMes } from '../hojas.ts';
+import type { Extras } from '../extras.ts';
+import type { AlertaFiscal } from './alertas.ts';
+import { claveDeDeclaracion } from './claves.ts';
+import { formularioDePedido, formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { HojaDeComprobante } from './hoja-comprobante.tsx';
+import type { OpcionesDeDeclaracion } from './hojas-de-declaracion.ts';
+
+// «Declaración del mes»: el borrador de lo que se declara a SUNAT, con lo que conviene revisar y dónde anotar cada comprobante.
+
+const hoyLocal = () => new Date().toLocaleDateString('en-CA');
+const MAXIMO_DE_FILAS = 12;
+
+function Alertas({ alertas }: { alertas: readonly AlertaFiscal[] }) {
+  if (alertas.length === 0) return <p className="text-sm text-exito">Nada que revisar: los comprobantes anotados cuadran.</p>;
+  return (
+    <ul className="flex list-none flex-col divide-y divide-borde p-0">
+      {alertas.map((a) => (
+        <li key={a.texto} className="flex flex-col gap-1 py-2 text-sm">
+          <span className="flex items-start gap-2"><Insignia tono={a.nivel === 'bloqueante' ? 'peligro' : 'aviso'}>{a.nivel === 'bloqueante' ? 'Revisar ya' : 'Aviso'}</Insignia><span className="min-w-0 break-words">{a.texto}</span></span>
+          {a.detalle.length > 0 ? <ul className="ml-4 list-disc text-texto-suave">{a.detalle.map((d) => <li key={d} className="break-words">{d}</li>)}</ul> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Ventas({ extras, alAnotar }: { extras: Extras; alAnotar: (f: FormularioDeComprobante) => void }) {
+  const delPedido = new Map<string, ComprobanteDto[]>();
+  for (const c of extras.comprobantes ?? []) if (c.estado === 'vigente' && c.origenTipo === 'pedido' && c.origenId) delPedido.set(c.origenId, [...(delPedido.get(c.origenId) ?? []), c]);
+  const pedidos = extras.pedidos ?? [];
+  const sin = pedidos.filter((p) => !delPedido.has(p.id));
+  if (extras.pedidos === null) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-sm font-semibold text-texto">Ventas del mes: {pedidos.length - sin.length} de {pedidos.length} con comprobante</h3>
+      {sin.length === 0 ? <p className="text-sm text-texto-suave">Todos los pedidos del mes tienen su comprobante anotado.</p> : (
+        <ul className="flex list-none flex-col divide-y divide-borde p-0">
+          {sin.slice(0, MAXIMO_DE_FILAS).map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
+              <span className="min-w-0 break-words">{p.codigo} · {p.clienteNombre} · <span className="whitespace-nowrap tabular-nums">{formatearSoles(p.totalCentimos)}</span></span>
+              <Boton onClick={() => alAnotar(formularioDePedido(p, extras.documentos?.get(p.clienteId), hoyLocal()))}>Anotar comprobante</Boton>
+            </li>
+          ))}
+        </ul>
+      )}
+      {sin.length > MAXIMO_DE_FILAS ? <p className="text-sm text-texto-suave">y {sin.length - MAXIMO_DE_FILAS} pedidos más sin comprobante.</p> : null}
+    </div>
+  );
+}
+
+async function anular(c: ComprobanteDto, mes: string) {
+  const ok = await confirmar('Anular el comprobante', `${NOMBRES_DE_COMPROBANTE[c.tipo]} ${c.serie}-${c.numero} saldrá del registro (queda guardado como anulado). Si lo anotaste mal, vuelve a anotarlo correcto.`, { textoConfirmar: 'Anular', peligroso: true });
+  if (!ok) return;
+  const r = await llamar('comprobante_anular', { id: c.id, motivo: 'Anulado desde Para tu contador' });
+  if (r.ok && 'datos' in r) {
+    notificar('Comprobante anulado.', 'exito');
+    await clienteDeConsultas.invalidateQueries({ queryKey: claveDeDeclaracion(mes) });
+  } else if ('error' in r) notificar(mensajeDeRechazo(r.error.codigo, r.error.mensaje), 'error');
+}
+
+function Anotados({ lista, mes }: { lista: readonly ComprobanteDto[]; mes: string }) {
+  const delMes = lista.filter((c) => c.estado === 'vigente' && c.fechaEmision.startsWith(mes)).slice(-MAXIMO_DE_FILAS).reverse();
+  if (delMes.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-sm font-semibold text-texto">Últimos comprobantes anotados</h3>
+      <ul className="flex list-none flex-col divide-y divide-borde p-0">
+        {delMes.map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
+            <span className="min-w-0 break-words"><Insignia tono={c.sentido === 'venta' ? 'exito' : 'info'}>{c.sentido === 'venta' ? 'Venta' : 'Compra'}</Insignia> {NOMBRES_DE_COMPROBANTE[c.tipo]} {c.serie}-{c.numero}{c.contactoNombre ? ` · ${c.contactoNombre}` : ''} · <span className="whitespace-nowrap tabular-nums">{formatearSoles(c.totalCentimos)}</span></span>
+            <Boton variante="fantasma" onClick={() => void anular(c, mes)}>Anular</Boton>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Opciones({ opciones, alCambiar }: { opciones: OpcionesDeDeclaracion; alCambiar: (o: OpcionesDeDeclaracion) => void }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <CampoSelect etiqueta="Régimen de la empresa" value={opciones.regimen} onChange={(e) => alCambiar({ ...opciones, regimen: e.target.value as Regimen })}>
+        {REGIMENES.map((r) => <option key={r} value={r}>{NOMBRES_DE_REGIMEN[r]}</option>)}
+      </CampoSelect>
+      {opciones.regimen === 'nrus' ? <span /> : (
+        <CampoMonto etiqueta="Saldo a favor de IGV del mes anterior" valor={opciones.saldoAFavorCentimos === 0 ? null : centimosSchema.parse(opciones.saldoAFavorCentimos)} ayuda="Lo que dice tu declaración anterior. Déjalo vacío si no tenías." alCambiar={(v) => alCambiar({ ...opciones, saldoAFavorCentimos: v ?? 0 })} />
+      )}
+    </div>
+  );
+}
+
+type Props = { datos: Datos; mes: string; yo: Yo; opciones: OpcionesDeDeclaracion; alCambiarOpciones: (o: OpcionesDeDeclaracion) => void };
+
+export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones }: Props) {
+  const [hoja, setHoja] = useState<FormularioDeComprobante | null>(null);
+  const q = useQuery({ queryKey: claveDeDeclaracion(mes), queryFn: () => cargarExtras(mes, datos, yo) });
+  const extras = q.data;
+  const borrador = extras ? declaracionDelMes({ mes, movimientos: datos.movimientos, extras, declaracion: opciones }) : null;
+  const l = borrador?.liquidacion;
+  const refrescar = () => clienteDeConsultas.invalidateQueries({ queryKey: claveDeDeclaracion(mes) });
+  return (
+    <section aria-labelledby="declaracion-del-mes" className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-4 shadow-tarjeta">
+      <h2 id="declaracion-del-mes" className="font-titulo font-semibold text-texto">Declaración del mes (borrador)</h2>
+      <p className="text-sm text-texto-suave">Anota la serie y el número de cada boleta o factura que emitiste o recibiste. Capaz arma los registros de ventas y de compras, suma el IGV y estima el pago. No presenta nada a SUNAT: es para revisarlo con tu contador.</p>
+      <Opciones opciones={opciones} alCambiar={alCambiarOpciones} />
+      {q.isPending ? <div aria-busy="true" aria-label="Preparando la declaración" className="flex flex-col gap-2"><Esqueleto className="h-20" /><Esqueleto className="h-20" /></div> : null}
+      {q.isError ? <p role="alert" className="text-sm text-peligro">No pudimos preparar la declaración: {q.error.message}</p> : null}
+      {extras && !extras.comprobantes ? <p role="alert" className="text-sm text-aviso">No se pudieron leer los comprobantes. {extras.avisos.join(' ')}</p> : null}
+      {l && borrador ? (
+        <>
+          {l.regimen === 'nrus' ? null : (
+            <GrupoDeCifras etiqueta="Lo que tocaría pagar">
+              <Cifra etiqueta="IGV por pagar" valor={formatearSoles(l.igvPorPagarCentimos)} ayuda={l.saldoAFavorSiguienteCentimos > 0 ? `Quedan ${formatearSoles(l.saldoAFavorSiguienteCentimos)} a favor para el mes siguiente` : `Ventas ${formatearSoles(l.igvDeVentasCentimos)} − compras ${formatearSoles(l.igvDeComprasCentimos)}`} />
+              <Cifra etiqueta="Pago a cuenta de renta" valor={formatearSoles(l.pagoACuentaCentimos)} ayuda={`Sobre ${formatearSoles(l.ingresosNetosCentimos)} de ingresos`} />
+              <Cifra etiqueta="Total estimado" valor={formatearSoles(l.totalAPagarCentimos)} tono="aviso" />
+            </GrupoDeCifras>
+          )}
+          <Alertas alertas={borrador.alertas} />
+          <Ventas extras={extras!} alAnotar={setHoja} />
+          <Anotados lista={extras!.comprobantes ?? []} mes={mes} />
+          <div className="flex flex-wrap gap-2">
+            <Boton onClick={() => setHoja(formularioVacio('compra', hoyLocal()))}>Anotar comprobante de compra</Boton>
+            <Boton variante="fantasma" onClick={() => setHoja(formularioVacio('venta', hoyLocal()))}>Anotar venta sin pedido</Boton>
+          </div>
+        </>
+      ) : null}
+      <HojaDeComprobante inicial={hoja} alCerrar={() => setHoja(null)} alGuardar={() => { setHoja(null); void refrescar(); }} />
+    </section>
+  );
+}

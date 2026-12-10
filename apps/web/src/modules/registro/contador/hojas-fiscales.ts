@@ -7,17 +7,18 @@ import type { Extras } from './extras.ts';
 
 const ESTADO: Record<EstadoDePedido, string> = { borrador: 'Borrador', confirmado: 'Confirmado', en_proceso: 'En proceso', listo: 'Listo', entregado: 'Entregado', cancelado: 'Cancelado' };
 
-function hojaDeVentas(pedidos: readonly PedidoDeListaDto[], documentos: Extras['documentos'], notas: string[]): Hoja {
+function hojaDeVentas({ pedidos, documentos, cobros }: Extras & { pedidos: readonly PedidoDeListaDto[] }, notas: string[]): Hoja {
   return {
     nombre: 'Ventas',
     titulo: 'Ventas del mes (pedidos confirmados)',
-    notas: [...notas, 'Salen de Pedidos, como están hoy. No son las boletas ni las facturas emitidas.'],
+    notas: [...notas, 'Salen de Pedidos, como están hoy. No son las boletas ni las facturas emitidas. Lo cobrado es al día de la descarga.'],
     columnas: [
       { titulo: 'Fecha', tipo: 'fecha', ancho: 12 }, { titulo: 'Pedido', tipo: 'texto', ancho: 16 }, { titulo: 'Cliente', tipo: 'texto', ancho: 28 }, { titulo: 'RUC / DNI', tipo: 'texto', ancho: 17 },
       { titulo: 'Trabajo', tipo: 'texto', ancho: 46 }, { titulo: 'Estado', tipo: 'texto', ancho: 12 },
       { titulo: 'Sin IGV', tipo: 'soles', ancho: 15, total: true }, { titulo: 'IGV', tipo: 'soles', ancho: 14, total: true }, { titulo: 'Total', tipo: 'soles', ancho: 15, total: true },
+      { titulo: 'Cobrado', tipo: 'soles', ancho: 15, total: true }, { titulo: 'Falta cobrar', tipo: 'soles', ancho: 15, total: true },
     ],
-    filas: pedidos.map((p) => [p.fecha, p.codigo, p.clienteNombre, documentos?.get(p.clienteId) ?? '', textoDelTrabajo(p) ?? '', ESTADO[p.estado], p.subtotalCentimos, p.igvCentimos, p.totalCentimos]),
+    filas: pedidos.map((p) => [p.fecha, p.codigo, p.clienteNombre, documentos?.get(p.clienteId) ?? '', textoDelTrabajo(p) ?? '', ESTADO[p.estado], p.subtotalCentimos, p.igvCentimos, p.totalCentimos, cobros?.get(p.id)?.abonadoCentimos ?? null, cobros?.get(p.id)?.saldoCentimos ?? null]),
   };
 }
 
@@ -48,6 +49,6 @@ function hojaDeCompras(facturas: readonly FacturaDto[], documentos: Extras['docu
 
 /** Las dos hojas, solo de lo que se pudo leer. Sin filas salen igual: «no hubo» también es un dato. */
 export const hojasFiscales = (e: Extras, notas: string[]): Hoja[] => [
-  ...(e.pedidos ? [hojaDeVentas(e.pedidos, e.documentos, notas)] : []),
+  ...(e.pedidos ? [hojaDeVentas({ ...e, pedidos: e.pedidos }, notas)] : []),
   ...(e.facturas ? [hojaDeCompras(e.facturas, e.documentos, notas)] : []),
 ];

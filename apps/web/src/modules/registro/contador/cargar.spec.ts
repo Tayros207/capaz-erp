@@ -19,6 +19,7 @@ function servidor(nombre: string, args: { cursor?: string; fecha?: string; cuent
   if (nombre === 'caja_del_dia' && 'cuentaId' in args) return bien({ cuentas: [{ cuentaId: 'v', nombre: 'Vieja', saldoInicialCentimos: 50, saldoFinalCentimos: 50 }] });
   if (nombre === 'caja_del_dia') return bien({ cuentas: [{ cuentaId: 'k', nombre: 'Caja', saldoInicialCentimos: 10, saldoFinalCentimos: 110 }] });
   if (nombre === 'pedidos_listar') return bien(args.cursor ? { items: [pedido('2')], siguiente: null } : { items: [pedido('1')], siguiente: 'c' });
+  if (nombre === 'deudas_listar') return bien({ items: [{ origenTipo: 'pedido', origenId: '1', estado: 'parcial', abonadoCentimos: 5, saldoCentimos: 7 }], siguiente: null });
   if (nombre === 'facturas_listar') return { ok: false, error: { codigo: 'sin_permiso', mensaje: 'Sin permiso.' } };
   return bien({ items: [{ id: 'a', documentoTipo: 'dni', documentoNumero: '1' }, { id: 'b', documentoTipo: null, documentoNumero: null }, { id: 'z', documentoTipo: 'dni', documentoNumero: '9' }], siguiente: 'mas' });
 }
@@ -29,6 +30,8 @@ describe('lo que se lee al descargar', () => {
   it('junta todas las páginas, los saldos y solo los documentos que hacen falta', async () => {
     const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('ordenes'), modulo('compras')));
     expect(e.pedidos?.map((p) => p.id)).toEqual(['1', '2']);
+    expect([...e.cobros!]).toEqual([['1', { abonadoCentimos: 5, saldoCentimos: 7 }]]);
+    expect(e.fechasDePedidos?.get('2')).toBe('2026-11-10');
     expect(e.saldos).toEqual([{ cuentaId: 'k', nombre: 'Caja', inicialCentimos: 10, finalCentimos: 110 }]);
     expect([...e.documentos!]).toEqual([['a', 'DNI 1'], ['b', '']]);
     // Ya estaban todos en la primera página: no se siguen pidiendo contactos.

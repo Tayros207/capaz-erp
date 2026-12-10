@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import { dniEsValido, igvEsperado, rucEsValido, type ComprobanteDto, type FacturaDto, type PedidoDeListaDto } from '@capaz/shared';
+import { alertasFiscales, huecosDeCorrelativo } from './alertas.ts';
+import { armarDeclaracion } from './hojas-de-declaracion.ts';
+import { liquidar } from './liquidacion.ts';
+import { registroDeCompras, registroDeVentas } from './registros.ts';
+
+const RANGO = { desde: '2026-11-01', hasta: '2026-11-30' };
+const RUC_VALIDO = '20100070970';
+
+const comp = (c: Partial<ComprobanteDto>): ComprobanteDto => ({
+  id: 'c1', sentido: 'venta', tipo: '01', serie: 'F001', numero: '1', fechaEmision: '2026-11-10', fechaVencimiento: null, contactoId: 'k1', contactoNombre: 'Cliente SAC', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO,
+  baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
+  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', ...c,
+});
+const factura = (c: Partial<FacturaDto>): FacturaDto => ({
+  id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
+  subtotalCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, notas: null, anuladoEn: null, motivoAnulacion: null, conciliacion: { estado: 'sin_orden' }, creadoEn: '2026-11-05T10:00:00.000Z', ...c,
+} as FacturaDto);
+const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p-1', codigo: 'PED-1', clienteNombre: 'Cliente SAC', totalCentimos: 11_800, igvCentimos: 1_800, subtotalCentimos: 10_000, ...c }) as PedidoDeListaDto;
+
+describe('catálogos fiscales', () => {
+  it('valida el RUC con su dígito verificador y el DNI por su largo', () => {
+    expect(rucEsValido(RUC_VALIDO)).toBe(true);
+    expect(rucEsValido('20100070971')).toBe(false);
+    expect(rucEsValido('12345678901')).toBe(false);
+    expect(rucEsValido('2010007097')).toBe(false);
+    expect(dniEsValido('45678912')).toBe(true);
+    expect(dniEsValido('4567891')).toBe(false);
+  });
+  it('calcula el IGV esperado al 18 % redondeando al céntimo', () => {
+    expect(igvEsperado(10_000)).toBe(1_800);
+    expect(igvEsperado(8_475)).toBe(1_526);
+  });
+});
+
+describe('registro de ventas y de compras', () => {
+  it('toma las ventas del mes por fecha de emisión, resta las notas de crédito y deja en cero lo anulado', () => {
+    const filas = registroDeVentas([
+      comp({}),
+      comp({ id: 'c2', numero: '2', tipo: '07', modificaTipo: '01', modificaSerie: 'F001', modificaNumero: '1', baseCentimos: 1_000, igvCentimos: 180, totalCentimos: 1_180 }),
+      comp({ id: 'c3', numero: '3', estado: 'anulado' }),
+      comp({ id: 'c4', numero: '4', fechaEmision: '2026-12-01' }),
+      comp({ id: 'c5', numero: '5', sentido: 'compra' }),
+    ], RANGO);
+    expect(filas.map((f) => [f.numero, f.baseCentimos, f.igvCentimos, f.anulado])).toEqual([['1', 10_000, 1_800, false], ['2', -1_000, -180, false], ['3', 0, 0, true]]);
+    expect(filas[1]?.modifica).toBe('F001-1');
+  });
+
+  it('pasa a soles lo que tiene tipo de cambio y no suma lo que no lo tiene', () => {
+    const [con, sin] = registroDeVentas([
+      comp({ moneda: 'USD', tipoCambioMilesimas: 3_700, baseCentimos: 1_000, igvCentimos: 180, totalCentimos: 1_180 }),
+      comp({ id: 'c2', numero: '2', moneda: 'USD' }),
+    ], RANGO);
+    expect(con).toMatchObject({ baseCentimos: 3_700, igvCentimos: 666, suma: true });
+    expect(sin?.suma).toBe(false);
+  });
+
+  it('en compras, una factura de Compras ya anotada como comprobante cuenta una sola vez', () => {
+    const anotada = comp({ sentido: 'compra', contactoId: 'p1', serie: 'E001', numero: '00077' });
+    const filas = registroDeCompras([anotada], [factura({}), factura({ id: 'f2', serie: 'E001', numero: '78', comprobante: 'E001-78' }), factura({ id: 'f3', anuladoEn: '2026-11-06T00:00:00Z', numero: '79' })], new Map(), RANGO);
+    expect(filas.map((f) => [f.numero, f.fuente])).toEqual([['78', 'compras'], ['00077', 'comprobante']]);
+  });
+});
+
+describe('liquidación', () => {
+  const ventas = registroDeVentas([comp({}), comp({ id: 'c2', numero: '2', tipo: '03', baseCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900 })], RANGO);
+  const compras = registroDeCompras([
+    comp({ id: 'k1', sentido: 'compra', numero: '10', baseCentimos: 4_000, igvCentimos: 720, totalCentimos: 4_720 }),
+    comp({ id: 'k2', sentido: 'compra', tipo: '03', numero: '11', baseCentimos: 1_000, igvCentimos: 180, totalCentimos: 1_180 }),
+  ], [], new Map(), RANGO);
+
+  it('IGV por pagar = débito − crédito (la boleta de compra no da crédito) − saldo a favor, y el pago a cuenta sale de los ingresos', () => {
+    const l = liquidar(ventas, compras, 'rmt', 200);
+    expect(l).toMatchObject({ igvDeVentasCentimos: 2_700, igvDeComprasCentimos: 720, igvSinCreditoCentimos: 180, igvPorPagarCentimos: 1_780, ingresosNetosCentimos: 15_000, pagoACuentaCentimos: 150, totalAPagarCentimos: 1_930 });
+    expect(liquidar(ventas, compras, 'rer').pagoACuentaCentimos).toBe(225);
+  });
+
+  it('si el crédito supera al débito no se paga IGV y queda saldo a favor; el Nuevo RUS no calcula', () => {
+    const l = liquidar([], compras, 'rmt');
+    expect(l).toMatchObject({ igvPorPagarCentimos: 0, saldoAFavorSiguienteCentimos: 720, pagoACuentaCentimos: 0 });
+    expect(liquidar(ventas, compras, 'nrus')).toMatchObject({ igvPorPagarCentimos: 0, pagoACuentaCentimos: 0, tasaDeRentaMilesimas: null });
+  });
+});
+
+describe('alertas', () => {
+  const base = { compras: [], pedidos: [], comprobantes: [], movimientos: [], regimen: 'rmt' as const, fiscal: { razonSocial: 'Mi Empresa SAC', ruc: RUC_VALIDO } };
+  const textos = (a: ReturnType<typeof alertasFiscales>) => a.map((x) => `${x.nivel}: ${x.texto}`);
+
+  it('pide revisar una factura sin RUC válido, una boleta grande sin documento y un IGV que no es el 18 %', () => {
+    const ventas = registroDeVentas([
+      comp({ contactoDocumentoTipo: 'dni', contactoDocumentoNumero: '45678912' }),
+      comp({ id: 'c2', numero: '2', tipo: '03', contactoId: null, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null, baseCentimos: 70_000, igvCentimos: 12_600, totalCentimos: 82_600 }),
+      comp({ id: 'c3', numero: '3', igvCentimos: 1_000, totalCentimos: 11_000 }),
+    ], RANGO);
+    const a = alertasFiscales({ ...base, ventas });
+    expect(textos(a).filter((t) => t.startsWith('bloqueante'))).toEqual([
+      expect.stringContaining('Facturas de venta sin RUC válido'),
+      expect.stringContaining('Boletas de S/ 700 o más'),
+      expect.stringContaining('El IGV no es el 18 %'),
+    ]);
+  });
+
+  it('avisa del pedido sin comprobante, de lo que difiere del pedido y de los saltos de numeración', () => {
+    const ventas = registroDeVentas([comp({ origenTipo: 'pedido', origenId: 'p-2', numero: '1' }), comp({ id: 'c2', numero: '4' })], RANGO);
+    const a = alertasFiscales({ ...base, ventas, pedidos: [pedido({}), pedido({ id: 'p-2', codigo: 'PED-2', totalCentimos: 20_000 })], comprobantes: [comp({ origenTipo: 'pedido', origenId: 'p-2' })] });
+    const t = textos(a);
+    expect(t).toContainEqual(expect.stringMatching(/^aviso: 1 pedido del mes no tiene comprobante anotado \(S\/ 118\.00/));
+    expect(t).toContainEqual(expect.stringContaining('no suma lo mismo que el pedido'));
+    expect(t).toContainEqual(expect.stringContaining('Saltos en la numeración'));
+    expect(a.find((x) => x.texto.startsWith('1 pedido'))?.detalle).toEqual(['PED-1 · Cliente SAC · S/ 118.00']);
+  });
+
+  it('lo bloqueante va antes que los avisos y un mes limpio no trae nada', () => {
+    const ventas = registroDeVentas([comp({})], RANGO);
+    expect(alertasFiscales({ ...base, ventas, pedidos: [pedido({ id: 'p-1' })], comprobantes: [comp({ origenTipo: 'pedido', origenId: 'p-1' })], regimen: 'rmt' })).toEqual([]);
+    const sucio = alertasFiscales({ ...base, ventas: registroDeVentas([comp({ contactoDocumentoNumero: null })], RANGO), pedidos: [pedido({})], fiscal: { razonSocial: null, ruc: null } });
+    expect(sucio.map((x) => x.nivel)).toEqual(['bloqueante', 'bloqueante', 'aviso']);
+  });
+
+  it('encuentra los huecos de cada serie', () => {
+    const filas = registroDeVentas([comp({ numero: '1' }), comp({ id: 'c2', numero: '2' }), comp({ id: 'c3', numero: '5' }), comp({ id: 'c4', serie: 'B001', numero: '10', tipo: '03' })], RANGO);
+    expect(huecosDeCorrelativo(filas)).toEqual(['F001: faltan 2 entre 1 y 5']);
+  });
+});
+
+describe('armarDeclaracion', () => {
+  it('lee el documento del proveedor de Compras para validar el RUC y arma todo junto', () => {
+    const d = armarDeclaracion({
+      mes: '2026-11', rango: RANGO, comprobantes: [comp({})], facturas: [factura({})], pedidos: [], movimientos: [], fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO },
+      documentos: new Map([['p1', `RUC ${RUC_VALIDO}`]]), opciones: { regimen: 'rmt', saldoAFavorCentimos: 0 },
+    });
+    expect(d.ventas).toHaveLength(1);
+    expect(d.compras).toHaveLength(1);
+    expect(d.compras[0]).toMatchObject({ documentoTipo: 'ruc', documentoNumero: RUC_VALIDO });
+    expect(d.alertas.filter((a) => a.nivel === 'bloqueante')).toEqual([]);
+    expect(d.liquidacion.igvPorPagarCentimos).toBe(900);
+  });
+});

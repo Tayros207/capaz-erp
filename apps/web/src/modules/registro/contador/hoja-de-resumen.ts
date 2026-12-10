@@ -2,17 +2,12 @@ import type { DeudaDto, MovimientoDto } from '@capaz/shared';
 import type { FilaDeHoja, Hoja } from '../../../shared/formato/xlsx/libro.ts';
 import { ETIQUETA_DE_MEDIO } from '../logica.ts';
 import type { Extras } from './extras.ts';
-import { seccionDePendientesDeCompletar, seccionDeSaldos, seccionDeVentasYCompras } from './secciones-de-control.ts';
+import { seccion, seccionDeCobrosPorVenta, seccionDeCompras, seccionDePendientes, seccionDeSaldos, seccionDeVentas } from './secciones-de-control.ts';
 import { cortarMovimientos, deudasPorContacto, diasDeAtraso, movimientosPorContacto, parteDe, sinTransferencias, sumarMontos, sumarSaldos, type Corte } from './desglose.ts';
 
 // La primera hoja del Excel del mes: las cifras y de qué están hechas. Cada fila dice cuántos, cuánto y qué parte es.
 
 const A_LA_VISTA = 10;
-
-function seccion(titulo: string, cortes: readonly Corte[], total: number): FilaDeHoja[] {
-  if (cortes.length === 0) return [];
-  return [{ seccion: titulo }, ...cortes.map((c) => [c.nombre, c.veces, c.centimos, parteDe(c.centimos, total)])];
-}
 
 /** Los primeros diez y, en una fila, la suma de los demás: así la sección sigue cuadrando con su total. */
 function primeros(cortes: readonly Corte[]): Corte[] {
@@ -22,16 +17,20 @@ function primeros(cortes: readonly Corte[]): Corte[] {
   return [...cortes.slice(0, A_LA_VISTA), demas];
 }
 
+/** Promedio y el más grande (con quién), solo si hubo alguno: una fila en cero no le dice nada al contador. */
+function extremos(l: readonly MovimientoDto[], nombre: string, sinNadie: string): FilaDeHoja[] {
+  if (l.length === 0) return [];
+  const mayor = l.reduce((a, m) => (m.montoCentimos > a.montoCentimos ? m : a));
+  return [[`${nombre} promedio`, null, Math.round(sumarMontos(l) / l.length), null], [`${nombre} más grande · ${mayor.contactoNombre ?? sinNadie}`, null, mayor.montoCentimos, null]];
+}
+
 function cifras(entran: readonly MovimientoDto[], salen: readonly MovimientoDto[]): FilaDeHoja[] {
   const entro = sumarMontos(entran);
   const salio = sumarMontos(salen);
-  const mayor = (l: readonly MovimientoDto[]) => l.reduce((n, m) => Math.max(n, m.montoCentimos), 0);
-  const promedio = (l: readonly MovimientoDto[]) => (l.length > 0 ? Math.round(sumarMontos(l) / l.length) : 0);
   return [
     { seccion: 'El mes en cifras' },
     ['Entró', entran.length, entro, null], ['Salió', salen.length, salio, null], ['Quedó', null, entro - salio, null],
-    ['Ingreso promedio', null, promedio(entran), null], ['Ingreso más grande', null, mayor(entran), null],
-    ['Egreso promedio', null, promedio(salen), null], ['Egreso más grande', null, mayor(salen), null],
+    ...extremos(entran, 'Ingreso', 'sin cliente'), ...extremos(salen, 'Egreso', 'sin proveedor'),
   ];
 }
 
@@ -59,9 +58,9 @@ function pendiente(deudas: readonly DeudaDto[], tipo: DeudaDto['tipo'], hoy: str
   ];
 }
 
-type DelResumen = { movimientos: readonly MovimientoDto[]; deudas: readonly DeudaDto[]; extras: Extras; notas: string[]; hoy: string };
+type DelResumen = { movimientos: readonly MovimientoDto[]; deudas: readonly DeudaDto[]; extras: Extras; notas: string[]; hoy: string; rango: { desde: string; hasta: string } };
 
-export function hojaDeResumen({ movimientos, deudas, extras, notas, hoy }: DelResumen): Hoja {
+export function hojaDeResumen({ movimientos, deudas, extras, notas, hoy, rango }: DelResumen): Hoja {
   const reales = sinTransferencias(movimientos);
   const entran = reales.filter((m) => m.tipo === 'ingreso');
   const salen = reales.filter((m) => m.tipo === 'egreso');
@@ -77,8 +76,10 @@ export function hojaDeResumen({ movimientos, deudas, extras, notas, hoy }: DelRe
     columnas: [{ titulo: 'Concepto', tipo: 'texto', ancho: 48 }, { titulo: 'Cantidad', tipo: 'entero', ancho: 11 }, { titulo: 'Monto', tipo: 'soles', ancho: 18 }, { titulo: '% del total', tipo: 'porcentaje', ancho: 12 }],
     filas: [
       ...cifras(entran, salen),
-      ...seccionDeSaldos(extras.saldos),
-      ...seccionDeVentasYCompras(extras),
+      ...seccionDeSaldos(extras.saldos, movimientos),
+      ...seccionDeVentas(extras),
+      ...seccionDeCobrosPorVenta(entran, extras, rango),
+      ...seccionDeCompras(extras),
       ...seccion('De dónde entró', cortarMovimientos(entran, categoria), entro),
       ...seccion('Cómo te pagaron', cortarMovimientos(entran, medio), entro),
       ...seccion('Quiénes te pagaron más', primeros(movimientosPorContacto(entran, 'por_cobrar')), entro),
@@ -87,7 +88,7 @@ export function hojaDeResumen({ movimientos, deudas, extras, notas, hoy }: DelRe
       ...seccion('A quiénes pagaste más', primeros(movimientosPorContacto(salen, 'por_pagar')), salio),
       ...pendiente(deudas, 'por_cobrar', hoy),
       ...pendiente(deudas, 'por_pagar', hoy),
-      ...seccionDePendientesDeCompletar(reales, extras),
+      ...seccionDePendientes(reales, extras),
     ],
   };
 }

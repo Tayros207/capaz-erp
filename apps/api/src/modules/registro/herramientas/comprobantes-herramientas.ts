@@ -1,0 +1,154 @@
+import { exito, formatearSoles, NOMBRES_DE_COMPROBANTE, rechazo, type ComprobanteDto, type TipoDeComprobante } from '@capaz/shared';
+import { definirHerramienta } from '../../../core/herramientas/tipos.js';
+import { anularComprobante, bloquearComprobante, insertarComprobante, listarComprobantes, verComprobante, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
+import { existeContacto } from '../repositories/movimientos.repository.js';
+import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
+
+// Comprobantes de venta y de compra anotados a mano para el borrador de declaración del contador.
+// No se emite nada: el comprobante ya existe (portal de SUNAT, facturador, talonario). Aquí solo se anota.
+
+const NO_EXISTE = 'No existe ese comprobante.';
+const AUDITAR = (_a: unknown, d: { id: string } | null) => ({ entidadTipo: 'comprobante', entidadId: d?.id });
+
+export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocumentoTipo, contactoDocumentoNumero }: ComprobanteConContacto): ComprobanteDto => ({
+  id: f.id,
+  sentido: f.sentido as ComprobanteDto['sentido'],
+  tipo: f.tipo as ComprobanteDto['tipo'],
+  serie: f.serie,
+  numero: f.numero,
+  fechaEmision: f.fechaEmision,
+  fechaVencimiento: f.fechaVencimiento,
+  contactoId: f.contactoId,
+  contactoNombre,
+  contactoDocumentoTipo,
+  contactoDocumentoNumero,
+  baseCentimos: f.baseCentimos,
+  igvCentimos: f.igvCentimos,
+  noGravadoCentimos: f.noGravadoCentimos,
+  totalCentimos: f.totalCentimos,
+  moneda: f.moneda as ComprobanteDto['moneda'],
+  tipoCambioMilesimas: f.tipoCambioMilesimas,
+  modificaTipo: f.modificaTipo,
+  modificaSerie: f.modificaSerie,
+  modificaNumero: f.modificaNumero,
+  origenTipo: f.origenTipo,
+  origenId: f.origenId,
+  notas: f.notas,
+  estado: f.estado as ComprobanteDto['estado'],
+  motivoAnulacion: f.motivoAnulacion,
+  creadoEn: f.creadoEn.toISOString(),
+});
+
+export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', {
+  modulo: MODULO,
+  permiso: 'registro:editar',
+  criticidad: 'normal',
+  ayuda: {
+    titulo: 'Anotar un comprobante de venta o de compra',
+    paraQueSirve: 'Guarda el tipo, la serie, el número, la fecha y los importes de una factura, boleta o nota que ya emitiste o recibiste, para que entre al registro de ventas o de compras del mes.',
+    cuandoUsarla: 'Después de facturar un pedido, o al recibir la factura de un gasto. Los importes se copian del comprobante real: Capaz no los recalcula.',
+    campos: [
+      { nombre: 'sentido', queSeAnota: 'venta (lo emitiste tú) o compra (te lo emitió un proveedor).', ejemplo: 'venta' },
+      { nombre: 'tipo', queSeAnota: 'Código SUNAT: 01 factura, 03 boleta, 07 nota de crédito, 08 nota de débito, 12 ticket, 14 recibo de servicios, 00 otro.', ejemplo: '01' },
+      { nombre: 'serie', queSeAnota: 'Serie del comprobante.', ejemplo: 'F001' },
+      { nombre: 'numero', queSeAnota: 'Número del comprobante, solo dígitos.', ejemplo: '00000125' },
+      { nombre: 'fechaEmision', queSeAnota: 'Fecha de emisión (AAAA-MM-DD).', ejemplo: '2026-11-18' },
+      { nombre: 'baseCentimos', queSeAnota: 'Base gravada en céntimos, sin IGV.', ejemplo: '10000' },
+      { nombre: 'igvCentimos', queSeAnota: 'IGV en céntimos, tal como sale en el comprobante.', ejemplo: '1800' },
+      { nombre: 'noGravadoCentimos', queSeAnota: 'Exonerado, inafecto o no gravado, en céntimos (opcional).', ejemplo: '0' },
+      { nombre: 'contactoId', queSeAnota: 'Cliente o proveedor (opcional: una boleta pequeña puede ir sin él).', ejemplo: ID_DE_EJEMPLO },
+      { nombre: 'origenTipo y origenId', queSeAnota: 'De dónde sale: pedido, movimiento o mostrador, con su identificador (opcional).', ejemplo: 'pedido' },
+    ],
+    ejemploTecleado: 'anotar la factura F001-125 del pedido PED-2026-0042 por S/ 118.00',
+    ejemploHablado: 'anota la factura efe cero cero uno ciento veinticinco de ciento dieciocho soles',
+    erroresComunes: ['Ya anotaste un comprobante con ese tipo, serie y número.', 'Una nota de crédito o de débito dice a qué comprobante modifica.', 'El cliente o proveedor no existe.'],
+    relacionadas: ['comprobantes_listar', 'comprobante_anular'],
+  },
+  auditar: AUDITAR,
+  async ejecutar(args, ctx, tx) {
+    if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
+    const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
+    if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
+    const fila = await insertarComprobante(tx, ctx, {
+      sentido: args.sentido,
+      tipo: args.tipo,
+      serie: args.serie,
+      numero: args.numero,
+      fechaEmision: args.fechaEmision,
+      fechaVencimiento: args.fechaVencimiento ?? null,
+      contactoId: args.contactoId ?? null,
+      baseCentimos: args.baseCentimos,
+      igvCentimos: args.igvCentimos,
+      noGravadoCentimos: args.noGravadoCentimos,
+      totalCentimos: total,
+      moneda: args.moneda,
+      tipoCambioMilesimas: args.tipoCambioMilesimas ?? null,
+      modificaTipo: args.modificaTipo ?? null,
+      modificaSerie: args.modificaSerie ?? null,
+      modificaNumero: args.modificaNumero ?? null,
+      origenTipo: args.origenTipo ?? null,
+      origenId: args.origenId ?? null,
+      notas: args.notas || null,
+    });
+    if (!fila) return rechazo('conflicto', `Ya anotaste ${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante].toLowerCase()} ${args.serie}-${args.numero}${args.sentido === 'compra' ? ' de ese proveedor' : ''} por ${formatearSoles(total)}: anúlalo primero si lo quieres anotar de nuevo.`);
+    const completo = await verComprobante(tx, ctx, fila.id);
+    return exito(aComprobanteDto(completo ?? { comprobante: fila, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null }));
+  },
+});
+
+export const comprobanteAnular = definirHerramienta('comprobante_anular', {
+  modulo: MODULO,
+  permiso: 'registro:anular',
+  criticidad: 'normal',
+  ayuda: {
+    titulo: 'Anular un comprobante anotado',
+    paraQueSirve: 'Saca un comprobante del registro de ventas o de compras: queda guardado como anulado, con su motivo. No borra nada.',
+    cuandoUsarla: 'Cuando anotaste mal la serie, el número o los importes: anula y anota el correcto. También si el comprobante se dio de baja.',
+    campos: [
+      { nombre: 'id', queSeAnota: 'Identificador del comprobante.', ejemplo: ID_DE_EJEMPLO },
+      { nombre: 'motivo', queSeAnota: 'Por qué se anula.', ejemplo: 'Número mal digitado' },
+    ],
+    ejemploTecleado: 'anular el comprobante F001-125 porque el número estaba mal',
+    ejemploHablado: 'anula esa factura, me equivoqué en el número',
+    erroresComunes: ['Ese comprobante ya está anulado.', 'Tu acceso solo alcanza a los comprobantes que anotaste tú.'],
+    relacionadas: ['comprobante_registrar', 'comprobantes_listar'],
+  },
+  auditar: AUDITAR,
+  async ejecutar(args, ctx, tx) {
+    const fila = await bloquearComprobante(tx, ctx, args.id);
+    if (!fila) return rechazo('no_encontrado', NO_EXISTE);
+    const propietario = propietarioDe(ctx);
+    if (propietario !== null && fila.creadoPor !== propietario) return rechazo('no_encontrado', NO_EXISTE);
+    if (fila.estado === 'anulado') return rechazo('conflicto', 'Ese comprobante ya está anulado.');
+    if (!(await anularComprobante(tx, ctx, args.id, args.motivo))) return rechazo('conflicto', 'El comprobante cambió mientras se anulaba: vuelve a intentarlo.');
+    const completo = await verComprobante(tx, ctx, args.id);
+    return completo ? exito(aComprobanteDto(completo)) : rechazo('no_encontrado', NO_EXISTE);
+  },
+});
+
+export const comprobantesListar = definirHerramienta('comprobantes_listar', {
+  modulo: MODULO,
+  permiso: 'registro:ver',
+  criticidad: 'lectura',
+  ayuda: {
+    titulo: 'Listar comprobantes anotados',
+    paraQueSirve: 'Muestra los comprobantes de venta y de compra anotados, por fecha de emisión, con el cliente o proveedor y sus importes. Hasta 2,000 por consulta.',
+    cuandoUsarla: 'Para armar el registro de ventas y de compras del mes, o para ver si un pedido ya tiene su comprobante.',
+    campos: [
+      { nombre: 'desde y hasta', queSeAnota: 'Rango de fechas de emisión (AAAA-MM-DD), opcional.', ejemplo: '2026-11-01' },
+      { nombre: 'sentido', queSeAnota: 'venta o compra (opcional: los dos).', ejemplo: 'venta' },
+      { nombre: 'origenTipo y origenId', queSeAnota: 'Solo los de un pedido o movimiento (opcional).', ejemplo: 'pedido' },
+      { nombre: 'incluirAnulados', queSeAnota: 'true para ver también los anulados.', ejemplo: 'false' },
+    ],
+    ejemploTecleado: 'ver los comprobantes de venta de noviembre',
+    ejemploHablado: 'qué facturas emití en noviembre',
+    erroresComunes: ['Tu acceso es solo a tus propios registros: esta lista suma lo de toda la empresa.'],
+    relacionadas: ['comprobante_registrar', 'comprobante_anular'],
+  },
+  async ejecutar(args, ctx, tx) {
+    const sinAlcance = exigirAlcanceTotal(ctx);
+    if (sinAlcance) return sinAlcance;
+    const { items, total } = await listarComprobantes(tx, ctx, args);
+    return exito({ items: items.map(aComprobanteDto), total });
+  },
+});

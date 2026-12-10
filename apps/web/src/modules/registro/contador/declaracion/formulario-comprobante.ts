@@ -1,0 +1,91 @@
+import { centimosSchema, rucEsValido, TIPOS_DE_COMPRA, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import type { Opcion } from '../../../../shared/ui/selector-de-registro.tsx';
+
+// El formulario para anotar un comprobante: lo que se escribe, cómo se revisa y qué se envía. Lógica pura.
+
+export type FormularioDeComprobante = {
+  sentido: 'venta' | 'compra';
+  tipo: TipoDeComprobante;
+  serie: string;
+  numero: string;
+  fecha: string;
+  contacto: Opcion | null;
+  base: Centimos | null;
+  igv: Centimos | null;
+  noGravado: Centimos | null;
+  moneda: 'PEN' | 'USD' | 'EUR';
+  /** Soles por unidad de moneda, tal como se escribe: «3.715». */
+  tipoCambio: string;
+  modificaTipo: TipoDeComprobante;
+  modificaSerie: string;
+  modificaNumero: string;
+  /** De dónde se anota: un pedido (viene con importes y cliente). */
+  origen: { tipo: 'pedido'; id: string; codigo: string } | null;
+  notas: string;
+};
+export type ErroresDeComprobante = Partial<Record<'serie' | 'numero' | 'fecha' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
+
+export const tiposDelSentido = (sentido: FormularioDeComprobante['sentido']): readonly TipoDeComprobante[] => (sentido === 'venta' ? TIPOS_DE_VENTA : TIPOS_DE_COMPRA);
+export const esNota = (tipo: string): boolean => tipo === '07' || tipo === '08';
+
+export function formularioVacio(sentido: FormularioDeComprobante['sentido'], hoy: string): FormularioDeComprobante {
+  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, notas: '' };
+}
+
+/** Desde un pedido: el cliente y los importes ya vienen; factura si el cliente tiene RUC, boleta si no. */
+export function formularioDePedido(p: Pick<PedidoDeListaDto, 'id' | 'codigo' | 'clienteId' | 'clienteNombre' | 'subtotalCentimos' | 'igvCentimos'>, documento: string | undefined, hoy: string): FormularioDeComprobante {
+  const numero = documento?.replace(/^\D+\s*/, '') ?? '';
+  const conRuc = documento?.startsWith('RUC') === true && rucEsValido(numero);
+  return {
+    ...formularioVacio('venta', hoy),
+    tipo: conRuc ? '01' : '03',
+    contacto: { id: p.clienteId, nombre: p.clienteNombre, ...(documento && { detalle: documento }) },
+    base: centimosSchema.parse(p.subtotalCentimos),
+    igv: centimosSchema.parse(p.igvCentimos),
+    origen: { tipo: 'pedido', id: p.id, codigo: p.codigo },
+  };
+}
+
+/** «3.715» → 3715 milésimas; `null` si no es un número positivo de hasta tres decimales. */
+export function milesimasDeTexto(texto: string): number | null {
+  const limpio = texto.trim().replace(',', '.');
+  if (!/^\d{1,2}(\.\d{1,3})?$/.test(limpio)) return null;
+  const m = Math.round(Number(limpio) * 1000);
+  return m > 0 ? m : null;
+}
+
+export function validarComprobante(f: FormularioDeComprobante): ErroresDeComprobante {
+  const e: ErroresDeComprobante = {};
+  if (!/^[A-Za-z0-9-]{1,20}$/.test(f.serie.trim())) e.serie = 'La serie lleva letras y números, por ejemplo F001.';
+  if (!/^[0-9]{1,20}$/.test(f.numero.trim())) e.numero = 'El número lleva solo dígitos.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.fecha)) e.fecha = 'Indica la fecha de emisión.';
+  if (f.base === null) e.base = 'Anota la base sin IGV (puede ser 0).';
+  if (f.igv === null) e.igv = 'Anota el IGV (puede ser 0).';
+  if (f.moneda !== 'PEN' && f.tipoCambio.trim() !== '' && milesimasDeTexto(f.tipoCambio) === null) e.tipoCambio = 'El tipo de cambio es un número como 3.715.';
+  if (esNota(f.tipo)) {
+    if (!/^[A-Za-z0-9-]{1,20}$/.test(f.modificaSerie.trim())) e.modificaSerie = 'Indica la serie del comprobante que corriges.';
+    if (!/^[0-9]{1,20}$/.test(f.modificaNumero.trim())) e.modificaNumero = 'Indica su número.';
+  }
+  return e;
+}
+
+export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'comprobante_registrar'> {
+  const nota = esNota(f.tipo);
+  const tipoCambio = f.moneda !== 'PEN' ? milesimasDeTexto(f.tipoCambio) : null;
+  return {
+    sentido: f.sentido,
+    tipo: f.tipo,
+    serie: f.serie.trim().toUpperCase(),
+    numero: f.numero.trim(),
+    fechaEmision: f.fecha,
+    baseCentimos: f.base ?? 0,
+    igvCentimos: f.igv ?? 0,
+    noGravadoCentimos: f.noGravado ?? 0,
+    moneda: f.moneda,
+    ...(f.contacto && { contactoId: f.contacto.id }),
+    ...(tipoCambio !== null && { tipoCambioMilesimas: tipoCambio }),
+    ...(nota && { modificaTipo: f.modificaTipo, modificaSerie: f.modificaSerie.trim().toUpperCase(), modificaNumero: f.modificaNumero.trim() }),
+    ...(f.origen && { origenTipo: f.origen.tipo, origenId: f.origen.id }),
+    ...(f.notas.trim() && { notas: f.notas.trim() }),
+  };
+}

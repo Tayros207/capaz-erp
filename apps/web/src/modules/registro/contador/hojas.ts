@@ -9,6 +9,8 @@ import { hojasFiscales } from './hojas-fiscales.ts';
 import { hojaDeCuentas, hojaDeDias, hojaDeContactos } from './hojas-de-desglose.ts';
 import { hojaDeResumen } from './hoja-de-resumen.ts';
 import { diasDeAtraso } from './desglose.ts';
+import { armarDeclaracion, hojasDeDeclaracion, type Declaracion, type OpcionesDeDeclaracion } from './declaracion/hojas-de-declaracion.ts';
+import { rangoDelMes } from './logica.ts';
 
 // Las hojas del Excel del mes: resumen, movimientos, desgloses, lo que se debe y las transferencias propias. Lógica pura.
 
@@ -67,12 +69,20 @@ function hojaDeTransferencias(movimientos: readonly MovimientoDto[], notas: stri
   };
 }
 
-export type DatosDelMes = { empresa: string; mes: string; movimientos: readonly MovimientoDto[]; deudas: readonly DeudaDto[]; completo: boolean; extras?: Extras };
+export type DatosDelMes = { empresa: string; mes: string; movimientos: readonly MovimientoDto[]; deudas: readonly DeudaDto[]; completo: boolean; extras?: Extras; declaracion?: OpcionesDeDeclaracion };
+
+const DECLARACION_POR_DEFECTO: OpcionesDeDeclaracion = { regimen: 'rmt', saldoAFavorCentimos: 0 };
 
 /** De quién es el archivo: la razón social y el RUC si están anotados en Ajustes. */
 const duenoDelArchivo = (empresa: string, fiscal: Extras['fiscal']): string => [fiscal?.razonSocial?.trim() || empresa, fiscal?.ruc ? `RUC ${fiscal.ruc}` : ''].filter(Boolean).join(' · ');
 
-export function hojasDelMes({ empresa, mes, movimientos, deudas, completo, extras = SIN_EXTRAS }: DatosDelMes, ahora: Date = new Date()): Hoja[] {
+/** El borrador de declaración del mes; `null` si no se pudieron leer los comprobantes. */
+export function declaracionDelMes({ mes, movimientos, extras = SIN_EXTRAS, declaracion = DECLARACION_POR_DEFECTO }: Pick<DatosDelMes, 'mes' | 'movimientos' | 'extras' | 'declaracion'>): Declaracion | null {
+  if (!extras.comprobantes) return null;
+  return armarDeclaracion({ mes, rango: rangoDelMes(mes), comprobantes: extras.comprobantes, facturas: extras.facturas, pedidos: extras.pedidos, movimientos: movimientos.filter((m) => m.transferenciaId === null), documentos: extras.documentos, fiscal: extras.fiscal, opciones: declaracion });
+}
+
+export function hojasDelMes({ empresa, mes, movimientos, deudas, completo, extras = SIN_EXTRAS, declaracion = DECLARACION_POR_DEFECTO }: DatosDelMes, ahora: Date = new Date()): Hoja[] {
   const aviso = completo ? '' : ' · ATENCIÓN: hay más de 2,000 filas y el archivo no está completo';
   const dueno = duenoDelArchivo(empresa, extras.fiscal);
   const delMes = notasDeHoja(dueno, `${nombreDelMes(mes)}${aviso}`, ahora);
@@ -81,11 +91,13 @@ export function hojasDelMes({ empresa, mes, movimientos, deudas, completo, extra
   const dia = diaEnZona(ahora);
   const mixtas = [...delMes, 'Lo pendiente es al día de la descarga.'];
   const { documentos } = extras;
+  const borrador = declaracionDelMes({ mes, movimientos, extras, declaracion });
   return [
-    hojaDeResumen({ movimientos, deudas, extras, notas: [...delMes, ...extras.avisos], hoy: dia }),
+    hojaDeResumen({ movimientos, deudas, extras, notas: [...delMes, ...extras.avisos], hoy: dia, rango: rangoDelMes(mes) }),
     hojaDeMovimientos(movimientos, documentos, delMes),
     ...hojaDeCaja(movimientos, extras, completo, delMes),
     ...hojasFiscales(extras, delMes),
+    ...(borrador ? hojasDeDeclaracion(borrador, delMes) : []),
     hojaDeDias(movimientos, delMes),
     ...hojaDeContactos(movimientos, deudas, 'por_cobrar', documentos, mixtas),
     ...hojaDeContactos(movimientos, deudas, 'por_pagar', documentos, mixtas),

@@ -1,0 +1,99 @@
+import { z } from 'zod';
+import { contrato } from '../herramientas.js';
+import { TIPOS_DE_COMPROBANTE } from './fiscal.js';
+
+// Comprobantes de venta y de compra anotados a mano (borrador de declaración del contador). No se emite nada:
+// el comprobante ya existe fuera de Capaz. Este archivo NO importa `registro.ts`; `registro.ts` lo incorpora.
+
+export const SENTIDOS_DE_COMPROBANTE = ['venta', 'compra'] as const;
+export const ESTADOS_DE_COMPROBANTE = ['vigente', 'anulado'] as const;
+export const MONEDAS_DE_COMPROBANTE = ['PEN', 'USD', 'EUR'] as const;
+export const ORIGENES_DE_COMPROBANTE = ['pedido', 'movimiento', 'mostrador'] as const;
+export const MAXIMO_DE_COMPROBANTES = 2000;
+
+const texto = (max: number) => z.string().trim().max(max);
+const dia = z.iso.date().refine((d) => d >= '2000-01-01', { error: 'La fecha no puede ser anterior al año 2000.' });
+const centimos = z.number().int().safe().min(0, { error: 'El importe no puede ser negativo.' }).max(1_000_000_000_000, { error: 'El importe es demasiado grande.' });
+const serie = z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{1,20}$/, { error: 'La serie lleva letras y números (por ejemplo F001 o B001).' });
+const numero = z.string().trim().regex(/^[0-9]{1,20}$/, { error: 'El número del comprobante lleva solo dígitos.' });
+const tipo = z.enum(TIPOS_DE_COMPROBANTE, { error: 'Ese tipo de comprobante no existe.' });
+
+export const comprobanteSchema = z.strictObject({
+  id: z.string(),
+  sentido: z.enum(SENTIDOS_DE_COMPROBANTE),
+  tipo: z.enum(TIPOS_DE_COMPROBANTE),
+  serie: z.string(),
+  numero: z.string(),
+  fechaEmision: dia,
+  fechaVencimiento: dia.nullable(),
+  contactoId: z.string().nullable(),
+  contactoNombre: z.string().nullable(),
+  contactoDocumentoTipo: z.string().nullable(),
+  contactoDocumentoNumero: z.string().nullable(),
+  baseCentimos: z.number().int(),
+  igvCentimos: z.number().int(),
+  noGravadoCentimos: z.number().int(),
+  totalCentimos: z.number().int(),
+  moneda: z.enum(MONEDAS_DE_COMPROBANTE),
+  tipoCambioMilesimas: z.number().int().nullable(),
+  modificaTipo: z.string().nullable(),
+  modificaSerie: z.string().nullable(),
+  modificaNumero: z.string().nullable(),
+  origenTipo: z.string().nullable(),
+  origenId: z.string().nullable(),
+  notas: z.string().nullable(),
+  estado: z.enum(ESTADOS_DE_COMPROBANTE),
+  motivoAnulacion: z.string().nullable(),
+  creadoEn: z.iso.datetime(),
+});
+export type ComprobanteDto = z.infer<typeof comprobanteSchema>;
+
+/** El total no se envía: es base + IGV + no gravado. Una nota de crédito o de débito dice a qué comprobante modifica. */
+export const registrarComprobanteSchema = z
+  .strictObject({
+    sentido: z.enum(SENTIDOS_DE_COMPROBANTE),
+    tipo,
+    serie,
+    numero,
+    fechaEmision: dia,
+    fechaVencimiento: dia.optional(),
+    contactoId: z.uuid().optional(),
+    baseCentimos: centimos,
+    igvCentimos: centimos,
+    noGravadoCentimos: centimos.default(0),
+    moneda: z.enum(MONEDAS_DE_COMPROBANTE).default('PEN'),
+    tipoCambioMilesimas: z.number().int().safe().min(1).max(100_000).optional(),
+    modificaTipo: tipo.optional(),
+    modificaSerie: serie.optional(),
+    modificaNumero: numero.optional(),
+    origenTipo: z.enum(ORIGENES_DE_COMPROBANTE).optional(),
+    origenId: texto(100).min(1).optional(),
+    notas: texto(500).optional(),
+  })
+  .superRefine((v, ctx) => {
+    const aviso = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    const esNota = v.tipo === '07' || v.tipo === '08';
+    if (esNota && !(v.modificaTipo && v.modificaSerie && v.modificaNumero)) aviso('modificaNumero', 'Una nota de crédito o de débito dice qué comprobante modifica: tipo, serie y número.');
+    if (!esNota && (v.modificaTipo || v.modificaSerie || v.modificaNumero)) aviso('modificaTipo', 'Solo las notas de crédito y de débito modifican otro comprobante.');
+    if (v.moneda === 'PEN' && v.tipoCambioMilesimas !== undefined) aviso('tipoCambioMilesimas', 'El tipo de cambio solo se anota si el comprobante no está en soles.');
+    if (v.fechaVencimiento && v.fechaVencimiento < v.fechaEmision) aviso('fechaVencimiento', 'El vencimiento no puede ser anterior a la emisión.');
+    if ((v.origenTipo === undefined) !== (v.origenId === undefined)) aviso('origenId', 'Indica de dónde viene el comprobante: tipo e identificador, o ninguno.');
+  });
+export type RegistrarComprobante = z.infer<typeof registrarComprobanteSchema>;
+
+export const listarComprobantesSchema = z.strictObject({
+  desde: dia.optional(),
+  hasta: dia.optional(),
+  sentido: z.enum(SENTIDOS_DE_COMPROBANTE).optional(),
+  origenTipo: z.enum(ORIGENES_DE_COMPROBANTE).optional(),
+  origenId: texto(100).min(1).optional(),
+  incluirAnulados: z.boolean().default(false),
+});
+export const comprobantesListadosSchema = z.strictObject({ items: z.array(comprobanteSchema).max(MAXIMO_DE_COMPROBANTES), total: z.number().int() });
+export type ComprobantesListadosDto = z.infer<typeof comprobantesListadosSchema>;
+
+export const contratosDeRegistroComprobantes = {
+  comprobante_registrar: contrato(registrarComprobanteSchema, comprobanteSchema),
+  comprobante_anular: contrato(z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }) }), comprobanteSchema),
+  comprobantes_listar: contrato(listarComprobantesSchema, comprobantesListadosSchema),
+} as const;
