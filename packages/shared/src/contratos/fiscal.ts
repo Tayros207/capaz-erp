@@ -68,8 +68,8 @@ export function codigoDeDocumento(tipo: string | null | undefined): '6' | '1' | 
 /** IGV que correspondería a una base con la tasa de 2026, redondeado al céntimo (mitad hacia arriba). */
 export const igvEsperado = (baseCentimos: number, tasaEnMilesimas: number = TASA_IGV_EN_MILESIMAS): number => Math.floor((baseCentimos * tasaEnMilesimas + 500) / 1000);
 
-/** Separa un total con IGV al 18 %: la base y el IGV suman el total. */
-export function separarTotalConIgv(totalCentimos: number): { baseCentimos: number; igvCentimos: number } {
-  const baseCentimos = Math.round((totalCentimos * 1000) / (1000 + TASA_IGV_EN_MILESIMAS));
+/** Separa un total con IGV (por defecto al 18 %; la tasa va en milésimas del total: 18 % = 180): la base y el IGV suman el total. */
+export function separarTotalConIgv(totalCentimos: number, tasaEnMilesimas: number = TASA_IGV_EN_MILESIMAS): { baseCentimos: number; igvCentimos: number } {
+  const baseCentimos = Math.round((totalCentimos * 1000) / (1000 + tasaEnMilesimas));
   return { baseCentimos, igvCentimos: totalCentimos - baseCentimos };
 }

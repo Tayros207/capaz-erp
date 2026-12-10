@@ -4,13 +4,15 @@ import { llamar } from '../../../../shared/api/herramientas.ts';
 import { Boton } from '../../../../shared/ui/boton.tsx';
 import { Campo } from '../../../../shared/ui/campo.tsx';
 import { CampoMonto } from '../../../../shared/ui/campo-monto.tsx';
+import { CampoPorcentaje } from '../../../../shared/ui/campo-porcentaje.tsx';
 import { CampoSelect } from '../../../../shared/ui/campo-select.tsx';
 import { HojaInferior } from '../../../../shared/ui/hoja-inferior.tsx';
 import { notificar } from '../../../../shared/ui/notificar.ts';
 import { SelectorDeRegistro } from '../../../../shared/ui/selector-de-registro.tsx';
 import { buscarContactos } from '../../api.ts';
 import { mensajeDeRechazo } from '../../logica.ts';
-import { argumentosDeComprobante, esNota, importesDeTotal, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { ayudaDelTipo } from './explicacion.ts';
+import { argumentosDeComprobante, esNota, igvConTasa, importesDeTotal, revisionDeImportes, TASA_IGV_POR_DEFECTO, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
 
 type Props = { inicial: FormularioDeComprobante | null; alCerrar: () => void; alGuardar: (c: ComprobanteDto) => void };
 
@@ -21,6 +23,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
   const [guardando, setGuardando] = useState(false);
   const cambiar = (c: Partial<FormularioDeComprobante>) => setForm((f) => ({ ...f, ...c }));
   const venta = form.sentido === 'venta';
+  const revision = revisionDeImportes(form);
 
   async function guardar() {
     const e = validarComprobante(form);
@@ -42,7 +45,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
       {form.origen ? <p className="text-sm text-texto-suave">Del pedido {form.origen.codigo}. Copia la serie, el número y los importes tal como salen en el comprobante que emitiste.</p> : null}
       <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} error={errores.contacto} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
       <div className="grid gap-3 sm:grid-cols-2">
-        <CampoSelect etiqueta="Tipo de comprobante" value={form.tipo} onChange={(e) => cambiar({ tipo: e.target.value as FormularioDeComprobante['tipo'] })}>
+        <CampoSelect etiqueta="Tipo de comprobante" ayuda={ayudaDelTipo(form.tipo, form.sentido)} value={form.tipo} onChange={(e) => cambiar({ tipo: e.target.value as FormularioDeComprobante['tipo'] })}>
           {tiposDelSentido(form.sentido).map((t) => <option key={t} value={t}>{t} · {NOMBRES_DE_COMPROBANTE[t]}</option>)}
         </CampoSelect>
         <Campo etiqueta="Fecha de emisión" type="date" value={form.fecha} error={errores.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
@@ -58,12 +61,16 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
           <Campo etiqueta="Su número" inputMode="numeric" value={form.modificaNumero} error={errores.modificaNumero} maxLength={20} onChange={(e) => cambiar({ modificaNumero: e.target.value })} />
         </div>
       ) : null}
-      {!form.origen ? <CampoMonto etiqueta="Total con IGV (opcional)" valor={null} ayuda="Escríbelo y Capaz separa la base y el IGV al 18 %. Después puedes corregirlos si el comprobante dice otra cosa." alCambiar={(total) => total !== null && cambiar(importesDeTotal(total))} /> : null}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <CampoMonto etiqueta="Base sin IGV" valor={form.base} error={errores.base} alCambiar={(base) => cambiar({ base })} />
-        <CampoMonto etiqueta="IGV" valor={form.igv} error={errores.igv} alCambiar={(igv) => cambiar({ igv })} />
-        <CampoMonto etiqueta="Exonerado o inafecto" valor={form.noGravado} ayuda="Opcional" alCambiar={(noGravado) => cambiar({ noGravado })} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {!form.origen ? <CampoMonto etiqueta="Total con IGV (opcional)" valor={null} ayuda="Escríbelo y Capaz separa la base y el IGV con la tasa de al lado." alCambiar={(total) => total !== null && cambiar(importesDeTotal(total, form.tasaIgv ?? TASA_IGV_POR_DEFECTO))} /> : null}
+        <CampoPorcentaje etiqueta="Tasa de IGV" valor={form.tasaIgv} ayuda="18 % es lo normal. 10.5 % si el proveedor es un restaurante u hotel MYPE. Vacío: el IGV lo escribes tú." alCambiar={(tasaIgv) => cambiar({ tasaIgv, ...(tasaIgv !== null && form.base !== null && { igv: igvConTasa(form.base, tasaIgv) }) })} />
       </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <CampoMonto etiqueta="Base sin IGV" valor={form.base} error={errores.base} alCambiar={(base) => cambiar({ base, ...(base !== null && form.tasaIgv !== null && { igv: igvConTasa(base, form.tasaIgv) }) })} />
+        <CampoMonto etiqueta="IGV" valor={form.igv} error={errores.igv} alCambiar={(igv) => cambiar({ igv })} />
+        <CampoMonto etiqueta="Parte sin IGV (exonerada o inafecta)" valor={form.noGravado} ayuda="Opcional. Lo que se vendió sin IGV; no va en la base." alCambiar={(noGravado) => cambiar({ noGravado })} />
+      </div>
+      {revision ? <p role="status" className={`rounded-control border p-2 text-sm ${revision.cuadra === false ? 'border-aviso/25 bg-aviso/10 text-aviso' : 'border-borde text-texto-suave'}`}>{revision.texto}</p> : null}
       {!venta ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <CampoSelect etiqueta="Moneda" value={form.moneda} onChange={(e) => cambiar({ moneda: e.target.value as FormularioDeComprobante['moneda'] })}>

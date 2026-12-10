@@ -8,7 +8,7 @@ export type AlertaFiscal = { nivel: 'bloqueante' | 'aviso'; texto: string; detal
 
 const MAXIMO_DE_DETALLES = 6;
 /** Diferencia de IGV que se tolera por redondeo de líneas: S/ 0.10. */
-const TOLERANCIA_DE_IGV_CENTIMOS = 10;
+export const TOLERANCIA_DE_IGV_CENTIMOS = 10;
 /** Desde este total, la boleta de venta debe llevar el documento del cliente. */
 const BOLETA_CON_DOCUMENTO_CENTIMOS = 70_000;
 /** Diferencia entre lo facturado y el pedido que se avisa: S/ 1.00. */

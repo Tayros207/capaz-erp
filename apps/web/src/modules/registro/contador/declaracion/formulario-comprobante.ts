@@ -1,5 +1,7 @@
-import { centimosSchema, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, formatearSoles, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../../shared/ui/selector-de-registro.tsx';
+import { TOLERANCIA_DE_IGV_CENTIMOS } from './alertas.ts';
+import { TASA_DE_RENTA_MAXIMA } from './liquidacion.ts';
 
 // El formulario para anotar un comprobante: lo que se escribe, cómo se revisa y qué se envía. Lógica pura.
 
@@ -12,6 +14,8 @@ export type FormularioDeComprobante = {
   contacto: Opcion | null;
   base: Centimos | null;
   igv: Centimos | null;
+  /** Tasa de IGV en milésimas de punto (18 % = 18000); vacía = no se calcula el IGV solo. */
+  tasaIgv: number | null;
   noGravado: Centimos | null;
   moneda: 'PEN' | 'USD' | 'EUR';
   /** Soles por unidad de moneda, tal como se escribe: «3.715». */
@@ -27,11 +31,14 @@ export type FormularioDeComprobante = {
 };
 export type ErroresDeComprobante = Partial<Record<'contacto' | 'serie' | 'numero' | 'fecha' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
 
+/** El IGV de 2026: 18 %. */
+export const TASA_IGV_POR_DEFECTO = 18_000;
+
 export const tiposDelSentido = (sentido: FormularioDeComprobante['sentido']): readonly TipoDeComprobante[] => (sentido === 'venta' ? TIPOS_DE_VENTA : TIPOS_DE_COMPRA);
 export const esNota = (tipo: string): boolean => tipo === '07' || tipo === '08';
 
 export function formularioVacio(sentido: FormularioDeComprobante['sentido'], hoy: string): FormularioDeComprobante {
-  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, notas: '', aviso: '' };
+  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, tasaIgv: TASA_IGV_POR_DEFECTO, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, notas: '', aviso: '' };
 }
 
 /** Diferencia de IGV que se tolera al repartir un pedido en base gravada y no gravada: S/ 0.10. */
@@ -65,11 +72,30 @@ export function formularioDePedido(p: Pick<PedidoDeListaDto, 'id' | 'codigo' | '
   };
 }
 
-/** Si escribes el total con IGV, Capaz separa la base y el IGV al 18 %; luego puedes corregirlos. */
-export const importesDeTotal = (total: number): { base: Centimos; igv: Centimos } => {
-  const r = separarTotalConIgv(total);
+/** La tasa del formulario (milésimas de punto) como milésimas del total, que es como la cuenta el IGV: 18 % = 180. */
+const sobreMil = (tasaIgv: number) => Math.round(tasaIgv / 100);
+
+/** El IGV que corresponde a una base con esa tasa, al céntimo. */
+export const igvConTasa = (base: number, tasaIgv: number): Centimos => centimosSchema.parse(igvEsperado(base, sobreMil(tasaIgv)));
+
+/** Si escribes el total con IGV, Capaz separa la base y el IGV con la tasa elegida; luego puedes corregirlos. */
+export const importesDeTotal = (total: number, tasaIgv: number = TASA_IGV_POR_DEFECTO): { base: Centimos; igv: Centimos } => {
+  const r = separarTotalConIgv(total, sobreMil(tasaIgv));
   return { base: centimosSchema.parse(r.baseCentimos), igv: centimosSchema.parse(r.igvCentimos) };
 };
+
+const textoDeTasa = (tasaIgv: number) => `${(tasaIgv / 1000).toLocaleString('es-PE', { maximumFractionDigits: 3 })} %`;
+
+/** El análisis en vivo de lo escrito: el total que resulta y si el IGV cuadra con la tasa. `null` mientras falte la base o el IGV. */
+export function revisionDeImportes(f: Pick<FormularioDeComprobante, 'base' | 'igv' | 'noGravado' | 'tasaIgv'>): { cuadra: boolean | null; texto: string } | null {
+  if (f.base === null || f.igv === null) return null;
+  const total = f.base + f.igv + (f.noGravado ?? 0);
+  const suma = `Total del comprobante: ${formatearSoles(total)}.`;
+  if (f.tasaIgv === null) return { cuadra: null, texto: suma };
+  const esperado = igvConTasa(f.base, f.tasaIgv);
+  if (Math.abs(f.igv - esperado) <= TOLERANCIA_DE_IGV_CENTIMOS) return { cuadra: true, texto: `${suma} El IGV cuadra con ${textoDeTasa(f.tasaIgv)} de la base.` };
+  return { cuadra: false, texto: `${suma} El IGV no cuadra: con ${textoDeTasa(f.tasaIgv)} de ${formatearSoles(f.base)} sería ${formatearSoles(esperado)} y escribiste ${formatearSoles(f.igv)}. Revísalo con el comprobante.` };
+}
 
 /** «3.715» → 3715 milésimas; `null` si no es un número positivo de hasta tres decimales. */
 export function milesimasDeTexto(texto: string): number | null {
@@ -116,9 +142,5 @@ export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'
   };
 }
 
-/** «1.5» → 1500 milésimas de punto porcentual (el 0 vale: pagos a cuenta suspendidos). Vacío = la tasa del régimen; algo inválido = error. */
-export function leerTasa(texto: string): { valor: number | null; error?: string } {
-  if (texto.trim() === '') return { valor: null };
-  const n = Number(texto.trim().replace(',', '.'));
-  return Number.isFinite(n) && n >= 0 && n <= 30 ? { valor: Math.round(n * 1000) } : { valor: null, error: 'Escribe un porcentaje entre 0 y 30, por ejemplo 1.5.' };
-}
+/** El porcentaje del pago a cuenta que escribió la persona, en milésimas de punto (1.5 % = 1500). El 0 vale: pagos a cuenta suspendidos. */
+export const errorDeTasaDeRenta = (milesimas: number | null): string | undefined => (milesimas !== null && milesimas > TASA_DE_RENTA_MAXIMA ? 'Escribe un porcentaje entre 0 y 30, por ejemplo 1.5.' : undefined);

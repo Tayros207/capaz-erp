@@ -4,6 +4,8 @@ import type { FilaDeRegistro } from './registros.ts';
 // Lo que sale de los dos registros: IGV por pagar y pago a cuenta de renta. Es una estimación para revisar con el contador.
 
 /** Solo la factura, las notas y el recibo de servicios públicos dan crédito fiscal; la boleta y el ticket no. */
+/** Una tasa propia mayor a 30 % es un error de digitación: se ignora y se usa la del régimen. */
+export const TASA_DE_RENTA_MAXIMA = 30_000;
 const DAN_CREDITO = new Set(['01', '07', '08', '14']);
 
 export type Liquidacion = {
@@ -40,7 +42,7 @@ export function liquidar(ventas: readonly FilaDeRegistro[], compras: readonly Fi
   const igvDeCompras = sumar(conCredito, 'igvCentimos');
   const neto = igvDeVentas - igvDeCompras - saldoAFavorAnteriorCentimos;
   const ingresosNetos = sumar(ventas, 'baseCentimos') + sumar(ventas, 'noGravadoCentimos');
-  const tasa = regimen === 'nrus' ? null : (tasaPropia ?? TASAS_DE_PAGO_A_CUENTA[regimen]);
+  const tasa = regimen === 'nrus' ? null : (tasaPropia !== null && tasaPropia <= TASA_DE_RENTA_MAXIMA ? tasaPropia : TASAS_DE_PAGO_A_CUENTA[regimen]);
   const pagoACuenta = tasa === null ? 0 : Math.max(0, Math.round((ingresosNetos * tasa) / 100_000));
   const igvPorPagar = regimen === 'nrus' ? 0 : Math.max(0, neto);
   return {

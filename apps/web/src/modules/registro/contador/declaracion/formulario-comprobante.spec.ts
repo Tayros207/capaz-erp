@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { PedidoDeListaDto } from '@capaz/shared';
-import { argumentosDeComprobante, formularioDePedido, formularioVacio, importesDeTotal, leerTasa, repartoDePedido, validarComprobante } from './formulario-comprobante.ts';
+import { centimosSchema, formatearSoles, type PedidoDeListaDto } from '@capaz/shared';
+import { liquidar } from './liquidacion.ts';
+import { argumentosDeComprobante, formularioDePedido, formularioVacio, errorDeTasaDeRenta, igvConTasa, importesDeTotal, repartoDePedido, revisionDeImportes, validarComprobante } from './formulario-comprobante.ts';
 
 const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p1', codigo: 'PED-1', clienteId: 'k1', clienteNombre: 'Cliente SAC', subtotalCentimos: 10_000, igvCentimos: 1_800, ...c }) as PedidoDeListaDto;
 
@@ -38,16 +39,48 @@ describe('importes', () => {
 });
 
 describe('tasa del pago a cuenta y proveedor', () => {
-  it('acepta 0 y comas, deja vacío como «la del régimen» y marca lo inválido', () => {
-    expect(leerTasa('')).toEqual({ valor: null });
-    expect(leerTasa('0')).toEqual({ valor: 0 });
-    expect(leerTasa('1,5')).toEqual({ valor: 1500 });
-    expect(leerTasa('abc').error).toBeDefined();
-    expect(leerTasa('40').error).toBeDefined();
+  it('la tasa de renta pasa de 30 %: avisa y el cálculo la ignora (usa la del régimen)', () => {
+    expect(errorDeTasaDeRenta(null)).toBeUndefined();
+    expect(errorDeTasaDeRenta(0)).toBeUndefined();
+    expect(errorDeTasaDeRenta(1_500)).toBeUndefined();
+    expect(errorDeTasaDeRenta(40_000)).toBeDefined();
+    expect(liquidar([], [], 'rmt', 0, 40_000).tasaDeRentaMilesimas).toBe(1_000);
+    expect(liquidar([], [], 'rmt', 0, 0).tasaDeRentaMilesimas).toBe(0);
   });
   it('una compra con factura pide proveedor; con ticket no', () => {
     const compra = { ...formularioVacio('compra', '2026-11-10'), serie: 'E001', numero: '5', base: importesDeTotal(1_000).base, igv: importesDeTotal(1_000).igv };
     expect(validarComprobante(compra).contacto).toBeDefined();
     expect(validarComprobante({ ...compra, tipo: '12' }).contacto).toBeUndefined();
+  });
+});
+
+describe('tasa de IGV y análisis en vivo', () => {
+  const c = (n: number) => centimosSchema.parse(n);
+  it('calcula el IGV de una base con la tasa elegida: 18 %, 10.5 % y 0 %', () => {
+    expect(igvConTasa(10_000, 18_000)).toBe(1_800);
+    expect(igvConTasa(10_000, 10_500)).toBe(1_050);
+    expect(igvConTasa(10_000, 0)).toBe(0);
+  });
+  it('el total con IGV se separa con la tasa elegida y suma exacto', () => {
+    expect(importesDeTotal(11_050, 10_500)).toEqual({ base: 10_000, igv: 1_050 });
+    expect(importesDeTotal(11_800)).toEqual({ base: 10_000, igv: 1_800 });
+  });
+  it('el formulario nuevo parte con 18 %', () => {
+    expect(formularioVacio('venta', '2026-11-10').tasaIgv).toBe(18_000);
+  });
+  it('analiza lo escrito: total, y si el IGV cuadra o no con la tasa', () => {
+    expect(revisionDeImportes({ base: null, igv: c(0), noGravado: null, tasaIgv: 18_000 })).toBeNull();
+    const bien = revisionDeImportes({ base: c(10_000), igv: c(1_800), noGravado: c(500), tasaIgv: 18_000 });
+    expect(bien).toMatchObject({ cuadra: true });
+    expect(bien?.texto).toContain(formatearSoles(12_300));
+    const mal = revisionDeImportes({ base: c(10_000), igv: c(1_500), noGravado: null, tasaIgv: 18_000 });
+    expect(mal).toMatchObject({ cuadra: false });
+    expect(mal?.texto).toContain(formatearSoles(1_800));
+    expect(mal?.texto).toContain('18 %');
+    expect(revisionDeImportes({ base: c(10_000), igv: c(1_500), noGravado: null, tasaIgv: null })).toMatchObject({ cuadra: null });
+  });
+  it('tolera hasta S/ 0.10 de redondeo', () => {
+    expect(revisionDeImportes({ base: c(10_000), igv: c(1_808), noGravado: null, tasaIgv: 18_000 })?.cuadra).toBe(true);
+    expect(revisionDeImportes({ base: c(10_000), igv: c(1_812), noGravado: null, tasaIgv: 18_000 })?.cuadra).toBe(false);
   });
 });
