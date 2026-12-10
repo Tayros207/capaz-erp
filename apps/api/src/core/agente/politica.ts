@@ -71,7 +71,7 @@ export const DIRECTAS: ReadonlySet<string> = new Set([...DIRECTAS_DE_LA_AUDITORI
  * Todas son críticas o están pendientes de serlo: mientras no haya confirmación propia del asistente (T3/T6) quedan como borrador.
  */
 export const SIEMPRE_PERSONA: ReadonlySet<string> = new Set([
-  'clientes_fusionar', 'deuda_anular_con_pagos', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
+  'clientes_fusionar', 'comprobante_anular', 'comprobante_registrar', 'deuda_anular_con_pagos', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
   'modulo_solicitar', 'semana_cerrar', 'sucursal_marcar_principal', 'taller_sembrar',
 ]);
 
