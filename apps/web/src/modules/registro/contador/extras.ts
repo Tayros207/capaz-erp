@@ -20,7 +20,7 @@ export type Extras = {
   /** Lo cobrado y lo que falta de cada pedido, según su deuda en Finanzas. */
   cobros: ReadonlyMap<string, Cobro> | null;
   facturas: readonly FacturaDto[] | null;
-  /** Los comprobantes de venta y de compra anotados, anulados incluidos, hasta el fin del mes. */
+  /** Los comprobantes de venta y de compra anotados, anulados incluidos, desde seis meses antes del mes (para reconocer las facturas de Compras ya anotadas). */
   comprobantes: readonly ComprobanteDto[] | null;
   /** Lo que no pudo entrar en el archivo, dicho en palabras. */
   avisos: readonly string[];

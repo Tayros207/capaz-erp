@@ -1,6 +1,6 @@
 import { exito, formatearSoles, NOMBRES_DE_COMPROBANTE, rechazo, type ComprobanteDto, type TipoDeComprobante } from '@capaz/shared';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
-import { anularComprobante, bloquearComprobante, insertarComprobante, listarComprobantes, verComprobante, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
+import { anularComprobante, bloquearComprobante, existeBaja, insertarComprobante, listarComprobantes, verComprobante, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
 import { existeContacto } from '../repositories/movimientos.repository.js';
 import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
 
@@ -62,7 +62,7 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
     ],
     ejemploTecleado: 'anotar la factura F001-125 del pedido PED-2026-0042 por S/ 118.00',
     ejemploHablado: 'anota la factura efe cero cero uno ciento veinticinco de ciento dieciocho soles',
-    erroresComunes: ['Ya anotaste un comprobante con ese tipo, serie y número.', 'Una nota de crédito o de débito dice a qué comprobante modifica.', 'El cliente o proveedor no existe.'],
+    erroresComunes: ['Ya anotaste un comprobante con ese tipo, serie y número (con o sin ceros a la izquierda).', 'Ese comprobante ya está en el registro como dado de baja.', 'Una compra con factura o nota lleva el proveedor.', 'Una nota de crédito o de débito dice a qué comprobante modifica.', 'El cliente o proveedor no existe.'],
     relacionadas: ['comprobantes_listar', 'comprobante_anular'],
   },
   auditar: AUDITAR,
@@ -70,6 +70,8 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
     if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
     const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
     if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
+    const clave = { sentido: args.sentido, tipo: args.tipo, serie: args.serie, numero: args.numero, contactoId: args.contactoId ?? null };
+    if (await existeBaja(tx, ctx, clave)) return rechazo('conflicto', `${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante]} ${args.serie}-${args.numero} ya está en el registro como dado de baja: no se anota de nuevo.`);
     const fila = await insertarComprobante(tx, ctx, {
       sentido: args.sentido,
       tipo: args.tipo,

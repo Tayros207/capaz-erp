@@ -11,6 +11,12 @@ export function rangoDelMes(mes: string): { desde: string; hasta: string } {
   return { desde: `${mes}-01`, hasta: new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10) };
 }
 
+/** El primer día del mes que queda `n` meses antes del mes de un día `AAAA-MM-DD`. */
+export function primerDiaMesesAntes(dia: string, n: number): string {
+  const [a, m] = dia.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(a, m - 1 - n, 1)).toISOString().slice(0, 10);
+}
+
 /** Mover plata entre cuentas propias no es ingreso ni gasto. */
 const reales = (movimientos: readonly MovimientoDto[]) => movimientos.filter((m) => m.transferenciaId === null);
 

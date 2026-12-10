@@ -75,9 +75,11 @@ function sinComprobante(pedidos: readonly PedidoDeListaDto[], comprobantes: read
     const lista = delPedido.get(p.id);
     return lista && Math.abs(lista.reduce((s, c) => s + (c.tipo === '07' ? -c.totalCentimos : c.totalCentimos), 0) - p.totalCentimos) > TOLERANCIA_DE_PEDIDO_CENTIMOS;
   });
+  const enOtroMes = pedidos.filter((p) => delPedido.get(p.id)?.some((c) => c.fechaEmision.slice(0, 7) !== p.fecha.slice(0, 7)));
   return [
     ...cuando(faltan.length > 0, 'aviso', `${faltan.length} ${faltan.length === 1 ? 'pedido del mes no tiene' : 'pedidos del mes no tienen'} comprobante anotado (${formatearSoles(total)} en total). Si ya los facturaste, anótalos para que entren al registro de ventas:`, faltan.map((p) => `${p.codigo} · ${p.clienteNombre} · ${formatearSoles(p.totalCentimos)}`)),
     ...cuando(difieren.length > 0, 'aviso', 'El comprobante no suma lo mismo que el pedido (diferencia de más de S/ 1.00). Puede ser un adelanto, un descuento o un error:', difieren.map((p) => `${p.codigo} · ${p.clienteNombre}`)),
+    ...cuando(enOtroMes.length > 0, 'aviso', 'Comprobantes con fecha de otro mes que su pedido: cuentan en el registro del mes de su fecha, no en el de este mes. Si copiaste la fecha de hoy sin querer, anúlalo («lo anoté mal») y vuelve a anotarlo:', enOtroMes.map((p) => `${p.codigo} · ${p.clienteNombre}`)),
     ...cuando(pedidos.some((p) => p.igvCentimos === 0 && p.totalCentimos > 0), 'aviso', 'Pedidos sin IGV: confirma que de verdad son exonerados o inafectos.', pedidos.filter((p) => p.igvCentimos === 0 && p.totalCentimos > 0).map((p) => `${p.codigo} · ${p.clienteNombre}`)),
   ];
 }

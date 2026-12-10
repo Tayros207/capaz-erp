@@ -40,7 +40,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
     <form noValidate className="flex flex-col gap-4" onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
       {form.aviso ? <p role="status" className="rounded-control border border-aviso/25 bg-aviso/10 p-2 text-sm text-aviso">{form.aviso}</p> : null}
       {form.origen ? <p className="text-sm text-texto-suave">Del pedido {form.origen.codigo}. Copia la serie, el número y los importes tal como salen en el comprobante que emitiste.</p> : null}
-      <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
+      <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} error={errores.contacto} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
       <div className="grid gap-3 sm:grid-cols-2">
         <CampoSelect etiqueta="Tipo de comprobante" value={form.tipo} onChange={(e) => cambiar({ tipo: e.target.value as FormularioDeComprobante['tipo'] })}>
           {tiposDelSentido(form.sentido).map((t) => <option key={t} value={t}>{t} · {NOMBRES_DE_COMPROBANTE[t]}</option>)}

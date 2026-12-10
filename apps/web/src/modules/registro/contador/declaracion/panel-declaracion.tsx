@@ -10,11 +10,12 @@ import { Cifra, GrupoDeCifras } from '../../../../shared/ui/cifra.tsx';
 import { Esqueleto } from '../../../../shared/ui/esqueleto.tsx';
 import { Insignia } from '../../../../shared/ui/insignia.tsx';
 import { cargarExtras, type Datos } from '../cargar.ts';
+import { rangoDelMes } from '../logica.ts';
 import { declaracionDelMes } from '../hojas.ts';
 import type { Extras } from '../extras.ts';
 import type { AlertaFiscal } from './alertas.ts';
 import { claveDeDeclaracion } from './claves.ts';
-import { formularioDePedido, formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { formularioDePedido, formularioVacio, leerTasa, type FormularioDeComprobante } from './formulario-comprobante.ts';
 import { DialogoDeAnulacion } from './dialogo-anular.tsx';
 import { HojaDeComprobante } from './hoja-comprobante.tsx';
 import type { OpcionesDeDeclaracion } from './hojas-de-declaracion.ts';
@@ -22,10 +23,12 @@ import type { OpcionesDeDeclaracion } from './hojas-de-declaracion.ts';
 // «Declaración del mes»: el borrador de lo que se declara a SUNAT, con lo que conviene revisar y dónde anotar cada comprobante.
 
 const hoyLocal = () => new Date().toLocaleDateString('en-CA');
+/** El día con que se abre el formulario: hoy si el mes abierto es el actual; si es uno pasado, su último día. */
+const diaDeAnotar = (mes: string) => (hoyLocal().startsWith(mes) ? hoyLocal() : rangoDelMes(mes).hasta);
 const MAXIMO_DE_FILAS = 12;
 
-function Alertas({ alertas }: { alertas: readonly AlertaFiscal[] }) {
-  if (alertas.length === 0) return <p className="text-sm text-exito">Nada que revisar: los comprobantes anotados cuadran.</p>;
+function Alertas({ alertas, hayDatos }: { alertas: readonly AlertaFiscal[]; hayDatos: boolean }) {
+  if (alertas.length === 0) return <p className="text-sm text-texto-suave">{hayDatos ? 'Nada que revisar: los comprobantes anotados cuadran.' : 'Todavía no hay comprobantes ni ventas este mes: no hay nada que revisar.'}</p>;
   return (
     <ul className="flex list-none flex-col divide-y divide-borde p-0">
       {alertas.map((a) => (
@@ -38,7 +41,7 @@ function Alertas({ alertas }: { alertas: readonly AlertaFiscal[] }) {
   );
 }
 
-function Ventas({ extras, alAnotar }: { extras: Extras; alAnotar: (f: FormularioDeComprobante) => void }) {
+function Ventas({ extras, mes, alAnotar }: { extras: Extras; mes: string; alAnotar: (f: FormularioDeComprobante) => void }) {
   const delPedido = new Map<string, ComprobanteDto[]>();
   for (const c of extras.comprobantes ?? []) if (c.estado === 'vigente' && c.origenTipo === 'pedido' && c.origenId) delPedido.set(c.origenId, [...(delPedido.get(c.origenId) ?? []), c]);
   const pedidos = extras.pedidos ?? [];
@@ -52,7 +55,7 @@ function Ventas({ extras, alAnotar }: { extras: Extras; alAnotar: (f: Formulario
           {sin.slice(0, MAXIMO_DE_FILAS).map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
               <span className="min-w-0 break-words">{p.codigo} · {p.clienteNombre} · <span className="whitespace-nowrap tabular-nums">{formatearSoles(p.totalCentimos)}</span></span>
-              <Boton onClick={() => alAnotar(formularioDePedido(p, extras.documentos?.get(p.clienteId), hoyLocal()))}>Anotar comprobante</Boton>
+              <Boton onClick={() => alAnotar(formularioDePedido(p, extras.documentos?.get(p.clienteId), diaDeAnotar(mes)))}>Anotar comprobante</Boton>
             </li>
           ))}
         </ul>
@@ -80,14 +83,8 @@ function Anotados({ lista, mes, alAnular }: { lista: readonly ComprobanteDto[]; 
   );
 }
 
-/** «1.5» → 1500 milésimas de punto porcentual; vacío o inválido = la tasa del régimen. */
-function tasaDeTexto(texto: string): number | null {
-  const n = Number(texto.trim().replace(',', '.'));
-  return texto.trim() !== '' && Number.isFinite(n) && n > 0 && n <= 30 ? Math.round(n * 1000) : null;
-}
-
 function Opciones({ opciones, alCambiar }: { opciones: OpcionesDeDeclaracion; alCambiar: (o: OpcionesDeDeclaracion) => void }) {
-  const [tasa, setTasa] = useState(() => (opciones.tasaDeRentaMilesimas ? String(opciones.tasaDeRentaMilesimas / 1000) : ''));
+  const [tasa, setTasa] = useState(() => (opciones.tasaDeRentaMilesimas == null ? '' : String(opciones.tasaDeRentaMilesimas / 1000)));
   const delRegimen = TASAS_DE_PAGO_A_CUENTA[opciones.regimen];
   const cambiarRegimen = (regimen: Regimen) => {
     setTasa('');
@@ -100,7 +97,7 @@ function Opciones({ opciones, alCambiar }: { opciones: OpcionesDeDeclaracion; al
       </CampoSelect>
       {opciones.regimen === 'nrus' ? <span className="sm:col-span-2" /> : (
         <>
-          <Campo etiqueta="Pago a cuenta de renta (%)" inputMode="decimal" value={tasa} placeholder={delRegimen === null ? '' : String(delRegimen / 1000)} ayuda="Déjalo vacío para usar el del régimen. Tu contador puede darte otro (coeficiente, 0.8 %…)." onChange={(e) => { setTasa(e.target.value); alCambiar({ ...opciones, tasaDeRentaMilesimas: tasaDeTexto(e.target.value) }); }} />
+          <Campo etiqueta="Pago a cuenta de renta (%)" inputMode="decimal" value={tasa} placeholder={delRegimen === null ? '' : String(delRegimen / 1000)} error={leerTasa(tasa).error} ayuda="Déjalo vacío para usar el del régimen. Tu contador puede darte otro (coeficiente, 0.8 %, 0 %…)." onChange={(e) => { setTasa(e.target.value); alCambiar({ ...opciones, tasaDeRentaMilesimas: leerTasa(e.target.value).valor }); }} />
           <CampoMonto etiqueta="Saldo a favor de IGV del mes anterior" valor={opciones.saldoAFavorCentimos === 0 ? null : centimosSchema.parse(opciones.saldoAFavorCentimos)} ayuda="Lo que dice tu declaración anterior. Vacío si no tenías." alCambiar={(v) => alCambiar({ ...opciones, saldoAFavorCentimos: v ?? 0 })} />
         </>
       )}
@@ -113,7 +110,7 @@ type Props = { datos: Datos; mes: string; yo: Yo; opciones: OpcionesDeDeclaracio
 export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones }: Props) {
   const [hoja, setHoja] = useState<FormularioDeComprobante | null>(null);
   const [porAnular, setPorAnular] = useState<ComprobanteDto | null>(null);
-  const q = useQuery({ queryKey: claveDeDeclaracion(mes), queryFn: () => cargarExtras(mes, datos, yo) });
+  const q = useQuery({ queryKey: claveDeDeclaracion(mes), queryFn: () => cargarExtras(mes, datos, yo, true) });
   const extras = q.data;
   const borrador = extras ? declaracionDelMes({ mes, movimientos: datos.movimientos, extras, declaracion: opciones }) : null;
   const l = borrador?.liquidacion;
@@ -135,12 +132,12 @@ export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones
               <Cifra etiqueta="Total estimado" valor={formatearSoles(l.totalAPagarCentimos)} tono="aviso" />
             </GrupoDeCifras>
           )}
-          <Alertas alertas={borrador.alertas} />
-          <Ventas extras={extras!} alAnotar={setHoja} />
+          <Alertas alertas={borrador.alertas} hayDatos={borrador.ventas.length + borrador.compras.length + (extras?.pedidos?.length ?? 0) > 0} />
+          <Ventas extras={extras!} mes={mes} alAnotar={setHoja} />
           <Anotados lista={extras!.comprobantes ?? []} mes={mes} alAnular={setPorAnular} />
           <div className="flex flex-wrap gap-2">
-            <Boton onClick={() => setHoja(formularioVacio('compra', hoyLocal()))}>Anotar comprobante de compra</Boton>
-            <Boton variante="fantasma" onClick={() => setHoja(formularioVacio('venta', hoyLocal()))}>Anotar venta sin pedido</Boton>
+            <Boton onClick={() => setHoja(formularioVacio('compra', diaDeAnotar(mes)))}>Anotar comprobante de compra</Boton>
+            <Boton variante="fantasma" onClick={() => setHoja(formularioVacio('venta', diaDeAnotar(mes)))}>Anotar venta sin pedido</Boton>
           </div>
         </>
       ) : null}

@@ -17,7 +17,10 @@ const texto = (max: number) => z.string().trim().max(max);
 const dia = z.iso.date().refine((d) => d >= '2000-01-01', { error: 'La fecha no puede ser anterior al año 2000.' });
 const centimos = z.number().int().safe().min(0, { error: 'El importe no puede ser negativo.' }).max(1_000_000_000_000, { error: 'El importe es demasiado grande.' });
 const serie = z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{1,20}$/, { error: 'La serie lleva letras y números (por ejemplo F001 o B001).' });
-const numero = z.string().trim().regex(/^[0-9]{1,20}$/, { error: 'El número del comprobante lleva solo dígitos.' });
+/** Sin ceros a la izquierda: F001-125 y F001-00000125 son el mismo comprobante. */
+const numero = z.string().trim().regex(/^[0-9]{1,20}$/, { error: 'El número del comprobante lleva solo dígitos.' }).transform((n) => n.replace(/^0+(?=\d)/, ''));
+/** Los tipos que dan crédito fiscal piden el proveedor: sin él no se distingue de otro proveedor con la misma serie y número. */
+export const TIPOS_DE_COMPRA_CON_PROVEEDOR = ['01', '07', '08', '14'] as const;
 const tipo = z.enum(TIPOS_DE_COMPROBANTE, { error: 'Ese tipo de comprobante no existe.' });
 
 export const comprobanteSchema = z.strictObject({
@@ -79,6 +82,7 @@ export const registrarComprobanteSchema = z
     if (esNota && !(v.modificaTipo && v.modificaSerie && v.modificaNumero)) aviso('modificaNumero', 'Una nota de crédito o de débito dice qué comprobante modifica: tipo, serie y número.');
     if (!esNota && (v.modificaTipo || v.modificaSerie || v.modificaNumero)) aviso('modificaTipo', 'Solo las notas de crédito y de débito modifican otro comprobante.');
     if (v.moneda === 'PEN' && v.tipoCambioMilesimas !== undefined) aviso('tipoCambioMilesimas', 'El tipo de cambio solo se anota si el comprobante no está en soles.');
+    if (v.sentido === 'compra' && !v.contactoId && (TIPOS_DE_COMPRA_CON_PROVEEDOR as readonly string[]).includes(v.tipo)) aviso('contactoId', 'Una compra con factura o nota lleva el proveedor.');
     if (v.fechaVencimiento && v.fechaVencimiento < v.fechaEmision) aviso('fechaVencimiento', 'El vencimiento no puede ser anterior a la emisión.');
     if ((v.origenTipo === undefined) !== (v.origenId === undefined)) aviso('origenId', 'Indica de dónde viene el comprobante: tipo e identificador, o ninguno.');
   });

@@ -28,7 +28,7 @@ export const AVISO_DE_BORRADOR = 'Borrador para revisar con tu contador: no est�
 /** «RUC 20123456789» → tipo y número, para poder validarlos. */
 function separarDocumento(texto: string): { tipo: string | null; numero: string | null } {
   const [etiqueta = '', numero = ''] = [texto.slice(0, texto.lastIndexOf(' ')), texto.slice(texto.lastIndexOf(' ') + 1)];
-  const tipo = etiqueta.startsWith('RUC') ? 'ruc' : etiqueta.startsWith('DNI') ? 'dni' : etiqueta ? 'otro' : null;
+  const tipo = etiqueta.startsWith('RUC') ? 'ruc' : etiqueta.startsWith('DNI') ? 'dni' : etiqueta.startsWith('Carné') ? 'ce' : etiqueta.startsWith('Pasaporte') ? 'pasaporte' : etiqueta ? 'otro' : null;
   return { tipo, numero: numero || null };
 }
 
@@ -51,7 +51,7 @@ function columnasDeRegistro(tercero: string): Hoja['columnas'] {
     { titulo: 'Fecha de emisión', tipo: 'fecha', ancho: 14 }, { titulo: 'Tipo', tipo: 'texto', ancho: 7 }, { titulo: 'Comprobante', tipo: 'texto', ancho: 20 }, { titulo: 'Tipo de documento', tipo: 'texto', ancho: 11 },
     { titulo: 'N.º de documento', tipo: 'texto', ancho: 15 }, { titulo: tercero, tipo: 'texto', ancho: 30 },
     { titulo: 'Base gravada', tipo: 'soles', ancho: 15, total: true }, { titulo: 'IGV', tipo: 'soles', ancho: 14, total: true }, { titulo: 'Exonerado, inafecto o no gravado', tipo: 'soles', ancho: 18, total: true },
-    { titulo: 'Total', tipo: 'soles', ancho: 15, total: true }, { titulo: 'Moneda', tipo: 'texto', ancho: 9 }, { titulo: 'Corrige a', tipo: 'texto', ancho: 16 }, { titulo: 'Situación', tipo: 'texto', ancho: 24 },
+    { titulo: 'Total', tipo: 'soles', ancho: 15, total: true }, { titulo: 'Moneda', tipo: 'texto', ancho: 9 }, { titulo: 'Tipo de cambio', tipo: 'texto', ancho: 11 }, { titulo: 'Corrige a', tipo: 'texto', ancho: 16 }, { titulo: 'Situación', tipo: 'texto', ancho: 24 },
   ];
 }
 
@@ -64,13 +64,13 @@ function situacion(f: FilaDeRegistro): string {
 function filaDe(f: FilaDeRegistro) {
   const [tipoDoc, numeroDoc] = tipoYDocumento(f);
   const suma = f.suma;
-  return [f.fecha, f.tipo, `${f.serie}-${f.numero}`, tipoDoc === '-' ? '' : tipoDoc, numeroDoc, f.contacto, suma ? f.baseCentimos : null, suma ? f.igvCentimos : null, suma ? f.noGravadoCentimos : null, suma ? f.totalCentimos : null, f.moneda, f.modifica, situacion(f)];
+  return [f.fecha, f.tipo, `${f.serie}-${f.numero}`, tipoDoc === '-' ? '' : tipoDoc, numeroDoc, f.contacto, suma ? f.baseCentimos : null, suma ? f.igvCentimos : null, suma ? f.noGravadoCentimos : null, suma ? f.totalCentimos : null, f.moneda, f.tipoCambioMilesimas ? (f.tipoCambioMilesimas / 1000).toFixed(3) : '', f.modifica, situacion(f)];
 }
 
 const LEYENDA_DE_TIPOS = `Tipos: ${Object.entries(NOMBRES_DE_COMPROBANTE).map(([c, n]) => `${c} ${n}`).join(', ')}. Las notas de crédito restan.`;
 
 function hojaDeRegistro(nombre: string, titulo: string, tercero: string, filas: readonly FilaDeRegistro[], notas: string[], extra: string): Hoja {
-  return { nombre, titulo, notas: [...notas, AVISO_DE_BORRADOR, extra, LEYENDA_DE_TIPOS], columnas: columnasDeRegistro(tercero), filas: filas.map(filaDe) };
+  return { nombre, titulo, notas: [...notas, AVISO_DE_BORRADOR, extra, 'Los importes están en soles; lo que venía en otra moneda se pasó con el tipo de cambio de la columna.', LEYENDA_DE_TIPOS], columnas: columnasDeRegistro(tercero), filas: filas.map(filaDe) };
 }
 
 const porcentaje = (milesimas: number) => `${(milesimas / 1000).toLocaleString('es-PE', { maximumFractionDigits: 2 })} %`;

@@ -5,7 +5,7 @@ import { accesoA } from '../../../shared/sesion/acceso.ts';
 import { buscarTrabajos, listarDeudas, listarMovimientos, verCajaDelDia } from '../api.ts';
 import { deudaConTrabajo, idsDePedidos, movimientoConTrabajo, pedidoDeLaDeuda } from '../logica-trabajos.ts';
 import { cobrosDePedidos, documentoDe, facturasDelMes, saldosDelMes, SIN_EXTRAS, ventasDelMes, type Extras } from './extras.ts';
-import { rangoDelMes } from './logica.ts';
+import { primerDiaMesesAntes, rangoDelMes } from './logica.ts';
 
 // Todo lo que se lee para el Excel del mes. La pantalla pide lo básico; lo demás, recién al descargar.
 
@@ -95,23 +95,30 @@ async function leerSaldos(rango: { desde: string; hasta: string }, movimientos: 
   return saldosDelMes({ ...primero!, cuentas: [...primero!.cuentas, ...sueltas.flat()] }, ultimo!, movimientos);
 }
 
-export async function cargarExtras(mes: string, datos: Datos, yo: Yo): Promise<Extras> {
+/** Cuántos meses atrás se miran los comprobantes de compra para no contar dos veces una factura que está en Compras. */
+const MESES_PARA_COMPARAR = 6;
+
+/** `soloDeclaracion`: lo que necesita el panel de la declaración; sin los saldos de las cuentas ni lo cobrado de cada venta. */
+export async function cargarExtras(mes: string, datos: Datos, yo: Yo, soloDeclaracion = false): Promise<Extras> {
   const rango = rangoDelMes(mes);
   const avisos: string[] = [];
   if (accesoA(yo, 'registro')?.alcance === 'propios') avisos.push('En Finanzas solo está lo tuyo.');
   const fiscal = await opcional(avisos, 'los datos de tu empresa', async () => datosOError(await llamar('empresa_ver_configuracion', {})));
-  const saldos = await opcional(avisos, 'los saldos de las cuentas', () => leerSaldos(rango, datos.movimientos));
+  const saldos = soloDeclaracion ? null : await opcional(avisos, 'los saldos de las cuentas', () => leerSaldos(rango, datos.movimientos));
   const todos = await deModulo(avisos, yo, 'ordenes', 'las ventas', () => lista<PedidoDeListaDto>(avisos, 'las ventas', async (c) => datosOError(await llamar('pedidos_listar', { estado: 'todos', ...con(c) }))));
   const pedidos = todos && ventasDelMes(todos, rango);
   const fechasDePedidos = todos && new Map(todos.map((p) => [p.id, p.fecha]));
-  const cobros = pedidos && (await opcional(avisos, 'lo cobrado de cada venta', async () =>
-    cobrosDePedidos(await lista<DeudaDto>(avisos, 'lo cobrado de cada venta', async (c) => datosOError(await listarDeudas({ tipo: 'por_cobrar', estado: 'todas', ...con(c) }))))));
+  const cobros = pedidos && !soloDeclaracion
+    ? await opcional(avisos, 'lo cobrado de cada venta', async () =>
+      cobrosDePedidos(await lista<DeudaDto>(avisos, 'lo cobrado de cada venta', async (c) => datosOError(await listarDeudas({ tipo: 'por_cobrar', estado: 'todas', ...con(c) })))))
+    : null;
   const facturas = await deModulo(avisos, yo, 'compras', 'las facturas de compra', async () =>
     facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango));
   const comprobantes = await opcional(avisos, 'los comprobantes anotados', async () => {
-    const r = datosOError(await llamar('comprobantes_listar', { desde: rango.desde, incluirAnulados: true }));
+    const r = datosOError(await llamar('comprobantes_listar', { desde: primerDiaMesesAntes(rango.desde, MESES_PARA_COMPARAR), incluirAnulados: true }));
     if (r.total > r.items.length) avisos.push('Hay más de 2,000 comprobantes anotados: los registros no están completos.');
-    return r.items as ComprobanteDto[];
+    // El servidor los entrega del más reciente al más antiguo; los registros los quieren por fecha.
+    return [...r.items].sort((a, b) => a.fechaEmision.localeCompare(b.fechaEmision) || a.serie.localeCompare(b.serie) || a.numero.localeCompare(b.numero, undefined, { numeric: true })) as ComprobanteDto[];
   });
   const ids = [...datos.movimientos.map((m) => m.contactoId), ...datos.deudas.map((d) => d.contactoId), ...(pedidos ?? []).map((p) => p.clienteId), ...(facturas ?? []).map((f) => f.proveedorId), ...(comprobantes ?? []).map((c) => c.contactoId)];
   const documentos = await opcional(avisos, 'los RUC y DNI', () => leerDocumentos(new Set(ids.filter((id): id is string => !!id))));

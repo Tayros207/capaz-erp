@@ -20,6 +20,7 @@ function servidor(nombre: string, args: { cursor?: string; fecha?: string; cuent
   if (nombre === 'caja_del_dia') return bien({ cuentas: [{ cuentaId: 'k', nombre: 'Caja', saldoInicialCentimos: 10, saldoFinalCentimos: 110 }] });
   if (nombre === 'pedidos_listar') return bien(args.cursor ? { items: [pedido('2')], siguiente: null } : { items: [pedido('1')], siguiente: 'c' });
   if (nombre === 'deudas_listar') return bien({ items: [{ origenTipo: 'pedido', origenId: '1', estado: 'parcial', abonadoCentimos: 5, saldoCentimos: 7 }], siguiente: null });
+  if (nombre === 'comprobantes_listar') return bien({ items: [{ id: 'c2', fechaEmision: '2026-11-12', serie: 'F001', numero: '2' }, { id: 'c1', fechaEmision: '2026-10-28', serie: 'F001', numero: '1' }], total: 2 });
   if (nombre === 'facturas_listar') return { ok: false, error: { codigo: 'sin_permiso', mensaje: 'Sin permiso.' } };
   return bien({ items: [{ id: 'a', documentoTipo: 'dni', documentoNumero: '1' }, { id: 'b', documentoTipo: null, documentoNumero: null }, { id: 'z', documentoTipo: 'dni', documentoNumero: '9' }], siguiente: 'mas' });
 }
@@ -27,6 +28,16 @@ function servidor(nombre: string, args: { cursor?: string; fecha?: string; cuent
 beforeEach(() => llamar.mockReset().mockImplementation(async (n: string, a: object) => servidor(n, a)));
 
 describe('lo que se lee al descargar', () => {
+  it('pide los comprobantes desde seis meses antes, los ordena por fecha y, para el panel, no lee saldos ni cobros', async () => {
+    const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('ordenes'), modulo('compras')), true);
+    expect(llamar).toHaveBeenCalledWith('comprobantes_listar', { desde: '2026-05-01', incluirAnulados: true });
+    expect(e.comprobantes?.map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(e.saldos).toBeNull();
+    expect(e.cobros).toBeNull();
+    expect(llamar.mock.calls.filter(([n]) => n === 'caja_del_dia' || n === 'deudas_listar')).toHaveLength(0);
+  });
+
+
   it('junta todas las páginas, los saldos y solo los documentos que hacen falta', async () => {
     const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('ordenes'), modulo('compras')));
     expect(e.pedidos?.map((p) => p.id)).toEqual(['1', '2']);

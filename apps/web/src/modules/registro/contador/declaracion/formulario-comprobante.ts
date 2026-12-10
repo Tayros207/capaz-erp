@@ -1,4 +1,4 @@
-import { centimosSchema, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../../shared/ui/selector-de-registro.tsx';
 
 // El formulario para anotar un comprobante: lo que se escribe, cómo se revisa y qué se envía. Lógica pura.
@@ -25,7 +25,7 @@ export type FormularioDeComprobante = {
   /** Algo que revisar de lo precargado (por ejemplo, un pedido con productos con y sin IGV). */
   aviso: string;
 };
-export type ErroresDeComprobante = Partial<Record<'serie' | 'numero' | 'fecha' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
+export type ErroresDeComprobante = Partial<Record<'contacto' | 'serie' | 'numero' | 'fecha' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
 
 export const tiposDelSentido = (sentido: FormularioDeComprobante['sentido']): readonly TipoDeComprobante[] => (sentido === 'venta' ? TIPOS_DE_VENTA : TIPOS_DE_COMPRA);
 export const esNota = (tipo: string): boolean => tipo === '07' || tipo === '08';
@@ -81,6 +81,7 @@ export function milesimasDeTexto(texto: string): number | null {
 
 export function validarComprobante(f: FormularioDeComprobante): ErroresDeComprobante {
   const e: ErroresDeComprobante = {};
+  if (f.sentido === 'compra' && !f.contacto && (TIPOS_DE_COMPRA_CON_PROVEEDOR as readonly string[]).includes(f.tipo)) e.contacto = 'Elige el proveedor: sin él no se distingue de otro con la misma serie y número.';
   if (!/^[A-Za-z0-9-]{1,20}$/.test(f.serie.trim())) e.serie = 'La serie lleva letras y números, por ejemplo F001.';
   if (!/^[0-9]{1,20}$/.test(f.numero.trim())) e.numero = 'El número lleva solo dígitos.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.fecha)) e.fecha = 'Indica la fecha de emisión.';
@@ -113,4 +114,11 @@ export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'
     ...(f.origen && { origenTipo: f.origen.tipo, origenId: f.origen.id }),
     ...(f.notas.trim() && { notas: f.notas.trim() }),
   };
+}
+
+/** «1.5» → 1500 milésimas de punto porcentual (el 0 vale: pagos a cuenta suspendidos). Vacío = la tasa del régimen; algo inválido = error. */
+export function leerTasa(texto: string): { valor: number | null; error?: string } {
+  if (texto.trim() === '') return { valor: null };
+  const n = Number(texto.trim().replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 30 ? { valor: Math.round(n * 1000) } : { valor: null, error: 'Escribe un porcentaje entre 0 y 30, por ejemplo 1.5.' };
 }

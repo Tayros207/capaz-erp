@@ -53,7 +53,7 @@ function BotonDeDescarga({ datos, mes, yo, declaracion }: { datos: Datos; mes: s
   };
   return (
     <div>
-      <Boton variante="primario" tamano="grande" cargando={preparando} disabled={datos.movimientos.length === 0 && datos.deudas.length === 0} onClick={() => void descargar()}>
+      <Boton variante="primario" tamano="grande" cargando={preparando} onClick={() => void descargar()}>
         <Download aria-hidden className="size-4" />{preparando ? 'Preparando el Excel…' : 'Descargar el Excel del mes'}
       </Boton>
     </div>

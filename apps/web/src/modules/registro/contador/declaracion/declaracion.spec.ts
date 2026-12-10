@@ -17,7 +17,7 @@ const factura = (c: Partial<FacturaDto>): FacturaDto => ({
   id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
   subtotalCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, notas: null, anuladoEn: null, motivoAnulacion: null, conciliacion: { estado: 'sin_orden' }, creadoEn: '2026-11-05T10:00:00.000Z', ...c,
 } as FacturaDto);
-const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p-1', codigo: 'PED-1', clienteNombre: 'Cliente SAC', totalCentimos: 11_800, igvCentimos: 1_800, subtotalCentimos: 10_000, ...c }) as PedidoDeListaDto;
+const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p-1', codigo: 'PED-1', fecha: '2026-11-05', clienteNombre: 'Cliente SAC', totalCentimos: 11_800, igvCentimos: 1_800, subtotalCentimos: 10_000, ...c }) as PedidoDeListaDto;
 
 describe('catálogos fiscales', () => {
   it('valida el RUC con su dígito verificador y el DNI por su largo', () => {
@@ -165,5 +165,25 @@ describe('ajustes del paso 1', () => {
     expect(liquidar(ventas, [], 'rmt', 0, 800).pagoACuentaCentimos).toBe(80);
     expect(liquidar(ventas, [], 'rmt').pagoACuentaCentimos).toBe(100);
     expect(liquidar(ventas, [], 'nrus', 0, 800).pagoACuentaCentimos).toBe(0);
+  });
+});
+
+describe('segunda revisión', () => {
+  it('el total de un comprobante en dólares es la suma de sus partes ya convertidas', () => {
+    const [f] = registroDeVentas([comp({ moneda: 'USD', tipoCambioMilesimas: 3_715, baseCentimos: 1_001, igvCentimos: 180, totalCentimos: 1_181 })], RANGO);
+    expect(f?.totalCentimos).toBe((f?.baseCentimos ?? 0) + (f?.igvCentimos ?? 0) + (f?.noGravadoCentimos ?? 0));
+  });
+
+  it('una factura de Compras no se cuenta otra vez si su comprobante anotado es de otro mes', () => {
+    const anotado = comp({ sentido: 'compra', contactoId: 'p1', serie: 'E001', numero: '77', fechaEmision: '2026-10-28' });
+    const filas = registroDeCompras([anotado], [factura({ fecha: '2026-11-02' })], new Map(), RANGO);
+    expect(filas).toEqual([]);
+  });
+
+  it('avisa si el comprobante de un pedido tiene fecha de otro mes', () => {
+    const ventas = registroDeVentas([comp({ origenTipo: 'pedido', origenId: 'p-1', fechaEmision: '2026-11-10' })], RANGO);
+    const delPedido = comp({ origenTipo: 'pedido', origenId: 'p-1', fechaEmision: '2026-12-10' });
+    const a = alertasFiscales({ ventas, compras: [], pedidos: [pedido({ id: 'p-1', fecha: '2026-11-05' } as Partial<PedidoDeListaDto>)], comprobantes: [delPedido], movimientos: [], regimen: 'rmt', fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO } });
+    expect(a.map((x) => x.texto)).toContainEqual(expect.stringContaining('fecha de otro mes'));
   });
 });

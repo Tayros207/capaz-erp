@@ -50,11 +50,18 @@ describe('comprobantes', () => {
     expect(nota.cuerpo.datos).toMatchObject({ tipo: '07', modificaSerie: 'F001' });
   });
 
+  it('F001-125 y F001-00000125 son el mismo comprobante, y una compra con factura lleva proveedor', async () => {
+    expect(codigoDe(await dueno.herramienta('comprobante_registrar', factura({ numero: '0000125' })))).toBe('conflicto');
+    const sinProveedor = await dueno.herramienta('comprobante_registrar', { sentido: 'compra', tipo: '01', serie: 'E009', numero: '5', fechaEmision: '2026-11-10', baseCentimos: 100, igvCentimos: 18 });
+    expect(codigoDe(sinProveedor)).toBe('argumentos_invalidos');
+    expect((await dueno.herramienta('comprobante_registrar', { sentido: 'compra', tipo: '12', serie: 'T001', numero: '5', fechaEmision: '2026-11-10', baseCentimos: 100, igvCentimos: 18 })).cuerpo.ok).toBe(true);
+  });
+
   it('lista por fecha de emisión con los datos del proveedor, y por origen', async () => {
     const todos = await datosDe(dueno, 'comprobantes_listar', { desde: '2026-11-01', hasta: '2026-11-30' });
     expect(todos.total).toBe(todos.items.length);
     const compras = await datosDe(dueno, 'comprobantes_listar', { sentido: 'compra' });
-    expect(compras.items.map((c: any) => c.contactoNombre).sort()).toEqual(['Insumos Norte', 'Papelera Sur']);
+    expect(compras.items.map((c: any) => c.contactoNombre).filter(Boolean).sort()).toEqual(['Insumos Norte', 'Papelera Sur']);
     const delPedido = await datosDe(dueno, 'comprobantes_listar', { origenTipo: 'pedido', origenId: 'p-1' });
     expect(delPedido.items.map((c: any) => `${c.serie}-${c.numero}`)).toEqual(['F001-125']);
   });
@@ -71,6 +78,8 @@ describe('comprobantes', () => {
     const conAnulados = await datosDe(dueno, 'comprobantes_listar', { sentido: 'venta', incluirAnulados: true });
     expect(conAnulados.items.some((x: any) => x.id === c.id)).toBe(true);
     expect((await dueno.herramienta('comprobante_registrar', factura({ serie: 'F050', numero: '9' }))).cuerpo.ok).toBe(true);
+    // Lo dado de baja existe: no se anota de nuevo con el mismo número.
+    expect(codigoDe(await dueno.herramienta('comprobante_registrar', factura({ serie: 'F051', numero: '1' })))).toBe('conflicto');
   });
 
   it('con alcance «propios» no se entrega la lista de la empresa ni se anula lo ajeno', async () => {

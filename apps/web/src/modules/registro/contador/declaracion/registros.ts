@@ -39,6 +39,9 @@ export function filaDeComprobante(c: ComprobanteDto): FilaDeRegistro {
   const suma = enSoles || c.tipoCambioMilesimas !== null;
   const signo = esNotaDeCredito(c.tipo) ? -1 : 1;
   const importe = (v: number) => (c.estado === 'anulado' ? 0 : signo * aSoles(v, enSoles ? null : c.tipoCambioMilesimas));
+  const base = importe(c.baseCentimos);
+  const igv = importe(c.igvCentimos);
+  const noGravado = importe(c.noGravadoCentimos);
   return {
     fecha: c.fechaEmision,
     tipo: c.tipo,
@@ -48,10 +51,11 @@ export function filaDeComprobante(c: ComprobanteDto): FilaDeRegistro {
     contacto: c.contactoNombre ?? '',
     documentoTipo: c.contactoDocumentoTipo,
     documentoNumero: c.contactoDocumentoNumero,
-    baseCentimos: importe(c.baseCentimos),
-    igvCentimos: importe(c.igvCentimos),
-    noGravadoCentimos: importe(c.noGravadoCentimos),
-    totalCentimos: importe(c.totalCentimos),
+    baseCentimos: base,
+    igvCentimos: igv,
+    noGravadoCentimos: noGravado,
+    // La suma de las partes ya convertidas, para que el total siempre cuadre al céntimo.
+    totalCentimos: base + igv + noGravado,
     moneda: c.moneda,
     tipoCambioMilesimas: c.tipoCambioMilesimas,
     suma: c.estado === 'anulado' || suma,

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, lte, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lte, type SQL } from 'drizzle-orm';
 import { MAXIMO_DE_COMPROBANTES } from '@capaz/shared';
 import { clientes } from '../../../db/esquema/core-maestros.js';
 import { registroComprobantes } from '../../../db/esquema/registro.js';
@@ -20,13 +20,23 @@ export async function insertarComprobante(tx: Transaccion, ctx: ContextoDeEmpres
   return fila ?? null;
 }
 
+/** ¿Ya hay un comprobante con ese tipo, serie y número dado de baja? Anotarlo de nuevo dejaría dos filas con el mismo correlativo. */
+export async function existeBaja(tx: Transaccion, ctx: ContextoDeEmpresa, d: { sentido: string; tipo: string; serie: string; numero: string; contactoId: string | null }): Promise<boolean> {
+  const [fila] = await tx
+    .select({ id: c.id })
+    .from(c)
+    .where(and(deEmpresa(ctx), eq(c.sentido, d.sentido), eq(c.tipo, d.tipo), eq(c.serie, d.serie), eq(c.numero, d.numero), eq(c.estado, 'anulado'), eq(c.anulacion, 'baja'), d.sentido === 'compra' && d.contactoId ? eq(c.contactoId, d.contactoId) : undefined))
+    .limit(1);
+  return fila !== undefined;
+}
+
 async function conContacto(tx: Transaccion, ctx: ContextoDeEmpresa, donde: SQL | undefined, limite: number): Promise<ComprobanteConContacto[]> {
   const filas = await tx
     .select({ comprobante: c, nombre: clientes.nombre, documentoTipo: clientes.documentoTipo, documentoNumero: clientes.documentoNumero })
     .from(c)
     .leftJoin(clientes, and(eq(clientes.tenantId, c.tenantId), eq(clientes.id, c.contactoId)))
     .where(and(deEmpresa(ctx), donde))
-    .orderBy(asc(c.fechaEmision), asc(c.serie), asc(c.numero), asc(c.id))
+    .orderBy(desc(c.fechaEmision), asc(c.serie), asc(c.numero), asc(c.id))
     .limit(limite);
   return filas.map((f) => ({ comprobante: f.comprobante, contactoNombre: f.nombre, contactoDocumentoTipo: f.documentoTipo, contactoDocumentoNumero: f.documentoNumero }));
 }
@@ -62,7 +72,7 @@ function condiciones(f: FiltrosDeComprobantes): SQL[] {
   return cs;
 }
 
-/** Por fecha de emisión, del más antiguo al más reciente, con el total aunque la lista se corte en el máximo. */
+/** Del más reciente al más antiguo (si hay más del máximo, se pierden los más antiguos), con el total aunque la lista se corte. */
 export async function listarComprobantes(tx: Transaccion, ctx: ContextoDeEmpresa, filtros: FiltrosDeComprobantes): Promise<{ items: ComprobanteConContacto[]; total: number }> {
   const donde = and(...condiciones(filtros));
   const [items, [total]] = await Promise.all([

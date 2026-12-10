@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PedidoDeListaDto } from '@capaz/shared';
-import { argumentosDeComprobante, formularioDePedido, importesDeTotal, repartoDePedido, validarComprobante } from './formulario-comprobante.ts';
+import { argumentosDeComprobante, formularioDePedido, formularioVacio, importesDeTotal, leerTasa, repartoDePedido, validarComprobante } from './formulario-comprobante.ts';
 
 const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p1', codigo: 'PED-1', clienteId: 'k1', clienteNombre: 'Cliente SAC', subtotalCentimos: 10_000, igvCentimos: 1_800, ...c }) as PedidoDeListaDto;
 
@@ -34,5 +34,20 @@ describe('importes', () => {
     expect(validarComprobante(f)).toEqual({});
     expect(argumentosDeComprobante(f)).toMatchObject({ sentido: 'venta', tipo: '01', serie: 'F001', numero: '125', baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, origenTipo: 'pedido', origenId: 'p1' });
     expect(Object.keys(validarComprobante({ ...f, serie: '', numero: 'x' }))).toEqual(['serie', 'numero']);
+  });
+});
+
+describe('tasa del pago a cuenta y proveedor', () => {
+  it('acepta 0 y comas, deja vacío como «la del régimen» y marca lo inválido', () => {
+    expect(leerTasa('')).toEqual({ valor: null });
+    expect(leerTasa('0')).toEqual({ valor: 0 });
+    expect(leerTasa('1,5')).toEqual({ valor: 1500 });
+    expect(leerTasa('abc').error).toBeDefined();
+    expect(leerTasa('40').error).toBeDefined();
+  });
+  it('una compra con factura pide proveedor; con ticket no', () => {
+    const compra = { ...formularioVacio('compra', '2026-11-10'), serie: 'E001', numero: '5', base: importesDeTotal(1_000).base, igv: importesDeTotal(1_000).igv };
+    expect(validarComprobante(compra).contacto).toBeDefined();
+    expect(validarComprobante({ ...compra, tipo: '12' }).contacto).toBeUndefined();
   });
 });
