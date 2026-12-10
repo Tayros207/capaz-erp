@@ -62,7 +62,9 @@ describe('comprobantes', () => {
   it('anula con motivo: sale de la lista, se puede volver a anotar y no se anula dos veces', async () => {
     const c = await datosDe(dueno, 'comprobante_registrar', factura({ serie: 'F050', numero: '9' }));
     const anulado = await datosDe(dueno, 'comprobante_anular', { id: c.id, motivo: 'Número mal digitado' });
-    expect(anulado).toMatchObject({ estado: 'anulado', motivoAnulacion: 'Número mal digitado' });
+    expect(anulado).toMatchObject({ estado: 'anulado', motivoAnulacion: 'Número mal digitado', anulacion: 'error' });
+    const baja = await datosDe(dueno, 'comprobante_registrar', factura({ serie: 'F051', numero: '1' }));
+    expect(await datosDe(dueno, 'comprobante_anular', { id: baja.id, motivo: 'Se dio de baja en SUNAT', clase: 'baja' })).toMatchObject({ estado: 'anulado', anulacion: 'baja' });
     expect(codigoDe(await dueno.herramienta('comprobante_anular', { id: c.id, motivo: 'otra vez' }))).toBe('conflicto');
     const vigentes = await datosDe(dueno, 'comprobantes_listar', { sentido: 'venta' });
     expect(vigentes.items.some((x: any) => x.id === c.id)).toBe(false);

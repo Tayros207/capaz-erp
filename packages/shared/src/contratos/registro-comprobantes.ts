@@ -7,6 +7,8 @@ import { TIPOS_DE_COMPROBANTE } from './fiscal.js';
 
 export const SENTIDOS_DE_COMPROBANTE = ['venta', 'compra'] as const;
 export const ESTADOS_DE_COMPROBANTE = ['vigente', 'anulado'] as const;
+/** Por qué se anula: se anotó mal (sale del registro) o el comprobante se dio de baja (queda en cero). */
+export const CLASES_DE_ANULACION = ['error', 'baja'] as const;
 export const MONEDAS_DE_COMPROBANTE = ['PEN', 'USD', 'EUR'] as const;
 export const ORIGENES_DE_COMPROBANTE = ['pedido', 'movimiento', 'mostrador'] as const;
 export const MAXIMO_DE_COMPROBANTES = 2000;
@@ -44,6 +46,7 @@ export const comprobanteSchema = z.strictObject({
   notas: z.string().nullable(),
   estado: z.enum(ESTADOS_DE_COMPROBANTE),
   motivoAnulacion: z.string().nullable(),
+  anulacion: z.enum(CLASES_DE_ANULACION).nullable(),
   creadoEn: z.iso.datetime(),
 });
 export type ComprobanteDto = z.infer<typeof comprobanteSchema>;
@@ -94,6 +97,6 @@ export type ComprobantesListadosDto = z.infer<typeof comprobantesListadosSchema>
 
 export const contratosDeRegistroComprobantes = {
   comprobante_registrar: contrato(registrarComprobanteSchema, comprobanteSchema),
-  comprobante_anular: contrato(z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }) }), comprobanteSchema),
+  comprobante_anular: contrato(z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }), clase: z.enum(CLASES_DE_ANULACION).default('error') }), comprobanteSchema),
   comprobantes_listar: contrato(listarComprobantesSchema, comprobantesListadosSchema),
 } as const;

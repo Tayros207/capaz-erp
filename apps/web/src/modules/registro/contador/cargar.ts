@@ -109,7 +109,7 @@ export async function cargarExtras(mes: string, datos: Datos, yo: Yo): Promise<E
   const facturas = await deModulo(avisos, yo, 'compras', 'las facturas de compra', async () =>
     facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango));
   const comprobantes = await opcional(avisos, 'los comprobantes anotados', async () => {
-    const r = datosOError(await llamar('comprobantes_listar', { hasta: rango.hasta, incluirAnulados: true }));
+    const r = datosOError(await llamar('comprobantes_listar', { desde: rango.desde, incluirAnulados: true }));
     if (r.total > r.items.length) avisos.push('Hay más de 2,000 comprobantes anotados: los registros no están completos.');
     return r.items as ComprobanteDto[];
   });

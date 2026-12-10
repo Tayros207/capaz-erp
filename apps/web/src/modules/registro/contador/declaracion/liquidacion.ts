@@ -32,14 +32,15 @@ export type Liquidacion = {
 const sumar = (filas: readonly FilaDeRegistro[], campo: 'baseCentimos' | 'igvCentimos' | 'noGravadoCentimos') =>
   filas.filter((f) => f.suma).reduce((s, f) => s + f[campo], 0);
 
-export function liquidar(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeRegistro[], regimen: Regimen, saldoAFavorAnteriorCentimos = 0): Liquidacion {
+/** `tasaPropia`: la que dice el contador (coeficiente, 0.8 %…), en milésimas de punto porcentual; sin ella, la del régimen. */
+export function liquidar(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeRegistro[], regimen: Regimen, saldoAFavorAnteriorCentimos = 0, tasaPropia: number | null = null): Liquidacion {
   const conCredito = compras.filter((f) => DAN_CREDITO.has(f.tipo));
   const sinCredito = compras.filter((f) => !DAN_CREDITO.has(f.tipo));
   const igvDeVentas = sumar(ventas, 'igvCentimos');
   const igvDeCompras = sumar(conCredito, 'igvCentimos');
   const neto = igvDeVentas - igvDeCompras - saldoAFavorAnteriorCentimos;
   const ingresosNetos = sumar(ventas, 'baseCentimos') + sumar(ventas, 'noGravadoCentimos');
-  const tasa = TASAS_DE_PAGO_A_CUENTA[regimen];
+  const tasa = regimen === 'nrus' ? null : (tasaPropia ?? TASAS_DE_PAGO_A_CUENTA[regimen]);
   const pagoACuenta = tasa === null ? 0 : Math.max(0, Math.round((ingresosNetos * tasa) / 100_000));
   const igvPorPagar = regimen === 'nrus' ? 0 : Math.max(0, neto);
   return {

@@ -7,7 +7,8 @@ import { registroDeCompras, registroDeVentas, type FilaDeRegistro } from './regi
 // Las hojas del borrador de declaración: registro de ventas, registro de compras, liquidación y lo que hay que revisar.
 // Es un borrador para revisar con el contador: no está presentado a SUNAT ni reemplaza al SIRE.
 
-export type OpcionesDeDeclaracion = { regimen: Regimen; saldoAFavorCentimos: number };
+/** `tasaDeRentaMilesimas`: la tasa del pago a cuenta que dice el contador (1 % = 1000); nulo = la del régimen. */
+export type OpcionesDeDeclaracion = { regimen: Regimen; saldoAFavorCentimos: number; tasaDeRentaMilesimas?: number | null };
 export type EntradaDeDeclaracion = {
   mes: string;
   rango: { desde: string; hasta: string };
@@ -38,7 +39,7 @@ export function armarDeclaracion(e: EntradaDeDeclaracion): Declaracion {
   return {
     ventas,
     compras,
-    liquidacion: liquidar(ventas, compras, e.opciones.regimen, e.opciones.saldoAFavorCentimos),
+    liquidacion: liquidar(ventas, compras, e.opciones.regimen, e.opciones.saldoAFavorCentimos, e.opciones.tasaDeRentaMilesimas ?? null),
     alertas: alertasFiscales({ ventas, compras, pedidos: e.pedidos ?? [], comprobantes: e.comprobantes, movimientos: e.movimientos, regimen: e.opciones.regimen, fiscal: e.fiscal }),
   };
 }
@@ -75,7 +76,7 @@ function hojaDeRegistro(nombre: string, titulo: string, tercero: string, filas: 
 const porcentaje = (milesimas: number) => `${(milesimas / 1000).toLocaleString('es-PE', { maximumFractionDigits: 2 })} %`;
 
 function hojaDeLiquidacion(l: Liquidacion, notas: string[]): Hoja {
-  const renta = l.tasaDeRentaMilesimas === null ? 'No se calcula: el Nuevo RUS paga una cuota fija.' : `${porcentaje(l.tasaDeRentaMilesimas)} de los ingresos netos. Tasa de referencia de ${NOMBRES_DE_REGIMEN[l.regimen]}: confírmala con tu contador (el coeficiente puede ser otro).`;
+  const renta = l.tasaDeRentaMilesimas === null ? 'No se calcula: el Nuevo RUS paga una cuota fija.' : `${porcentaje(l.tasaDeRentaMilesimas)} de los ingresos netos. Si no la cambiaste, es la de referencia de ${NOMBRES_DE_REGIMEN[l.regimen]}: confírmala con tu contador (el coeficiente puede ser otro).`;
   const filas: Array<[string, number | null, string]> = [
     ['Ventas: base gravada', l.ventasBaseCentimos, 'Suma del registro de ventas, con las notas de crédito restando.'],
     ['Ventas: exoneradas, inafectas o no gravadas', l.ventasNoGravadoCentimos, ''],

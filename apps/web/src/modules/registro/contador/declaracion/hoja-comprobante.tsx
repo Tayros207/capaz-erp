@@ -10,7 +10,7 @@ import { notificar } from '../../../../shared/ui/notificar.ts';
 import { SelectorDeRegistro } from '../../../../shared/ui/selector-de-registro.tsx';
 import { buscarContactos } from '../../api.ts';
 import { mensajeDeRechazo } from '../../logica.ts';
-import { argumentosDeComprobante, esNota, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { argumentosDeComprobante, esNota, importesDeTotal, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
 
 type Props = { inicial: FormularioDeComprobante | null; alCerrar: () => void; alGuardar: (c: ComprobanteDto) => void };
 
@@ -38,6 +38,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
 
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
+      {form.aviso ? <p role="status" className="rounded-control border border-aviso/25 bg-aviso/10 p-2 text-sm text-aviso">{form.aviso}</p> : null}
       {form.origen ? <p className="text-sm text-texto-suave">Del pedido {form.origen.codigo}. Copia la serie, el número y los importes tal como salen en el comprobante que emitiste.</p> : null}
       <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -57,6 +58,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
           <Campo etiqueta="Su número" inputMode="numeric" value={form.modificaNumero} error={errores.modificaNumero} maxLength={20} onChange={(e) => cambiar({ modificaNumero: e.target.value })} />
         </div>
       ) : null}
+      {!form.origen ? <CampoMonto etiqueta="Total con IGV (opcional)" valor={null} ayuda="Escríbelo y Capaz separa la base y el IGV al 18 %. Después puedes corregirlos si el comprobante dice otra cosa." alCambiar={(total) => total !== null && cambiar(importesDeTotal(total))} /> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <CampoMonto etiqueta="Base sin IGV" valor={form.base} error={errores.base} alCambiar={(base) => cambiar({ base })} />
         <CampoMonto etiqueta="IGV" valor={form.igv} error={errores.igv} alCambiar={(igv) => cambiar({ igv })} />

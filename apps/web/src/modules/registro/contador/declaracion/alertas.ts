@@ -1,4 +1,4 @@
-import { dniEsValido, formatearSoles, igvEsperado, NOMBRES_DE_COMPROBANTE, rucEsValido, type ComprobanteDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
+import { dniEsValido, formatearSoles, igvEsperado, NOMBRES_DE_COMPROBANTE, TASA_IGV_REDUCIDA_EN_MILESIMAS, rucEsValido, type ComprobanteDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
 import { comprobanteDe, type FilaDeRegistro } from './registros.ts';
 
 // Lo que conviene revisar antes de descargar. «Bloqueante» pide confirmar antes de bajar el archivo; «aviso» solo informa.
@@ -38,15 +38,32 @@ function documentos(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeR
   ];
 }
 
+const IGV_FUERA_DE_TASA = 'El IGV no es el 18 % de la base (más de S/ 0.10 de diferencia). Revisa que no haya un error de digitación:';
+const IGV_FUERA_DE_TASA_EN_COMPRAS = 'El IGV no es el 18 % ni el 10.5 % de la base (más de S/ 0.10 de diferencia). El 10.5 % es el de restaurantes y hoteles MYPE. Revisa que no haya un error de digitación:';
+
+/** Solo donde el IGV va sobre la base: factura, boleta y sus notas. Las compras también pueden venir con la tasa reducida de 2026. */
+function igvRaro(filas: readonly FilaDeRegistro[], reducida: boolean): FilaDeRegistro[] {
+  const lejos = (f: FilaDeRegistro, tasa?: number) => Math.abs(Math.abs(f.igvCentimos) - igvEsperado(Math.abs(f.baseCentimos), tasa)) > TOLERANCIA_DE_IGV_CENTIMOS;
+  return vivas(filas).filter((f) => f.suma && ['01', '03', '07', '08'].includes(f.tipo) && f.baseCentimos !== 0 && lejos(f) && (!reducida || lejos(f, TASA_IGV_REDUCIDA_EN_MILESIMAS)));
+}
+
 function importes(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeRegistro[]): AlertaFiscal[] {
-  const todas = vivas([...ventas, ...compras]);
-  const sinCambio = todas.filter((f) => !f.suma);
-  // Solo donde el IGV va sobre la base: factura, boleta y sus notas.
-  const igvRaro = todas.filter((f) => f.suma && ['01', '03', '07', '08'].includes(f.tipo) && f.baseCentimos !== 0 && Math.abs(Math.abs(f.igvCentimos) - igvEsperado(Math.abs(f.baseCentimos))) > TOLERANCIA_DE_IGV_CENTIMOS);
+  const sinCambio = vivas([...ventas, ...compras]).filter((f) => !f.suma);
+  const enVentas = igvRaro(ventas, false);
+  const enCompras = igvRaro(compras, true);
+  const detalle = (f: FilaDeRegistro) => `${nombre(f)} · base ${formatearSoles(f.baseCentimos)}, IGV ${formatearSoles(f.igvCentimos)}`;
   return [
     ...cuando(sinCambio.length > 0, 'bloqueante', 'Comprobantes en dólares o euros sin tipo de cambio: no entran en las sumas.', sinCambio.map(nombre)),
-    ...cuando(igvRaro.length > 0, 'bloqueante', 'El IGV no es el 18 % de la base (más de S/ 0.10 de diferencia). Revisa que no haya un error de digitación:', igvRaro.map((f) => `${nombre(f)} · base ${formatearSoles(f.baseCentimos)}, IGV ${formatearSoles(f.igvCentimos)}`)),
+    ...cuando(enVentas.length > 0, 'bloqueante', IGV_FUERA_DE_TASA, enVentas.map(detalle)),
+    ...cuando(enCompras.length > 0, 'bloqueante', IGV_FUERA_DE_TASA_EN_COMPRAS, enCompras.map(detalle)),
   ];
+}
+
+/** Con ventas sin IGV y compras con IGV, el crédito fiscal puede ir con prorrata: Capaz no la calcula. */
+function prorrata(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeRegistro[]): AlertaFiscal[] {
+  const sinIgv = ventas.some((f) => f.suma && f.noGravadoCentimos > 0);
+  const conCredito = compras.some((f) => f.suma && f.igvCentimos > 0);
+  return cuando(sinIgv && conCredito, 'aviso', 'Tienes ventas sin IGV (exoneradas, inafectas o exportación) y compras con IGV: el crédito fiscal puede ir con prorrata. Capaz resta todo el IGV de compras; revísalo con tu contador.', []);
 }
 
 function sinComprobante(pedidos: readonly PedidoDeListaDto[], comprobantes: readonly ComprobanteDto[]): AlertaFiscal[] {
@@ -103,6 +120,7 @@ export function alertasFiscales(e: EntradaDeAlertas): AlertaFiscal[] {
     ...rucPropioFalta(e.fiscal),
     ...documentos(e.ventas, e.compras),
     ...importes(e.ventas, e.compras),
+    ...prorrata(e.ventas, e.compras),
     ...sinComprobante(e.pedidos, e.comprobantes),
     ...cuando(huecos.length > 0, 'aviso', 'Saltos en la numeración de tus ventas (puede faltar anotar un comprobante):', huecos),
     ...egresosSinRespaldo(e.movimientos, e.compras),

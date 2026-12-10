@@ -1,0 +1,2 @@
+ALTER TABLE "registro"."comprobantes" ADD COLUMN "anulacion" text;--> statement-breakpoint
+ALTER TABLE "registro"."comprobantes" ADD CONSTRAINT "comprobante_clase_anulacion" CHECK ("registro"."comprobantes"."anulacion" is null or ("registro"."comprobantes"."estado" = 'anulado' and "registro"."comprobantes"."anulacion" in ('error', 'baja')));

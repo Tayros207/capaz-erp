@@ -36,8 +36,10 @@ export const NOMBRES_DE_REGIMEN: Record<Regimen, string> = {
  */
 export const TASAS_DE_PAGO_A_CUENTA: Record<Regimen, number | null> = { nrus: null, rer: 1500, rmt: 1000, general: 1500 };
 
-/** IGV de 2026: 18 % (16 % de IGV y 2 % de IPM). Se usa para avisar, no para recalcular el comprobante. */
+/** IGV de 2026: 18 % (15.5 % de IGV y 2.5 % de IPM). Se usa para avisar, no para recalcular el comprobante. */
 export const TASA_IGV_EN_MILESIMAS = 180;
+/** Tasa reducida de 2026 de las MYPE de restaurantes y hoteles (8 % de IGV y 2.5 % de IPM): le llega a cualquiera como compra. */
+export const TASA_IGV_REDUCIDA_EN_MILESIMAS = 105;
 
 const PESOS_RUC = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2] as const;
 
@@ -64,4 +66,10 @@ export function codigoDeDocumento(tipo: string | null | undefined): '6' | '1' | 
 }
 
 /** IGV que correspondería a una base con la tasa de 2026, redondeado al céntimo (mitad hacia arriba). */
-export const igvEsperado = (baseCentimos: number): number => Math.floor((baseCentimos * TASA_IGV_EN_MILESIMAS + 500) / 1000);
+export const igvEsperado = (baseCentimos: number, tasaEnMilesimas: number = TASA_IGV_EN_MILESIMAS): number => Math.floor((baseCentimos * tasaEnMilesimas + 500) / 1000);
+
+/** Separa un total con IGV al 18 %: la base y el IGV suman el total. */
+export function separarTotalConIgv(totalCentimos: number): { baseCentimos: number; igvCentimos: number } {
+  const baseCentimos = Math.round((totalCentimos * 1000) / (1000 + TASA_IGV_EN_MILESIMAS));
+  return { baseCentimos, igvCentimos: totalCentimos - baseCentimos };
+}

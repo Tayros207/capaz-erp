@@ -42,10 +42,10 @@ export async function bloquearComprobante(tx: Transaccion, ctx: ContextoDeEmpres
   return fila ?? null;
 }
 
-export async function anularComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, motivo: string): Promise<boolean> {
+export async function anularComprobante(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, motivo: string, clase: 'error' | 'baja'): Promise<boolean> {
   const filas = await tx
     .update(c)
-    .set({ estado: 'anulado', anuladoPor: ctx.usuarioId, anuladoEn: new Date(), motivoAnulacion: motivo })
+    .set({ estado: 'anulado', anuladoPor: ctx.usuarioId, anuladoEn: new Date(), motivoAnulacion: motivo, anulacion: clase })
     .where(and(deEmpresa(ctx), eq(c.id, id), eq(c.estado, 'vigente')))
     .returning({ id: c.id });
   return filas.length > 0;

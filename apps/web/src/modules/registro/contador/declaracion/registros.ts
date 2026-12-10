@@ -90,12 +90,15 @@ export function filaDeFacturaDeCompras(f: FacturaDto, documento: { tipo: string 
   };
 }
 
+/** Anulado porque se anotó mal: no sale en el registro (un comprobante dado de baja sí, en cero). */
+const seAnotoMal = (c: Pick<ComprobanteDto, 'estado' | 'anulacion'>) => c.estado === 'anulado' && c.anulacion === 'error';
+
 const clave = (f: Pick<FilaDeRegistro, 'contactoId' | 'tipo' | 'serie' | 'numero'>) => `${f.contactoId ?? ''}|${f.tipo}|${f.serie.toUpperCase()}|${f.numero.replace(/^0+/, '')}`;
 const dentro = (fecha: string, r: { desde: string; hasta: string }) => fecha >= r.desde && fecha <= r.hasta;
 const porFecha = (a: FilaDeRegistro, b: FilaDeRegistro) => a.fecha.localeCompare(b.fecha) || a.serie.localeCompare(b.serie) || a.numero.localeCompare(b.numero, undefined, { numeric: true });
 
 export const registroDeVentas = (comprobantes: readonly ComprobanteDto[], rango: { desde: string; hasta: string }): FilaDeRegistro[] =>
-  comprobantes.filter((c) => c.sentido === 'venta' && dentro(c.fechaEmision, rango)).map(filaDeComprobante).sort(porFecha);
+  comprobantes.filter((c) => c.sentido === 'venta' && !seAnotoMal(c) && dentro(c.fechaEmision, rango)).map(filaDeComprobante).sort(porFecha);
 
 /**
  * Los comprobantes de compra anotados más las facturas de Compras del mes. Si una factura de Compras ya está anotada como
@@ -110,6 +113,6 @@ export function registroDeCompras(
   const anotados = comprobantes.filter((c) => c.sentido === 'compra' && c.estado === 'vigente').map(filaDeComprobante);
   const vistos = new Set(anotados.map(clave));
   const deCompras = facturas.filter((f) => !f.anuladoEn && dentro(f.fecha, rango)).map((f) => filaDeFacturaDeCompras(f, documentos.get(f.proveedorId))).filter((f) => !vistos.has(clave(f)));
-  const anulados = comprobantes.filter((c) => c.sentido === 'compra' && c.estado === 'anulado').map(filaDeComprobante);
+  const anulados = comprobantes.filter((c) => c.sentido === 'compra' && c.estado === 'anulado' && !seAnotoMal(c)).map(filaDeComprobante);
   return [...anotados, ...anulados].filter((f) => dentro(f.fecha, rango)).concat(deCompras).sort(porFecha);
 }

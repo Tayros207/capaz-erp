@@ -284,6 +284,8 @@ export const registroComprobantes = registro.table(
     anuladoPor: text('anulado_por'),
     anuladoEn: timestamp('anulado_en', { withTimezone: true }),
     motivoAnulacion: text('motivo_anulacion'),
+    /** `error`: se anotó mal y desaparece del registro; `baja`: el comprobante existe y queda en cero. Nulo en los anulados antes de la 0045 (cuentan como baja). */
+    anulacion: text('anulacion'),
     creadoPor: text('creado_por').notNull(),
     creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
     actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
@@ -304,6 +306,7 @@ export const registroComprobantes = registro.table(
     check('comprobante_origen', sql`(${t.origenTipo} is null) = (${t.origenId} is null)`),
     check('comprobante_notas', sql`${t.notas} is null or length(${t.notas}) <= 500`),
     check('comprobante_estado', sql`${t.estado} in ('vigente', 'anulado')`),
+    check('comprobante_clase_anulacion', sql`${t.anulacion} is null or (${t.estado} = 'anulado' and ${t.anulacion} in ('error', 'baja'))`),
     check('comprobante_anulacion', sql`(${t.estado} = 'vigente' and ${t.anuladoEn} is null and ${t.anuladoPor} is null) or (${t.estado} = 'anulado' and ${t.anuladoEn} is not null and ${t.anuladoPor} is not null)`),
     // Un mismo comprobante no se anota dos veces. En compras, el número lo pone el proveedor: se distingue por proveedor.
     uniqueIndex('uq_registro_comprobantes_numero')

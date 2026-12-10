@@ -1,23 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { centimosSchema, formatearSoles, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, REGIMENES, type ComprobanteDto, type Regimen, type Yo } from '@capaz/shared';
+import { centimosSchema, formatearSoles, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, REGIMENES, TASAS_DE_PAGO_A_CUENTA, type ComprobanteDto, type Regimen, type Yo } from '@capaz/shared';
 import { clienteDeConsultas } from '../../../../shared/api/cliente-de-consultas.ts';
-import { llamar } from '../../../../shared/api/herramientas.ts';
 import { Boton } from '../../../../shared/ui/boton.tsx';
 import { CampoMonto } from '../../../../shared/ui/campo-monto.tsx';
+import { Campo } from '../../../../shared/ui/campo.tsx';
 import { CampoSelect } from '../../../../shared/ui/campo-select.tsx';
 import { Cifra, GrupoDeCifras } from '../../../../shared/ui/cifra.tsx';
-import { confirmar } from '../../../../shared/ui/confirmar.ts';
 import { Esqueleto } from '../../../../shared/ui/esqueleto.tsx';
 import { Insignia } from '../../../../shared/ui/insignia.tsx';
-import { notificar } from '../../../../shared/ui/notificar.ts';
-import { mensajeDeRechazo } from '../../logica.ts';
 import { cargarExtras, type Datos } from '../cargar.ts';
 import { declaracionDelMes } from '../hojas.ts';
 import type { Extras } from '../extras.ts';
 import type { AlertaFiscal } from './alertas.ts';
 import { claveDeDeclaracion } from './claves.ts';
 import { formularioDePedido, formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { DialogoDeAnulacion } from './dialogo-anular.tsx';
 import { HojaDeComprobante } from './hoja-comprobante.tsx';
 import type { OpcionesDeDeclaracion } from './hojas-de-declaracion.ts';
 
@@ -64,17 +62,7 @@ function Ventas({ extras, alAnotar }: { extras: Extras; alAnotar: (f: Formulario
   );
 }
 
-async function anular(c: ComprobanteDto, mes: string) {
-  const ok = await confirmar('Anular el comprobante', `${NOMBRES_DE_COMPROBANTE[c.tipo]} ${c.serie}-${c.numero} saldrá del registro (queda guardado como anulado). Si lo anotaste mal, vuelve a anotarlo correcto.`, { textoConfirmar: 'Anular', peligroso: true });
-  if (!ok) return;
-  const r = await llamar('comprobante_anular', { id: c.id, motivo: 'Anulado desde Para tu contador' });
-  if (r.ok && 'datos' in r) {
-    notificar('Comprobante anulado.', 'exito');
-    await clienteDeConsultas.invalidateQueries({ queryKey: claveDeDeclaracion(mes) });
-  } else if ('error' in r) notificar(mensajeDeRechazo(r.error.codigo, r.error.mensaje), 'error');
-}
-
-function Anotados({ lista, mes }: { lista: readonly ComprobanteDto[]; mes: string }) {
+function Anotados({ lista, mes, alAnular }: { lista: readonly ComprobanteDto[]; mes: string; alAnular: (c: ComprobanteDto) => void }) {
   const delMes = lista.filter((c) => c.estado === 'vigente' && c.fechaEmision.startsWith(mes)).slice(-MAXIMO_DE_FILAS).reverse();
   if (delMes.length === 0) return null;
   return (
@@ -84,7 +72,7 @@ function Anotados({ lista, mes }: { lista: readonly ComprobanteDto[]; mes: strin
         {delMes.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
             <span className="min-w-0 break-words"><Insignia tono={c.sentido === 'venta' ? 'exito' : 'info'}>{c.sentido === 'venta' ? 'Venta' : 'Compra'}</Insignia> {NOMBRES_DE_COMPROBANTE[c.tipo]} {c.serie}-{c.numero}{c.contactoNombre ? ` · ${c.contactoNombre}` : ''} · <span className="whitespace-nowrap tabular-nums">{formatearSoles(c.totalCentimos)}</span></span>
-            <Boton variante="fantasma" onClick={() => void anular(c, mes)}>Anular</Boton>
+            <Boton variante="fantasma" onClick={() => alAnular(c)}>Anular</Boton>
           </li>
         ))}
       </ul>
@@ -92,14 +80,29 @@ function Anotados({ lista, mes }: { lista: readonly ComprobanteDto[]; mes: strin
   );
 }
 
+/** «1.5» → 1500 milésimas de punto porcentual; vacío o inválido = la tasa del régimen. */
+function tasaDeTexto(texto: string): number | null {
+  const n = Number(texto.trim().replace(',', '.'));
+  return texto.trim() !== '' && Number.isFinite(n) && n > 0 && n <= 30 ? Math.round(n * 1000) : null;
+}
+
 function Opciones({ opciones, alCambiar }: { opciones: OpcionesDeDeclaracion; alCambiar: (o: OpcionesDeDeclaracion) => void }) {
+  const [tasa, setTasa] = useState(() => (opciones.tasaDeRentaMilesimas ? String(opciones.tasaDeRentaMilesimas / 1000) : ''));
+  const delRegimen = TASAS_DE_PAGO_A_CUENTA[opciones.regimen];
+  const cambiarRegimen = (regimen: Regimen) => {
+    setTasa('');
+    alCambiar({ ...opciones, regimen, tasaDeRentaMilesimas: null });
+  };
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <CampoSelect etiqueta="Régimen de la empresa" value={opciones.regimen} onChange={(e) => alCambiar({ ...opciones, regimen: e.target.value as Regimen })}>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <CampoSelect etiqueta="Régimen de la empresa" value={opciones.regimen} onChange={(e) => cambiarRegimen(e.target.value as Regimen)}>
         {REGIMENES.map((r) => <option key={r} value={r}>{NOMBRES_DE_REGIMEN[r]}</option>)}
       </CampoSelect>
-      {opciones.regimen === 'nrus' ? <span /> : (
-        <CampoMonto etiqueta="Saldo a favor de IGV del mes anterior" valor={opciones.saldoAFavorCentimos === 0 ? null : centimosSchema.parse(opciones.saldoAFavorCentimos)} ayuda="Lo que dice tu declaración anterior. Déjalo vacío si no tenías." alCambiar={(v) => alCambiar({ ...opciones, saldoAFavorCentimos: v ?? 0 })} />
+      {opciones.regimen === 'nrus' ? <span className="sm:col-span-2" /> : (
+        <>
+          <Campo etiqueta="Pago a cuenta de renta (%)" inputMode="decimal" value={tasa} placeholder={delRegimen === null ? '' : String(delRegimen / 1000)} ayuda="Déjalo vacío para usar el del régimen. Tu contador puede darte otro (coeficiente, 0.8 %…)." onChange={(e) => { setTasa(e.target.value); alCambiar({ ...opciones, tasaDeRentaMilesimas: tasaDeTexto(e.target.value) }); }} />
+          <CampoMonto etiqueta="Saldo a favor de IGV del mes anterior" valor={opciones.saldoAFavorCentimos === 0 ? null : centimosSchema.parse(opciones.saldoAFavorCentimos)} ayuda="Lo que dice tu declaración anterior. Vacío si no tenías." alCambiar={(v) => alCambiar({ ...opciones, saldoAFavorCentimos: v ?? 0 })} />
+        </>
       )}
     </div>
   );
@@ -109,6 +112,7 @@ type Props = { datos: Datos; mes: string; yo: Yo; opciones: OpcionesDeDeclaracio
 
 export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones }: Props) {
   const [hoja, setHoja] = useState<FormularioDeComprobante | null>(null);
+  const [porAnular, setPorAnular] = useState<ComprobanteDto | null>(null);
   const q = useQuery({ queryKey: claveDeDeclaracion(mes), queryFn: () => cargarExtras(mes, datos, yo) });
   const extras = q.data;
   const borrador = extras ? declaracionDelMes({ mes, movimientos: datos.movimientos, extras, declaracion: opciones }) : null;
@@ -133,13 +137,14 @@ export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones
           )}
           <Alertas alertas={borrador.alertas} />
           <Ventas extras={extras!} alAnotar={setHoja} />
-          <Anotados lista={extras!.comprobantes ?? []} mes={mes} />
+          <Anotados lista={extras!.comprobantes ?? []} mes={mes} alAnular={setPorAnular} />
           <div className="flex flex-wrap gap-2">
             <Boton onClick={() => setHoja(formularioVacio('compra', hoyLocal()))}>Anotar comprobante de compra</Boton>
             <Boton variante="fantasma" onClick={() => setHoja(formularioVacio('venta', hoyLocal()))}>Anotar venta sin pedido</Boton>
           </div>
         </>
       ) : null}
+      <DialogoDeAnulacion comprobante={porAnular} mes={mes} alCerrar={() => setPorAnular(null)} />
       <HojaDeComprobante inicial={hoja} alCerrar={() => setHoja(null)} alGuardar={() => { setHoja(null); void refrescar(); }} />
     </section>
   );

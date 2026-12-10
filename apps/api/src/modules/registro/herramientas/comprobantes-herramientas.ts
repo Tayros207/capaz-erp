@@ -36,6 +36,7 @@ export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocume
   notas: f.notas,
   estado: f.estado as ComprobanteDto['estado'],
   motivoAnulacion: f.motivoAnulacion,
+  anulacion: f.anulacion as ComprobanteDto['anulacion'],
   creadoEn: f.creadoEn.toISOString(),
 });
 
@@ -107,6 +108,7 @@ export const comprobanteAnular = definirHerramienta('comprobante_anular', {
     campos: [
       { nombre: 'id', queSeAnota: 'Identificador del comprobante.', ejemplo: ID_DE_EJEMPLO },
       { nombre: 'motivo', queSeAnota: 'Por qué se anula.', ejemplo: 'Número mal digitado' },
+      { nombre: 'clase', queSeAnota: 'error (lo anotaste mal: sale del registro) o baja (el comprobante existe pero se dio de baja: queda en cero). Por defecto error.', ejemplo: 'error' },
     ],
     ejemploTecleado: 'anular el comprobante F001-125 porque el número estaba mal',
     ejemploHablado: 'anula esa factura, me equivoqué en el número',
@@ -120,7 +122,7 @@ export const comprobanteAnular = definirHerramienta('comprobante_anular', {
     const propietario = propietarioDe(ctx);
     if (propietario !== null && fila.creadoPor !== propietario) return rechazo('no_encontrado', NO_EXISTE);
     if (fila.estado === 'anulado') return rechazo('conflicto', 'Ese comprobante ya está anulado.');
-    if (!(await anularComprobante(tx, ctx, args.id, args.motivo))) return rechazo('conflicto', 'El comprobante cambió mientras se anulaba: vuelve a intentarlo.');
+    if (!(await anularComprobante(tx, ctx, args.id, args.motivo, args.clase))) return rechazo('conflicto', 'El comprobante cambió mientras se anulaba: vuelve a intentarlo.');
     const completo = await verComprobante(tx, ctx, args.id);
     return completo ? exito(aComprobanteDto(completo)) : rechazo('no_encontrado', NO_EXISTE);
   },

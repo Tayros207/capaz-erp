@@ -11,7 +11,7 @@ const RUC_VALIDO = '20100070970';
 const comp = (c: Partial<ComprobanteDto>): ComprobanteDto => ({
   id: 'c1', sentido: 'venta', tipo: '01', serie: 'F001', numero: '1', fechaEmision: '2026-11-10', fechaVencimiento: null, contactoId: 'k1', contactoNombre: 'Cliente SAC', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO,
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
-  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', ...c,
+  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', ...c,
 });
 const factura = (c: Partial<FacturaDto>): FacturaDto => ({
   id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
@@ -135,5 +135,35 @@ describe('armarDeclaracion', () => {
     expect(d.compras[0]).toMatchObject({ documentoTipo: 'ruc', documentoNumero: RUC_VALIDO });
     expect(d.alertas.filter((a) => a.nivel === 'bloqueante')).toEqual([]);
     expect(d.liquidacion.igvPorPagarCentimos).toBe(900);
+  });
+});
+
+describe('ajustes del paso 1', () => {
+  it('un comprobante anulado por error sale del registro y uno dado de baja queda en cero', () => {
+    const filas = registroDeVentas([comp({}), comp({ id: 'c2', numero: '2', estado: 'anulado', anulacion: 'error' }), comp({ id: 'c3', numero: '3', estado: 'anulado', anulacion: 'baja' }), comp({ id: 'c4', numero: '4', estado: 'anulado', anulacion: null })], RANGO);
+    expect(filas.map((f) => [f.numero, f.anulado])).toEqual([['1', false], ['3', true], ['4', true]]);
+  });
+
+  it('en compras el IGV de 10.5 % de restaurantes y hoteles no es error, pero en ventas sí', () => {
+    const reducida = { baseCentimos: 10_000, igvCentimos: 1_050, totalCentimos: 11_050 };
+    const base = { pedidos: [], comprobantes: [], movimientos: [], regimen: 'rmt' as const, fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO } };
+    const compras = registroDeCompras([comp({ sentido: 'compra', ...reducida })], [], new Map(), RANGO);
+    expect(alertasFiscales({ ...base, ventas: [], compras }).filter((a) => a.nivel === 'bloqueante')).toEqual([]);
+    const ventas = registroDeVentas([comp({ ...reducida })], RANGO);
+    expect(alertasFiscales({ ...base, ventas, compras: [] }).map((a) => a.texto)).toContainEqual(expect.stringContaining('El IGV no es el 18 %'));
+  });
+
+  it('con ventas sin IGV y compras con IGV avisa de la prorrata', () => {
+    const ventas = registroDeVentas([comp({ baseCentimos: 0, igvCentimos: 0, noGravadoCentimos: 5_000, totalCentimos: 5_000 })], RANGO);
+    const compras = registroDeCompras([comp({ sentido: 'compra', numero: '9' })], [], new Map(), RANGO);
+    const a = alertasFiscales({ ventas, compras, pedidos: [], comprobantes: [], movimientos: [], regimen: 'rmt', fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO } });
+    expect(a.map((x) => x.texto)).toContainEqual(expect.stringContaining('prorrata'));
+  });
+
+  it('la tasa del contador manda sobre la del régimen, y en el Nuevo RUS no se calcula', () => {
+    const ventas = registroDeVentas([comp({})], RANGO);
+    expect(liquidar(ventas, [], 'rmt', 0, 800).pagoACuentaCentimos).toBe(80);
+    expect(liquidar(ventas, [], 'rmt').pagoACuentaCentimos).toBe(100);
+    expect(liquidar(ventas, [], 'nrus', 0, 800).pagoACuentaCentimos).toBe(0);
   });
 });
