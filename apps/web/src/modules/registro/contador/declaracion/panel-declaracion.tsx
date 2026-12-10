@@ -20,6 +20,7 @@ import { DialogoDeAnulacion } from './dialogo-anular.tsx';
 import { ComoSalioElCalculo, Glosario, PasosDeLaDeclaracion } from './ayudas-del-panel.tsx';
 import { cuentasDelMes } from './explicacion.ts';
 import { HojaDeComprobante } from './hoja-comprobante.tsx';
+import { TablaDeCompras } from './tabla-de-compras.tsx';
 import type { OpcionesDeDeclaracion } from './hojas-de-declaracion.ts';
 
 // «Declaración del mes»: el borrador de lo que se declara a SUNAT, con lo que conviene revisar y dónde anotar cada comprobante.
@@ -136,9 +137,10 @@ export function PanelDeDeclaracion({ datos, mes, yo, opciones, alCambiarOpciones
           <ComoSalioElCalculo cuentas={cuentasDelMes(l)} />
           <Alertas alertas={borrador.alertas} hayDatos={borrador.ventas.length + borrador.compras.length + (extras?.pedidos?.length ?? 0) > 0} />
           <Ventas extras={extras!} mes={mes} alAnotar={setHoja} />
+          <TablaDeCompras key={mes} mes={mes} compras={borrador.compras} fechaInicial={diaDeAnotar(mes)} alAnotar={() => void refrescar()} />
           <Anotados lista={extras!.comprobantes ?? []} mes={mes} alAnular={setPorAnular} />
           <div className="flex flex-wrap gap-2">
-            <Boton onClick={() => setHoja(formularioVacio('compra', diaDeAnotar(mes)))}>Anotar comprobante de compra</Boton>
+            <Boton onClick={() => setHoja(formularioVacio('compra', diaDeAnotar(mes)))}>Anotar compra con más detalle</Boton>
             <Boton variante="fantasma" onClick={() => setHoja(formularioVacio('venta', diaDeAnotar(mes)))}>Anotar venta sin pedido</Boton>
           </div>
         </>
