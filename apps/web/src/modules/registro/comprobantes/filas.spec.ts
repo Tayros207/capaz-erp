@@ -167,7 +167,12 @@ describe('lo que se envía al servidor', () => {
 
 describe('lo ya anotado del mes', () => {
   const registro = (c: Partial<FilaDeRegistro>) => ({ baseCentimos: 1_000, igvCentimos: 180, totalCentimos: 1_180, suma: true, anulado: false, ...c }) as FilaDeRegistro;
-  it('suma los vigentes y deja fuera anulados y los que no suman', () => {
-    expect(totalesDelRegistro([registro({}), registro({ baseCentimos: 2_000, igvCentimos: 360, totalCentimos: 2_360 }), registro({ anulado: true, totalCentimos: 0, baseCentimos: 0, igvCentimos: 0 }), registro({ suma: false })])).toEqual({ cantidad: 2, total: 3_540, base: 3_000, igv: 540 });
+  it('suma los vigentes y deja fuera anulados y los que no suman, pero cuenta aparte los que no suman', () => {
+    expect(totalesDelRegistro([registro({}), registro({ baseCentimos: 2_000, igvCentimos: 360, totalCentimos: 2_360 }), registro({ anulado: true, totalCentimos: 0, baseCentimos: 0, igvCentimos: 0 }), registro({ suma: false })])).toEqual({ cantidad: 2, total: 3_540, base: 3_000, igv: 540, deCompras: 0, sinSumar: 1 });
+  });
+
+  it('dice cuántos de los que suman vienen del módulo Compras (ya están dentro del total)', () => {
+    const t = totalesDelRegistro([registro({ fuente: 'compras' }), registro({ fuente: 'comprobante' }), registro({ fuente: 'compras', suma: false }), registro({ fuente: 'compras', anulado: true })]);
+    expect(t).toMatchObject({ cantidad: 2, total: 2_360, deCompras: 1, sinSumar: 1 });
   });
 });

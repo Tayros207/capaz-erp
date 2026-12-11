@@ -1,7 +1,7 @@
 import type { ClienteDto, ComprobanteDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto, Yo } from '@capaz/shared';
 import { datosOError } from '../../../shared/api/consultas.ts';
 import { llamar } from '../../../shared/api/herramientas.ts';
-import { accesoA } from '../../../shared/sesion/acceso.ts';
+import { accesoA, motivoDeAcceso } from '../../../shared/sesion/acceso.ts';
 import { buscarTrabajos, listarDeudas, listarMovimientos, verCajaDelDia } from '../api.ts';
 import { deudaConTrabajo, idsDePedidos, movimientoConTrabajo, pedidoDeLaDeuda } from '../logica-trabajos.ts';
 import { cobrosDePedidos, documentoDe, facturasDelMes, saldosDelMes, SIN_EXTRAS, ventasDelMes, type Extras } from './extras.ts';
@@ -57,14 +57,19 @@ async function opcional<T>(avisos: string[], nombre: string, leer: () => Promise
   }
 }
 
-/** Lo mismo, para algo que vive en otro módulo: sin acceso no se pide, y con acceso «propios» se avisa que está recortado. */
-async function deModulo<T>(avisos: string[], yo: Yo, codigo: string, nombre: string, leer: () => Promise<T>): Promise<T | null> {
+/**
+ * Lo mismo, para algo que vive en otro módulo: sin acceso no se pide, y con acceso «propios» se avisa que está recortado.
+ * Si la empresa ni tiene ese módulo no se avisa de nada: una imprenta sin Compras no tiene nada que echar de menos.
+ * `recortaPorPropios: false` para lo que el módulo entrega completo aunque el acceso sea «propios» (las facturas de Compras:
+ * `listarFacturas` filtra solo por empresa); decir que está recortado sería falso.
+ */
+async function deModulo<T>(avisos: string[], yo: Yo, codigo: string, nombre: string, leer: () => Promise<T>, opciones: { recortaPorPropios?: boolean } = {}): Promise<T | null> {
   const acceso = accesoA(yo, codigo);
   if (!acceso) {
-    avisos.push(`Sin ${nombre}: no tienes acceso a ese módulo.`);
+    if (motivoDeAcceso(yo, codigo) !== 'no_contratado') avisos.push(`Sin ${nombre}: no tienes acceso a ese módulo.`);
     return null;
   }
-  if (acceso.alcance === 'propios') avisos.push(`En ${nombre} solo está lo tuyo.`);
+  if (acceso.alcance === 'propios' && opciones.recortaPorPropios !== false) avisos.push(`En ${nombre} solo está lo tuyo.`);
   return opcional(avisos, nombre, leer);
 }
 
@@ -113,7 +118,7 @@ export async function cargarExtras(mes: string, datos: Datos, yo: Yo, soloDeclar
       cobrosDePedidos(await lista<DeudaDto>(avisos, 'lo cobrado de cada venta', async (c) => datosOError(await listarDeudas({ tipo: 'por_cobrar', estado: 'todas', ...con(c) })))))
     : null;
   const facturas = await deModulo(avisos, yo, 'compras', 'las facturas de compra', async () =>
-    facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango));
+    facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango), { recortaPorPropios: false });
   const comprobantes = await opcional(avisos, 'los comprobantes anotados', async () => {
     const r = datosOError(await llamar('comprobantes_listar', { desde: primerDiaMesesAntes(rango.desde, MESES_PARA_COMPARAR), incluirAnulados: true }));
     if (r.total > r.items.length) avisos.push('Hay más de 2,000 comprobantes anotados: los registros no están completos.');

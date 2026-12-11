@@ -2,7 +2,7 @@ import { codigoDeDocumento, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, type Com
 import type { Hoja } from '../../../../shared/formato/xlsx/libro.ts';
 import { alertasFiscales, type AlertaFiscal } from './alertas.ts';
 import { liquidar, type Liquidacion } from './liquidacion.ts';
-import { registroDeCompras, registroDeVentas, type FilaDeRegistro } from './registros.ts';
+import { registroDeComprasDe, registroDeVentas, type FilaDeRegistro } from './registros.ts';
 
 // Las hojas del borrador de declaración: registro de ventas, registro de compras, liquidación y lo que hay que revisar.
 // Es un borrador para revisar con el contador: no está presentado a SUNAT ni reemplaza al SIRE.
@@ -25,17 +25,9 @@ export type Declaracion = { ventas: FilaDeRegistro[]; compras: FilaDeRegistro[];
 
 export const AVISO_DE_BORRADOR = 'Borrador para revisar con tu contador: no está presentado a SUNAT ni reemplaza al SIRE.';
 
-/** «RUC 20123456789» → tipo y número, para poder validarlos. */
-function separarDocumento(texto: string): { tipo: string | null; numero: string | null } {
-  const [etiqueta = '', numero = ''] = [texto.slice(0, texto.lastIndexOf(' ')), texto.slice(texto.lastIndexOf(' ') + 1)];
-  const tipo = etiqueta.startsWith('RUC') ? 'ruc' : etiqueta.startsWith('DNI') ? 'dni' : etiqueta.startsWith('Carné') ? 'ce' : etiqueta.startsWith('Pasaporte') ? 'pasaporte' : etiqueta ? 'otro' : null;
-  return { tipo, numero: numero || null };
-}
-
 export function armarDeclaracion(e: EntradaDeDeclaracion): Declaracion {
-  const docs = new Map([...(e.documentos ?? [])].map(([id, texto]) => [id, separarDocumento(texto)]));
   const ventas = registroDeVentas(e.comprobantes, e.rango);
-  const compras = registroDeCompras(e.comprobantes, e.facturas ?? [], docs, e.rango);
+  const compras = registroDeComprasDe({ comprobantes: e.comprobantes, facturas: e.facturas, documentos: e.documentos }, e.rango);
   return {
     ventas,
     compras,
@@ -114,8 +106,10 @@ function hojaDeRevision(alertas: readonly AlertaFiscal[], notas: string[]): Hoja
 
 /** Las cuatro hojas del borrador de declaración. */
 export const hojasDeDeclaracion = (d: Declaracion, notas: string[]): Hoja[] => [
-  hojaDeRegistro('Registro de ventas', 'Registro de ventas del mes', 'Cliente', d.ventas, notas, 'Son los comprobantes anotados en Capaz por su fecha de emisión, no los pedidos.'),
-  hojaDeRegistro('Registro de compras', 'Registro de compras del mes', 'Proveedor', d.compras, notas, 'Comprobantes anotados más las facturas registradas en Compras (una factura anotada de las dos formas cuenta una vez).'),
+  hojaDeRegistro('Registro de ventas', 'Registro de ventas del mes', 'Cliente', d.ventas, notas, 'Son los comprobantes anotados en Capaz, en el mes en que se declaran, no los pedidos.'),
+  hojaDeRegistro('Registro de compras', 'Registro de compras del mes', 'Proveedor', d.compras, notas, d.compras.some((f) => f.fuente === 'compras')
+      ? 'Comprobantes anotados más las facturas registradas en Compras (una factura anotada de las dos formas cuenta una vez).'
+      : 'Son los comprobantes anotados en Capaz, en el mes en que se declaran.'),
   hojaDeLiquidacion(d.liquidacion, notas),
   hojaDeRevision(d.alertas, notas),
 ];

@@ -11,6 +11,8 @@ export const ESTADOS_DE_COMPROBANTE = ['vigente', 'anulado'] as const;
 export const CLASES_DE_ANULACION = ['error', 'baja'] as const;
 export const MONEDAS_DE_COMPROBANTE = ['PEN', 'USD', 'EUR'] as const;
 export const ORIGENES_DE_COMPROBANTE = ['pedido', 'movimiento', 'mostrador'] as const;
+/** El comprobante que se anotó a partir de una factura de proveedor del módulo Compras: su `origenId` es el de esa factura. */
+export const ORIGEN_FACTURA_DE_PROVEEDOR = 'factura_de_proveedor';
 export const MAXIMO_DE_COMPROBANTES = 2000;
 
 const texto = (max: number) => z.string().trim().max(max);

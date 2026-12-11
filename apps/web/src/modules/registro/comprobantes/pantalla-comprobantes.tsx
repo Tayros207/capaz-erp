@@ -19,7 +19,7 @@ import { claveDeComprobantes, refrescarComprobantes } from './claves.ts';
 import { DialogoDeAnulacion } from './dialogo-anular.tsx';
 import type { FormularioDeComprobante } from './formulario-comprobante.ts';
 import { HojaDeComprobante } from './hoja-comprobante.tsx';
-import { mesDeHoy, mesValido } from './logica.ts';
+import { estadoDeFacturasDeCompras, mesDeHoy, mesValido } from './logica.ts';
 import { PestanaDeCompras } from './pestana-de-compras.tsx';
 import { PestanaDeVentas } from './pestana-de-ventas.tsx';
 
@@ -55,7 +55,7 @@ export function PantallaComprobantes() {
         <Pestanas
           etiqueta="Comprobantes" activa={activa} onCambio={setActiva}
           pestanas={[
-            { id: 'compras', etiqueta: 'Compras', contenido: <PestanaDeCompras {...comun} extras={extras} /> },
+            { id: 'compras', etiqueta: 'Compras', contenido: <PestanaDeCompras {...comun} extras={extras} facturas={estadoDeFacturasDeCompras(yo, extras.facturas)} /> },
             { id: 'ventas', etiqueta: 'Ventas', contenido: <PestanaDeVentas {...comun} extras={extras} /> },
           ]}
         />

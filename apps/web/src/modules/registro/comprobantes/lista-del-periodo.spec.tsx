@@ -1,0 +1,84 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import type { ComprobanteDto, FacturaDto } from '@capaz/shared';
+import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
+import { ListaDelPeriodo } from './lista-del-periodo.tsx';
+
+const fila = (c: Partial<FilaDeRegistro>): FilaDeRegistro => ({
+  id: 'c1', fecha: '2026-11-10', tipo: '01', serie: 'F008', numero: '100', contactoId: null, contacto: 'Papelera Sur', documentoTipo: null, documentoNumero: null,
+  baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, suma: true, anulado: false,
+  fuente: 'comprobante', origenTipo: null, origenId: null, modifica: '', ...c,
+});
+const comprobante = (id: string) => ({ id }) as ComprobanteDto;
+const factura = (id: string, extra: Partial<FacturaDto> = {}) => ({ id, ordenId: null, ordenCodigo: null, ...extra }) as FacturaDto;
+
+type Entrada = { registro: FilaDeRegistro[]; comprobantes?: ComprobanteDto[]; facturas?: FacturaDto[]; puedeAnular?: boolean; veCompras?: boolean };
+const pintar = ({ registro, comprobantes = [], facturas = [], puedeAnular = true, veCompras = true }: Entrada) =>
+  renderToStaticMarkup(
+    <MemoryRouter>
+      <ListaDelPeriodo registro={registro} comprobantes={new Map(comprobantes.map((c) => [c.id, c]))} facturas={new Map(facturas.map((f) => [f.id, f]))} mes="2026-11" puedeAnular={puedeAnular} veCompras={veCompras} alAnular={() => undefined} />
+    </MemoryRouter>,
+  );
+
+describe('ListaDelPeriodo', () => {
+  it('sin nada en el registro no pinta nada', () => {
+    expect(pintar({ registro: [] })).toBe('');
+    expect(pintar({ registro: [fila({ anulado: true })] })).toBe('');
+  });
+
+  it('un comprobante anotado se puede anular y no dice que viene de Compras', () => {
+    const h = pintar({ registro: [fila({})], comprobantes: [comprobante('c1')] });
+    expect(h).toContain('En el registro del mes');
+    expect(h).toContain('F008-100');
+    expect(h).toContain('Papelera Sur');
+    expect(h).toContain('S/ 118.00');
+    expect(h).toContain('Anular');
+    expect(h).not.toContain('Viene de Compras');
+  });
+
+  it('sin permiso para anular no ofrece «Anular»', () => {
+    expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')], puedeAnular: false })).not.toContain('Anular');
+  });
+
+  it('una factura de Compras se ve como de solo lectura: insignia, sin «Anular» y con el enlace a su orden', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1', { ordenId: 'o1', ordenCodigo: 'OC-2026-007' })] });
+    expect(h).toContain('Viene de Compras');
+    expect(h).not.toContain('Anular');
+    expect(h).toContain('href="/m/compras/o1"');
+    expect(h).toContain('Ver la orden OC-2026-007');
+  });
+
+  it('una factura de Compras sin orden lleva a la lista de facturas', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1')] });
+    expect(h).toContain('href="/m/compras/facturas"');
+    expect(h).toContain('Ver en Compras');
+  });
+
+  it('sin acceso a Compras la fila se ve igual, pero sin mandar a una pantalla que no puede abrir', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1')], veCompras: false });
+    expect(h).toContain('Viene de Compras');
+    expect(h).not.toContain('/m/compras');
+    expect(h).not.toContain('Ver en Compras');
+  });
+
+  it('lo que está en otra moneda y no suma lo dice, con su importe en esa moneda', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras', moneda: 'USD', totalCentimos: 118_000, suma: false })], facturas: [factura('f1')] });
+    expect(h).toContain('No suma: falta el tipo de cambio');
+    expect(h).toContain('USD 1,180.00');
+  });
+
+  it('lo emitido en un mes anterior y declarado en este lo dice con su fecha', () => {
+    const h = pintar({ registro: [fila({ fecha: '2026-10-28' })], comprobantes: [comprobante('c1')] });
+    expect(h).toContain('Emitido el 28/10/2026');
+    expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')] })).not.toContain('Emitido el');
+  });
+
+  it('muestra las 15 más recientes y cuenta las demás', () => {
+    const muchas = Array.from({ length: 18 }, (_, i) => fila({ id: `c${i}`, numero: String(i + 1) }));
+    const h = pintar({ registro: muchas, comprobantes: muchas.map((f) => comprobante(f.id)) });
+    expect(h).toContain('F008-18');
+    expect(h).not.toContain('F008-1<');
+    expect(h).toContain('y 3 más.');
+  });
+});

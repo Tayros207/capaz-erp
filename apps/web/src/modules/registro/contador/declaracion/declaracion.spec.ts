@@ -48,6 +48,40 @@ describe('el periodo de declaración', () => {
   });
 });
 
+describe('la misma factura en Compras y en Comprobantes cuenta una sola vez', () => {
+  const compra = (c: Partial<ComprobanteDto>) => comp({ id: 'c5', sentido: 'compra', tipo: '01', serie: 'E001', numero: '77', contactoId: 'p1', contactoNombre: 'Papelera', fechaEmision: '2026-11-05', ...c });
+  const filas = (cs: ComprobanteDto[], fs: FacturaDto[] = [factura({})], docs = new Map()) => registroDeCompras(cs, fs, docs, RANGO);
+
+  it('lo que nació de la factura la esconde, aunque los datos se hayan escrito distinto', () => {
+    const f = filas([compra({ origenTipo: 'factura_de_proveedor', origenId: 'f1', contactoId: 'otro', serie: 'E01', numero: '9' })]);
+    expect(f.map((x) => [x.fuente, x.serie])).toEqual([['comprobante', 'E01']]);
+  });
+  it('un proveedor creado dos veces se reconoce por su RUC', () => {
+    const docs = new Map([['p1', { tipo: 'ruc', numero: RUC_VALIDO }]]);
+    const mismoRuc = compra({ contactoId: 'k9', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO });
+    expect(filas([mismoRuc], [factura({})], docs)).toHaveLength(1);
+    expect(filas([compra({ contactoId: 'k9', contactoDocumentoTipo: null, contactoDocumentoNumero: null })], [factura({})], docs)).toHaveLength(2);
+  });
+  it('el tipo no importa, pero una nota de crédito o de débito nunca es la factura', () => {
+    expect(filas([compra({ tipo: '00' })])).toHaveLength(1);
+    expect(filas([compra({ tipo: '03' })])).toHaveLength(1);
+    expect(filas([compra({ tipo: '07', modificaTipo: '01', modificaSerie: 'E001', modificaNumero: '70' })])).toHaveLength(2);
+  });
+  it('los ceros a la izquierda y las mayúsculas no los distinguen', () => {
+    expect(filas([compra({ serie: 'e001', numero: '77' })], [factura({ serie: 'E001', numero: '00077' })])).toHaveLength(1);
+  });
+  it('lo dado de baja sigue escondiendo la factura (queda en cero); lo anotado por error no', () => {
+    const baja = filas([compra({ estado: 'anulado', anulacion: 'baja', motivoAnulacion: 'baja en SUNAT' })]);
+    expect(baja.map((x) => [x.fuente, x.anulado, x.totalCentimos])).toEqual([['comprobante', true, 0]]);
+    expect(filas([compra({ estado: 'anulado', anulacion: 'error', motivoAnulacion: 'mal digitado' })]).map((x) => x.fuente)).toEqual(['compras']);
+  });
+  it('un número que no son solo dígitos no se reconoce, y una factura en dólares no suma', () => {
+    expect(filas([compra({})], [factura({ numero: '77-A' })])).toHaveLength(2);
+    const usd = filas([], [factura({ moneda: 'USD' })]);
+    expect(usd[0]).toMatchObject({ fuente: 'compras', suma: false, moneda: 'USD', id: 'f1' });
+  });
+});
+
 describe('registro de ventas y de compras', () => {
   it('toma las ventas del mes por fecha de emisión, resta las notas de crédito y deja en cero lo anulado', () => {
     const filas = registroDeVentas([

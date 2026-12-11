@@ -8,6 +8,7 @@ const { cargarExtras } = await import('./cargar.ts');
 
 const bien = (datos: unknown) => ({ ok: true, datos });
 const modulo = (codigo: string, alcance = 'todos') => ({ codigo, acceso: { puedeEntrar: true, alcance } });
+const sinEntrar = (codigo: string, motivo: string) => ({ codigo, acceso: { puedeEntrar: false, alcance: 'todos', motivo } });
 const yo = (...modulos: object[]) => ({ modulos }) as unknown as Yo;
 const base = { movimientos: [{ contactoId: 'a', cuentaId: 'k', tipo: 'ingreso', montoCentimos: 100 }], deudas: [], completo: true };
 const datos = base as never;
@@ -66,5 +67,29 @@ describe('lo que se lee al descargar', () => {
     const e = await cargarExtras('2026-11', datos, yo(modulo('registro', 'propios'), modulo('ordenes', 'propios')));
     expect(e.avisos).toContain('En Finanzas solo está lo tuyo.');
     expect(e.avisos).toContain('En las ventas solo está lo tuyo.');
+  });
+
+  describe('las facturas de Compras según el acceso', () => {
+    const hayAvisoDeFacturas = (avisos: readonly string[]) => avisos.some((a) => a.includes('facturas'));
+
+    it('si la empresa no tiene Compras, ni se piden ni se avisa de nada', async () => {
+      const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), sinEntrar('compras', 'no_contratado')));
+      expect(e.facturas).toBeNull();
+      expect(llamar.mock.calls.filter(([n]) => n === 'facturas_listar')).toHaveLength(0);
+      expect(hayAvisoDeFacturas(e.avisos)).toBe(false);
+    });
+
+    it('si la empresa lo tiene y la persona no entra, no se piden y el aviso sigue', async () => {
+      const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), sinEntrar('compras', 'sin_asignar')));
+      expect(llamar.mock.calls.filter(([n]) => n === 'facturas_listar')).toHaveLength(0);
+      expect(e.avisos).toContain('Sin las facturas de compra: no tienes acceso a ese módulo.');
+    });
+
+    it('con acceso «propios» a Compras, no dice que está recortado: las facturas se entregan de toda la empresa', async () => {
+      llamar.mockImplementation(async (n: string, a: object) => (n === 'facturas_listar' ? bien({ items: [], siguiente: null }) : servidor(n, a)));
+      const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('compras', 'propios')));
+      expect(e.facturas).toEqual([]);
+      expect(hayAvisoDeFacturas(e.avisos)).toBe(false);
+    });
   });
 });

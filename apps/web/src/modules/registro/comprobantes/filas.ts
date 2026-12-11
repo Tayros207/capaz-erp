@@ -189,13 +189,20 @@ export function argumentosDeGrupo(g: Grupo, c: { sentido: SentidoDeFila; mes: st
   };
 }
 
-/** Lo ya anotado en el registro del mes: cuántos comprobantes y cuánto suman. Los anulados salen en cero y no cuentan. */
-export function totalesDelRegistro(registro: readonly FilaDeRegistro[]): { cantidad: number; total: number; base: number; igv: number } {
-  const vivas = registro.filter((f) => !f.anulado && f.suma);
+/**
+ * Lo que dice el registro del mes: cuántos comprobantes suman y cuánto. Los anulados salen en cero y no cuentan; los que están en
+ * otra moneda sin tipo de cambio no suman, pero se cuentan aparte para que el total no engañe. `deCompras` son los que vienen de
+ * facturas del módulo Compras (ya incluidos en el total).
+ */
+export function totalesDelRegistro(registro: readonly FilaDeRegistro[]): { cantidad: number; total: number; base: number; igv: number; deCompras: number; sinSumar: number } {
+  const vivas = registro.filter((f) => !f.anulado);
+  const suman = vivas.filter((f) => f.suma);
   return {
-    cantidad: vivas.length,
-    total: vivas.reduce((s, f) => s + f.totalCentimos, 0),
-    base: vivas.reduce((s, f) => s + f.baseCentimos, 0),
-    igv: vivas.reduce((s, f) => s + f.igvCentimos, 0),
+    cantidad: suman.length,
+    total: suman.reduce((s, f) => s + f.totalCentimos, 0),
+    base: suman.reduce((s, f) => s + f.baseCentimos, 0),
+    igv: suman.reduce((s, f) => s + f.igvCentimos, 0),
+    deCompras: suman.filter((f) => f.fuente === 'compras').length,
+    sinSumar: vivas.length - suman.length,
   };
 }

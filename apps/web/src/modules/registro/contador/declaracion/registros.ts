@@ -1,10 +1,12 @@
-import { esNotaDeCredito, periodoDeComprobante, type ComprobanteDto, type FacturaDto, type TipoDeComprobante } from '@capaz/shared';
+import { esNotaDeCredito, ORIGEN_FACTURA_DE_PROVEEDOR, periodoDeComprobante, rucEsValido, type ComprobanteDto, type FacturaDto, type TipoDeComprobante } from '@capaz/shared';
 
 // Los registros de ventas y de compras del mes, armados con los comprobantes anotados. Lógica pura.
 // Una nota de crédito resta. Un comprobante anulado sale con ceros (así el correlativo no tiene huecos). Lo que está en
 // otra moneda se pasa a soles solo si tiene tipo de cambio; si no, sale marcado y no suma.
 
 export type FilaDeRegistro = {
+  /** El del comprobante o el de la factura de Compras de donde sale la fila. */
+  id: string;
   fecha: string;
   tipo: TipoDeComprobante;
   serie: string;
@@ -43,6 +45,7 @@ export function filaDeComprobante(c: ComprobanteDto): FilaDeRegistro {
   const igv = importe(c.igvCentimos);
   const noGravado = importe(c.noGravadoCentimos);
   return {
+    id: c.id,
     fecha: c.fechaEmision,
     tipo: c.tipo,
     serie: c.serie,
@@ -71,6 +74,7 @@ export function filaDeComprobante(c: ComprobanteDto): FilaDeRegistro {
 export function filaDeFacturaDeCompras(f: FacturaDto, documento: { tipo: string | null; numero: string | null } | undefined): FilaDeRegistro {
   const suma = f.moneda === 'PEN';
   return {
+    id: f.id,
     fecha: f.fecha,
     tipo: '01',
     serie: f.serie,
@@ -97,7 +101,6 @@ export function filaDeFacturaDeCompras(f: FacturaDto, documento: { tipo: string 
 /** Anulado porque se anotó mal: no sale en el registro (un comprobante dado de baja sí, en cero). */
 const seAnotoMal = (c: Pick<ComprobanteDto, 'estado' | 'anulacion'>) => c.estado === 'anulado' && c.anulacion === 'error';
 
-const clave = (f: Pick<FilaDeRegistro, 'contactoId' | 'tipo' | 'serie' | 'numero'>) => `${f.contactoId ?? ''}|${f.tipo}|${f.serie.toUpperCase()}|${f.numero.replace(/^0+/, '')}`;
 const dentro = (fecha: string, r: { desde: string; hasta: string }) => fecha >= r.desde && fecha <= r.hasta;
 /** Un comprobante se declara en su periodo, que es el mes de la emisión salvo que se haya anotado tarde. */
 const delPeriodo = (c: ComprobanteDto, r: { desde: string }) => periodoDeComprobante(c) === r.desde.slice(0, 7);
@@ -106,9 +109,47 @@ const porFecha = (a: FilaDeRegistro, b: FilaDeRegistro) => a.fecha.localeCompare
 export const registroDeVentas = (comprobantes: readonly ComprobanteDto[], rango: { desde: string; hasta: string }): FilaDeRegistro[] =>
   comprobantes.filter((c) => c.sentido === 'venta' && !seAnotoMal(c) && delPeriodo(c, rango)).map(filaDeComprobante).sort(porFecha);
 
+/** «RUC 20123456789» → tipo y número, para poder validarlos. */
+export function separarDocumento(texto: string): { tipo: string | null; numero: string | null } {
+  const [etiqueta = '', numero = ''] = [texto.slice(0, texto.lastIndexOf(' ')), texto.slice(texto.lastIndexOf(' ') + 1)];
+  const tipo = etiqueta.startsWith('RUC') ? 'ruc' : etiqueta.startsWith('DNI') ? 'dni' : etiqueta.startsWith('Carné') ? 'ce' : etiqueta.startsWith('Pasaporte') ? 'pasaporte' : etiqueta ? 'otro' : null;
+  return { tipo, numero: numero || null };
+}
+
+/**
+ * Cómo se reconoce la misma factura venga de donde venga: por el proveedor (su id o, si el RUC es válido, su RUC: un proveedor
+ * creado dos veces tiene dos ids y un solo RUC), la serie sin espacios y el número sin ceros a la izquierda. El tipo no cuenta:
+ * lo mismo da si se anotó como factura que como «otro». Un número que no son solo dígitos no se reconoce.
+ */
+function clavesDeCompra(f: Pick<FilaDeRegistro, 'contactoId' | 'documentoTipo' | 'documentoNumero' | 'serie' | 'numero'>): string[] {
+  const numero = f.numero.trim();
+  if (!/^\d+$/.test(numero)) return [];
+  const resto = `${f.serie.replace(/\s+/g, '').toUpperCase()}|${numero.replace(/^0+(?=\d)/, '')}`;
+  return [
+    ...(f.contactoId ? [`id:${f.contactoId}|${resto}`] : []),
+    ...(f.documentoTipo === 'ruc' && f.documentoNumero && rucEsValido(f.documentoNumero) ? [`ruc:${f.documentoNumero}|${resto}`] : []),
+  ];
+}
+
+/**
+ * Lo que ya está anotado como comprobante y, por tanto, esconde a la factura de Compras: lo que nació de esa factura (por su id, sin
+ * importar cómo se escribieron los datos) y lo que coincide con ella. Cuenta también lo dado de baja, que sigue en el registro con
+ * ceros: si no, la factura volvería a sumar entera. Una nota de crédito o de débito nunca es la factura.
+ */
+function yaAnotadas(compras: readonly ComprobanteDto[]): { deFactura: ReadonlySet<string>; claves: ReadonlySet<string> } {
+  const deFactura = new Set<string>();
+  const claves = new Set<string>();
+  for (const c of compras) {
+    if (c.origenTipo === ORIGEN_FACTURA_DE_PROVEEDOR && c.origenId) deFactura.add(c.origenId);
+    if (c.tipo === '07' || c.tipo === '08') continue;
+    for (const k of clavesDeCompra(filaDeComprobante(c))) claves.add(k);
+  }
+  return { deFactura, claves };
+}
+
 /**
  * Los comprobantes de compra del periodo más las facturas de Compras del mes. Si una factura de Compras ya está anotada como
- * comprobante (mismo proveedor, serie y número), cuenta una sola vez: gana el comprobante, esté en el periodo que esté.
+ * comprobante, cuenta una sola vez: gana el comprobante, esté en el periodo que esté.
  */
 export function registroDeCompras(
   comprobantes: readonly ComprobanteDto[],
@@ -117,7 +158,19 @@ export function registroDeCompras(
   rango: { desde: string; hasta: string },
 ): FilaDeRegistro[] {
   const compras = comprobantes.filter((c) => c.sentido === 'compra' && !seAnotoMal(c));
-  const vistos = new Set(compras.filter((c) => c.estado === 'vigente').map((c) => clave(filaDeComprobante(c))));
-  const deCompras = facturas.filter((f) => !f.anuladoEn && dentro(f.fecha, rango)).map((f) => filaDeFacturaDeCompras(f, documentos.get(f.proveedorId))).filter((f) => !vistos.has(clave(f)));
+  const hay = yaAnotadas(compras);
+  const deCompras = facturas
+    .filter((f) => !f.anuladoEn && dentro(f.fecha, rango))
+    .map((f) => filaDeFacturaDeCompras(f, documentos.get(f.proveedorId)))
+    .filter((f) => !hay.deFactura.has(f.id) && !clavesDeCompra(f).some((k) => hay.claves.has(k)));
   return compras.filter((c) => delPeriodo(c, rango)).map(filaDeComprobante).concat(deCompras).sort(porFecha);
+}
+
+/** Lo mismo con los documentos tal como los lee la pantalla («RUC 20…»). La pestaña de Compras y la declaración arman el registro con esto, para que nunca difieran. */
+export function registroDeComprasDe(
+  e: { comprobantes: readonly ComprobanteDto[]; facturas: readonly FacturaDto[] | null; documentos: ReadonlyMap<string, string> | null },
+  rango: { desde: string; hasta: string },
+): FilaDeRegistro[] {
+  const docs = new Map([...(e.documentos ?? [])].map(([id, texto]) => [id, separarDocumento(texto)]));
+  return registroDeCompras(e.comprobantes, e.facturas ?? [], docs, rango);
 }

@@ -37,6 +37,16 @@ La pantalla de Comprobantes trabaja sobre un «mes que declaras». Una fila con 
 
 En la hoja de cálculo cada producto de una factura va en su propia fila. SUNAT ve un comprobante con un solo total. La tabla junta las filas con la misma serie y número (en compras, del mismo proveedor), suma los totales y une las descripciones. Si una de las filas tiene error, el comprobante espera entero: no se anota con un total que no es el del papel. Si las filas tienen fechas distintas, se avisa.
 
+## Facturas que vienen de Compras
+
+Una factura de proveedor puede existir en dos lugares: como factura del módulo **Compras** (control de la orden de compra y su conciliación) y como comprobante en **Comprobantes** (el registro tributario). Son dos registros de la misma factura; no se duplican porque el registro del mes los cruza antes de sumar.
+
+- **Una sola fuente para lista y resumen.** La lista «En el registro del mes» y la línea de totales salen del mismo cálculo (`registroDeComprasDe`), el que usa también la declaración: lo que sumas es lo que ves.
+- **Cómo se reconoce que es la misma factura.** Primero por origen (`origenTipo = factura_de_proveedor`, `origenId`); si no, por proveedor (su id, o el RUC si es válido), serie y número sin ceros a la izquierda ni distinción de mayúsculas. El tipo no cuenta: una factura anotada como boleta por error no debe contarse dos veces. Las notas de crédito y débito nunca cancelan una factura. Una factura anulada por baja en Comprobantes sigue reservando su número; una anulada por error no.
+- **En la lista** las que vienen de Compras llevan «Viene de Compras», son de solo lectura (no tienen «Anular»: se anulan en Compras) y enlazan a su orden o a la lista de facturas, solo si la persona tiene acceso a ese módulo. Si están en otra moneda sin tipo de cambio dicen «No suma: falta el tipo de cambio» y el resumen las cuenta aparte.
+- **Según el acceso.** Si la empresa no tiene Compras no se dice nada. Si lo tiene y la persona no entra, la pestaña avisa que lo que ve no incluye esas facturas (dos personas pueden ver un IGV distinto por esta razón: avísalo a quien administra). Si la lectura falló, avisa que el total puede quedarse corto. Con acceso «solo lo mío» no se avisa de recorte: las facturas de Compras se entregan por empresa.
+- **Fecha.** Una factura de Compras se declara en el mes de su fecha; para declararla en otro mes hay que anotarla en Comprobantes con su periodo (queda ligada por origen y la de Compras deja de contarse). Ese botón todavía no existe: es el siguiente paso del plan.
+
 ## Ventas
 
 Las facturas de venta suelen ser una sola serie consecutiva: la fila nueva propone el número que sigue (el del último comprobante del tipo, anulados incluidos, porque conservan su correlativo). Los pedidos sin comprobante se completan desde el pedido. La boleta no pide cliente; la factura sí.

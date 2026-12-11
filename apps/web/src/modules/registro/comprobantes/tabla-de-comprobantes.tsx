@@ -106,7 +106,10 @@ function ResumenDelMes({ registro, sentido }: { registro: readonly FilaDeRegistr
   const t = totalesDelRegistro(registro);
   return (
     <p role="status" className="rounded-control border border-borde p-2 text-sm text-texto-suave">
-      Ya anotado en el mes: <strong className="font-semibold text-texto">{t.cantidad} {t.cantidad === 1 ? 'comprobante' : 'comprobantes'}</strong> · total <span className="tabular-nums">{formatearSoles(t.total)}</span> · base <span className="tabular-nums">{formatearSoles(t.base)}</span> · IGV <span className="tabular-nums">{formatearSoles(t.igv)}</span>. Compáralo con el total de tu hoja de {TEXTOS[sentido].unidades}.
+      En el registro del mes: <strong className="font-semibold text-texto">{t.cantidad} {t.cantidad === 1 ? 'comprobante' : 'comprobantes'}</strong> · total <span className="tabular-nums">{formatearSoles(t.total)}</span> · base <span className="tabular-nums">{formatearSoles(t.base)}</span> · IGV <span className="tabular-nums">{formatearSoles(t.igv)}</span>.
+      {t.deCompras > 0 ? ` ${t.deCompras === 1 ? '1 viene' : `${t.deCompras} vienen`} de Compras.` : ''}
+      {t.sinSumar > 0 ? ` ${t.sinSumar === 1 ? '1 en otra moneda no suma' : `${t.sinSumar} en otra moneda no suman`}: anótala con su tipo de cambio.` : ''}
+      {' '}Compáralo con el total de tu hoja de {TEXTOS[sentido].unidades}.
     </p>
   );
 }

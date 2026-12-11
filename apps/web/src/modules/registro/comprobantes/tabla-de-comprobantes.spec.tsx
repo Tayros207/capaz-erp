@@ -33,11 +33,21 @@ describe('TablaDeComprobantes · compras', () => {
 
   it('muestra cuánto va anotado en el mes para compararlo con su hoja', () => {
     const h = pintar('compra', [registro({}), registro({ baseCentimos: 50_000, igvCentimos: 9_000, totalCentimos: 59_000 }), registro({ anulado: true, baseCentimos: 0, igvCentimos: 0, totalCentimos: 0 })]);
+    expect(h).toContain('En el registro del mes');
     expect(h).toContain('2 comprobantes');
     expect(h).toContain('S/ 1,770.00');
     expect(h).toContain('S/ 1,500.00');
     expect(h).toContain('S/ 270.00');
     expect(h).toContain('tu hoja de compras');
+    expect(h).not.toContain('vienen de Compras');
+    expect(h).not.toContain('no suma');
+  });
+
+  it('avisa cuántas vienen del módulo Compras y cuántas no suman por faltar el tipo de cambio', () => {
+    const h = pintar('compra', [registro({ fuente: 'compras' }), registro({ fuente: 'compras' }), registro({ fuente: 'comprobante' }), registro({ fuente: 'compras', suma: false })]);
+    expect(h).toContain('3 comprobantes');
+    expect(h).toContain('2 vienen de Compras.');
+    expect(h).toContain('1 en otra moneda no suma: anótala con su tipo de cambio.');
   });
 });
 
