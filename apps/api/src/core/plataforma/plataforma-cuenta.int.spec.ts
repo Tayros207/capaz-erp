@@ -171,6 +171,9 @@ describe('alta guiada (A6)', () => {
 describe('vencimientos (A7)', () => {
   it('lista pruebas y contratos que vencen, con ingresos acordados, sin datos de negocio', async () => {
     const dias = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+    // La lista corta en 500 filas por fecha y la base de pruebas acumula pruebas de corridas anteriores: se apartan las de otras empresas para que el resultado dependa solo de lo que arma esta prueba.
+    await sistema.query(`update core.empresa_modulos set prueba_hasta = now() + interval '400 days' where tenant_id <> all($1::text[]) and estado = 'prueba' and prueba_hasta <= now() + interval '31 days'`, [[empresa, otra]]);
+    await sistema.query(`update core.empresa_modulos set vigente_hasta = now() + interval '400 days' where tenant_id <> all($1::text[]) and vigente_hasta <= now() + interval '31 days'`, [[empresa, otra]]);
     await sistema.query(`select core.activar_modulo($1, 'insumos', 5, 'pruebas')`, [otra]);
     await sistema.query(`update core.empresa_modulos set precio_acordado_centimos = 3000 where tenant_id = $1 and modulo = 'insumos'`, [otra]);
     await sistema.query(`update core.empresa_modulos set precio_acordado_centimos = 7500, vigente_hasta = $2 where tenant_id = $1 and modulo = 'crm'`, [otra, dias(20)]);
