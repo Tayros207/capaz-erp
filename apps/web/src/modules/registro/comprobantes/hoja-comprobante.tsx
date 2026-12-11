@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NOMBRES_DE_COMPROBANTE, type ComprobanteDto } from '@capaz/shared';
+import { MAXIMO_DE_MESES_PARA_CREDITO, NOMBRES_DE_COMPROBANTE, ORIGEN_FACTURA_DE_PROVEEDOR, type ComprobanteDto } from '@capaz/shared';
 import { llamar } from '../../../shared/api/herramientas.ts';
 import { Boton } from '../../../shared/ui/boton.tsx';
 import { Campo } from '../../../shared/ui/campo.tsx';
@@ -12,11 +12,18 @@ import { SelectorDeRegistro } from '../../../shared/ui/selector-de-registro.tsx'
 import { buscarContactos } from '../api.ts';
 import { mensajeDeRechazo } from '../logica.ts';
 import { ayudaDelTipo } from '../contador/declaracion/explicacion.ts';
+import { CampoDeMesDeDeclaracion, TextoDeOrigen } from './hoja-comprobante-partes.tsx';
 import { argumentosDeComprobante, esNota, igvConTasa, importesDeTotal, revisionDeImportes, TASA_IGV_POR_DEFECTO, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
 
-type Props = { inicial: FormularioDeComprobante | null; alCerrar: () => void; alGuardar: (c: ComprobanteDto) => void };
+type Props = {
+  inicial: FormularioDeComprobante | null;
+  /** Cuántos meses después de la emisión se puede declarar una compra (de la política de la empresa). */
+  mesesParaUsarCredito?: number;
+  alCerrar: () => void;
+  alGuardar: (c: ComprobanteDto) => void;
+};
 
-function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeComprobante; alCerrar: () => void; alGuardar: (c: ComprobanteDto) => void }) {
+function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Required<Omit<Props, 'inicial'>> & { inicial: FormularioDeComprobante }) {
   const [form, setForm] = useState(inicial);
   const [errores, setErrores] = useState<ErroresDeComprobante>({});
   const [fallo, setFallo] = useState<string | undefined>();
@@ -26,7 +33,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
   const revision = revisionDeImportes(form);
 
   async function guardar() {
-    const e = validarComprobante(form);
+    const e = validarComprobante(form, mesesParaUsarCredito);
     setErrores(e);
     if (Object.keys(e).length > 0) return;
     setGuardando(true);
@@ -42,7 +49,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
       {form.aviso ? <p role="status" className="rounded-control border border-aviso/25 bg-aviso/10 p-2 text-sm text-aviso">{form.aviso}</p> : null}
-      {form.origen ? <p className="text-sm text-texto-suave">Del pedido {form.origen.codigo}. Copia la serie, el número y los importes tal como salen en el comprobante que emitiste.</p> : null}
+      <TextoDeOrigen form={form} />
       <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} error={errores.contacto} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
       <div className="grid gap-3 sm:grid-cols-2">
         <CampoSelect etiqueta="Tipo de comprobante" ayuda={ayudaDelTipo(form.tipo, form.sentido)} value={form.tipo} onChange={(e) => cambiar({ tipo: e.target.value as FormularioDeComprobante['tipo'] })}>
@@ -52,6 +59,7 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
         <Campo etiqueta="Serie" value={form.serie} error={errores.serie} maxLength={20} placeholder={form.tipo === '03' ? 'B001' : 'F001'} onChange={(e) => cambiar({ serie: e.target.value })} />
         <Campo etiqueta="Número" inputMode="numeric" value={form.numero} error={errores.numero} maxLength={20} onChange={(e) => cambiar({ numero: e.target.value })} />
       </div>
+      <CampoDeMesDeDeclaracion form={form} error={errores.periodo} mesesParaUsarCredito={mesesParaUsarCredito} alCambiar={(periodo) => cambiar({ periodo })} />
       {esNota(form.tipo) ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <CampoSelect etiqueta="Corrige un(a)" value={form.modificaTipo} onChange={(e) => cambiar({ modificaTipo: e.target.value as FormularioDeComprobante['tipo'] })}>
@@ -90,10 +98,11 @@ function Formulario({ inicial, alCerrar, alGuardar }: { inicial: FormularioDeCom
 }
 
 /** Hoja «Anotar comprobante»: el formulario se monta al abrir, así empieza limpio cada vez. */
-export function HojaDeComprobante({ inicial, alCerrar, alGuardar }: Props) {
+export function HojaDeComprobante({ inicial, mesesParaUsarCredito = MAXIMO_DE_MESES_PARA_CREDITO, alCerrar, alGuardar }: Props) {
+  const titulo = inicial?.origen?.tipo === ORIGEN_FACTURA_DE_PROVEEDOR ? 'Anotar una factura de Compras' : inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta';
   return (
-    <HojaInferior abierto={inicial !== null} alCerrar={alCerrar} titulo={inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta'}>
-      {inicial ? <Formulario inicial={inicial} alCerrar={alCerrar} alGuardar={alGuardar} /> : null}
+    <HojaInferior abierto={inicial !== null} alCerrar={alCerrar} titulo={titulo}>
+      {inicial ? <Formulario inicial={inicial} mesesParaUsarCredito={mesesParaUsarCredito} alCerrar={alCerrar} alGuardar={alGuardar} /> : null}
     </HojaInferior>
   );
 }

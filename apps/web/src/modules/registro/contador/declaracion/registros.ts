@@ -116,15 +116,21 @@ export function separarDocumento(texto: string): { tipo: string | null; numero: 
   return { tipo, numero: numero || null };
 }
 
+/** «SERIE|número» sin espacios, en mayúsculas y sin ceros a la izquierda; `null` si el número no son solo dígitos (no se puede comparar). */
+export function claveDeNumero(f: Pick<FilaDeRegistro, 'serie' | 'numero'>): string | null {
+  const numero = f.numero.trim();
+  if (!/^\d+$/.test(numero)) return null;
+  return `${f.serie.replace(/\s+/g, '').toUpperCase()}|${numero.replace(/^0+(?=\d)/, '')}`;
+}
+
 /**
  * Cómo se reconoce la misma factura venga de donde venga: por el proveedor (su id o, si el RUC es válido, su RUC: un proveedor
  * creado dos veces tiene dos ids y un solo RUC), la serie sin espacios y el número sin ceros a la izquierda. El tipo no cuenta:
  * lo mismo da si se anotó como factura que como «otro». Un número que no son solo dígitos no se reconoce.
  */
 function clavesDeCompra(f: Pick<FilaDeRegistro, 'contactoId' | 'documentoTipo' | 'documentoNumero' | 'serie' | 'numero'>): string[] {
-  const numero = f.numero.trim();
-  if (!/^\d+$/.test(numero)) return [];
-  const resto = `${f.serie.replace(/\s+/g, '').toUpperCase()}|${numero.replace(/^0+(?=\d)/, '')}`;
+  const resto = claveDeNumero(f);
+  if (resto === null) return [];
   return [
     ...(f.contactoId ? [`id:${f.contactoId}|${resto}`] : []),
     ...(f.documentoTipo === 'ruc' && f.documentoNumero && rucEsValido(f.documentoNumero) ? [`ruc:${f.documentoNumero}|${resto}`] : []),
@@ -174,3 +180,35 @@ export function registroDeComprasDe(
   const docs = new Map([...(e.documentos ?? [])].map(([id, texto]) => [id, separarDocumento(texto)]));
   return registroDeCompras(e.comprobantes, e.facturas ?? [], docs, rango);
 }
+
+/** Diferencia de total con que dos comprobantes de igual serie y número se tienen por el mismo: S/ 0.10. */
+const TOLERANCIA_DEL_TOTAL_CENTIMOS = 10;
+const tieneRuc = (f: FilaDeRegistro): boolean => f.documentoTipo === 'ruc' && !!f.documentoNumero && rucEsValido(f.documentoNumero);
+
+/**
+ * Pares de compras que parecen la misma factura anotada dos veces con proveedores distintos: igual serie y número (sin ceros) y,
+ * o bien el mismo RUC en dos contactos, o bien el mismo total (con S/ 0.10 de tolerancia) y proveedores que no son el mismo.
+ * No se adivina cuál es la buena: las dos cuentan y se avisa. Las notas de crédito y de débito no entran.
+ */
+export function posiblesRepetidas(compras: readonly FilaDeRegistro[]): [FilaDeRegistro, FilaDeRegistro][] {
+  const porNumero = new Map<string, FilaDeRegistro[]>();
+  for (const f of compras) {
+    const clave = f.anulado || f.tipo === '07' || f.tipo === '08' ? null : claveDeNumero(f);
+    if (clave) porNumero.set(clave, [...(porNumero.get(clave) ?? []), f]);
+  }
+  const pares: [FilaDeRegistro, FilaDeRegistro][] = [];
+  for (const grupo of porNumero.values()) {
+    for (const [i, a] of grupo.entries()) {
+      for (const b of grupo.slice(i + 1)) {
+        const mismoContacto = !!a.contactoId && a.contactoId === b.contactoId;
+        const mismoRuc = tieneRuc(a) && tieneRuc(b) && a.documentoNumero === b.documentoNumero;
+        const mismoTotal = Math.abs(a.totalCentimos - b.totalCentimos) <= TOLERANCIA_DEL_TOTAL_CENTIMOS;
+        if ((mismoRuc && !mismoContacto) || (!mismoContacto && !mismoRuc && mismoTotal)) pares.push([a, b]);
+      }
+    }
+  }
+  return pares;
+}
+
+/** Los `id` de las filas que forman parte de una posible repetida, para marcarlas en la lista. */
+export const idsDePosiblesRepetidas = (compras: readonly FilaDeRegistro[]): Set<string> => new Set(posiblesRepetidas(compras).flat().map((f) => f.id));

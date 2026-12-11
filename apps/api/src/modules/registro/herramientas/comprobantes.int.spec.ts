@@ -96,3 +96,49 @@ describe('comprobantes', () => {
     expect((await otraDueña.herramienta('comprobante_registrar', factura({ serie: 'F070', numero: '1' }))).cuerpo.ok).toBe(true);
   });
 });
+
+describe('comprobantes que vienen de una factura de Compras', () => {
+  const FACTURA = '0192f0c4-7b1e-7000-8000-0000000000a1';
+  const OTRA_FACTURA = '0192f0c4-7b1e-7000-8000-0000000000a2';
+  let otroProveedor: string;
+  const deFactura = (extra: Record<string, unknown> = {}) => ({ sentido: 'compra', tipo: '01', serie: 'E501', numero: '10', fechaEmision: '2026-11-10', baseCentimos: 5_000, igvCentimos: 900, contactoId: proveedor, origenTipo: 'factura_de_proveedor', origenId: FACTURA, ...extra });
+
+  beforeAll(async () => {
+    otroProveedor = (await datosDe(dueno, 'clientes_crear', { nombre: 'Papelera Andina', tipo: 'proveedor' })).id;
+  });
+
+  it('se anota con su factura de origen y se encuentra por ella', async () => {
+    const c = await datosDe(dueno, 'comprobante_registrar', deFactura());
+    expect(c).toMatchObject({ origenTipo: 'factura_de_proveedor', origenId: FACTURA, periodo: '2026-11' });
+    const lista = await datosDe(dueno, 'comprobantes_listar', { origenTipo: 'factura_de_proveedor', origenId: FACTURA });
+    expect(lista.items.map((x: any) => x.id)).toEqual([c.id]);
+  });
+
+  it('una factura de Compras no se anota dos veces, ni con otro proveedor ni con otros datos', async () => {
+    const r = await dueno.herramienta('comprobante_registrar', deFactura({ contactoId: otroProveedor, serie: 'E999', numero: '1' }));
+    expect(codigoDe(r)).toBe('conflicto');
+    expect(r.cuerpo.error.mensaje).toBe('Esa factura de Compras ya está anotada como E501-10: anula ese comprobante si la quieres anotar de nuevo.');
+  });
+
+  it('si el comprobante se anuló por error, la factura se puede volver a anotar', async () => {
+    const [c] = (await datosDe(dueno, 'comprobantes_listar', { origenTipo: 'factura_de_proveedor', origenId: FACTURA })).items;
+    await datosDe(dueno, 'comprobante_anular', { id: c.id, motivo: 'Número mal digitado' });
+    const otra = await datosDe(dueno, 'comprobante_registrar', deFactura({ serie: 'E502', numero: '11' }));
+    expect(otra).toMatchObject({ serie: 'E502', origenId: FACTURA, estado: 'vigente' });
+  });
+
+  it('solo una compra puede venir de una factura de proveedor, y se identifica con su código', async () => {
+    expect(codigoDe(await dueno.herramienta('comprobante_registrar', deFactura({ sentido: 'venta', serie: 'F801', numero: '1', origenId: OTRA_FACTURA })))).toBe('argumentos_invalidos');
+    expect(codigoDe(await dueno.herramienta('comprobante_registrar', deFactura({ serie: 'E503', numero: '1', origenId: 'f-17' })))).toBe('argumentos_invalidos');
+  });
+
+  it('se declara en otro mes: el periodo queda y vuelve en el comprobante', async () => {
+    const c = await datosDe(dueno, 'comprobante_registrar', deFactura({ serie: 'E504', numero: '3', origenId: OTRA_FACTURA, periodo: '2026-12' }));
+    expect(c).toMatchObject({ fechaEmision: '2026-11-10', periodo: '2026-12', origenId: OTRA_FACTURA });
+  });
+
+  it('la unicidad es por empresa: otra empresa puede anotar un comprobante con el mismo origen', async () => {
+    const suyo = (await datosDe(otraDueña, 'clientes_crear', { nombre: 'Proveedor de otra', tipo: 'proveedor' })).id;
+    expect((await otraDueña.herramienta('comprobante_registrar', deFactura({ contactoId: suyo, origenId: OTRA_FACTURA }))).cuerpo.ok).toBe(true);
+  });
+});

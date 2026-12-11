@@ -1,6 +1,7 @@
-import { exito, formatearSoles, mesesEntre, NOMBRES_DE_COMPROBANTE, periodoDeComprobante, rechazo, type ComprobanteDto, type TipoDeComprobante } from '@capaz/shared';
+import { exito, formatearSoles, mesesEntre, NOMBRES_DE_COMPROBANTE, ORIGEN_FACTURA_DE_PROVEEDOR, periodoDeComprobante, rechazo, type ComprobanteDto, type RegistrarComprobante, type TipoDeComprobante } from '@capaz/shared';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
-import { anularComprobante, bloquearComprobante, existeBaja, insertarComprobante, listarComprobantes, verComprobante, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
+import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
+import { anularComprobante, bloquearComprobante, existeBaja, insertarComprobante, listarComprobantes, verComprobante, vigentePorOrigen, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
 import { existeContacto } from '../repositories/movimientos.repository.js';
 import { leerPoliticaFiscal } from '../repositories/politica-fiscal.repository.js';
 import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
@@ -42,6 +43,13 @@ export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocume
   creadoEn: f.creadoEn.toISOString(),
 });
 
+/** Una factura de Compras se anota una sola vez: si ya hay un comprobante vigente de ella, se dice cuál. */
+async function facturaYaAnotada(tx: Transaccion, ctx: ContextoDeEmpresa, args: RegistrarComprobante) {
+  if (args.origenTipo !== ORIGEN_FACTURA_DE_PROVEEDOR || !args.origenId) return null;
+  const previo = await vigentePorOrigen(tx, ctx, args.origenTipo, args.origenId);
+  return previo ? rechazo('conflicto', `Esa factura de Compras ya está anotada como ${previo.serie}-${previo.numero}: anula ese comprobante si la quieres anotar de nuevo.`) : null;
+}
+
 export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', {
   modulo: MODULO,
   permiso: 'registro:editar',
@@ -61,11 +69,11 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
       { nombre: 'igvCentimos', queSeAnota: 'IGV en céntimos, tal como sale en el comprobante.', ejemplo: '1800' },
       { nombre: 'noGravadoCentimos', queSeAnota: 'Exonerado, inafecto o no gravado, en céntimos (opcional).', ejemplo: '0' },
       { nombre: 'contactoId', queSeAnota: 'Cliente o proveedor (opcional: una boleta pequeña puede ir sin él).', ejemplo: ID_DE_EJEMPLO },
-      { nombre: 'origenTipo y origenId', queSeAnota: 'De dónde sale: pedido, movimiento o mostrador, con su identificador (opcional).', ejemplo: 'pedido' },
+      { nombre: 'origenTipo y origenId', queSeAnota: 'De dónde sale: pedido, movimiento o mostrador, con su identificador (opcional). Una compra puede venir de una factura de proveedor del módulo Compras (factura_de_proveedor, con el código de esa factura): así cuenta una sola vez y en el mes que elijas.', ejemplo: 'pedido' },
     ],
     ejemploTecleado: 'anotar la factura F001-125 del pedido PED-2026-0042 por S/ 118.00',
     ejemploHablado: 'anota la factura efe cero cero uno ciento veinticinco de ciento dieciocho soles',
-    erroresComunes: ['Ya anotaste un comprobante con ese tipo, serie y número (con o sin ceros a la izquierda).', 'Ese comprobante ya está en el registro como dado de baja.', 'Una compra con factura o nota lleva el proveedor.', 'Una nota de crédito o de débito dice a qué comprobante modifica.', 'El cliente o proveedor no existe.'],
+    erroresComunes: ['Ya anotaste un comprobante con ese tipo, serie y número (con o sin ceros a la izquierda).', 'Ese comprobante ya está en el registro como dado de baja.', 'Esa factura de Compras ya está anotada como comprobante.', 'Una compra con factura o nota lleva el proveedor.', 'Una nota de crédito o de débito dice a qué comprobante modifica.', 'El cliente o proveedor no existe.'],
     relacionadas: ['comprobantes_listar', 'comprobante_anular'],
   },
   auditar: AUDITAR,
@@ -77,6 +85,8 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
       const { mesesParaUsarCredito } = await leerPoliticaFiscal(tx, ctx);
       if (mesesEntre(mesDeEmision, periodo) > mesesParaUsarCredito) return rechazo('argumentos_invalidos', `La política de la empresa permite declarar hasta ${mesesParaUsarCredito} ${mesesParaUsarCredito === 1 ? 'mes' : 'meses'} después de la emisión: ${periodo} ya pasó ese plazo.`);
     }
+    const yaAnotada = await facturaYaAnotada(tx, ctx, args);
+    if (yaAnotada) return yaAnotada;
     const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
     if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
     const clave = { sentido: args.sentido, tipo: args.tipo, serie: args.serie, numero: args.numero, contactoId: args.contactoId ?? null };

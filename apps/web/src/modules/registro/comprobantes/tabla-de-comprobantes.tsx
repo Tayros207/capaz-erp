@@ -11,6 +11,7 @@ import { SelectorDeRegistro } from '../../../shared/ui/selector-de-registro.tsx'
 import { buscarContactos } from '../api.ts';
 import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { mensajeDeRechazo } from '../logica.ts';
+import { avisoDeParecida, avisoDeReemplazo, facturaParecida, type FacturaParecida } from './parecidas.ts';
 import {
   agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, totalesDelRegistro, validarFila,
   type ErroresDeFila, type FilaRapida, type Grupo, type SentidoDeFila,
@@ -63,9 +64,17 @@ type PropsDeFila = {
   alCambiar: (cambio: Partial<FilaRapida>) => void;
   alQuitar: () => void;
   alAgregar: () => void;
+  /** La factura de Compras que ya tiene este número, si la hay. */
+  parecida: FacturaParecida | null;
 };
 
-function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar, alQuitar, alAgregar }: PropsDeFila) {
+function AvisoDeParecida({ parecida }: { parecida: FacturaParecida | null }) {
+  if (!parecida) return null;
+  const { tono, texto } = avisoDeParecida(parecida);
+  return <p role="status" className={`rounded-control border p-2 text-sm ${tono === 'aviso' ? 'border-aviso/25 bg-aviso/10 text-aviso' : 'border-borde text-texto-suave'}`}>{texto}</p>;
+}
+
+function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar, alQuitar, alAgregar, parecida }: PropsDeFila) {
   const t = TEXTOS[sentido];
   const reparto = f.total !== null && f.total > 0 ? repartoDeTotal(f.total, tasaIgv) : null;
   const crear = async (nombre: string) => {
@@ -92,6 +101,7 @@ function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar
           onKeyDown={(e) => { if (e.key === 'Enter' && esUltima) { e.preventDefault(); alAgregar(); } }}
         />
       </div>
+      <AvisoDeParecida parecida={parecida} />
       <Campo etiqueta="Descripción (opcional)" value={f.descripcion} maxLength={500} placeholder={sentido === 'venta' ? '01 millar de etiquetas adhesivas' : '260 pliegos de papel bond'} onChange={(e) => alCambiar({ descripcion: e.target.value })} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-texto-suave">{reparto ? `Base ${formatearSoles(reparto.base)} · IGV ${formatearSoles(reparto.igv)}` : 'Escribe el total y Capaz separa la base y el IGV.'}</p>
@@ -164,9 +174,15 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
       if (resto.length > 0) return resto;
       return [{ ...siguienteFila(prev), comprobante: sentido === 'venta' && ultimo ? siguienteDe(`${ultimo.serie}-${ultimo.numero}`) : '', sugerido: sentido === 'venta' && ultimo ? siguienteDe(`${ultimo.serie}-${ultimo.numero}`) : '' }];
     });
-    const anotadas = listos.filter((g) => g.filas.every((f) => guardadas.has(f.id))).length;
+    const guardados = listos.filter((g) => g.filas.every((f) => guardadas.has(f.id)));
+    const anotadas = guardados.length;
     if (anotadas > 0) {
       notificar(anotadas === 1 ? `${t.unidad[0]?.toUpperCase()}${t.unidad.slice(1)} anotada.` : `${anotadas} ${t.unidades} anotadas.`, 'exito');
+      // `registro` es el de antes de anotar: ahí todavía estaba la factura de Compras que lo anotado reemplaza.
+      for (const g of guardados) {
+        const parecida = facturaParecida({ comprobante: `${g.serie}-${g.numero}`, tercero: g.tercero }, registro);
+        if (parecida?.mismoProveedor) notificar(avisoDeReemplazo(parecida.factura), 'info');
+      }
       alAnotar();
     }
   }
@@ -181,7 +197,7 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
       </p>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {filas.map((f, i) => (
-          <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} />
+          <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} parecida={facturaParecida(f, registro)} />
         ))}
       </ul>
       <AvisoDeAgrupadas grupos={grupos} />

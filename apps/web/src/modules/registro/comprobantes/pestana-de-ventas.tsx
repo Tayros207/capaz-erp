@@ -12,7 +12,10 @@ import { TablaDeComprobantes } from './tabla-de-comprobantes.tsx';
 // Ventas: las facturas y boletas que emitiste. Las que nacen de un pedido se completan desde el pedido; el resto se anota
 // aquí con el número que sigue. Nada se emite desde Capaz: el comprobante ya existe en tu facturador.
 
+// Las ventas no vienen de facturas de Compras: no hay nada que cruzar ni que anotar desde ahí.
 const SIN_FACTURAS: ReadonlyMap<string, FacturaDto> = new Map<string, FacturaDto>();
+const SIN_REPETIDAS: ReadonlySet<string> = new Set<string>();
+const SIN_ACCION = (): void => undefined;
 
 type Props = {
   mes: string;
@@ -39,7 +42,7 @@ export function PestanaDeVentas({ mes, extras, politica, puedeEditar, puedeAnula
           <div><Boton variante="fantasma" onClick={() => alAbrirHoja(formularioVacio('venta', dia))}>Anotar una venta con más detalle (nota de crédito, otra moneda…)</Boton></div>
         </>
       ) : null}
-      <ListaDelPeriodo registro={registro} comprobantes={porId} facturas={SIN_FACTURAS} mes={mes} puedeAnular={puedeAnular} veCompras={false} alAnular={alAnular} />
+      <ListaDelPeriodo registro={registro} comprobantes={porId} facturas={SIN_FACTURAS} repetidas={SIN_REPETIDAS} mes={mes} puedeAnular={puedeAnular} puedeAnotar={false} veCompras={false} alAnular={alAnular} alAnotarFactura={SIN_ACCION} />
     </div>
   );
 }

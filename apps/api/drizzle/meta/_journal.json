@@ -330,6 +330,13 @@
       "when": 1796999528993,
       "tag": "0046_politica_fiscal_y_periodo",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797007582189,
+      "tag": "0047_comprobantes_factura_de_proveedor",
+      "breakpoints": true
     }
   ]
 }

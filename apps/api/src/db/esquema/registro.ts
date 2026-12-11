@@ -316,6 +316,10 @@ export const registroComprobantes = registro.table(
     uniqueIndex('uq_registro_comprobantes_numero')
       .on(t.tenantId, t.sentido, t.tipo, t.serie, t.numero, sql`coalesce(case when ${t.sentido} = 'compra' then ${t.contactoId} end, '00000000-0000-0000-0000-000000000000'::uuid)`)
       .where(sql`${t.estado} = 'vigente'`),
+    // Una factura de Compras da un solo comprobante vigente (0047): anotada dos veces contaría su IGV dos veces.
+    uniqueIndex('uq_registro_comprobantes_factura_de_proveedor')
+      .on(t.tenantId, t.origenId)
+      .where(sql`${t.estado} = 'vigente' and ${t.origenTipo} = 'factura_de_proveedor'`),
     index('idx_registro_comprobantes_periodo').on(t.tenantId, t.sentido, t.fechaEmision),
     index('idx_registro_comprobantes_origen').on(t.tenantId, t.origenTipo, t.origenId),
   ],

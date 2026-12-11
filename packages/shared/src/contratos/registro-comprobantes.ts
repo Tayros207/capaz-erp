@@ -10,9 +10,9 @@ export const ESTADOS_DE_COMPROBANTE = ['vigente', 'anulado'] as const;
 /** Por qué se anula: se anotó mal (sale del registro) o el comprobante se dio de baja (queda en cero). */
 export const CLASES_DE_ANULACION = ['error', 'baja'] as const;
 export const MONEDAS_DE_COMPROBANTE = ['PEN', 'USD', 'EUR'] as const;
-export const ORIGENES_DE_COMPROBANTE = ['pedido', 'movimiento', 'mostrador'] as const;
 /** El comprobante que se anotó a partir de una factura de proveedor del módulo Compras: su `origenId` es el de esa factura. */
 export const ORIGEN_FACTURA_DE_PROVEEDOR = 'factura_de_proveedor';
+export const ORIGENES_DE_COMPROBANTE = ['pedido', 'movimiento', 'mostrador', ORIGEN_FACTURA_DE_PROVEEDOR] as const;
 export const MAXIMO_DE_COMPROBANTES = 2000;
 
 const texto = (max: number) => z.string().trim().max(max);
@@ -94,6 +94,10 @@ export const registrarComprobanteSchema = z
     if (v.fechaVencimiento && v.fechaVencimiento < v.fechaEmision) aviso('fechaVencimiento', 'El vencimiento no puede ser anterior a la emisión.');
     if (v.periodo !== undefined && v.periodo < v.fechaEmision.slice(0, 7)) aviso('periodo', 'No se puede declarar en un mes anterior al de la emisión.');
     if ((v.origenTipo === undefined) !== (v.origenId === undefined)) aviso('origenId', 'Indica de dónde viene el comprobante: tipo e identificador, o ninguno.');
+    if (v.origenTipo === ORIGEN_FACTURA_DE_PROVEEDOR) {
+      if (v.sentido !== 'compra') aviso('origenTipo', 'Solo una compra puede venir de una factura de proveedor.');
+      if (v.origenId !== undefined && !z.uuid().safeParse(v.origenId).success) aviso('origenId', 'La factura de proveedor se identifica con su código.');
+    }
   });
 export type RegistrarComprobante = z.infer<typeof registrarComprobanteSchema>;
 

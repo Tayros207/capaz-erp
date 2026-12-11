@@ -45,7 +45,10 @@ Una factura de proveedor puede existir en dos lugares: como factura del módulo 
 - **Cómo se reconoce que es la misma factura.** Primero por origen (`origenTipo = factura_de_proveedor`, `origenId`); si no, por proveedor (su id, o el RUC si es válido), serie y número sin ceros a la izquierda ni distinción de mayúsculas. El tipo no cuenta: una factura anotada como boleta por error no debe contarse dos veces. Las notas de crédito y débito nunca cancelan una factura. Una factura anulada por baja en Comprobantes sigue reservando su número; una anulada por error no.
 - **En la lista** las que vienen de Compras llevan «Viene de Compras», son de solo lectura (no tienen «Anular»: se anulan en Compras) y enlazan a su orden o a la lista de facturas, solo si la persona tiene acceso a ese módulo. Si están en otra moneda sin tipo de cambio dicen «No suma: falta el tipo de cambio» y el resumen las cuenta aparte.
 - **Según el acceso.** Si la empresa no tiene Compras no se dice nada. Si lo tiene y la persona no entra, la pestaña avisa que lo que ve no incluye esas facturas (dos personas pueden ver un IGV distinto por esta razón: avísalo a quien administra). Si la lectura falló, avisa que el total puede quedarse corto. Con acceso «solo lo mío» no se avisa de recorte: las facturas de Compras se entregan por empresa.
-- **Fecha.** Una factura de Compras se declara en el mes de su fecha; para declararla en otro mes hay que anotarla en Comprobantes con su periodo (queda ligada por origen y la de Compras deja de contarse). Ese botón todavía no existe: es el siguiente paso del plan.
+- **Declararla en otro mes, o con su tipo de cambio.** Una factura de Compras se declara en el mes de su fecha, y en otra moneda no suma (Compras no guarda tipo de cambio). En su fila de la lista hay un botón: «Declarar en otro mes» (soles) o «Anotar con tipo de cambio» (dólares o euros). Abre la hoja con los datos de la factura y la anota como comprobante con origen `factura_de_proveedor` y el código de esa factura: desde entonces gana el comprobante y la de Compras deja de contar, en el mes que sea. La hoja pide el mes en que se declara (nunca antes de la emisión ni más allá del plazo de la política) y avisa que cambiar una factura de mes no corrige lo que ya se presentó: sin cierre de periodo, esa decisión es de la persona y su contador.
+- **Una factura de Compras, un comprobante.** El servidor no deja anotar dos comprobantes vigentes de la misma factura (índice único `uq_registro_comprobantes_factura_de_proveedor`, migración 0047) y dice cuál es el que ya la tiene. Si ese comprobante se anula por error, la factura se puede volver a anotar. Solo una compra puede venir de una factura de proveedor.
+- **Antes de anotar.** Si lo escrito en la tabla rápida coincide en serie y número con una factura de Compras, la tarjeta avisa: con el mismo proveedor, que cuenta una sola vez con lo que se anote (y lo repite al guardar); con otro, de quién es la de Compras para que se elija el mismo y no cuente dos veces.
+- **Posible repetida.** Dos compras con la misma serie y número (sin ceros) que no son del mismo proveedor y tienen el mismo total (±S/ 0.10), o el mismo RUC en dos contactos, salen con la insignia «¿Repetida?» en la lista y como alerta bloqueante en la declaración. Cuentan las dos: no se adivina cuál es la buena. Se corrige anulando el comprobante repetido o eligiendo el proveedor correcto.
 
 ## Ventas
 
@@ -55,7 +58,7 @@ Las facturas de venta suelen ser una sola serie consecutiva: la fila nueva propo
 
 - Importar el histórico desde Excel. Los datos anteriores a cierto año no traen serie y número, solo un correlativo, y no sirven para importar tal cual.
 - Notas de crédito y de débito en la tabla rápida: piden el comprobante que corrigen y van por la hoja «con más detalle».
-- Un cierre de periodo (impedir anotar en un mes ya declarado).
+- Un cierre de periodo (impedir anotar en un mes ya declarado, y avisar si lo que se mueve de mes ya se presentó).
 - Adjuntar la foto o el PDF del comprobante, y enlazar el egreso con su comprobante.
 - Una empresa con dos RUC se carga como dos empresas: cada una con su política.
 

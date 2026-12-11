@@ -1,4 +1,4 @@
-import { centimosSchema, formatearSoles, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, formatearSoles, igvEsperado, MAXIMO_DE_MESES_PARA_CREDITO, mesesEntre, ORIGEN_FACTURA_DE_PROVEEDOR, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
 import { TOLERANCIA_DE_IGV_CENTIMOS } from '../contador/declaracion/alertas.ts';
 
@@ -22,13 +22,15 @@ export type FormularioDeComprobante = {
   modificaTipo: TipoDeComprobante;
   modificaSerie: string;
   modificaNumero: string;
-  /** De dónde se anota: un pedido (viene con importes y cliente). */
-  origen: { tipo: 'pedido'; id: string; codigo: string } | null;
+  /** De dónde se anota: un pedido o una factura de Compras (vienen con importes y proveedor o cliente). */
+  origen: { tipo: 'pedido' | typeof ORIGEN_FACTURA_DE_PROVEEDOR; id: string; codigo: string } | null;
+  /** Mes en que se declara (`AAAA-MM`), solo en compras; vacío = el mes de la emisión. */
+  periodo: string;
   notas: string;
   /** Algo que revisar de lo precargado (por ejemplo, un pedido con productos con y sin IGV). */
   aviso: string;
 };
-export type ErroresDeComprobante = Partial<Record<'contacto' | 'serie' | 'numero' | 'fecha' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
+export type ErroresDeComprobante = Partial<Record<'contacto' | 'serie' | 'numero' | 'fecha' | 'periodo' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
 
 /** El IGV de 2026: 18 %. */
 export const TASA_IGV_POR_DEFECTO = 18_000;
@@ -37,7 +39,7 @@ export const tiposDelSentido = (sentido: FormularioDeComprobante['sentido']): re
 export const esNota = (tipo: string): boolean => tipo === '07' || tipo === '08';
 
 export function formularioVacio(sentido: FormularioDeComprobante['sentido'], hoy: string): FormularioDeComprobante {
-  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, tasaIgv: TASA_IGV_POR_DEFECTO, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, notas: '', aviso: '' };
+  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, tasaIgv: TASA_IGV_POR_DEFECTO, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, periodo: '', notas: '', aviso: '' };
 }
 
 /** Diferencia de IGV que se tolera al repartir un pedido en base gravada y no gravada: S/ 0.10. */
@@ -104,8 +106,19 @@ export function milesimasDeTexto(texto: string): number | null {
   return m > 0 ? m : null;
 }
 
-export function validarComprobante(f: FormularioDeComprobante): ErroresDeComprobante {
+/** El mes de declaración, si se pidió uno: nunca antes de la emisión ni más allá del plazo de la política. */
+function errorDePeriodo(f: Pick<FormularioDeComprobante, 'sentido' | 'fecha' | 'periodo'>, mesesParaUsarCredito: number): string | undefined {
+  if (f.sentido !== 'compra' || f.periodo === '' || !/^\d{4}-\d{2}-\d{2}$/.test(f.fecha)) return undefined;
+  const emision = f.fecha.slice(0, 7);
+  if (f.periodo < emision) return 'No se puede declarar antes del mes de emisión.';
+  if (mesesEntre(emision, f.periodo) > mesesParaUsarCredito) return `Pasaron más de ${mesesParaUsarCredito} ${mesesParaUsarCredito === 1 ? 'mes' : 'meses'} desde la emisión: ya no se puede declarar en ese mes.`;
+  return undefined;
+}
+
+export function validarComprobante(f: FormularioDeComprobante, mesesParaUsarCredito: number = MAXIMO_DE_MESES_PARA_CREDITO): ErroresDeComprobante {
   const e: ErroresDeComprobante = {};
+  const periodo = errorDePeriodo(f, mesesParaUsarCredito);
+  if (periodo) e.periodo = periodo;
   if (f.sentido === 'compra' && !f.contacto && (TIPOS_DE_COMPRA_CON_PROVEEDOR as readonly string[]).includes(f.tipo)) e.contacto = 'Elige el proveedor: sin él no se distingue de otro con la misma serie y número.';
   if (!/^[A-Za-z0-9-]{1,20}$/.test(f.serie.trim())) e.serie = 'La serie lleva letras y números, por ejemplo F001.';
   if (!/^[0-9]{1,20}$/.test(f.numero.trim())) e.numero = 'El número lleva solo dígitos.';
@@ -129,6 +142,7 @@ export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'
     serie: f.serie.trim().toUpperCase(),
     numero: f.numero.trim(),
     fechaEmision: f.fecha,
+    ...(f.sentido === 'compra' && f.periodo > f.fecha.slice(0, 7) && { periodo: f.periodo }),
     baseCentimos: f.base ?? 0,
     igvCentimos: f.igv ?? 0,
     noGravadoCentimos: f.noGravado ?? 0,

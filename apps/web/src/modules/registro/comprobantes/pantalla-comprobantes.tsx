@@ -62,7 +62,7 @@ export function PantallaComprobantes() {
       ) : null}
       <p className="text-sm text-texto-suave">¿Quieres ver cuánto IGV y renta toca pagar? Mira <Link to="/contador" className="font-medium text-accion underline">Para tu contador</Link>: ahí se calcula con lo que anotes aquí.</p>
       <DialogoDeAnulacion comprobante={porAnular} alAnular={refrescar} alCerrar={() => setPorAnular(null)} />
-      <HojaDeComprobante inicial={hoja} alCerrar={() => setHoja(null)} alGuardar={() => { setHoja(null); refrescar(); }} />
+      <HojaDeComprobante inicial={hoja} mesesParaUsarCredito={politica.mesesParaUsarCredito} alCerrar={() => setHoja(null)} alGuardar={() => { setHoja(null); refrescar(); }} />
     </div>
   );
 }

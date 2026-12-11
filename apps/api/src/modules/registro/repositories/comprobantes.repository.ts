@@ -20,6 +20,12 @@ export async function insertarComprobante(tx: Transaccion, ctx: ContextoDeEmpres
   return fila ?? null;
 }
 
+/** El comprobante vigente anotado a partir de ese origen (por ejemplo, una factura de Compras), si lo hay. */
+export async function vigentePorOrigen(tx: Transaccion, ctx: ContextoDeEmpresa, origenTipo: string, origenId: string): Promise<Comprobante | null> {
+  const [fila] = await tx.select().from(c).where(and(deEmpresa(ctx), eq(c.origenTipo, origenTipo), eq(c.origenId, origenId), eq(c.estado, 'vigente'))).limit(1);
+  return fila ?? null;
+}
+
 /** ¿Ya hay un comprobante con ese tipo, serie y número dado de baja? Anotarlo de nuevo dejaría dos filas con el mismo correlativo. */
 export async function existeBaja(tx: Transaccion, ctx: ContextoDeEmpresa, d: { sentido: string; tipo: string; serie: string; numero: string; contactoId: string | null }): Promise<boolean> {
   const [fila] = await tx

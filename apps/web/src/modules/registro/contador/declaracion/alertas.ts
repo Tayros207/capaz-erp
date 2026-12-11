@@ -1,5 +1,5 @@
 import { dniEsValido, formatearSoles, igvEsperado, NOMBRES_DE_COMPROBANTE, TASA_IGV_REDUCIDA_EN_MILESIMAS, rucEsValido, type ComprobanteDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
-import { comprobanteDe, type FilaDeRegistro } from './registros.ts';
+import { comprobanteDe, posiblesRepetidas, type FilaDeRegistro } from './registros.ts';
 
 // Lo que conviene revisar antes de descargar. «Bloqueante» pide confirmar antes de bajar el archivo; «aviso» solo informa.
 // Es lógica pura: no sabe de pantallas ni de Excel.
@@ -57,6 +57,12 @@ function importes(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeReg
     ...cuando(enVentas.length > 0, 'bloqueante', IGV_FUERA_DE_TASA, enVentas.map(detalle)),
     ...cuando(enCompras.length > 0, 'bloqueante', IGV_FUERA_DE_TASA_EN_COMPRAS, enCompras.map(detalle)),
   ];
+}
+
+/** La misma factura dos veces con proveedores distintos: cuenta dos veces su IGV, que es lo caro de equivocarse. */
+function repetidas(compras: readonly FilaDeRegistro[]): AlertaFiscal[] {
+  const pares = posiblesRepetidas(compras);
+  return cuando(pares.length > 0, 'bloqueante', 'La misma factura puede estar dos veces (en Compras y en Comprobantes, o con dos proveedores). Si es la misma, anula el comprobante repetido o corrige el proveedor:', pares.map(([a, b]) => `${nombre(a)} y ${nombre(b)}`));
 }
 
 /** Con ventas sin IGV y compras con IGV, el crédito fiscal puede ir con prorrata: Capaz no la calcula. */
@@ -122,6 +128,7 @@ export function alertasFiscales(e: EntradaDeAlertas): AlertaFiscal[] {
     ...rucPropioFalta(e.fiscal),
     ...documentos(e.ventas, e.compras),
     ...importes(e.ventas, e.compras),
+    ...repetidas(e.compras),
     ...prorrata(e.ventas, e.compras),
     ...sinComprobante(e.pedidos, e.comprobantes),
     ...cuando(huecos.length > 0, 'aviso', 'Saltos en la numeración de tus ventas (puede faltar anotar un comprobante):', huecos),

@@ -1,9 +1,10 @@
 import type { ComprobanteDto, FacturaDto, PoliticaFiscal } from '@capaz/shared';
 import { Boton } from '../../../shared/ui/boton.tsx';
 import type { Extras } from '../contador/extras.ts';
-import { registroDeComprasDe } from '../contador/declaracion/registros.ts';
+import { idsDePosiblesRepetidas, registroDeComprasDe } from '../contador/declaracion/registros.ts';
 import { rangoDelMes } from '../contador/logica.ts';
 import { formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { formularioDeFactura, type AccionDeFactura } from './formulario-de-factura.ts';
 import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 import { diaDeAnotar, type EstadoDeFacturas } from './logica.ts';
 import { TablaDeComprobantes } from './tabla-de-comprobantes.tsx';
@@ -35,6 +36,7 @@ export function PestanaDeCompras({ mes, extras, politica, puedeEditar, puedeAnul
     comprobantes: new Map(comprobantes.map((c) => [c.id, c])),
     facturas: new Map((extras.facturas ?? []).map((f): [string, FacturaDto] => [f.id, f])),
   };
+  const anotarFactura = (f: FacturaDto, accion: AccionDeFactura) => alAbrirHoja(formularioDeFactura(f, { documento: extras.documentos?.get(f.proveedorId), accion, politica }));
   return (
     <div className="flex flex-col gap-4 pt-3">
       {puedeEditar ? (
@@ -44,7 +46,10 @@ export function PestanaDeCompras({ mes, extras, politica, puedeEditar, puedeAnul
         </>
       ) : null}
       {facturas === 'sin_acceso' || facturas === 'error' ? <p role="status" className="text-sm text-aviso">{AVISOS[facturas]}</p> : null}
-      <ListaDelPeriodo registro={registro} comprobantes={porId.comprobantes} facturas={porId.facturas} mes={mes} puedeAnular={puedeAnular} veCompras={facturas === 'leidas'} alAnular={alAnular} />
+      <ListaDelPeriodo
+        registro={registro} comprobantes={porId.comprobantes} facturas={porId.facturas} repetidas={idsDePosiblesRepetidas(registro)} mes={mes}
+        puedeAnular={puedeAnular} puedeAnotar={puedeEditar} veCompras={facturas === 'leidas'} alAnular={alAnular} alAnotarFactura={anotarFactura}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { dniEsValido, igvEsperado, rucEsValido, type ComprobanteDto, type Factur
 import { alertasFiscales, huecosDeCorrelativo } from './alertas.ts';
 import { armarDeclaracion } from './hojas-de-declaracion.ts';
 import { liquidar } from './liquidacion.ts';
-import { registroDeCompras, registroDeVentas } from './registros.ts';
+import { idsDePosiblesRepetidas, posiblesRepetidas, registroDeCompras, registroDeVentas } from './registros.ts';
 
 const RANGO = { desde: '2026-11-01', hasta: '2026-11-30' };
 const RUC_VALIDO = '20100070970';
@@ -56,6 +56,21 @@ describe('la misma factura en Compras y en Comprobantes cuenta una sola vez', ()
     const f = filas([compra({ origenTipo: 'factura_de_proveedor', origenId: 'f1', contactoId: 'otro', serie: 'E01', numero: '9' })]);
     expect(f.map((x) => [x.fuente, x.serie])).toEqual([['comprobante', 'E01']]);
   });
+  it('una factura de noviembre declarada en diciembre sale de noviembre y cuenta una sola vez en diciembre', () => {
+    const movida = compra({ origenTipo: 'factura_de_proveedor', origenId: 'f1', periodo: '2026-12' });
+    const noviembre = filas([movida]);
+    const diciembre = registroDeCompras([movida], [factura({})], new Map(), { desde: '2026-12-01', hasta: '2026-12-31' });
+    expect(noviembre).toEqual([]);
+    expect(diciembre.map((x) => [x.fuente, x.serie, x.numero, x.fecha])).toEqual([['comprobante', 'E001', '77', '2026-11-05']]);
+  });
+  it('una factura en dólares anotada con su tipo de cambio suma en soles y la de Compras deja de salir', () => {
+    const enDolares = factura({ moneda: 'USD', subtotalCentimos: 10_000, igvCentimos: 1_800, totalCentimos: 11_800 });
+    expect(filas([], [enDolares]).map((x) => x.suma)).toEqual([false]);
+    const anotada = compra({ origenTipo: 'factura_de_proveedor', origenId: 'f1', moneda: 'USD', tipoCambioMilesimas: 3_700, baseCentimos: 10_000, igvCentimos: 1_800, totalCentimos: 11_800 });
+    const f = filas([anotada], [enDolares]);
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ fuente: 'comprobante', suma: true, baseCentimos: 37_000, igvCentimos: 6_660, totalCentimos: 43_660 });
+  });
   it('un proveedor creado dos veces se reconoce por su RUC', () => {
     const docs = new Map([['p1', { tipo: 'ruc', numero: RUC_VALIDO }]]);
     const mismoRuc = compra({ contactoId: 'k9', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO });
@@ -79,6 +94,44 @@ describe('la misma factura en Compras y en Comprobantes cuenta una sola vez', ()
     expect(filas([compra({})], [factura({ numero: '77-A' })])).toHaveLength(2);
     const usd = filas([], [factura({ moneda: 'USD' })]);
     expect(usd[0]).toMatchObject({ fuente: 'compras', suma: false, moneda: 'USD', id: 'f1' });
+  });
+});
+
+describe('la misma factura que puede estar dos veces', () => {
+  const compra = (c: Partial<ComprobanteDto>) => comp({ id: 'c5', sentido: 'compra', tipo: '01', serie: 'E001', numero: '77', contactoId: 'p1', contactoNombre: 'Papelera Sur', baseCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, fechaEmision: '2026-11-05', contactoDocumentoTipo: null, contactoDocumentoNumero: null, ...c });
+  const deOtro = { proveedorId: 'p2', proveedorNombre: 'Papelera Andina' };
+  const base = { ventas: [], pedidos: [], comprobantes: [], movimientos: [], regimen: 'rmt' as const, fiscal: { razonSocial: 'Mi Empresa SAC', ruc: RUC_VALIDO } };
+
+  it('misma serie, número y total con otro proveedor: salen las dos filas, cuentan las dos y se avisa', () => {
+    const filas = registroDeCompras([compra({})], [factura(deOtro)], new Map(), RANGO);
+    expect(filas).toHaveLength(2);
+    expect(posiblesRepetidas(filas).map(([a, b]) => [a.contacto, b.contacto].sort())).toEqual([['Papelera Andina', 'Papelera Sur']]);
+    expect(idsDePosiblesRepetidas(filas)).toEqual(new Set(['c5', 'f1']));
+    const repetida = alertasFiscales({ ...base, compras: filas }).find((x) => x.texto.includes('dos veces'));
+    expect(repetida).toMatchObject({ nivel: 'bloqueante' });
+    expect(repetida?.detalle).toHaveLength(1);
+  });
+
+  it('con otro total no hay alerta: dos proveedores pueden tener la misma serie y número', () => {
+    const filas = registroDeCompras([compra({ baseCentimos: 9_000, igvCentimos: 1_620, totalCentimos: 10_620 })], [factura(deOtro)], new Map(), RANGO);
+    expect(filas).toHaveLength(2);
+    expect(posiblesRepetidas(filas)).toEqual([]);
+    expect(alertasFiscales({ ...base, compras: filas }).some((x) => x.texto.includes('dos veces'))).toBe(false);
+  });
+
+  it('el mismo RUC en dos contactos es la misma factura aunque el total no coincida', () => {
+    const conRuc = { contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO };
+    const filas = registroDeCompras([compra({ ...conRuc }), compra({ ...conRuc, id: 'c6', contactoId: 'p9', contactoNombre: 'Papelera Sur (duplicada)', baseCentimos: 1_000, igvCentimos: 180, totalCentimos: 1_180 })], [], new Map(), RANGO);
+    expect(posiblesRepetidas(filas)).toHaveLength(1);
+  });
+
+  it('el mismo proveedor, lo anulado y las notas no son repetidas; los ceros a la izquierda no engañan', () => {
+    const mismo = registroDeCompras([compra({})], [factura({ proveedorId: 'p1', numero: '77' })], new Map(), RANGO);
+    expect(mismo).toHaveLength(1);
+    expect(posiblesRepetidas(mismo)).toEqual([]);
+    expect(posiblesRepetidas(registroDeCompras([compra({ estado: 'anulado', anulacion: 'baja' })], [factura(deOtro)], new Map(), RANGO))).toEqual([]);
+    expect(posiblesRepetidas(registroDeCompras([compra({ tipo: '07', modificaTipo: '01', modificaSerie: 'E001', modificaNumero: '70' })], [factura(deOtro)], new Map(), RANGO))).toEqual([]);
+    expect(posiblesRepetidas(registroDeCompras([compra({ numero: '77' })], [factura({ ...deOtro, numero: '00077' })], new Map(), RANGO))).toHaveLength(1);
   });
 });
 

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "uq_registro_comprobantes_factura_de_proveedor" ON "registro"."comprobantes" USING btree ("tenant_id","origen_id") WHERE "registro"."comprobantes"."estado" = 'vigente' and "registro"."comprobantes"."origen_tipo" = 'factura_de_proveedor';

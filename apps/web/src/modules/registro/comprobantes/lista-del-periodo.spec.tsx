@@ -13,11 +13,11 @@ const fila = (c: Partial<FilaDeRegistro>): FilaDeRegistro => ({
 const comprobante = (id: string) => ({ id }) as ComprobanteDto;
 const factura = (id: string, extra: Partial<FacturaDto> = {}) => ({ id, ordenId: null, ordenCodigo: null, ...extra }) as FacturaDto;
 
-type Entrada = { registro: FilaDeRegistro[]; comprobantes?: ComprobanteDto[]; facturas?: FacturaDto[]; puedeAnular?: boolean; veCompras?: boolean };
-const pintar = ({ registro, comprobantes = [], facturas = [], puedeAnular = true, veCompras = true }: Entrada) =>
+type Entrada = { registro: FilaDeRegistro[]; comprobantes?: ComprobanteDto[]; facturas?: FacturaDto[]; repetidas?: string[]; puedeAnular?: boolean; puedeAnotar?: boolean; veCompras?: boolean };
+const pintar = ({ registro, comprobantes = [], facturas = [], repetidas = [], puedeAnular = true, puedeAnotar = true, veCompras = true }: Entrada) =>
   renderToStaticMarkup(
     <MemoryRouter>
-      <ListaDelPeriodo registro={registro} comprobantes={new Map(comprobantes.map((c) => [c.id, c]))} facturas={new Map(facturas.map((f) => [f.id, f]))} mes="2026-11" puedeAnular={puedeAnular} veCompras={veCompras} alAnular={() => undefined} />
+      <ListaDelPeriodo registro={registro} comprobantes={new Map(comprobantes.map((c) => [c.id, c]))} facturas={new Map(facturas.map((f) => [f.id, f]))} repetidas={new Set(repetidas)} mes="2026-11" puedeAnular={puedeAnular} puedeAnotar={puedeAnotar} veCompras={veCompras} alAnular={() => undefined} alAnotarFactura={() => undefined} />
     </MemoryRouter>,
   );
 
@@ -66,6 +66,30 @@ describe('ListaDelPeriodo', () => {
     const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras', moneda: 'USD', totalCentimos: 118_000, suma: false })], facturas: [factura('f1')] });
     expect(h).toContain('No suma: falta el tipo de cambio');
     expect(h).toContain('USD 1,180.00');
+  });
+
+  it('una factura de Compras en soles se puede declarar en otro mes; un comprobante anotado no', () => {
+    const deCompras = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1')] });
+    expect(deCompras).toContain('Declarar en otro mes');
+    expect(deCompras).not.toContain('Anotar con tipo de cambio');
+    expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')] })).not.toContain('Declarar en otro mes');
+  });
+
+  it('una factura en dólares sin tipo de cambio ofrece anotarla con su tipo de cambio', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras', moneda: 'USD', suma: false })], facturas: [factura('f1')] });
+    expect(h).toContain('Anotar con tipo de cambio');
+    expect(h).not.toContain('Declarar en otro mes');
+  });
+
+  it('sin permiso para anotar no hay botones, pero la factura se sigue viendo y se puede abrir en Compras', () => {
+    const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1')], puedeAnotar: false });
+    expect(h).not.toContain('Declarar en otro mes');
+    expect(h).toContain('Ver en Compras');
+  });
+
+  it('marca como «¿Repetida?» las filas que parecen la misma factura dos veces', () => {
+    const h = pintar({ registro: [fila({ id: 'c1' }), fila({ id: 'c2', numero: '101' })], comprobantes: [comprobante('c1'), comprobante('c2')], repetidas: ['c1'] });
+    expect(h.match(/¿Repetida\?/g)).toHaveLength(1);
   });
 
   it('lo emitido en un mes anterior y declarado en este lo dice con su fecha', () => {
