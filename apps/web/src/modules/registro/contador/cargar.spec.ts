@@ -28,9 +28,9 @@ function servidor(nombre: string, args: { cursor?: string; fecha?: string; cuent
 beforeEach(() => llamar.mockReset().mockImplementation(async (n: string, a: object) => servidor(n, a)));
 
 describe('lo que se lee al descargar', () => {
-  it('pide los comprobantes desde seis meses antes, los ordena por fecha y, para el panel, no lee saldos ni cobros', async () => {
+  it('pide los comprobantes desde doce meses antes, los ordena por fecha y, para el panel, no lee saldos ni cobros', async () => {
     const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('ordenes'), modulo('compras')), true);
-    expect(llamar).toHaveBeenCalledWith('comprobantes_listar', { desde: '2026-05-01', incluirAnulados: true });
+    expect(llamar).toHaveBeenCalledWith('comprobantes_listar', { desde: '2025-11-01', incluirAnulados: true });
     expect(e.comprobantes?.map((c) => c.id)).toEqual(['c1', 'c2']);
     expect(e.saldos).toBeNull();
     expect(e.cobros).toBeNull();

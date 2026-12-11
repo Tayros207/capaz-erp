@@ -18,7 +18,7 @@ export const PROHIBIDAS: ReadonlySet<string> = new Set([
   'borrador_aprobar', 'borrador_corregir', 'borrador_descartar', 'clave_api_crear', 'clave_api_revocar',
   'conexion_configurar', 'conexion_desactivar', 'empresa_actualizar_configuracion', 'importar_csv_aplicar',
   'invitacion_anular', 'invitacion_crear', 'miembro_asignar_modulo', 'miembro_cambiar_rol', 'miembro_quitar',
-  'pedidos_importar_historial', 'regla_activar', 'regla_desactivar', 'regla_ejecutar', 'regla_guardar',
+  'pedidos_importar_historial', 'politica_fiscal_guardar', 'regla_activar', 'regla_desactivar', 'regla_ejecutar', 'regla_guardar',
   'regla_probar', 'webhook_envio_reintentar', 'webhooks_salientes_archivar', 'webhooks_salientes_crear',
   'webhooks_salientes_editar', 'pedido_enlace_generar', 'agente_configurar', 'memoria_aprobar', 'memoria_archivar', 'memoria_editar',
   // Servicios externos (MCP): conectar o quitar una cuenta y administrar servidores y operaciones es de la persona.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { centimosSchema, formatearSoles, type PedidoDeListaDto } from '@capaz/shared';
-import { liquidar } from './liquidacion.ts';
-import { argumentosDeComprobante, formularioDePedido, formularioVacio, errorDeTasaDeRenta, igvConTasa, importesDeTotal, repartoDePedido, revisionDeImportes, validarComprobante } from './formulario-comprobante.ts';
+import { liquidar } from '../contador/declaracion/liquidacion.ts';
+import { argumentosDeComprobante, formularioDePedido, formularioVacio, igvConTasa, importesDeTotal, repartoDePedido, revisionDeImportes, validarComprobante } from './formulario-comprobante.ts';
 
 const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p1', codigo: 'PED-1', clienteId: 'k1', clienteNombre: 'Cliente SAC', subtotalCentimos: 10_000, igvCentimos: 1_800, ...c }) as PedidoDeListaDto;
 
@@ -39,11 +39,7 @@ describe('importes', () => {
 });
 
 describe('tasa del pago a cuenta y proveedor', () => {
-  it('la tasa de renta pasa de 30 %: avisa y el cálculo la ignora (usa la del régimen)', () => {
-    expect(errorDeTasaDeRenta(null)).toBeUndefined();
-    expect(errorDeTasaDeRenta(0)).toBeUndefined();
-    expect(errorDeTasaDeRenta(1_500)).toBeUndefined();
-    expect(errorDeTasaDeRenta(40_000)).toBeDefined();
+  it('la tasa de renta pasa de 30 %: el cálculo la ignora (usa la del régimen)', () => {
     expect(liquidar([], [], 'rmt', 0, 40_000).tasaDeRentaMilesimas).toBe(1_000);
     expect(liquidar([], [], 'rmt', 0, 0).tasaDeRentaMilesimas).toBe(0);
   });

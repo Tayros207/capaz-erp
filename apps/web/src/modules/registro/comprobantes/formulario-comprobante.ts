@@ -1,7 +1,6 @@
 import { centimosSchema, formatearSoles, igvEsperado, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
-import type { Opcion } from '../../../../shared/ui/selector-de-registro.tsx';
-import { TOLERANCIA_DE_IGV_CENTIMOS } from './alertas.ts';
-import { TASA_DE_RENTA_MAXIMA } from './liquidacion.ts';
+import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
+import { TOLERANCIA_DE_IGV_CENTIMOS } from '../contador/declaracion/alertas.ts';
 
 // El formulario para anotar un comprobante: lo que se escribe, cómo se revisa y qué se envía. Lógica pura.
 
@@ -141,6 +140,3 @@ export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'
     ...(f.notas.trim() && { notas: f.notas.trim() }),
   };
 }
-
-/** El porcentaje del pago a cuenta que escribió la persona, en milésimas de punto (1.5 % = 1500). El 0 vale: pagos a cuenta suspendidos. */
-export const errorDeTasaDeRenta = (milesimas: number | null): string | undefined => (milesimas !== null && milesimas > TASA_DE_RENTA_MAXIMA ? 'Escribe un porcentaje entre 0 y 30, por ejemplo 1.5.' : undefined);

@@ -3,9 +3,10 @@ import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.t
 import { Pestanas } from '../../shared/ui/datos/pestanas.tsx';
 import { PanelDeCategorias } from './panel-categorias.tsx';
 import { PanelDeCuentas } from './panel-cuentas.tsx';
+import { PanelDePoliticaFiscal } from './politica-fiscal/panel-politica.tsx';
 import { usePuedeEditar } from './use-registro.ts';
 
-/** Ajustes de Finanzas: cuentas y categorías. Quien no puede configurar las ve, sin acciones. */
+/** Ajustes de Finanzas: cuentas, categorías y cómo declara la empresa. Quien no puede configurar las ve, sin acciones. */
 export function PantallaAjustes() {
   const puedeConfigurar = usePuedeEditar('registro:configurar');
   const [activa, setActiva] = useState('cuentas');
@@ -19,6 +20,7 @@ export function PantallaAjustes() {
         pestanas={[
           { id: 'cuentas', etiqueta: 'Cuentas', contenido: <PanelDeCuentas puedeConfigurar={puedeConfigurar} /> },
           { id: 'categorias', etiqueta: 'Categorías', contenido: <PanelDeCategorias puedeConfigurar={puedeConfigurar} /> },
+          { id: 'comprobantes', etiqueta: 'Comprobantes', contenido: <PanelDePoliticaFiscal puedeConfigurar={puedeConfigurar} /> },
         ]}
       />
     </div>

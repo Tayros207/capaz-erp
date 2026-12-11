@@ -1,0 +1,192 @@
+import { useRef, useState } from 'react';
+import { formatearSoles, NOMBRES_DE_COMPROBANTE, type ComprobanteDto, type PoliticaFiscal, type TipoDeComprobante } from '@capaz/shared';
+import { crearCliente } from '../../../core/clientes/api.ts';
+import { llamar } from '../../../shared/api/herramientas.ts';
+import { Boton } from '../../../shared/ui/boton.tsx';
+import { Campo } from '../../../shared/ui/campo.tsx';
+import { CampoMonto } from '../../../shared/ui/campo-monto.tsx';
+import { CampoSelect } from '../../../shared/ui/campo-select.tsx';
+import { notificar } from '../../../shared/ui/notificar.ts';
+import { SelectorDeRegistro } from '../../../shared/ui/selector-de-registro.tsx';
+import { buscarContactos } from '../api.ts';
+import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
+import { mensajeDeRechazo } from '../logica.ts';
+import {
+  agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, totalesDelRegistro, validarFila,
+  type ErroresDeFila, type FilaRapida, type Grupo, type SentidoDeFila,
+} from './filas.ts';
+
+// La tabla de entrada rápida de comprobantes: una tarjeta por línea, con lo que ya llevan en su hoja de cálculo. La usan
+// Compras y Ventas. Cada comprobante se anota con `comprobante_registrar`, uno por uno: los buenos quedan guardados aunque otro falle.
+// La tasa de IGV, las reglas de serie y el plazo vienen de la política de la empresa: aquí no se cambian.
+
+type Props = {
+  sentido: SentidoDeFila;
+  /** Mes de declaración que se está anotando (`AAAA-MM`). */
+  mes: string;
+  /** Lo ya anotado en el registro del mes, para compararlo con su hoja. */
+  registro: readonly FilaDeRegistro[];
+  /** Todos los comprobantes anotados: de ahí sale el número que sigue en ventas. */
+  anotados: readonly ComprobanteDto[];
+  politica: PoliticaFiscal;
+  /** Día con que arranca la primera fila. */
+  fechaInicial: string;
+  alAnotar: () => void;
+};
+
+const TEXTOS = {
+  compra: { titulo: 'Anotar las compras del mes', tercero: 'Proveedor', crear: 'Crear proveedor', unidad: 'compra', unidades: 'compras', placeholderDeTercero: 'Escribe el nombre', sinResultados: 'Ninguno se parece: créalo con el nombre.' },
+  venta: { titulo: 'Anotar las ventas del mes', tercero: 'Cliente', crear: 'Crear cliente', unidad: 'venta', unidades: 'ventas', placeholderDeTercero: 'Escribe el nombre', sinResultados: 'Ninguno se parece: créalo con el nombre.' },
+} as const;
+
+type Resultado = { guardadas: Set<number>; fallos: Map<number, string>; ultimo: Grupo | null };
+
+/** Uno por uno y en orden: el que falla no frena a los demás. Los fallos se marcan en todas las filas del comprobante. */
+async function anotarGrupos(grupos: readonly Grupo[], contexto: { sentido: SentidoDeFila; mes: string; tasaIgv: number }): Promise<Resultado> {
+  const resultado: Resultado = { guardadas: new Set(), fallos: new Map(), ultimo: null };
+  for (const g of grupos) {
+    const r = await llamar('comprobante_registrar', argumentosDeGrupo(g, contexto));
+    if (r.ok && 'datos' in r) {
+      for (const f of g.filas) resultado.guardadas.add(f.id);
+      resultado.ultimo = g;
+    } else if ('error' in r) for (const f of g.filas) resultado.fallos.set(f.id, mensajeDeRechazo(r.error.codigo, r.error.mensaje));
+  }
+  return resultado;
+}
+
+type PropsDeFila = {
+  sentido: SentidoDeFila;
+  fila: FilaRapida;
+  errores: ErroresDeFila;
+  tasaIgv: number;
+  esUltima: boolean;
+  alCambiar: (cambio: Partial<FilaRapida>) => void;
+  alQuitar: () => void;
+  alAgregar: () => void;
+};
+
+function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar, alQuitar, alAgregar }: PropsDeFila) {
+  const t = TEXTOS[sentido];
+  const reparto = f.total !== null && f.total > 0 ? repartoDeTotal(f.total, tasaIgv) : null;
+  const crear = async (nombre: string) => {
+    const r = await crearCliente({ nombre, tipo: sentido === 'compra' ? 'proveedor' : 'cliente' });
+    if (r.ok && 'datos' in r) alCambiar({ tercero: { id: r.datos.id, nombre: r.datos.nombre }, fallo: '' });
+    else if ('error' in r) alCambiar({ fallo: `No se pudo crear: ${mensajeDeRechazo(r.error.codigo, r.error.mensaje)}` });
+  };
+  return (
+    <li className="flex flex-col gap-3 rounded-control border border-borde p-3">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Campo etiqueta="Fecha" type="date" value={f.fecha} error={errores.fecha} onChange={(e) => alCambiar({ fecha: e.target.value })} />
+        <CampoSelect etiqueta="Tipo" value={f.tipo} ayuda={f.tipoElegido ? undefined : 'Sale de la serie.'} onChange={(e) => alCambiar({ tipo: e.target.value as TipoDeComprobante, tipoElegido: true })}>
+          {TIPOS_EN_TABLA[sentido].map((tipo) => <option key={tipo} value={tipo}>{tipo} · {NOMBRES_DE_COMPROBANTE[tipo]}</option>)}
+        </CampoSelect>
+        <Campo etiqueta="Serie y número" value={f.comprobante} error={errores.comprobante} maxLength={41} placeholder={sentido === 'venta' ? 'E001-908' : 'F008-27864'} onChange={(e) => alCambiar({ comprobante: e.target.value })} />
+        <div className="lg:col-span-2">
+          <SelectorDeRegistro
+            etiqueta={pideTercero(f.tipo, sentido) ? t.tercero : `${t.tercero} (opcional)`} valor={f.tercero} alCambiar={(tercero) => alCambiar({ tercero })} buscar={buscarContactos} error={errores.tercero}
+            placeholder={t.placeholderDeTercero} textoSinResultados={t.sinResultados} alCrear={(nombre) => void crear(nombre)} textoCrear={t.crear}
+          />
+        </div>
+        <CampoMonto
+          etiqueta="Total con IGV" valor={f.total} error={errores.total} alCambiar={(total) => alCambiar({ total })}
+          onKeyDown={(e) => { if (e.key === 'Enter' && esUltima) { e.preventDefault(); alAgregar(); } }}
+        />
+      </div>
+      <Campo etiqueta="Descripción (opcional)" value={f.descripcion} maxLength={500} placeholder={sentido === 'venta' ? '01 millar de etiquetas adhesivas' : '260 pliegos de papel bond'} onChange={(e) => alCambiar({ descripcion: e.target.value })} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-texto-suave">{reparto ? `Base ${formatearSoles(reparto.base)} · IGV ${formatearSoles(reparto.igv)}` : 'Escribe el total y Capaz separa la base y el IGV.'}</p>
+        <Boton variante="fantasma" aria-label="Quitar esta fila" onClick={alQuitar}>Quitar</Boton>
+      </div>
+      {f.fallo ? <p role="alert" className="text-sm font-medium text-peligro">{f.fallo}</p> : null}
+    </li>
+  );
+}
+
+function ResumenDelMes({ registro, sentido }: { registro: readonly FilaDeRegistro[]; sentido: SentidoDeFila }) {
+  const t = totalesDelRegistro(registro);
+  return (
+    <p role="status" className="rounded-control border border-borde p-2 text-sm text-texto-suave">
+      Ya anotado en el mes: <strong className="font-semibold text-texto">{t.cantidad} {t.cantidad === 1 ? 'comprobante' : 'comprobantes'}</strong> · total <span className="tabular-nums">{formatearSoles(t.total)}</span> · base <span className="tabular-nums">{formatearSoles(t.base)}</span> · IGV <span className="tabular-nums">{formatearSoles(t.igv)}</span>. Compáralo con el total de tu hoja de {TEXTOS[sentido].unidades}.
+    </p>
+  );
+}
+
+/** Las filas que son un mismo comprobante, dichas en voz alta para que se vea qué se va a anotar. */
+function AvisoDeAgrupadas({ grupos }: { grupos: readonly Grupo[] }) {
+  const varias = grupos.filter((g) => g.filas.length > 1);
+  if (varias.length === 0) return null;
+  return (
+    <ul role="status" className="m-0 flex list-none flex-col gap-1 rounded-control border border-borde bg-superficie-alta p-2 text-sm text-texto-suave">
+      {varias.map((g) => <li key={`${g.serie}-${g.numero}-${g.tercero?.id ?? ''}`}>{g.serie}-{g.numero} está en {g.filas.length} filas: se anota como un solo comprobante por <span className="font-medium tabular-nums text-texto">{formatearSoles(g.total)}</span>.</li>)}
+    </ul>
+  );
+}
+
+export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica, fechaInicial, alAnotar }: Props) {
+  const t = TEXTOS[sentido];
+  const primero = sentido === 'venta' ? siguienteDeVentas(anotados, '01') : '';
+  const siguiente = useRef(2);
+  const [filas, setFilas] = useState<FilaRapida[]>(() => [filaNueva(1, fechaInicial, '01', primero)]);
+  const [errores, setErrores] = useState<Record<number, ErroresDeFila>>({});
+  const [guardando, setGuardando] = useState(false);
+  const tasaIgv = politica.tasaIgvMilesimas;
+
+  const siguienteFila = (prev: readonly FilaRapida[]): FilaRapida => {
+    const ultima = prev.at(-1);
+    return filaNueva(siguiente.current++, ultima?.fecha ?? fechaInicial, ultima?.tipo ?? '01', sentido === 'venta' && ultima ? siguienteDe(ultima.comprobante) : '');
+  };
+  const agregar = () => setFilas((prev) => [...prev, siguienteFila(prev)]);
+  const cambiar = (id: number, cambio: Partial<FilaRapida>) =>
+    setFilas((prev) => prev.map((f) => {
+      if (f.id !== id) return f;
+      const nueva = { ...f, ...cambio };
+      return { ...nueva, tipo: tipoSugerido(nueva, politica.reglasDeSerie, sentido) };
+    }));
+  const quitar = (id: number) => setFilas((prev) => (prev.length === 1 ? [filaNueva(siguiente.current++, prev[0]?.fecha ?? fechaInicial)] : prev.filter((f) => f.id !== id)));
+  const llenas = filas.filter((f) => !estaVacia(f));
+  const grupos = agruparPorComprobante(llenas, sentido);
+
+  async function anotarTodas() {
+    const contexto = { sentido, mes, mesesParaUsarCredito: politica.mesesParaUsarCredito };
+    const revisadas = new Map<number, ErroresDeFila>(llenas.map((f) => [f.id, validarFila(f, contexto)]));
+    for (const [id, e] of erroresDeGrupos(grupos)) revisadas.set(id, { ...revisadas.get(id), ...e });
+    setErrores(Object.fromEntries(revisadas));
+    const listos = gruposParaAnotar(llenas, revisadas, sentido);
+    if (listos.length === 0) return;
+    setGuardando(true);
+    const { guardadas, fallos, ultimo } = await anotarGrupos(listos, { sentido, mes, tasaIgv });
+    setGuardando(false);
+    setFilas((prev) => {
+      const resto = prev.filter((f) => !guardadas.has(f.id)).map((f) => ({ ...f, fallo: fallos.get(f.id) ?? f.fallo }));
+      if (resto.length > 0) return resto;
+      return [{ ...siguienteFila(prev), comprobante: sentido === 'venta' && ultimo ? siguienteDe(`${ultimo.serie}-${ultimo.numero}`) : '', sugerido: sentido === 'venta' && ultimo ? siguienteDe(`${ultimo.serie}-${ultimo.numero}`) : '' }];
+    });
+    const anotadas = listos.filter((g) => g.filas.every((f) => guardadas.has(f.id))).length;
+    if (anotadas > 0) {
+      notificar(anotadas === 1 ? `${t.unidad[0]?.toUpperCase()}${t.unidad.slice(1)} anotada.` : `${anotadas} ${t.unidades} anotadas.`, 'exito');
+      alAnotar();
+    }
+  }
+
+  const cuantas = grupos.length;
+  return (
+    <section aria-labelledby={`rapidas-${sentido}-${mes}`} className="flex flex-col gap-3">
+      <h3 id={`rapidas-${sentido}-${mes}`} className="text-sm font-semibold text-texto">{t.titulo}</h3>
+      <p className="text-sm text-texto-suave">
+        Una tarjeta por línea de tu hoja. Escribe la serie y el número como salen en el papel y el total con IGV: Capaz separa la base y el IGV al {tasaIgv / 1000} % (la tasa de tu empresa) y deduce el tipo por la serie.
+        {' '}Si una factura tiene varias líneas, repite su serie y número en cada una: se anota como un solo comprobante. Con Enter en el total se abre otra fila.
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {filas.map((f, i) => (
+          <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} />
+        ))}
+      </ul>
+      <AvisoDeAgrupadas grupos={grupos} />
+      <div className="flex flex-wrap gap-2">
+        <Boton onClick={agregar}>Agregar fila</Boton>
+        <Boton variante="primario" cargando={guardando} disabled={cuantas === 0 && llenas.length === 0} onClick={() => void anotarTodas()}>{cuantas > 1 ? `Anotar ${cuantas} ${t.unidades}` : `Anotar ${t.unidad}`}</Boton>
+      </div>
+      <ResumenDelMes registro={registro} sentido={sentido} />
+    </section>
+  );
+}

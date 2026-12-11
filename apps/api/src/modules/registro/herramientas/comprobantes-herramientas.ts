@@ -1,7 +1,8 @@
-import { exito, formatearSoles, NOMBRES_DE_COMPROBANTE, rechazo, type ComprobanteDto, type TipoDeComprobante } from '@capaz/shared';
+import { exito, formatearSoles, mesesEntre, NOMBRES_DE_COMPROBANTE, periodoDeComprobante, rechazo, type ComprobanteDto, type TipoDeComprobante } from '@capaz/shared';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
 import { anularComprobante, bloquearComprobante, existeBaja, insertarComprobante, listarComprobantes, verComprobante, type ComprobanteConContacto } from '../repositories/comprobantes.repository.js';
 import { existeContacto } from '../repositories/movimientos.repository.js';
+import { leerPoliticaFiscal } from '../repositories/politica-fiscal.repository.js';
 import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
 
 // Comprobantes de venta y de compra anotados a mano para el borrador de declaración del contador.
@@ -18,6 +19,7 @@ export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocume
   numero: f.numero,
   fechaEmision: f.fechaEmision,
   fechaVencimiento: f.fechaVencimiento,
+  periodo: periodoDeComprobante(f),
   contactoId: f.contactoId,
   contactoNombre,
   contactoDocumentoTipo,
@@ -54,6 +56,7 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
       { nombre: 'serie', queSeAnota: 'Serie del comprobante.', ejemplo: 'F001' },
       { nombre: 'numero', queSeAnota: 'Número del comprobante, solo dígitos.', ejemplo: '00000125' },
       { nombre: 'fechaEmision', queSeAnota: 'Fecha de emisión (AAAA-MM-DD).', ejemplo: '2026-11-18' },
+      { nombre: 'periodo', queSeAnota: 'Mes en que se declara (AAAA-MM), solo si no es el de la emisión: una compra que llegó tarde. No puede ser anterior a la emisión ni pasar del plazo de la política fiscal.', ejemplo: '2026-12' },
       { nombre: 'baseCentimos', queSeAnota: 'Base gravada en céntimos, sin IGV.', ejemplo: '10000' },
       { nombre: 'igvCentimos', queSeAnota: 'IGV en céntimos, tal como sale en el comprobante.', ejemplo: '1800' },
       { nombre: 'noGravadoCentimos', queSeAnota: 'Exonerado, inafecto o no gravado, en céntimos (opcional).', ejemplo: '0' },
@@ -68,6 +71,12 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
   auditar: AUDITAR,
   async ejecutar(args, ctx, tx) {
     if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
+    const mesDeEmision = args.fechaEmision.slice(0, 7);
+    const periodo = args.periodo && args.periodo !== mesDeEmision ? args.periodo : null;
+    if (periodo) {
+      const { mesesParaUsarCredito } = await leerPoliticaFiscal(tx, ctx);
+      if (mesesEntre(mesDeEmision, periodo) > mesesParaUsarCredito) return rechazo('argumentos_invalidos', `La política de la empresa permite declarar hasta ${mesesParaUsarCredito} ${mesesParaUsarCredito === 1 ? 'mes' : 'meses'} después de la emisión: ${periodo} ya pasó ese plazo.`);
+    }
     const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
     if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
     const clave = { sentido: args.sentido, tipo: args.tipo, serie: args.serie, numero: args.numero, contactoId: args.contactoId ?? null };
@@ -79,6 +88,7 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
       numero: args.numero,
       fechaEmision: args.fechaEmision,
       fechaVencimiento: args.fechaVencimiento ?? null,
+      periodo,
       contactoId: args.contactoId ?? null,
       baseCentimos: args.baseCentimos,
       igvCentimos: args.igvCentimos,

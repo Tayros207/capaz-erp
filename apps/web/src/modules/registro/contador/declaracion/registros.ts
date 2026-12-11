@@ -1,4 +1,4 @@
-import { esNotaDeCredito, type ComprobanteDto, type FacturaDto, type TipoDeComprobante } from '@capaz/shared';
+import { esNotaDeCredito, periodoDeComprobante, type ComprobanteDto, type FacturaDto, type TipoDeComprobante } from '@capaz/shared';
 
 // Los registros de ventas y de compras del mes, armados con los comprobantes anotados. Lógica pura.
 // Una nota de crédito resta. Un comprobante anulado sale con ceros (así el correlativo no tiene huecos). Lo que está en
@@ -99,14 +99,16 @@ const seAnotoMal = (c: Pick<ComprobanteDto, 'estado' | 'anulacion'>) => c.estado
 
 const clave = (f: Pick<FilaDeRegistro, 'contactoId' | 'tipo' | 'serie' | 'numero'>) => `${f.contactoId ?? ''}|${f.tipo}|${f.serie.toUpperCase()}|${f.numero.replace(/^0+/, '')}`;
 const dentro = (fecha: string, r: { desde: string; hasta: string }) => fecha >= r.desde && fecha <= r.hasta;
+/** Un comprobante se declara en su periodo, que es el mes de la emisión salvo que se haya anotado tarde. */
+const delPeriodo = (c: ComprobanteDto, r: { desde: string }) => periodoDeComprobante(c) === r.desde.slice(0, 7);
 const porFecha = (a: FilaDeRegistro, b: FilaDeRegistro) => a.fecha.localeCompare(b.fecha) || a.serie.localeCompare(b.serie) || a.numero.localeCompare(b.numero, undefined, { numeric: true });
 
 export const registroDeVentas = (comprobantes: readonly ComprobanteDto[], rango: { desde: string; hasta: string }): FilaDeRegistro[] =>
-  comprobantes.filter((c) => c.sentido === 'venta' && !seAnotoMal(c) && dentro(c.fechaEmision, rango)).map(filaDeComprobante).sort(porFecha);
+  comprobantes.filter((c) => c.sentido === 'venta' && !seAnotoMal(c) && delPeriodo(c, rango)).map(filaDeComprobante).sort(porFecha);
 
 /**
- * Los comprobantes de compra anotados más las facturas de Compras del mes. Si una factura de Compras ya está anotada como
- * comprobante (mismo proveedor, serie y número), cuenta una sola vez: gana el comprobante.
+ * Los comprobantes de compra del periodo más las facturas de Compras del mes. Si una factura de Compras ya está anotada como
+ * comprobante (mismo proveedor, serie y número), cuenta una sola vez: gana el comprobante, esté en el periodo que esté.
  */
 export function registroDeCompras(
   comprobantes: readonly ComprobanteDto[],
@@ -114,9 +116,8 @@ export function registroDeCompras(
   documentos: ReadonlyMap<string, { tipo: string | null; numero: string | null }>,
   rango: { desde: string; hasta: string },
 ): FilaDeRegistro[] {
-  const anotados = comprobantes.filter((c) => c.sentido === 'compra' && c.estado === 'vigente').map(filaDeComprobante);
-  const vistos = new Set(anotados.map(clave));
+  const compras = comprobantes.filter((c) => c.sentido === 'compra' && !seAnotoMal(c));
+  const vistos = new Set(compras.filter((c) => c.estado === 'vigente').map((c) => clave(filaDeComprobante(c))));
   const deCompras = facturas.filter((f) => !f.anuladoEn && dentro(f.fecha, rango)).map((f) => filaDeFacturaDeCompras(f, documentos.get(f.proveedorId))).filter((f) => !vistos.has(clave(f)));
-  const anulados = comprobantes.filter((c) => c.sentido === 'compra' && c.estado === 'anulado' && !seAnotoMal(c)).map(filaDeComprobante);
-  return [...anotados, ...anulados].filter((f) => dentro(f.fecha, rango)).concat(deCompras).sort(porFecha);
+  return compras.filter((c) => delPeriodo(c, rango)).map(filaDeComprobante).concat(deCompras).sort(porFecha);
 }

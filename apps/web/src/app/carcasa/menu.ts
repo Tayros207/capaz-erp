@@ -79,7 +79,9 @@ function pantallasExtra(yo: Yo) {
   return {
     agenda: entra('ordenes') || entra('registro') || entra('crm') ? [fijo('agenda', 'Agenda', '/agenda', 'agenda', 'Entregas, cobros y llamadas por día', 'cian')] : [],
     ventas: acceso('registro')?.puedeEscribir ? [fijo('mostrador', 'Mostrador', '/mostrador', 'mostrador', 'Vender al momento', 'esmeralda', 'Vender al momento')] : [],
-    finanzas: entra('registro') ? [fijo('contador', 'Para tu contador', '/contador', 'contador', 'El mes en Excel', 'gris')] : [],
+    finanzas: entra('registro')
+      ? [fijo('comprobantes', 'Comprobantes', '/comprobantes', 'comprobantes', 'Facturas y boletas del mes', 'gris'), fijo('contador', 'Para tu contador', '/contador', 'contador', 'El mes en Excel', 'gris')]
+      : [],
   };
 }
 

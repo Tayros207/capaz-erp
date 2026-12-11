@@ -95,8 +95,8 @@ async function leerSaldos(rango: { desde: string; hasta: string }, movimientos: 
   return saldosDelMes({ ...primero!, cuentas: [...primero!.cuentas, ...sueltas.flat()] }, ultimo!, movimientos);
 }
 
-/** Cuántos meses atrás se miran los comprobantes de compra para no contar dos veces una factura que está en Compras. */
-const MESES_PARA_COMPARAR = 6;
+/** Cuántos meses atrás se miran los comprobantes: una compra se puede declarar hasta 12 meses después de emitida, y así se reconoce también la factura de Compras ya anotada. */
+const MESES_PARA_COMPARAR = 12;
 
 /** `soloDeclaracion`: lo que necesita el panel de la declaración; sin los saldos de las cuentas ni lo cobrado de cada venta. */
 export async function cargarExtras(mes: string, datos: Datos, yo: Yo, soloDeclaracion = false): Promise<Extras> {

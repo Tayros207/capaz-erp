@@ -27,11 +27,14 @@ import { semanaRevisar } from './cierre-revisar.js';
 import { semanaCerrar } from './cierre-cerrar.js';
 import { comprobanteAnular, comprobanteRegistrar, comprobantesListar } from './comprobantes-herramientas.js';
 import { deudasCopiarFijos } from './pagos-fijos-herramientas.js';
+import { politicaFiscalGuardar, politicaFiscalVer } from './politica-fiscal-herramientas.js';
 
 export const HERRAMIENTAS_DE_REGISTRO = [
   comprobanteRegistrar,
   comprobanteAnular,
   comprobantesListar,
+  politicaFiscalVer,
+  politicaFiscalGuardar,
   deudasAntiguedad,
   registroPendientes,
   registroIniciar,

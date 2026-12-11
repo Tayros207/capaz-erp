@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
-import { formatearSoles, REGIMENES, type Regimen, type Yo } from '@capaz/shared';
+import { formatearSoles, type Yo } from '@capaz/shared';
 import { accesoA } from '../../../shared/sesion/acceso.ts';
 import { useYo } from '../../../shared/sesion/use-yo.ts';
 import { Boton } from '../../../shared/ui/boton.tsx';
@@ -17,16 +17,9 @@ import { cargarExtras, cargarMes, type Datos } from './cargar.ts';
 import { sinTransferencias } from './desglose.ts';
 import { PanelDeDeclaracion } from './declaracion/panel-declaracion.tsx';
 import type { OpcionesDeDeclaracion } from './declaracion/hojas-de-declaracion.ts';
+import { usePoliticaFiscal } from '../politica-fiscal/usar-politica.ts';
 import { pendientesDeCompletar } from './pendientes.ts';
 import { resumirMes, type Parte } from './logica.ts';
-
-const CLAVE_DE_REGIMEN = 'capaz.contador.regimen';
-
-/** El régimen se recuerda en este navegador; por defecto, MYPE Tributario. */
-function regimenGuardado(): Regimen {
-  const guardado = typeof localStorage === 'undefined' ? null : localStorage.getItem(CLAVE_DE_REGIMEN);
-  return REGIMENES.find((r) => r === guardado) ?? 'rmt';
-}
 
 /** Al pedir el archivo se lee lo demás (saldos, ventas, facturas, RUC, comprobantes) y recién ahí se descarga el generador de Excel. */
 async function descargarExcel(datos: Datos, mes: string, yo: Yo, declaracion: OpcionesDeDeclaracion): Promise<void> {
@@ -93,11 +86,11 @@ function AntesDeMandarlo({ datos }: { datos: Datos }) {
 }
 
 function Contenido({ datos, mes, yo }: { datos: Datos; mes: string; yo: Yo }) {
-  const [declaracion, setDeclaracion] = useState<OpcionesDeDeclaracion>(() => ({ regimen: regimenGuardado(), saldoAFavorCentimos: 0 }));
-  const cambiarDeclaracion = (o: OpcionesDeDeclaracion) => {
-    localStorage.setItem(CLAVE_DE_REGIMEN, o.regimen);
-    setDeclaracion(o);
-  };
+  // El régimen y la tasa de renta son de la empresa (Ajustes › Comprobantes); lo único que cambia mes a mes es el saldo a favor.
+  const { politica } = usePoliticaFiscal();
+  const [saldoAFavorCentimos, setSaldoAFavorCentimos] = useState(0);
+  const declaracion: OpcionesDeDeclaracion = { regimen: politica.regimen, tasaDeRentaMilesimas: politica.tasaDeRentaMilesimas, saldoAFavorCentimos };
+  const cambiarDeclaracion = (o: OpcionesDeDeclaracion) => setSaldoAFavorCentimos(o.saldoAFavorCentimos);
   const r = resumirMes(datos.movimientos);
   const debenCentimos = datos.deudas.filter((d) => d.tipo === 'por_cobrar').reduce((s, d) => s + d.saldoCentimos, 0);
   const debesCentimos = datos.deudas.filter((d) => d.tipo === 'por_pagar').reduce((s, d) => s + d.saldoCentimos, 0);

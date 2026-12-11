@@ -1,0 +1,55 @@
+# Comprobantes y política fiscal por empresa
+
+Decisión del 2026-12-11. Módulo `registro` (Finanzas). Reemplaza el arreglo provisional de la tabla de compras dentro de «Declaración del mes».
+
+## Cada cosa en su lugar
+
+| Qué | Dónde | Quién lo escribe |
+|---|---|---|
+| Cómo declara la empresa: régimen, tasa de IGV, pago a cuenta de renta, meses para declarar una compra, reglas de serie | **Ajustes de Finanzas › Comprobantes** (`registro.politica_fiscal`, una fila por empresa) | Quien configura Finanzas (`registro:configurar`). Rara vez. |
+| Las facturas y boletas, de compra y de venta | **Comprobantes** (`/comprobantes`), pestañas Compras y Ventas (`registro.comprobantes`) | Quien anota (`registro:editar`), a diario. |
+| IGV por pagar, renta, neto, diferencia, alertas, Excel | **Para tu contador › Declaración del mes** (`/contador`) | Nadie: solo lee y calcula. Lo único que se escribe es el saldo a favor del mes anterior. |
+
+Regla: lo que se puede deducir, no se escribe. Se escribe fecha, serie y número, total con IGV, la otra parte y una descripción. Salen solos: el tipo (de la serie), la base y el IGV (del total y la tasa de la empresa), y todos los totales de la declaración.
+
+## Por qué la política va en el servidor
+
+Antes el régimen se recordaba en el navegador (`localStorage`): cada persona y cada equipo veían uno distinto, y otra empresa en el mismo navegador heredaba el de la anterior. Ahora es un dato de la empresa, con la misma seguridad que el resto (`tenant_id`, aislamiento por fila, módulo en solo lectura).
+
+La política se guarda **entera** (`politica_fiscal_guardar`) y se lee con `politica_fiscal_ver`. Sin fila rigen los valores de partida de `@capaz/shared` (`POLITICA_FISCAL_POR_DEFECTO`: RMT, IGV 18 %, 12 meses, sin reglas propias). El asistente no la puede cambiar (`PROHIBIDAS`): es configuración fiscal.
+
+Lo que dice la política:
+
+- **Régimen** y **pago a cuenta de renta** (vacío = el del régimen).
+- **Tasa de IGV** (18 % de partida).
+- **Meses para declarar una compra**: de 1 a 12 (SUNAT da hasta 12 para el crédito fiscal). Lo hace cumplir el servidor al anotar.
+- **Reglas de serie**: «las series que empiezan con X son del tipo Y». Las de la empresa mandan sobre las de siempre (`REGLAS_DE_SERIE_BASE`: `EB`/`B` boleta, `NV` nota de venta sin crédito, `F`/`E` factura); gana el prefijo más largo. Así una empresa puede tratar una serie como «Otro» (sin crédito fiscal) sin tocar el código, y otra empresa tiene las suyas.
+
+Lo que **no** es política: el tipo de cada comprobante ya anotado (se anotó con la regla de ese día) y los importes (se copian del papel).
+
+## Fecha de emisión y periodo de declaración
+
+Son dos cosas distintas. Una compra emitida en octubre puede llegar en noviembre y declararse en noviembre. `registro.comprobantes.periodo` (`AAAA-MM`, nulo = el mes de la emisión) dice dónde se declara. Reglas, también en el servidor: nunca antes del mes de emisión y no más allá del plazo de la política.
+
+La pantalla de Comprobantes trabaja sobre un «mes que declaras». Una fila con fecha de un mes anterior se anota con ese periodo sin que la persona lo marque; una de un mes posterior se rechaza. Los registros de ventas y de compras, y la declaración, se arman por periodo, no por fecha de emisión.
+
+## Varias filas, un solo comprobante
+
+En la hoja de cálculo cada producto de una factura va en su propia fila. SUNAT ve un comprobante con un solo total. La tabla junta las filas con la misma serie y número (en compras, del mismo proveedor), suma los totales y une las descripciones. Si una de las filas tiene error, el comprobante espera entero: no se anota con un total que no es el del papel. Si las filas tienen fechas distintas, se avisa.
+
+## Ventas
+
+Las facturas de venta suelen ser una sola serie consecutiva: la fila nueva propone el número que sigue (el del último comprobante del tipo, anulados incluidos, porque conservan su correlativo). Los pedidos sin comprobante se completan desde el pedido. La boleta no pide cliente; la factura sí.
+
+## Qué no cubre todavía
+
+- Importar el histórico desde Excel. Los datos anteriores a cierto año no traen serie y número, solo un correlativo, y no sirven para importar tal cual.
+- Notas de crédito y de débito en la tabla rápida: piden el comprobante que corrigen y van por la hoja «con más detalle».
+- Un cierre de periodo (impedir anotar en un mes ya declarado).
+- Adjuntar la foto o el PDF del comprobante, y enlazar el egreso con su comprobante.
+- Una empresa con dos RUC se carga como dos empresas: cada una con su política.
+
+## Cómo dejar lista una empresa
+
+1. Ajustes de Finanzas › Comprobantes: régimen, pago a cuenta de renta si el contador dio uno distinto, y las reglas de serie que su contador pida (por ejemplo, una serie de comisiones del banco como «Otro»).
+2. Comprobantes: elegir el mes y anotar. La declaración se actualiza sola.

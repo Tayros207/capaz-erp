@@ -2,6 +2,7 @@
 export { MarcoDeRegistro } from './marco.tsx';
 export { PantallaMostrador } from './mostrador/pantalla-mostrador.tsx';
 export { PantallaContador } from './contador/pantalla-contador.tsx';
+export { PantallaComprobantes } from './comprobantes/pantalla-comprobantes.tsx';
 export { PantallaAjustes } from './pantalla-ajustes.tsx';
 export { PantallaAntiguedad } from './pantalla-antiguedad.tsx';
 export { PantallaCaja } from './pantalla-caja.tsx';

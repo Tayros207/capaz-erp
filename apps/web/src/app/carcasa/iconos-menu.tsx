@@ -1,6 +1,6 @@
 import {
   Archive, BriefcaseBusiness, Building2, Calculator, ClipboardList, Handshake, ChartColumn, Clock3, Inbox, Link2, Lock, LogOut, MapPin, Network, PanelLeft, Package, ShieldCheck,
-  Plug, ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
+  Plug, ReceiptText, ShoppingCart, Store, CalendarDays, FileSpreadsheet, Tags, UserRound, Users, Wallet, Warehouse, Zap, Factory, type LucideIcon,
 } from 'lucide-react';
 import { Icono } from '../../shared/ui/icono.tsx';
 import { unir } from '../../shared/ui/unir.ts';
@@ -12,6 +12,7 @@ const GLIFOS: Record<string, LucideIcon> = {
   agenda: CalendarDays,
   mostrador: Store,
   contador: FileSpreadsheet,
+  comprobantes: ReceiptText,
   clientes: Users,
   productos: Package,
   precios: Tags,

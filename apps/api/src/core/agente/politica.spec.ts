@@ -17,7 +17,7 @@ describe('politicaDe', () => {
     for (const nombre of PROHIBIDAS) {
       for (const modo of ['ninguna', 'borradores', 'directa'] as const) expect(politicaDe(h(nombre), {}, modo), `${nombre}/${modo}`).toBe('prohibido');
     }
-    expect(PROHIBIDAS.size).toBe(36);
+    expect(PROHIBIDAS.size).toBe(37);
   });
 
   it('2. el asistente no puede cambiar su propio modelo ni su tope', () => {

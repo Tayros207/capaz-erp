@@ -22,6 +22,8 @@ const numero = z.string().trim().regex(/^[0-9]{1,20}$/, { error: 'El número del
 /** Los tipos que dan crédito fiscal piden el proveedor: sin él no se distingue de otro proveedor con la misma serie y número. */
 export const TIPOS_DE_COMPRA_CON_PROVEEDOR = ['01', '07', '08', '14'] as const;
 const tipo = z.enum(TIPOS_DE_COMPROBANTE, { error: 'Ese tipo de comprobante no existe.' });
+/** Mes en que se declara, `AAAA-MM`. */
+const periodo = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: 'El periodo se escribe AAAA-MM, por ejemplo 2026-11.' });
 
 export const comprobanteSchema = z.strictObject({
   id: z.string(),
@@ -31,6 +33,8 @@ export const comprobanteSchema = z.strictObject({
   numero: z.string(),
   fechaEmision: dia,
   fechaVencimiento: dia.nullable(),
+  /** Mes en que se declara: el que se le asignó o, si no, el de su emisión. */
+  periodo,
   contactoId: z.string().nullable(),
   contactoNombre: z.string().nullable(),
   contactoDocumentoTipo: z.string().nullable(),
@@ -63,6 +67,8 @@ export const registrarComprobanteSchema = z
     numero,
     fechaEmision: dia,
     fechaVencimiento: dia.optional(),
+    /** Solo si se declara en un mes distinto al de la emisión (una compra anotada tarde). Nunca antes de la emisión. */
+    periodo: periodo.optional(),
     contactoId: z.uuid().optional(),
     baseCentimos: centimos,
     igvCentimos: centimos,
@@ -84,6 +90,7 @@ export const registrarComprobanteSchema = z
     if (v.moneda === 'PEN' && v.tipoCambioMilesimas !== undefined) aviso('tipoCambioMilesimas', 'El tipo de cambio solo se anota si el comprobante no está en soles.');
     if (v.sentido === 'compra' && !v.contactoId && (TIPOS_DE_COMPRA_CON_PROVEEDOR as readonly string[]).includes(v.tipo)) aviso('contactoId', 'Una compra con factura o nota lleva el proveedor.');
     if (v.fechaVencimiento && v.fechaVencimiento < v.fechaEmision) aviso('fechaVencimiento', 'El vencimiento no puede ser anterior a la emisión.');
+    if (v.periodo !== undefined && v.periodo < v.fechaEmision.slice(0, 7)) aviso('periodo', 'No se puede declarar en un mes anterior al de la emisión.');
     if ((v.origenTipo === undefined) !== (v.origenId === undefined)) aviso('origenId', 'Indica de dónde viene el comprobante: tipo e identificador, o ninguno.');
   });
 export type RegistrarComprobante = z.infer<typeof registrarComprobanteSchema>;

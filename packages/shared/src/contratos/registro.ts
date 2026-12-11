@@ -4,10 +4,12 @@ import { listadoSchema, paginaSchema } from '../listado.js';
 import { MOTIVOS_DE_CORRECCION } from './ordenes.js';
 import { contratosDeRegistroCierre } from './registro-cierre.js';
 import { contratosDeRegistroComprobantes } from './registro-comprobantes.js';
+import { contratosDeRegistroPolitica } from './registro-politica.js';
 import { lineaDeMovimientoSchema, lineasDeMovimientoEntradaSchema } from './registro-lineas.js';
 
 export * from './registro-cierre.js';
 export * from './registro-comprobantes.js';
+export * from './registro-politica.js';
 export * from './fiscal.js';
 export * from './registro-lineas.js';
 
@@ -422,6 +424,7 @@ export type FijosCopiadosDto = z.infer<typeof fijosCopiadosSchema>;
 export const contratosDeRegistro = {
   ...contratosDeRegistroCierre,
   ...contratosDeRegistroComprobantes,
+  ...contratosDeRegistroPolitica,
   registro_iniciar: contrato(z.strictObject({}), z.strictObject({ cuentasCreadas: z.number().int(), categoriasCreadas: z.number().int() })),
   cuentas_listar: contrato(z.strictObject({ incluirArchivadas: z.boolean().default(false) }), listadoSchema(cuentaSchema)),
   cuenta_crear: contrato(crearCuentaSchema, cuentaSchema),

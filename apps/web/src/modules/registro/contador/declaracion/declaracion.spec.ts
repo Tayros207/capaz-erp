@@ -11,7 +11,7 @@ const RUC_VALIDO = '20100070970';
 const comp = (c: Partial<ComprobanteDto>): ComprobanteDto => ({
   id: 'c1', sentido: 'venta', tipo: '01', serie: 'F001', numero: '1', fechaEmision: '2026-11-10', fechaVencimiento: null, contactoId: 'k1', contactoNombre: 'Cliente SAC', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO,
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
-  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', ...c,
+  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', periodo: (c.fechaEmision ?? '2026-11-10').slice(0, 7), ...c,
 });
 const factura = (c: Partial<FacturaDto>): FacturaDto => ({
   id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
@@ -31,6 +31,20 @@ describe('catálogos fiscales', () => {
   it('calcula el IGV esperado al 18 % redondeando al céntimo', () => {
     expect(igvEsperado(10_000)).toBe(1_800);
     expect(igvEsperado(8_475)).toBe(1_526);
+  });
+});
+
+describe('el periodo de declaración', () => {
+  it('una compra de octubre anotada tarde se declara en noviembre y no en octubre', () => {
+    const tarde = comp({ id: 'c9', sentido: 'compra', tipo: '01', serie: 'F008', numero: '9', fechaEmision: '2026-10-28', periodo: '2026-11' });
+    const normal = comp({ id: 'c8', sentido: 'compra', tipo: '01', serie: 'F008', numero: '8', fechaEmision: '2026-11-03' });
+    expect(registroDeCompras([tarde, normal], [], new Map(), RANGO).map((f) => f.numero)).toEqual(['9', '8']);
+    expect(registroDeCompras([tarde, normal], [], new Map(), { desde: '2026-10-01', hasta: '2026-10-31' })).toEqual([]);
+    expect(registroDeCompras([tarde, normal], [], new Map(), { desde: '2026-12-01', hasta: '2026-12-31' })).toEqual([]);
+  });
+  it('una factura de Compras que ya está anotada, aunque en otro periodo, no cuenta dos veces', () => {
+    const anotada = comp({ id: 'c7', sentido: 'compra', tipo: '01', serie: 'E001', numero: '77', contactoId: 'p1', fechaEmision: '2026-11-05', periodo: '2026-12' });
+    expect(registroDeCompras([anotada], [factura({})], new Map(), RANGO)).toEqual([]);
   });
 });
 

@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgSchema,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -267,6 +268,8 @@ export const registroComprobantes = registro.table(
     numero: text('numero').notNull(),
     fechaEmision: date('fecha_emision', { mode: 'string' }).notNull(),
     fechaVencimiento: date('fecha_vencimiento', { mode: 'string' }),
+    /** Mes en que se declara (`AAAA-MM`). Nulo = el mes de la emisión; solo se llena si se declara en otro (0046). */
+    periodo: text('periodo'),
     contactoId: uuid('contacto_id'),
     baseCentimos: bigint('base_centimos', { mode: 'number' }).notNull(),
     igvCentimos: bigint('igv_centimos', { mode: 'number' }).notNull(),
@@ -304,6 +307,7 @@ export const registroComprobantes = registro.table(
     check('comprobante_vencimiento', sql`${t.fechaVencimiento} is null or ${t.fechaVencimiento} >= ${t.fechaEmision}`),
     check('comprobante_modifica', sql`${t.tipo} in ('07', '08') or (${t.modificaTipo} is null and ${t.modificaSerie} is null and ${t.modificaNumero} is null)`),
     check('comprobante_origen', sql`(${t.origenTipo} is null) = (${t.origenId} is null)`),
+    check('comprobante_periodo', sql`${t.periodo} is null or (${t.periodo} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$' and ${t.periodo} >= to_char(${t.fechaEmision}, 'YYYY-MM'))`),
     check('comprobante_notas', sql`${t.notas} is null or length(${t.notas}) <= 500`),
     check('comprobante_estado', sql`${t.estado} in ('vigente', 'anulado')`),
     check('comprobante_clase_anulacion', sql`${t.anulacion} is null or (${t.estado} = 'anulado' and ${t.anulacion} in ('error', 'baja'))`),
@@ -314,5 +318,33 @@ export const registroComprobantes = registro.table(
       .where(sql`${t.estado} = 'vigente'`),
     index('idx_registro_comprobantes_periodo').on(t.tenantId, t.sentido, t.fechaEmision),
     index('idx_registro_comprobantes_origen').on(t.tenantId, t.origenTipo, t.origenId),
+  ],
+);
+
+/**
+ * Política fiscal de la empresa (0046), una fila por empresa: régimen, tasas, plazo para usar el crédito fiscal y las reglas
+ * que reconocen el tipo de comprobante por su serie. Sin fila, rigen los valores de partida de `@capaz/shared`.
+ */
+export const registroPoliticaFiscal = registro.table(
+  'politica_fiscal',
+  {
+    tenantId: text('tenant_id').notNull(),
+    regimen: text('regimen').notNull().default('rmt'),
+    /** Pago a cuenta de renta en milésimas de punto (1 % = 1000); nulo = el del régimen. */
+    tasaDeRentaMilesimas: integer('tasa_renta_milesimas'),
+    tasaIgvMilesimas: integer('tasa_igv_milesimas').notNull().default(18000),
+    mesesParaUsarCredito: integer('meses_para_usar_credito').notNull().default(12),
+    reglasDeSerie: jsonb('reglas_de_serie').notNull().default(sql`'[]'::jsonb`),
+    actualizadoPor: text('actualizado_por'),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: 'politica_fiscal_pkey', columns: [t.tenantId] }),
+    check('politica_fiscal_regimen', sql`${t.regimen} in ('nrus', 'rer', 'rmt', 'general')`),
+    check('politica_fiscal_renta', sql`${t.tasaDeRentaMilesimas} is null or ${t.tasaDeRentaMilesimas} between 0 and 30000`),
+    check('politica_fiscal_igv', sql`${t.tasaIgvMilesimas} between 0 and 30000`),
+    check('politica_fiscal_meses', sql`${t.mesesParaUsarCredito} between 1 and 12`),
+    check('politica_fiscal_reglas', sql`jsonb_typeof(${t.reglasDeSerie}) = 'array' and jsonb_array_length(${t.reglasDeSerie}) <= 30`),
   ],
 );

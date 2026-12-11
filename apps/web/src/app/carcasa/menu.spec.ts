@@ -141,7 +141,7 @@ describe('pantallas que aprovechan los módulos (Mostrador, Agenda, contador)', 
     const m = menuDesdeYo(yoCon([modulo('registro', 'finanzas', 'activo'), modulo('ordenes', 'ventas', 'activo')]));
     expect(m.nucleo.map((i) => i.nombre)).toEqual(['Inicio', 'Bandeja', 'Agenda', 'Clientes', 'Productos', 'Precios']);
     expect(claves(m, 'ventas')).toEqual(['mostrador', 'modulo-ordenes']);
-    expect(claves(m, 'finanzas')).toEqual(['modulo-registro', 'contador']);
+    expect(claves(m, 'finanzas')).toEqual(['modulo-registro', 'comprobantes', 'contador']);
   });
 
   it('en solo lectura no se vende, pero sí se descarga para el contador', () => {
