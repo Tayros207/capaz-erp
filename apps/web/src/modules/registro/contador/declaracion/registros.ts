@@ -8,6 +8,8 @@ export type FilaDeRegistro = {
   /** El del comprobante o el de la factura de Compras de donde sale la fila. */
   id: string;
   fecha: string;
+  /** El mes (`AAAA-MM`) en que se declara; es el de la fecha salvo una compra que se anotó para un mes posterior. */
+  periodo: string;
   tipo: TipoDeComprobante;
   serie: string;
   numero: string;
@@ -47,6 +49,7 @@ export function filaDeComprobante(c: ComprobanteDto): FilaDeRegistro {
   return {
     id: c.id,
     fecha: c.fechaEmision,
+    periodo: periodoDeComprobante(c),
     tipo: c.tipo,
     serie: c.serie,
     numero: c.numero,
@@ -76,6 +79,7 @@ export function filaDeFacturaDeCompras(f: FacturaDto, documento: { tipo: string 
   return {
     id: f.id,
     fecha: f.fecha,
+    periodo: f.fecha.slice(0, 7),
     tipo: '01',
     serie: f.serie,
     numero: f.numero,

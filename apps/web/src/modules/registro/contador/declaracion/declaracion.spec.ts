@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dniEsValido, igvEsperado, rucEsValido, type ComprobanteDto, type FacturaDto, type PedidoDeListaDto } from '@capaz/shared';
 import { alertasFiscales, huecosDeCorrelativo } from './alertas.ts';
-import { armarDeclaracion } from './hojas-de-declaracion.ts';
+import { armarDeclaracion, hojasDeDeclaracion } from './hojas-de-declaracion.ts';
 import { liquidar } from './liquidacion.ts';
 import { idsDePosiblesRepetidas, posiblesRepetidas, registroDeCompras, registroDeVentas } from './registros.ts';
 
@@ -286,5 +286,43 @@ describe('segunda revisión', () => {
     const delPedido = comp({ origenTipo: 'pedido', origenId: 'p-1', fechaEmision: '2026-12-10' });
     const a = alertasFiscales({ ventas, compras: [], pedidos: [pedido({ id: 'p-1', fecha: '2026-11-05' } as Partial<PedidoDeListaDto>)], comprobantes: [delPedido], movimientos: [], regimen: 'rmt', fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO } });
     expect(a.map((x) => x.texto)).toContainEqual(expect.stringContaining('fecha de otro mes'));
+  });
+});
+
+describe('paso 7: facturas anuladas en Compras y compras declaradas en otro mes', () => {
+  const desdeCompras = (c: Partial<ComprobanteDto> = {}) => comp({ id: 'c5', sentido: 'compra', serie: 'E001', numero: '77', contactoId: 'p1', contactoNombre: 'Papelera', origenTipo: 'factura_de_proveedor', origenId: 'f1', ...c });
+  const anuladas = new Map([['f1', 'E001-77']]);
+  const entrada = { pedidos: [], comprobantes: [], movimientos: [], regimen: 'rmt' as const, fiscal: { razonSocial: 'Mi Empresa', ruc: RUC_VALIDO } };
+  const textoDelAviso = 'Comprobantes que vienen de una factura anulada en Compras: revisa si también debes anularlos aquí:';
+
+  it('avisa del comprobante que sigue contando aunque su factura se anuló en Compras', () => {
+    const compras = registroDeCompras([desdeCompras()], [], new Map([['p1', { tipo: 'ruc', numero: RUC_VALIDO }]]), RANGO);
+    const a = alertasFiscales({ ...entrada, ventas: [], compras, facturasAnuladas: anuladas });
+    expect(a.find((x) => x.texto === textoDelAviso)).toMatchObject({ nivel: 'aviso', detalle: ['Factura E001-77 · Papelera'] });
+  });
+
+  it('no avisa si la factura sigue vigente, si el comprobante ya se anuló o si no se pudo leer Compras', () => {
+    const vivo = registroDeCompras([desdeCompras()], [], new Map(), RANGO);
+    const anulado = registroDeCompras([desdeCompras({ estado: 'anulado', anulacion: 'baja' })], [], new Map(), RANGO);
+    const avisos = (compras: typeof vivo, facturasAnuladas?: ReadonlyMap<string, string> | null) => alertasFiscales({ ...entrada, ventas: [], compras, facturasAnuladas }).map((x) => x.texto);
+    expect(avisos(vivo, new Map([['otra', 'E001-1']]))).not.toContain(textoDelAviso);
+    expect(avisos(anulado, anuladas)).not.toContain(textoDelAviso);
+    expect(avisos(vivo, null)).not.toContain(textoDelAviso);
+    expect(avisos(vivo)).not.toContain(textoDelAviso);
+  });
+
+  it('un comprobante que no nació de una factura de Compras no se avisa, ni suelto ni con otro origen que casualmente tenga ese id', () => {
+    const avisos = (c: Partial<ComprobanteDto>) => alertasFiscales({ ...entrada, ventas: [], compras: registroDeCompras([comp({ sentido: 'compra', serie: 'E001', numero: '77', contactoId: 'p1', ...c })], [], new Map(), RANGO), facturasAnuladas: anuladas }).map((x) => x.texto);
+    expect(avisos({})).not.toContain(textoDelAviso);
+    expect(avisos({ origenTipo: 'pedido', origenId: 'f1' })).not.toContain(textoDelAviso);
+  });
+
+  it('una compra declarada después de su mes dice en el registro de qué mes es', () => {
+    const tarde = comp({ id: 'c9', sentido: 'compra', serie: 'F008', numero: '9', fechaEmision: '2026-10-28', periodo: '2026-11' });
+    const normal = comp({ id: 'c8', sentido: 'compra', serie: 'F008', numero: '8', fechaEmision: '2026-11-03' });
+    const d = armarDeclaracion({ mes: '2026-11', rango: RANGO, comprobantes: [tarde, normal], facturas: [], pedidos: [], movimientos: [], fiscal: entrada.fiscal, documentos: new Map(), opciones: { regimen: 'rmt', saldoAFavorCentimos: 0 } });
+    const registro = hojasDeDeclaracion(d, []).find((h) => h.nombre === 'Registro de compras');
+    expect(registro?.filas.map((f) => (f as unknown[]).at(-1))).toEqual(['Emitida en octubre de 2026', '']);
+    expect(d.compras.map((f) => f.periodo)).toEqual(['2026-11', '2026-11']);
   });
 });

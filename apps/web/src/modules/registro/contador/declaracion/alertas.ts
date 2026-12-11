@@ -1,4 +1,4 @@
-import { dniEsValido, formatearSoles, igvEsperado, NOMBRES_DE_COMPROBANTE, TASA_IGV_REDUCIDA_EN_MILESIMAS, rucEsValido, type ComprobanteDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
+import { dniEsValido, formatearSoles, igvEsperado, NOMBRES_DE_COMPROBANTE, ORIGEN_FACTURA_DE_PROVEEDOR, TASA_IGV_REDUCIDA_EN_MILESIMAS, rucEsValido, type ComprobanteDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
 import { comprobanteDe, posiblesRepetidas, type FilaDeRegistro } from './registros.ts';
 
 // Lo que conviene revisar antes de descargar. «Bloqueante» pide confirmar antes de bajar el archivo; «aviso» solo informa.
@@ -65,6 +65,13 @@ function repetidas(compras: readonly FilaDeRegistro[]): AlertaFiscal[] {
   return cuando(pares.length > 0, 'bloqueante', 'La misma factura puede estar dos veces (en Compras y en Comprobantes, o con dos proveedores). Si es la misma, anula el comprobante repetido o corrige el proveedor:', pares.map(([a, b]) => `${nombre(a)} y ${nombre(b)}`));
 }
 
+/** Un comprobante anotado desde una factura de Compras que después se anuló allá: sigue contando acá hasta que se anule también. */
+function deFacturaAnulada(compras: readonly FilaDeRegistro[], anuladas: ReadonlyMap<string, string> | null | undefined): AlertaFiscal[] {
+  if (!anuladas || anuladas.size === 0) return [];
+  const filas = vivas(compras).filter((f) => f.fuente === 'comprobante' && f.origenTipo === ORIGEN_FACTURA_DE_PROVEEDOR && f.origenId !== null && anuladas.has(f.origenId));
+  return cuando(filas.length > 0, 'aviso', 'Comprobantes que vienen de una factura anulada en Compras: revisa si también debes anularlos aquí:', filas.map(nombre));
+}
+
 /** Con ventas sin IGV y compras con IGV, el crédito fiscal puede ir con prorrata: Capaz no la calcula. */
 function prorrata(ventas: readonly FilaDeRegistro[], compras: readonly FilaDeRegistro[]): AlertaFiscal[] {
   const sinIgv = ventas.some((f) => f.suma && f.noGravadoCentimos > 0);
@@ -118,6 +125,8 @@ export type EntradaDeAlertas = {
   movimientos: readonly MovimientoDto[];
   regimen: Regimen;
   fiscal: { razonSocial: string | null; ruc: string | null } | null;
+  /** Las facturas de Compras anuladas (id → número); sin ellas no se puede saber si un comprobante viene de una. */
+  facturasAnuladas?: ReadonlyMap<string, string> | null;
 };
 
 /** Primero lo bloqueante. */
@@ -129,6 +138,7 @@ export function alertasFiscales(e: EntradaDeAlertas): AlertaFiscal[] {
     ...documentos(e.ventas, e.compras),
     ...importes(e.ventas, e.compras),
     ...repetidas(e.compras),
+    ...deFacturaAnulada(e.compras, e.facturasAnuladas),
     ...prorrata(e.ventas, e.compras),
     ...sinComprobante(e.pedidos, e.comprobantes),
     ...cuando(huecos.length > 0, 'aviso', 'Saltos en la numeración de tus ventas (puede faltar anotar un comprobante):', huecos),

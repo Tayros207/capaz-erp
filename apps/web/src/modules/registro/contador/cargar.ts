@@ -4,7 +4,7 @@ import { llamar } from '../../../shared/api/herramientas.ts';
 import { accesoA, motivoDeAcceso } from '../../../shared/sesion/acceso.ts';
 import { buscarTrabajos, listarDeudas, listarMovimientos, verCajaDelDia } from '../api.ts';
 import { deudaConTrabajo, idsDePedidos, movimientoConTrabajo, pedidoDeLaDeuda } from '../logica-trabajos.ts';
-import { cobrosDePedidos, documentoDe, facturasDelMes, saldosDelMes, SIN_EXTRAS, ventasDelMes, type Extras } from './extras.ts';
+import { anuladasDe, cobrosDePedidos, documentoDe, facturasDelMes, saldosDelMes, SIN_EXTRAS, ventasDelMes, type Extras } from './extras.ts';
 import { primerDiaMesesAntes, rangoDelMes } from './logica.ts';
 
 // Todo lo que se lee para el Excel del mes. La pantalla pide lo básico; lo demás, recién al descargar.
@@ -117,8 +117,11 @@ export async function cargarExtras(mes: string, datos: Datos, yo: Yo, soloDeclar
     ? await opcional(avisos, 'lo cobrado de cada venta', async () =>
       cobrosDePedidos(await lista<DeudaDto>(avisos, 'lo cobrado de cada venta', async (c) => datosOError(await listarDeudas({ tipo: 'por_cobrar', estado: 'todas', ...con(c) })))))
     : null;
-  const facturas = await deModulo(avisos, yo, 'compras', 'las facturas de compra', async () =>
-    facturasDelMes(await lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'vigentes', ...con(c) }))), rango), { recortaPorPropios: false });
+  // También se piden las anuladas: un comprobante puede venir de una factura que después se anuló en Compras, y hay que avisarlo.
+  const deCompras = await deModulo(avisos, yo, 'compras', 'las facturas de compra', () =>
+    lista<FacturaDto>(avisos, 'las facturas de compra', async (c) => datosOError(await llamar('facturas_listar', { estado: 'todas', ...con(c) }))), { recortaPorPropios: false });
+  const facturas = deCompras && facturasDelMes(deCompras, rango);
+  const facturasAnuladas = deCompras && anuladasDe(deCompras);
   const comprobantes = await opcional(avisos, 'los comprobantes anotados', async () => {
     const r = datosOError(await llamar('comprobantes_listar', { desde: primerDiaMesesAntes(rango.desde, MESES_PARA_COMPARAR), incluirAnulados: true }));
     if (r.total > r.items.length) avisos.push('Hay más de 2,000 comprobantes anotados: los registros no están completos.');
@@ -127,5 +130,5 @@ export async function cargarExtras(mes: string, datos: Datos, yo: Yo, soloDeclar
   });
   const ids = [...datos.movimientos.map((m) => m.contactoId), ...datos.deudas.map((d) => d.contactoId), ...(pedidos ?? []).map((p) => p.clienteId), ...(facturas ?? []).map((f) => f.proveedorId), ...(comprobantes ?? []).map((c) => c.contactoId)];
   const documentos = await opcional(avisos, 'los RUC y DNI', () => leerDocumentos(new Set(ids.filter((id): id is string => !!id))));
-  return { ...SIN_EXTRAS, fiscal, documentos, saldos, pedidos, fechasDePedidos, cobros, facturas, comprobantes, avisos };
+  return { ...SIN_EXTRAS, fiscal, documentos, saldos, pedidos, fechasDePedidos, cobros, facturas, facturasAnuladas, comprobantes, avisos };
 }

@@ -35,7 +35,7 @@ La pantalla de Comprobantes trabaja sobre un «mes que declaras». Una fila con 
 
 ## Varias filas, un solo comprobante
 
-En la hoja de cálculo cada producto de una factura va en su propia fila. SUNAT ve un comprobante con un solo total. La tabla junta las filas con la misma serie y número (en compras, del mismo proveedor), suma los totales y une las descripciones. Si una de las filas tiene error, el comprobante espera entero: no se anota con un total que no es el del papel. Si las filas tienen fechas distintas, se avisa.
+En la hoja de cálculo cada producto de una factura va en su propia fila. SUNAT ve un comprobante con un solo total. La tabla junta las filas con la misma serie y número (en compras, del mismo proveedor), suma los totales y une las descripciones. Si una de las filas tiene error, el comprobante espera entero: no se anota con un total que no es el del papel. Si las filas tienen fechas distintas, se avisa. Si dos filas del mismo comprobante tienen el mismo importe y la misma descripción (sin importar mayúsculas ni espacios), la tarjeta también avisa antes de guardar: se suman las dos y, si una se copió de más, el total y el IGV quedan inflados. Es solo un aviso, porque puede ser un producto que de verdad va dos veces.
 
 ## Facturas que vienen de Compras
 
@@ -49,14 +49,39 @@ Una factura de proveedor puede existir en dos lugares: como factura del módulo 
 - **Una factura de Compras, un comprobante.** El servidor no deja anotar dos comprobantes vigentes de la misma factura (índice único `uq_registro_comprobantes_factura_de_proveedor`, migración 0047) y dice cuál es el que ya la tiene. Si ese comprobante se anula por error, la factura se puede volver a anotar. Solo una compra puede venir de una factura de proveedor.
 - **Antes de anotar.** Si lo escrito en la tabla rápida coincide en serie y número con una factura de Compras, la tarjeta avisa: con el mismo proveedor, que cuenta una sola vez con lo que se anote (y lo repite al guardar); con otro, de quién es la de Compras para que se elija el mismo y no cuente dos veces.
 - **Posible repetida.** Dos compras con la misma serie y número (sin ceros) que no son del mismo proveedor y tienen el mismo total (±S/ 0.10), o el mismo RUC en dos contactos, salen con la insignia «¿Repetida?» en la lista y como alerta bloqueante en la declaración. Cuentan las dos: no se adivina cuál es la buena. Se corrige anulando el comprobante repetido o eligiendo el proveedor correcto.
+- **Anulada en Compras, viva en Comprobantes.** Anular una factura en Compras no anula su comprobante: el IGV de la declaración no se mueve solo, porque anular por error o dar de baja es una decisión que se toma en cada lado. Cuando la factura de Compras está anulada y su comprobante sigue vigente, la declaración lo dice como aviso (no bloquea): «Comprobantes que vienen de una factura anulada en Compras: revisa si también debes anularlos aquí». Para poder decirlo, la carga pide las facturas de Compras con estado «todas»; las anuladas no entran en ninguna suma, solo en este aviso.
+- **Qué mes dice el Excel.** En la hoja «Facturas de compra», la columna «Se declara en» dice el mes del registro de compras cuando no es el de la fecha de la factura («diciembre de 2026» para una de noviembre) y queda vacía cuando se declara en su mes. En «Registro de compras», la columna «Situación» dice «Emitida en octubre de 2026» a la compra que se declara después de su mes, para que el contador no la busque donde no está. Si el comprobante se anuló, la factura vuelve a su mes y la columna se vacía.
 
 ## Ventas
 
 Las facturas de venta suelen ser una sola serie consecutiva: la fila nueva propone el número que sigue (el del último comprobante del tipo, anulados incluidos, porque conservan su correlativo). Los pedidos sin comprobante se completan desde el pedido. La boleta no pide cliente; la factura sí.
 
+## Lo que mostró un Excel real
+
+El diseño se contrastó con el Excel de un cliente: compras a la izquierda, ventas a la derecha y el resumen calculado a mano, con todos los meses de más de ocho años. No se copia ningún dato suyo a este repositorio (ni montos, ni números de comprobante, ni nombres); estas son las reglas que se vieron y qué hace Capaz con cada una.
+
+| Lo que hace el Excel | Qué se comprobó | Qué hace Capaz |
+|---|---|---|
+| Ventas netas = (facturas + boletas) ÷ 1.18; compras netas = total de compras ÷ 1.18 | Se cumple en todos los meses, sin excepciones | Lo mismo: base e IGV salen del total y de la tasa de la empresa (`tasa_igv_milesimas`) |
+| IGV por pagar = IGV de ventas − IGV de compras | Se cumple en todos los meses | La liquidación de «Declaración del mes», con el saldo a favor del mes anterior |
+| Renta = 1.5 % de las ventas netas | La misma tasa en todos los meses | Pago a cuenta de la política fiscal (vacío = el del régimen); el cliente debe dejarlo en 1.5 % |
+| «Diferencia» (compras − ventas con IGV) y, después, «IGV y renta (aprox.)» = diferencia × 0.18 | Es una aproximación | No hace falta: el IGV y la renta se calculan por comprobante |
+| Las boletas van en otra hoja, con serie propia, y se suman a las facturas | Pocas por mes | Facturas y boletas son comprobantes de venta del mismo mes; la serie decide el tipo |
+| Una compra se declara uno o más meses después de emitirse (se anota «sig. mes», «próx. mes», «crédito anterior») | Cerca de una de cada diez; casi todas un mes después, unas pocas hasta cinco | «Mes en que se declara» por comprobante; el plazo de 12 meses de partida cubre lo visto |
+| Antes de cierto año las compras no traen serie y número; desde 2021 casi todas sí | El histórico viejo no sirve para importar tal cual | Se pide serie y número al anotar; no se importa el histórico |
+| Series que no son factura: notas de venta, y documentos del banco (comisiones, mantenimiento, intereses) con series propias | Un grupo pequeño | Reglas de serie por empresa. El interés del banco no lleva IGV: se anota por la hoja con más detalle, en «Parte sin IGV» (la tabla rápida siempre anota todo con IGV). Consultar con el contador cómo declara estos documentos |
+| Una factura va en varias filas, una por producto | Muy común | La tabla suma las filas del mismo comprobante |
+| La misma factura contada dos veces (una línea repetida, o la misma factura en dos meses) | Varios casos en pocos años; el Excel no los detecta | Número único por proveedor, «¿Repetida?» y el aviso de filas iguales de la tabla rápida |
+| Proveedores sin RUC, o con un nombre distinto cada vez | Unos pocos proveedores concentran casi todo el monto | Crear esos contactos con RUC primero: así no sale la alerta «Facturas de compra sin RUC válido» |
+| Detracción anotada en texto libre («se pagó todo con detracción») | Aparece de vez en cuando | No se modela (ver «Qué no cubre») |
+| Errores de fecha (años sin sentido, día 14 del mes 14) | Frecuentes | La fecha se valida al anotar; la que no es válida no se guarda |
+
 ## Qué no cubre todavía
 
 - Importar el histórico desde Excel. Los datos anteriores a cierto año no traen serie y número, solo un correlativo, y no sirven para importar tal cual.
+- Detracciones: el comprobante no sabe si lleva detracción ni cuánto se depositó. Hoy solo se puede dejar escrito en la descripción de la fila, que se guarda como notas del comprobante.
+- Declarar una venta en un mes posterior al de su emisión: la hoja lo permite solo en compras. Confirmarlo con el contador antes de abrirlo en ventas.
+- Cómo declarar los documentos del banco (comisiones, mantenimiento, intereses) que traen serie propia: hoy se anotan con la regla de serie de la empresa y, si no llevan IGV, por la hoja con más detalle con «Parte sin IGV». Falta la decisión del contador.
 - Notas de crédito y de débito en la tabla rápida: piden el comprobante que corrigen y van por la hoja «con más detalle».
 - Un cierre de periodo (impedir anotar en un mes ya declarado, y avisar si lo que se mueve de mes ya se presentó).
 - Adjuntar la foto o el PDF del comprobante, y enlazar el egreso con su comprobante.

@@ -13,7 +13,7 @@ import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { mensajeDeRechazo } from '../logica.ts';
 import { avisoDeParecida, avisoDeReemplazo, facturaParecida, type FacturaParecida } from './parecidas.ts';
 import {
-  agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, totalesDelRegistro, validarFila,
+  agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposConFilasIguales, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, totalesDelRegistro, validarFila,
   type ErroresDeFila, type FilaRapida, type Grupo, type SentidoDeFila,
 } from './filas.ts';
 
@@ -89,7 +89,7 @@ function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar
         <CampoSelect etiqueta="Tipo" value={f.tipo} ayuda={f.tipoElegido ? undefined : 'Sale de la serie.'} onChange={(e) => alCambiar({ tipo: e.target.value as TipoDeComprobante, tipoElegido: true })}>
           {TIPOS_EN_TABLA[sentido].map((tipo) => <option key={tipo} value={tipo}>{tipo} · {NOMBRES_DE_COMPROBANTE[tipo]}</option>)}
         </CampoSelect>
-        <Campo etiqueta="Serie y número" value={f.comprobante} error={errores.comprobante} maxLength={41} placeholder={sentido === 'venta' ? 'E001-908' : 'F008-27864'} onChange={(e) => alCambiar({ comprobante: e.target.value })} />
+        <Campo etiqueta="Serie y número" value={f.comprobante} error={errores.comprobante} maxLength={41} placeholder={sentido === 'venta' ? 'E001-908' : 'F001-1234'} onChange={(e) => alCambiar({ comprobante: e.target.value })} />
         <div className="lg:col-span-2">
           <SelectorDeRegistro
             etiqueta={pideTercero(f.tipo, sentido) ? t.tercero : `${t.tercero} (opcional)`} valor={f.tercero} alCambiar={(tercero) => alCambiar({ tercero })} buscar={buscarContactos} error={errores.tercero}
@@ -131,6 +131,17 @@ function AvisoDeAgrupadas({ grupos }: { grupos: readonly Grupo[] }) {
   return (
     <ul role="status" className="m-0 flex list-none flex-col gap-1 rounded-control border border-borde bg-superficie-alta p-2 text-sm text-texto-suave">
       {varias.map((g) => <li key={`${g.serie}-${g.numero}-${g.tercero?.id ?? ''}`}>{g.serie}-{g.numero} está en {g.filas.length} filas: se anota como un solo comprobante por <span className="font-medium tabular-nums text-texto">{formatearSoles(g.total)}</span>.</li>)}
+    </ul>
+  );
+}
+
+/** Dos filas iguales en el mismo comprobante: se suman las dos, así que puede que una sea de más. */
+function AvisoDeFilasIguales({ grupos }: { grupos: readonly Grupo[] }) {
+  const iguales = gruposConFilasIguales(grupos);
+  if (iguales.length === 0) return null;
+  return (
+    <ul role="status" className="m-0 flex list-none flex-col gap-1 rounded-control border border-aviso/25 bg-aviso/10 p-2 text-sm text-aviso">
+      {iguales.map((g) => <li key={`${g.serie}-${g.numero}-${g.tercero?.id ?? ''}`}>{g.serie}-{g.numero} tiene filas con el mismo importe y la misma descripción: se suman las dos. Si una se copió de más, quítala para que el total y el IGV no queden inflados.</li>)}
     </ul>
   );
 }
@@ -201,6 +212,7 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
         ))}
       </ul>
       <AvisoDeAgrupadas grupos={grupos} />
+      <AvisoDeFilasIguales grupos={grupos} />
       <div className="flex flex-wrap gap-2">
         <Boton onClick={agregar}>Agregar fila</Boton>
         <Boton variante="primario" cargando={guardando} disabled={cuantas === 0 && llenas.length === 0} onClick={() => void anotarTodas()}>{cuantas > 1 ? `Anotar ${cuantas} ${t.unidades}` : `Anotar ${t.unidad}`}</Boton>

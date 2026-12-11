@@ -59,6 +59,7 @@ describe('lo que se lee al descargar', () => {
   it('si algo no se puede leer, sigue sin eso y lo dice', async () => {
     const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('compras')));
     expect(e.facturas).toBeNull();
+    expect(e.facturasAnuladas).toBeNull();
     expect(e.pedidos).toBeNull();
     expect(e.avisos).toEqual(['Sin las ventas: no tienes acceso a ese módulo.', 'Sin las facturas de compra: Sin permiso.']);
   });
@@ -83,6 +84,15 @@ describe('lo que se lee al descargar', () => {
       const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), sinEntrar('compras', 'sin_asignar')));
       expect(llamar.mock.calls.filter(([n]) => n === 'facturas_listar')).toHaveLength(0);
       expect(e.avisos).toContain('Sin las facturas de compra: no tienes acceso a ese módulo.');
+    });
+
+    it('pide también las anuladas: las del mes no las incluyen, pero su número queda para avisar', async () => {
+      const f = (id: string, comprobante: string, fecha: string, anuladoEn: string | null) => ({ id, comprobante, fecha, anuladoEn, proveedorId: 'b' });
+      llamar.mockImplementation(async (n: string, a: object) => (n === 'facturas_listar' ? bien({ items: [f('f1', 'E001-1', '2026-11-05', null), f('f2', 'E001-2', '2026-09-02', '2026-11-06T10:00:00.000Z'), f('f3', 'E001-3', '2026-11-07', '2026-11-08T10:00:00.000Z')], siguiente: null }) : servidor(n, a)));
+      const e = await cargarExtras('2026-11', datos, yo(modulo('registro'), modulo('compras')));
+      expect(llamar).toHaveBeenCalledWith('facturas_listar', expect.objectContaining({ estado: 'todas' }));
+      expect(e.facturas?.map((x) => x.id)).toEqual(['f1']);
+      expect([...e.facturasAnuladas!]).toEqual([['f2', 'E001-2'], ['f3', 'E001-3']]);
     });
 
     it('con acceso «propios» a Compras, no dice que está recortado: las facturas se entregan de toda la empresa', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CajaDelDiaDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
+import type { CajaDelDiaDto, ComprobanteDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
 import { detalleDeMovimiento } from './detalle.ts';
 import { cobrosDePedidos, SIN_EXTRAS, saldosDelMes, ventasDelMes } from './extras.ts';
 import { hojasDelMes, nombreDelMes } from './hojas.ts';
@@ -103,6 +103,19 @@ describe('lo que pide el contador', () => {
     expect((hoja(h, 'Ventas').filas[0] as unknown[]).slice(6)).toEqual([1000, 180, 1180, null, null]);
     expect(hoja(h, 'Facturas de compra').filas.map((f) => (f as unknown[]).slice(-4))).toEqual([[500, 90, 590, ''], [null, null, null, 'USD 5.90 (IGV 0.90)']]);
     expect(hoja(h, 'Resumen').filas).toContainEqual(['Total facturado', 1, 590, null]);
+  });
+
+  it('dice en qué mes se declara una factura de Compras que se anotó para otro mes, y solo esa (no si su comprobante se anuló)', () => {
+    const anotada = (id: string, n: string, periodo: string, extra: Partial<ComprobanteDto> = {}): ComprobanteDto => ({
+      id, sentido: 'compra', tipo: '01', serie: 'E001', numero: n, fechaEmision: '2026-11-08', fechaVencimiento: null, contactoId: 'p', contactoNombre: 'Papelera', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: '20100070970',
+      baseCentimos: 500, igvCentimos: 90, noGravadoCentimos: 0, totalCentimos: 590, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
+      origenTipo: 'factura_de_proveedor', origenId: `f${n}`, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-08T10:00:00.000Z', periodo, ...extra,
+    });
+    const facturas = ['1', '2', '3'].map((n) => factura({ id: `f${n}`, serie: 'E001', numero: n, comprobante: `E001-${n}` }));
+    const conPeriodos = { ...extras, facturas, comprobantes: [anotada('c1', '1', '2026-12'), anotada('c2', '2', '2026-11'), anotada('c3', '3', '2026-12', { estado: 'anulado', anulacion: 'baja' })] };
+    const hojaDeCompras = hoja(hojasDelMes(datos({ movimientos, extras: conPeriodos })), 'Facturas de compra');
+    expect(hojaDeCompras.columnas[6]?.titulo).toBe('Se declara en');
+    expect(hojaDeCompras.filas.map((f) => (f as unknown[])[6])).toEqual(['diciembre de 2026', '', '']);
   });
 
   it('las ventas son los pedidos confirmados del mes', () => {

@@ -79,7 +79,7 @@ const duenoDelArchivo = (empresa: string, fiscal: Extras['fiscal']): string => [
 /** El borrador de declaración del mes; `null` si no se pudieron leer los comprobantes. */
 export function declaracionDelMes({ mes, movimientos, extras = SIN_EXTRAS, declaracion = DECLARACION_POR_DEFECTO }: Pick<DatosDelMes, 'mes' | 'movimientos' | 'extras' | 'declaracion'>): Declaracion | null {
   if (!extras.comprobantes) return null;
-  return armarDeclaracion({ mes, rango: rangoDelMes(mes), comprobantes: extras.comprobantes, facturas: extras.facturas, pedidos: extras.pedidos, movimientos: movimientos.filter((m) => m.transferenciaId === null), documentos: extras.documentos, fiscal: extras.fiscal, opciones: declaracion });
+  return armarDeclaracion({ mes, rango: rangoDelMes(mes), comprobantes: extras.comprobantes, facturas: extras.facturas, facturasAnuladas: extras.facturasAnuladas, pedidos: extras.pedidos, movimientos: movimientos.filter((m) => m.transferenciaId === null), documentos: extras.documentos, fiscal: extras.fiscal, opciones: declaracion });
 }
 
 export function hojasDelMes({ empresa, mes, movimientos, deudas, completo, extras = SIN_EXTRAS, declaracion = DECLARACION_POR_DEFECTO }: DatosDelMes, ahora: Date = new Date()): Hoja[] {

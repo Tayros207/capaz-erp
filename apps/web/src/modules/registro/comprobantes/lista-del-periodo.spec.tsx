@@ -6,7 +6,7 @@ import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 
 const fila = (c: Partial<FilaDeRegistro>): FilaDeRegistro => ({
-  id: 'c1', fecha: '2026-11-10', tipo: '01', serie: 'F008', numero: '100', contactoId: null, contacto: 'Papelera Sur', documentoTipo: null, documentoNumero: null,
+  id: 'c1', fecha: '2026-11-10', periodo: '2026-11', tipo: '01', serie: 'F008', numero: '100', contactoId: null, contacto: 'Papelera Sur', documentoTipo: null, documentoNumero: null,
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, suma: true, anulado: false,
   fuente: 'comprobante', origenTipo: null, origenId: null, modifica: '', ...c,
 });

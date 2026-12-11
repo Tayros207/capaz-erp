@@ -16,7 +16,7 @@ export type FilaRapida = {
   tipo: TipoDeComprobante;
   /** `true` si la persona eligió el tipo a mano: desde ahí la serie ya no lo cambia. */
   tipoElegido: boolean;
-  /** Serie y número en un solo campo, tal como se lee en el papel: «F008-27864». */
+  /** Serie y número en un solo campo, tal como se lee en el papel: «F001-1234». */
   comprobante: string;
   /** El proveedor (compras) o el cliente (ventas). */
   tercero: Opcion | null;
@@ -39,7 +39,7 @@ export const TIPOS_EN_TABLA: Record<SentidoDeFila, readonly TipoDeComprobante[]>
 export const filaNueva = (id: number, fecha: string, tipo: TipoDeComprobante = '01', comprobante = ''): FilaRapida => ({ id, fecha, tipo, tipoElegido: false, comprobante, tercero: null, descripcion: '', total: null, sugerido: comprobante, fallo: '' });
 
 /**
- * «F008-27864», «F008 27864» y «FCC1 N° 08576672» → serie y número. `null` si no se distinguen las dos partes.
+ * «F001-1234», «F001 1234» y «FCC1 N° 00315872» → serie y número. `null` si no se distinguen las dos partes.
  * El número se deja como se escribió: el contrato le quita los ceros a la izquierda.
  */
 export function separarComprobante(texto: string): { serie: string; numero: string } | null {
@@ -100,7 +100,7 @@ export function validarFila(f: FilaRapida, c: Contexto): ErroresDeFila {
     if (atraso < 0) e.fecha = 'Esta fecha es de un mes posterior al que estás anotando.';
     else if (atraso > c.mesesParaUsarCredito) e.fecha = `Pasaron más de ${c.mesesParaUsarCredito} meses desde la emisión: ya no se puede declarar en este mes.`;
   }
-  if (!separarComprobante(f.comprobante)) e.comprobante = 'Escribe la serie y el número, por ejemplo F008-27864.';
+  if (!separarComprobante(f.comprobante)) e.comprobante = 'Escribe la serie y el número, por ejemplo F001-1234.';
   if (pideTercero(f.tipo, c.sentido) && !f.tercero) e.tercero = c.sentido === 'compra' ? 'Elige o crea el proveedor.' : 'Elige o crea el cliente.';
   if (f.total === null || f.total <= 0) e.total = 'Anota el total con IGV.';
   return e;
@@ -148,6 +148,25 @@ export function agruparPorComprobante(filas: readonly FilaRapida[], sentido: Sen
       total: centimosSchema.parse(lista.reduce((s, f) => s + (f.total ?? 0), 0)),
       descripcion: [...new Set(lista.map((f) => f.descripcion.trim()).filter(Boolean))].join(' · ').slice(0, 500),
     };
+  });
+}
+
+const textoParaComparar = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * Los comprobantes con dos filas iguales (mismo importe y misma descripción). Como las filas de una factura se suman, una fila
+ * copiada dos veces infla el total y el IGV, y en una hoja de cálculo es un error que pasa sin que nadie lo note. Puede ser un
+ * producto que de verdad va dos veces, por eso solo se avisa.
+ */
+export function gruposConFilasIguales(grupos: readonly Grupo[]): Grupo[] {
+  return grupos.filter((g) => {
+    const vistas = new Set<string>();
+    return g.filas.some((f) => {
+      const clave = `${f.total}|${textoParaComparar(f.descripcion)}`;
+      if (vistas.has(clave)) return true;
+      vistas.add(clave);
+      return false;
+    });
   });
 }
 

@@ -2,6 +2,7 @@ import { codigoDeDocumento, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, type Com
 import type { Hoja } from '../../../../shared/formato/xlsx/libro.ts';
 import { alertasFiscales, type AlertaFiscal } from './alertas.ts';
 import { liquidar, type Liquidacion } from './liquidacion.ts';
+import { nombreDelMes } from '../../logica-cobertura.ts';
 import { registroDeComprasDe, registroDeVentas, type FilaDeRegistro } from './registros.ts';
 
 // Las hojas del borrador de declaración: registro de ventas, registro de compras, liquidación y lo que hay que revisar.
@@ -14,6 +15,8 @@ export type EntradaDeDeclaracion = {
   rango: { desde: string; hasta: string };
   comprobantes: readonly ComprobanteDto[];
   facturas: readonly FacturaDto[] | null;
+  /** Las facturas de Compras anuladas (id → número), para avisar de un comprobante que viene de una. */
+  facturasAnuladas?: ReadonlyMap<string, string> | null;
   pedidos: readonly PedidoDeListaDto[] | null;
   movimientos: readonly MovimientoDto[];
   documentos: ReadonlyMap<string, string> | null;
@@ -32,7 +35,7 @@ export function armarDeclaracion(e: EntradaDeDeclaracion): Declaracion {
     ventas,
     compras,
     liquidacion: liquidar(ventas, compras, e.opciones.regimen, e.opciones.saldoAFavorCentimos, e.opciones.tasaDeRentaMilesimas ?? null),
-    alertas: alertasFiscales({ ventas, compras, pedidos: e.pedidos ?? [], comprobantes: e.comprobantes, movimientos: e.movimientos, regimen: e.opciones.regimen, fiscal: e.fiscal }),
+    alertas: alertasFiscales({ ventas, compras, pedidos: e.pedidos ?? [], comprobantes: e.comprobantes, movimientos: e.movimientos, regimen: e.opciones.regimen, fiscal: e.fiscal, facturasAnuladas: e.facturasAnuladas }),
   };
 }
 
@@ -43,13 +46,15 @@ function columnasDeRegistro(tercero: string): Hoja['columnas'] {
     { titulo: 'Fecha de emisión', tipo: 'fecha', ancho: 14 }, { titulo: 'Tipo', tipo: 'texto', ancho: 7 }, { titulo: 'Comprobante', tipo: 'texto', ancho: 20 }, { titulo: 'Tipo de documento', tipo: 'texto', ancho: 11 },
     { titulo: 'N.º de documento', tipo: 'texto', ancho: 15 }, { titulo: tercero, tipo: 'texto', ancho: 30 },
     { titulo: 'Base gravada', tipo: 'soles', ancho: 15, total: true }, { titulo: 'IGV', tipo: 'soles', ancho: 14, total: true }, { titulo: 'Exonerado, inafecto o no gravado', tipo: 'soles', ancho: 18, total: true },
-    { titulo: 'Total', tipo: 'soles', ancho: 15, total: true }, { titulo: 'Moneda', tipo: 'texto', ancho: 9 }, { titulo: 'Tipo de cambio', tipo: 'texto', ancho: 11 }, { titulo: 'Corrige a', tipo: 'texto', ancho: 16 }, { titulo: 'Situación', tipo: 'texto', ancho: 24 },
+    { titulo: 'Total', tipo: 'soles', ancho: 15, total: true }, { titulo: 'Moneda', tipo: 'texto', ancho: 9 }, { titulo: 'Tipo de cambio', tipo: 'texto', ancho: 11 }, { titulo: 'Corrige a', tipo: 'texto', ancho: 16 }, { titulo: 'Situación', tipo: 'texto', ancho: 26 },
   ];
 }
 
 function situacion(f: FilaDeRegistro): string {
   if (f.anulado) return 'Anulado (va en cero)';
   if (!f.suma) return `En ${f.moneda} sin tipo de cambio: no suma`;
+  // Una compra que se declara después del mes en que se emitió: se dice de cuándo es, para que el contador no la busque en su mes.
+  if (f.periodo !== f.fecha.slice(0, 7)) return `Emitida en ${nombreDelMes(f.fecha.slice(0, 7))} de ${f.fecha.slice(0, 4)}`;
   return f.fuente === 'compras' ? 'Desde Compras' : '';
 }
 

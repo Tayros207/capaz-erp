@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { centimosSchema } from '@capaz/shared';
 import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
-import { agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposParaAnotar, pideTercero, separarComprobante, siguienteDe, siguienteDeVentas, tipoSugerido, totalesDelRegistro, validarFila, type FilaRapida } from './filas.ts';
+import { agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposConFilasIguales, gruposParaAnotar, pideTercero, separarComprobante, siguienteDe, siguienteDeVentas, tipoSugerido, totalesDelRegistro, validarFila, type FilaRapida } from './filas.ts';
 
 const fila = (c: Partial<FilaRapida>): FilaRapida => ({ ...filaNueva(1, '2026-11-06'), ...c });
 const proveedor = { id: '0198f4a0-0000-7000-8000-000000000001', nombre: 'Papelera Sur' };
@@ -11,17 +11,17 @@ const CONTEXTO = { sentido: 'compra', mes: '2026-11', mesesParaUsarCredito: 12 }
 
 describe('separar la serie y el número', () => {
   it.each([
-    ['F008-27864', 'F008', '27864'],
-    ['f008 - 27864', 'F008', '27864'],
-    ['FEP1-43223', 'FEP1', '43223'],
-    ['FCC1 N° 08576672', 'FCC1', '08576672'],
-    ['  E001-1409 ', 'E001', '1409'],
+    ['F001-1234', 'F001', '1234'],
+    ['f001 - 1234', 'F001', '1234'],
+    ['FEP1-50712', 'FEP1', '50712'],
+    ['FCC1 N° 00315872', 'FCC1', '00315872'],
+    ['  E001-2080 ', 'E001', '2080'],
     ['B001 125', 'B001', '125'],
   ])('«%s»', (texto, serie, numero) => {
     expect(separarComprobante(texto)).toEqual({ serie, numero });
   });
   it('sin separador o sin número no se entiende', () => {
-    expect(separarComprobante('F00827864')).toBeNull();
+    expect(separarComprobante('F00112345')).toBeNull();
     expect(separarComprobante('F008-')).toBeNull();
     expect(separarComprobante('')).toBeNull();
   });
@@ -34,7 +34,7 @@ describe('el tipo sigue a la serie según las reglas de la empresa', () => {
     expect(sugerir('B001-12')).toBe('03');
     expect(sugerir('EB01-5')).toBe('03');
     expect(sugerir('NVP1-3')).toBe('00');
-    expect(sugerir('FEP1-43223', '03')).toBe('01');
+    expect(sugerir('FEP1-50712', '03')).toBe('01');
     expect(sugerir('E001-908', '03')).toBe('01');
   });
   it('una regla de la empresa manda sobre las de siempre', () => {
@@ -69,7 +69,7 @@ describe('el número que sigue', () => {
 
 describe('revisar una fila', () => {
   it('una factura completa no tiene errores', () => {
-    expect(validarFila(fila({ comprobante: 'F008-27864', tercero: proveedor, total: monto(107_700) }), CONTEXTO)).toEqual({});
+    expect(validarFila(fila({ comprobante: 'F001-1234', tercero: proveedor, total: monto(118_000) }), CONTEXTO)).toEqual({});
   });
   it('faltan serie y número, proveedor y total', () => {
     expect(Object.keys(validarFila(fila({}), CONTEXTO))).toEqual(['comprobante', 'tercero', 'total']);
@@ -84,7 +84,7 @@ describe('revisar una fila', () => {
   });
   it('una boleta o un ticket de compra no piden proveedor', () => {
     expect(validarFila(fila({ tipo: '03', comprobante: 'B001-5', total: monto(500) }), CONTEXTO)).toEqual({});
-    expect(validarFila(fila({ tipo: '00', comprobante: 'FCC1 N° 08576672', total: monto(5_000) }), CONTEXTO)).toEqual({});
+    expect(validarFila(fila({ tipo: '00', comprobante: 'FCC1 N° 00315872', total: monto(5_000) }), CONTEXTO)).toEqual({});
   });
   it('una compra de un mes anterior se puede declarar este mes dentro del plazo de la política; una de un mes posterior no', () => {
     const base = { comprobante: 'F008-1', tercero: proveedor, total: monto(1_000) };
@@ -103,13 +103,13 @@ describe('revisar una fila', () => {
 describe('las filas de un mismo comprobante son un solo comprobante', () => {
   it('suma los totales y junta las descripciones, como los productos de una factura en la hoja de cálculo', () => {
     const filas = [
-      fila({ id: 1, comprobante: 'F008-27864', tercero: proveedor, total: monto(21_500), descripcion: '250 pliegos de folcote C14' }),
-      fila({ id: 2, comprobante: 'f008 27864', tercero: proveedor, total: monto(22_360), descripcion: '260 pliegos de folcote C14' }),
-      fila({ id: 3, comprobante: 'F008-27865', tercero: proveedor, total: monto(5_000) }),
+      fila({ id: 1, comprobante: 'F001-1234', tercero: proveedor, total: monto(21_500), descripcion: '250 pliegos de folcote C14' }),
+      fila({ id: 2, comprobante: 'f001 1234', tercero: proveedor, total: monto(22_360), descripcion: '260 pliegos de folcote C14' }),
+      fila({ id: 3, comprobante: 'F001-1235', tercero: proveedor, total: monto(5_000) }),
     ];
     const grupos = agruparPorComprobante(filas, 'compra');
     expect(grupos).toHaveLength(2);
-    expect(grupos[0]).toMatchObject({ serie: 'F008', numero: '27864', total: 43_860, descripcion: '250 pliegos de folcote C14 · 260 pliegos de folcote C14' });
+    expect(grupos[0]).toMatchObject({ serie: 'F001', numero: '1234', total: 43_860, descripcion: '250 pliegos de folcote C14 · 260 pliegos de folcote C14' });
     expect(grupos[0]?.filas.map((f) => f.id)).toEqual([1, 2]);
   });
   it('los ceros a la izquierda no hacen otro comprobante, pero otro proveedor sí', () => {
@@ -144,13 +144,13 @@ describe('qué comprobantes se anotan ya', () => {
 describe('lo que se envía al servidor', () => {
   const grupoDe = (f: Partial<FilaRapida>) => agruparPorComprobante([fila({ id: 1, ...f })], 'compra')[0]!;
   it('separa la base y el IGV del total con la tasa elegida y deja la descripción en las notas', () => {
-    const a = argumentosDeGrupo(grupoDe({ comprobante: 'F008-27864', tercero: proveedor, total: monto(107_700), descripcion: ' 500 pliegos de cartulina ' }), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 });
-    expect(a).toMatchObject({ sentido: 'compra', tipo: '01', serie: 'F008', numero: '27864', fechaEmision: '2026-11-06', baseCentimos: 91_271, igvCentimos: 16_429, noGravadoCentimos: 0, moneda: 'PEN', contactoId: proveedor.id, notas: '500 pliegos de cartulina' });
-    expect((a.baseCentimos ?? 0) + (a.igvCentimos ?? 0)).toBe(107_700);
+    const a = argumentosDeGrupo(grupoDe({ comprobante: 'F001-1234', tercero: proveedor, total: monto(118_000), descripcion: ' 500 pliegos de cartulina ' }), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 });
+    expect(a).toMatchObject({ sentido: 'compra', tipo: '01', serie: 'F001', numero: '1234', fechaEmision: '2026-11-06', baseCentimos: 100_000, igvCentimos: 18_000, noGravadoCentimos: 0, moneda: 'PEN', contactoId: proveedor.id, notas: '500 pliegos de cartulina' });
+    expect((a.baseCentimos ?? 0) + (a.igvCentimos ?? 0)).toBe(118_000);
     expect(a).not.toHaveProperty('periodo');
   });
   it('sin tasa todo el total va como base', () => {
-    expect(argumentosDeGrupo(grupoDe({ comprobante: 'FCC1 N° 08576672', tipo: '00', total: monto(5_000) }), { sentido: 'compra', mes: '2026-11', tasaIgv: null })).toMatchObject({ baseCentimos: 5_000, igvCentimos: 0, serie: 'FCC1', numero: '08576672' });
+    expect(argumentosDeGrupo(grupoDe({ comprobante: 'FCC1 N° 00315872', tipo: '00', total: monto(5_000) }), { sentido: 'compra', mes: '2026-11', tasaIgv: null })).toMatchObject({ baseCentimos: 5_000, igvCentimos: 0, serie: 'FCC1', numero: '00315872' });
   });
   it('una fila sin tercero ni descripción no manda esos campos', () => {
     const a = argumentosDeGrupo(grupoDe({ tipo: '03', comprobante: 'B001-5', total: monto(500) }), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 });
@@ -174,5 +174,25 @@ describe('lo ya anotado del mes', () => {
   it('dice cuántos de los que suman vienen del módulo Compras (ya están dentro del total)', () => {
     const t = totalesDelRegistro([registro({ fuente: 'compras' }), registro({ fuente: 'comprobante' }), registro({ fuente: 'compras', suma: false }), registro({ fuente: 'compras', anulado: true })]);
     expect(t).toMatchObject({ cantidad: 2, total: 2_360, deCompras: 1, sinSumar: 1 });
+  });
+});
+
+describe('filas iguales dentro de una misma factura', () => {
+  const linea = (id: number, descripcion: string, total: number, comprobante = 'F001-1234') => fila({ id, comprobante, tercero: proveedor, descripcion, total: monto(total) });
+
+  it('avisa si dos filas del mismo comprobante tienen el mismo importe y la misma descripción, aunque cambie el espacio o la mayúscula', () => {
+    const grupos = agruparPorComprobante([linea(1, '135 pliegos de bond', 3_510), linea(2, ' 135 PLIEGOS  DE BOND', 3_510)], 'compra');
+    expect(gruposConFilasIguales(grupos).map((g) => `${g.serie}-${g.numero}`)).toEqual(['F001-1234']);
+  });
+
+  it('no avisa si cambia el importe o la descripción, ni con una sola fila', () => {
+    const distintas = agruparPorComprobante([linea(1, 'bond', 3_510), linea(2, 'bond', 3_600), linea(3, 'couche', 3_510)], 'compra');
+    expect(gruposConFilasIguales(distintas)).toEqual([]);
+    expect(gruposConFilasIguales(agruparPorComprobante([linea(4, 'bond', 3_510)], 'compra'))).toEqual([]);
+  });
+
+  it('dos facturas distintas con la misma línea no son un aviso', () => {
+    const grupos = agruparPorComprobante([linea(1, 'bond', 3_510, 'F008-1'), linea(2, 'bond', 3_510, 'F008-2')], 'compra');
+    expect(gruposConFilasIguales(grupos)).toEqual([]);
   });
 });

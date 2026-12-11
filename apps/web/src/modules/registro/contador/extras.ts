@@ -1,4 +1,4 @@
-import type { CajaDelDiaDto, ClienteDto, ComprobanteDto, DeudaDto, FacturaDto, MovimientoDto, PedidoDeListaDto } from '@capaz/shared';
+import { ORIGEN_FACTURA_DE_PROVEEDOR, periodoDeComprobante, type CajaDelDiaDto, type ClienteDto, type ComprobanteDto, type DeudaDto, type FacturaDto, type MovimientoDto, type PedidoDeListaDto } from '@capaz/shared';
 import { ETIQUETA_DE_DOCUMENTO } from '../../../core/clientes/logica.ts';
 
 // Lo que el contador pide además del dinero: quién es cada uno, los saldos, las ventas y las facturas de compra.
@@ -19,14 +19,17 @@ export type Extras = {
   fechasDePedidos: ReadonlyMap<string, string> | null;
   /** Lo cobrado y lo que falta de cada pedido, según su deuda en Finanzas. */
   cobros: ReadonlyMap<string, Cobro> | null;
+  /** Las facturas de Compras con fecha dentro del mes, sin las anuladas. */
   facturas: readonly FacturaDto[] | null;
+  /** Las facturas de Compras anuladas, de cualquier fecha: su id y su número («E001-77»). Sirve para avisar de un comprobante que viene de una de ellas. */
+  facturasAnuladas: ReadonlyMap<string, string> | null;
   /** Los comprobantes de venta y de compra anotados, anulados incluidos, desde doce meses antes del mes (el plazo para declarar una compra, y para reconocer las facturas de Compras ya anotadas). */
   comprobantes: readonly ComprobanteDto[] | null;
   /** Lo que no pudo entrar en el archivo, dicho en palabras. */
   avisos: readonly string[];
 };
 
-export const SIN_EXTRAS: Extras = { fiscal: null, documentos: null, saldos: null, pedidos: null, fechasDePedidos: null, cobros: null, facturas: null, comprobantes: null, avisos: [] };
+export const SIN_EXTRAS: Extras = { fiscal: null, documentos: null, saldos: null, pedidos: null, fechasDePedidos: null, cobros: null, facturas: null, facturasAnuladas: null, comprobantes: null, avisos: [] };
 
 export const documentoDe = (c: Pick<ClienteDto, 'documentoTipo' | 'documentoNumero'>): string =>
   c.documentoTipo && c.documentoNumero ? `${ETIQUETA_DE_DOCUMENTO[c.documentoTipo]} ${c.documentoNumero}` : '';
@@ -39,6 +42,16 @@ export const ventasDelMes = (pedidos: readonly PedidoDeListaDto[], rango: { desd
 
 export const facturasDelMes = (facturas: readonly FacturaDto[], rango: { desde: string; hasta: string }): FacturaDto[] =>
   facturas.filter((f) => !f.anuladoEn && dentro(f.fecha, rango)).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.comprobante.localeCompare(b.comprobante));
+
+/** Las facturas de Compras que se anularon, por id, con su número: de cualquier fecha, porque un comprobante puede declararse meses después. */
+export const anuladasDe = (facturas: readonly FacturaDto[]): Map<string, string> => new Map(facturas.filter((f) => f.anuladoEn).map((f) => [f.id, f.comprobante]));
+
+/** En qué mes (`AAAA-MM`) se declara cada factura de Compras que se anotó como comprobante; las que no, se declaran en el mes de su fecha. */
+export function periodosDeFacturas(comprobantes: readonly ComprobanteDto[]): Map<string, string> {
+  const periodos = new Map<string, string>();
+  for (const c of comprobantes) if (c.sentido === 'compra' && c.estado === 'vigente' && c.origenTipo === ORIGEN_FACTURA_DE_PROVEEDOR && c.origenId) periodos.set(c.origenId, periodoDeComprobante(c));
+  return periodos;
+}
 
 /** Lo que cambió el saldo de una cuenta con estos movimientos (las transferencias también la mueven). */
 export const cambioDe = (movimientos: readonly MovimientoDto[], cuentaId: string): number =>

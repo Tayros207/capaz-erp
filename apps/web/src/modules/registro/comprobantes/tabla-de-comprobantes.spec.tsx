@@ -16,7 +16,7 @@ describe('TablaDeComprobantes · compras', () => {
     expect(h).toContain('value="2026-11-30"');
     expect(h).toContain('al 18 % (la tasa de tu empresa)');
     expect(h).not.toContain('Tasa de IGV');
-    expect(h).toContain('placeholder="F008-27864"');
+    expect(h).toContain('placeholder="F001-1234"');
     expect(h).toContain('Escribe el total y Capaz separa la base y el IGV.');
   });
 
