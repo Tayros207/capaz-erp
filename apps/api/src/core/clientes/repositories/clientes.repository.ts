@@ -2,7 +2,9 @@ import { and, asc, getTableColumns, eq, gt, ilike, isNull, isNotNull, or, sql, t
 import { clientes } from '../../../db/esquema/core-maestros.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
 import type { DatosDeCliente } from '../domain/cliente.js';
+import { numeroBuscado } from '../domain/normalizacion.js';
 import { codificarCursor, decodificarCursor } from '../domain/cursor.js';
+import { coincideConNumero } from './coincide-numero.js';
 
 // Repositorio de clientes: recibe la transacción de `conEmpresa` (RLS aísla; el `where` por empresa es defensa en profundidad).
 
@@ -99,7 +101,7 @@ export async function listarClientes(
   return { items, siguiente: hayMas && ultimo ? codificarCursor({ nombre: ultimo.nombreNormalizado, id: ultimo.id }) : null };
 }
 
-/** Mejores candidatos por parecido del nombre (`pg_trgm`) o por contener el texto. Solo activos. */
+/** Mejores candidatos por parecido del nombre (`pg_trgm`) o por contener el texto; con un número, también por documento o teléfono. Solo activos. */
 export async function buscarClientes(
   tx: Transaccion,
   ctx: ContextoDeEmpresa,
@@ -108,11 +110,14 @@ export async function buscarClientes(
 ): Promise<Array<Cliente & { parecido: number }>> {
   const parecido = sql<number>`similarity(${clientes.nombreNormalizado}, ${textoNormalizado}::text)`;
   const contiene = ilike(clientes.nombreNormalizado, `%${textoNormalizado.replace(/[\\%_]/g, '\\$&')}%`);
+  const cifras = numeroBuscado(textoNormalizado);
+  // Quien tiene justo ese documento va primero.
+  const exacto = cifras ? [sql`(${clientes.documentoNumero} is distinct from ${cifras})`] : [];
   return tx
     .select({ ...getTableColumns(clientes), parecido })
     .from(clientes)
-    .where(and(deEmpresa(ctx), isNull(clientes.archivadoEn), isNull(clientes.fusionadoEn), or(sql`${clientes.nombreNormalizado} % ${textoNormalizado}::text`, contiene)))
-    .orderBy(sql`${parecido} desc`, asc(clientes.nombreNormalizado))
+    .where(and(deEmpresa(ctx), isNull(clientes.archivadoEn), isNull(clientes.fusionadoEn), or(sql`${clientes.nombreNormalizado} % ${textoNormalizado}::text`, contiene, cifras ? coincideConNumero(cifras) : undefined)))
+    .orderBy(...exacto, sql`${parecido} desc`, asc(clientes.nombreNormalizado))
     .limit(limite);
 }
 

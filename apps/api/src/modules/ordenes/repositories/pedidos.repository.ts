@@ -4,6 +4,8 @@ import { clientes, productos, sucursales } from '../../../db/esquema/core-maestr
 import { ordenesGuias, ordenesPedidoEventos, ordenesPedidoLineas, ordenesPedidos } from '../../../db/esquema/ordenes.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
 import type { LineaPreparada, ProductoParaLinea } from '../domain/pedido.js';
+import { numeroBuscado } from '../../../core/clientes/domain/normalizacion.js';
+import { coincideConNumero } from '../../../core/clientes/repositories/coincide-numero.js';
 
 // Repositorio de pedidos: recibe la transacción del ejecutor (RLS aísla; el `where` por empresa es
 // defensa en profundidad). `alcance: 'propios'` limita a lo que la persona creó o tiene a cargo (R4).
@@ -37,14 +39,16 @@ const SIN_MARCAS = /\p{M}/gu;
 /** El código como se lee en pantalla, en minúsculas; un borrador no tiene (da `null`). */
 const codigoEnMinusculas = sql`'ped-' || lower(${ordenesPedidos.serie}) || '-' || ${ordenesPedidos.anio} || '-' || lpad(${ordenesPedidos.numero}::text, greatest(4, length(${ordenesPedidos.numero}::text)), '0')`;
 
-/** Parte del código, del cliente o del trabajo de cualquiera de sus líneas, sin importar tildes ni mayúsculas. */
+/** Parte del código, del cliente o del trabajo de cualquiera de sus líneas, sin importar tildes ni mayúsculas; con un número, también el documento o teléfono del cliente. */
 function coincideCon(texto: string): SQL {
+  const cifras = numeroBuscado(texto);
   const limpio = texto.normalize('NFD').replace(SIN_MARCAS, '').toLowerCase();
   const patron = `%${limpio.replace(/[\\%_]/g, '\\$&')}%`;
   return or(
     sql`${codigoEnMinusculas} like ${patron}`,
     sql`${clientes.nombreNormalizado} like ${patron}`,
     sql`exists (select 1 from ordenes.pedido_lineas l where l.tenant_id = ${ordenesPedidos.tenantId} and l.pedido_id = ${ordenesPedidos.id} and translate(lower(concat_ws(' ', l.descripcion, l.material, l.medida, l.acabado)), 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunaeiouun') like ${patron})`,
+    cifras ? coincideConNumero(cifras) : undefined,
   )!;
 }
 const conCliente = and(eq(clientes.tenantId, ordenesPedidos.tenantId), eq(clientes.id, ordenesPedidos.clienteId));

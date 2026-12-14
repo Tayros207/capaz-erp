@@ -54,10 +54,10 @@ export const clientesBuscar = definirHerramienta('clientes_buscar', {
   criticidad: 'lectura',
   ayuda: {
     titulo: 'Buscar clientes por parecido',
-    paraQueSirve: 'Encuentra los clientes cuyo nombre se parece al texto, sin importar tildes ni mayúsculas.',
+    paraQueSirve: 'Encuentra clientes y proveedores por un nombre parecido (sin importar tildes ni mayúsculas) o por su DNI, RUC o teléfono.',
     cuandoUsarla: 'Cuando alguien menciona a un cliente y hay que saber si ya existe.',
     campos: [
-      { nombre: 'texto', queSeAnota: 'Parte del nombre.', ejemplo: 'jose perez' },
+      { nombre: 'texto', queSeAnota: 'Parte del nombre, o 6 cifras o más del DNI, RUC o teléfono.', ejemplo: 'jose perez' },
       { nombre: 'limite', queSeAnota: 'Cuántos candidatos, hasta 20 (por defecto 5).', ejemplo: '5' },
     ],
     ejemploTecleado: 'buscar cliente jose perez',

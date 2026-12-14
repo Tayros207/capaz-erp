@@ -3,25 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CornerDownLeft, Search, Sparkles } from 'lucide-react';
 import { pedirAlAsistente } from '../../core/agente/pedido-directo.ts';
-import { llamar } from '../../shared/api/herramientas.ts';
-import { datosOError } from '../../shared/api/consultas.ts';
 import { useBusqueda } from '../../shared/ui/use-busqueda.ts';
 import { IconoMenu } from './iconos-menu.tsx';
 import type { ItemDeMenu, MenuDeYo } from './menu.ts';
 import { destinoDePreguntaDePrecio } from '../../core/precios/logica.ts';
 import { accionesRapidas, normalizar } from './paleta-logica.ts';
-
-type Cliente = { id: string; nombre: string; documentoNumero: string | null; telefono: string | null };
-
-async function buscarClientes(texto: string): Promise<Cliente[]> {
-  if (texto.length < 2) return [];
-  const r = datosOError(await llamar('clientes_buscar', { texto, limite: 6 }));
-  return r.items.map((c) => ({ id: c.id, nombre: c.nombre, documentoNumero: c.documentoNumero, telefono: c.telefono }));
-}
-
-const CLASE_ITEM =
-  'flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-texto data-[selected=true]:bg-superficie-alta data-[selected=true]:text-texto';
-const CLASE_GRUPO = '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-texto-suave';
+import { buscarClientes, buscarPedidos, CLASE_GRUPO, CLASE_ITEM } from './paleta-busqueda.ts';
+import { ClientesEncontrados, PedidosEncontrados } from './paleta-resultados.tsx';
 
 /** Fuera de la lista de resultados a propósito: así Enter nunca lo elige solo. */
 function BotonDelAsistente({ texto, alPulsar }: { texto: string; alPulsar: () => void }) {
@@ -37,7 +25,7 @@ function BotonDelAsistente({ texto, alPulsar }: { texto: string; alPulsar: () =>
 
 /**
  * Paleta de comandos (Ctrl/Cmd + K): lleva a cualquier pantalla del menú a la que la persona tiene acceso,
- * ofrece accesos rápidos de los módulos activos y busca clientes con `clientes_buscar` (lo que la web ya consume).
+ * ofrece accesos rápidos de los módulos activos y busca clientes y pedidos (por nombre, DNI, RUC o teléfono).
  */
 export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, puedePedir }: { menu: MenuDeYo; abierta: boolean; alCambiar: (a: boolean) => void; puedeVerClientes: boolean; puedePedir: boolean }) {
   const navegar = useNavigate();
@@ -61,7 +49,10 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
   const accionesVisibles = acciones.filter((a) => !q || normalizar(a.nombre).includes(q));
   // «cuánto le cobramos a X por Y» lleva directo a /precios con la búsqueda hecha (la pantalla vacía ya está en «Principal»).
   const preguntaDePrecio = puedeVerClientes ? destinoDePreguntaDePrecio(texto) : null;
-  const clientes = useBusqueda(texto, abierta && puedeVerClientes && q.length >= 2, buscarClientes, 250);
+  const buscaClientes = abierta && puedeVerClientes && q.length >= 2;
+  const clientes = useBusqueda(texto, buscaClientes, buscarClientes, 250);
+  const buscaPedidos = abierta && q.length >= 3 && pantallas.some((p) => p.item.ruta!.startsWith('/m/ordenes'));
+  const pedidos = useBusqueda(texto, buscaPedidos, buscarPedidos, 250);
 
   function ir(ruta: string) {
     alCambiar(false);
@@ -85,13 +76,13 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
           e.preventDefault();
           e.stopPropagation();
           pedir();
-        }} placeholder={puedePedir ? 'Busca, o escribe lo que pasó…' : 'Busca una pantalla o un cliente…'}
+        }} placeholder={puedePedir ? 'Nombre, DNI, teléfono o lo que pasó…' : 'Nombre, DNI, RUC o teléfono…'}
           className="h-12 w-full bg-transparent text-sm text-texto outline-none focus-visible:!shadow-none placeholder:text-texto-suave" />
         <kbd className="hidden shrink-0 rounded-chip border border-borde px-1.5 py-0.5 text-[0.6875rem] text-texto-suave sm:block">Esc</kbd>
       </div>
       <Command.List className="max-h-[min(24rem,60dvh)] overflow-y-auto p-2">
         <Command.Empty className="px-3 py-8 text-center text-sm text-texto-suave">
-          {clientes.cargando ? 'Buscando…' : 'No hay resultados.'}
+          {clientes.cargando || pedidos.cargando ? 'Buscando…' : 'No hay resultados.'}
         </Command.Empty>
         {preguntaDePrecio ? (
           <Command.Group heading="Precios" className={CLASE_GRUPO}>
@@ -113,17 +104,9 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
             ))}
           </Command.Group>
         ) : null}
-        {clientes.opciones.length > 0 ? (
-          <Command.Group heading="Clientes" className={CLASE_GRUPO}>
-            {clientes.opciones.map((c) => (
-              <Command.Item key={c.id} value={`cliente-${c.id}`} onSelect={() => ir(`/clientes/${c.id}`)} className={CLASE_ITEM}>
-                <IconoMenu nombre="clientes" className="text-texto-suave" />
-                <span className="flex-1 truncate">{c.nombre}</span>
-                <span className="truncate text-xs text-texto-suave tabular-nums">{c.documentoNumero ?? c.telefono ?? ''}</span>
-              </Command.Item>
-            ))}
-          </Command.Group>
-        ) : null}
+        {/* Al borrar o reabrir, la búsqueda conserva su última respuesta: solo se muestra si todavía se está buscando. */}
+        <ClientesEncontrados opciones={buscaClientes ? clientes.opciones : []} texto={texto} alElegir={ir} />
+        <PedidosEncontrados opciones={buscaPedidos ? pedidos.opciones : []} alElegir={ir} />
         {visibles.length > 0 ? (
           <Command.Group heading="Ir a" className={CLASE_GRUPO}>
             {visibles.map(({ grupo, item }) => (

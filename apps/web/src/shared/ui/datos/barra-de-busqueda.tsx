@@ -26,7 +26,7 @@ export function BarraDeBusqueda({ valor, onCambio, etiqueta = 'Buscar', placehol
         value={valor}
         placeholder={placeholder}
         onChange={(e) => onCambio(e.target.value)}
-        className={unir(CLASES_DE_CONTROL, 'border-borde-fuerte pl-10', valor && 'pr-12')}
+        className={unir(CLASES_DE_CONTROL, 'border-borde-fuerte pl-10 [&::-webkit-search-cancel-button]:appearance-none', valor && 'pr-12')}
         {...resto}
       />
       {valor ? (

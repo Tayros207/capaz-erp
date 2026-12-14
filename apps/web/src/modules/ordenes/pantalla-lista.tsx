@@ -68,7 +68,7 @@ export function PantallaPedidos() {
       <SeccionesDePedidos />
       <div className="flex flex-col gap-2">
         <div className="max-w-md">
-          <Campo etiqueta="Buscar" type="search" maxLength={80} placeholder="Cliente, trabajo o código…" value={texto} onChange={(e) => alBuscar(e.target.value)} />
+          <Campo etiqueta="Buscar" type="search" maxLength={80} placeholder="Cliente, trabajo, código, DNI o teléfono…" value={texto} onChange={(e) => alBuscar(e.target.value)} />
         </div>
         <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={(v) => { setEstado(v); setSeleccion(new Set()); }} opciones={FILTROS.map((f) => ({ valor: f, texto: etiquetaDeFiltro(f) }))} />
         {cobros ? <ChipsDeFiltro etiqueta="Cobro" valor={cobro} alCambiar={(v) => { setCobro(v); setSeleccion(new Set()); }} opciones={FILTROS_DE_COBRO.map((f) => ({ valor: f, texto: ETIQUETA_DE_FILTRO_DE_COBRO[f] }))} /> : null}

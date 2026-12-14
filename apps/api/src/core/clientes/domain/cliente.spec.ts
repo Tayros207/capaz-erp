@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { prepararCliente } from './cliente.js';
 import { validarDocumento } from './documento.js';
-import { normalizarNombre, normalizarTelefono } from './normalizacion.js';
+import { normalizarNombre, normalizarTelefono, numeroBuscado } from './normalizacion.js';
 
 describe('normalizarNombre', () => {
   it('quita tildes y mayúsculas y junta espacios', () => {
@@ -55,5 +55,24 @@ describe('prepararCliente', () => {
   });
   it('sin documento queda en null', () => {
     expect(prepararCliente(base)).toMatchObject({ ok: true, datos: { documentoTipo: null, documentoNumero: null } });
+  });
+});
+
+describe('numeroBuscado', () => {
+  it('reconoce un DNI, un RUC o un teléfono, se escriban como se escriban', () => {
+    expect(numeroBuscado('46781234')).toBe('46781234');
+    expect(numeroBuscado('20438710028')).toBe('20438710028');
+    expect(numeroBuscado('+51 987-654 321')).toBe('987654321');
+    expect(numeroBuscado('+51 1 555 1234')).toBe('15551234');
+    expect(numeroBuscado('(01) 555.1234')).toBe('015551234');
+  });
+  it('admite que se escriba qué número es', () => {
+    expect(numeroBuscado('DNI 46781234')).toBe('46781234');
+    expect(numeroBuscado('ruc: 20438710028')).toBe('20438710028');
+    expect(numeroBuscado('Teléfono 987 654 321')).toBe('987654321');
+    expect(numeroBuscado('Cel. 987654321')).toBe('987654321');
+  });
+  it('un nombre, un código o pocas cifras no son un número', () => {
+    for (const texto of ['imprenta 2000', '2026', 'PED-2026-000001', 'Telas 123456', 'ana', '']) expect(numeroBuscado(texto)).toBeNull();
   });
 });

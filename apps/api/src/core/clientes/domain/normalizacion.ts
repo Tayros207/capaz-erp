@@ -20,6 +20,16 @@ export function normalizarTelefono(telefono: string | null | undefined): string 
   return limpio.startsWith('+') ? `+${digitos}` : digitos;
 }
 
+/** Si lo que se busca es un número (DNI, RUC o teléfono, se escriba como se escriba), sus cifras; si no, `null`. */
+export function numeroBuscado(texto: string): string | null {
+  const cifras = texto
+    .trim()
+    .replace(/^(dni|ruc|celular|cel|tel[eé]fono|telf|tel)(?![a-zñ])[\s.:°º#-]*/i, '')
+    .replace(/^\+\s*51/, '')
+    .replace(/[\s()+.-]/g, '');
+  return /^\d{6,15}$/.test(cifras) ? cifras : null;
+}
+
 /** Texto libre opcional: recortado; vacío es `null`. */
 export function textoOpcional(valor: string | null | undefined): string | null {
   const t = valor?.trim();

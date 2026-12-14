@@ -83,7 +83,7 @@ export function PantallaClientes() {
         accionesSecundarias={<Link to="/clientes/repetidos" className="text-sm font-medium text-texto underline-offset-2 hover:underline">Buscar repetidos</Link>}
       />
       <div className="flex flex-col gap-3">
-        <BarraDeBusqueda valor={texto} onCambio={setTexto} etiqueta="Buscar clientes" placeholder="Buscar por nombre…" />
+        <BarraDeBusqueda valor={texto} onCambio={setTexto} etiqueta="Buscar clientes" placeholder="Nombre, DNI, RUC o teléfono…" />
         {buscando ? null : <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={setEstado} opciones={FILTROS_DE_LISTA} />}
       </div>
 

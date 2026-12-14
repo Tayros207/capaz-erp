@@ -30,3 +30,10 @@ const POR_MODULO: Array<{ base: string; acciones: AccionRapida[] }> = [
 export function accionesRapidas(rutasDelMenu: readonly string[]): AccionRapida[] {
   return POR_MODULO.filter((m) => rutasDelMenu.some((r) => r === m.base || r.startsWith(`${m.base}/`))).flatMap((m) => m.acciones);
 }
+
+/** El dato que acompaña a un cliente en los resultados: el teléfono si es lo que se está buscando; si no, su documento. */
+export function datoDelCliente(c: { documentoNumero: string | null; telefono: string | null }, texto: string): string {
+  const cifras = texto.replace(/[\s()+.-]/g, '');
+  const porTelefono = /^\d{6,}$/.test(cifras) && !c.documentoNumero?.includes(cifras) && !!c.telefono;
+  return (porTelefono ? c.telefono : (c.documentoNumero ?? c.telefono)) ?? '';
+}
