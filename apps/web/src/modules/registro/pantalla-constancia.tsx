@@ -7,6 +7,7 @@ import { BarraDeImpresion, VistaPreviaDeHoja } from '../../shared/impresion/hoja
 import { normalizarEmpresa } from '../../shared/impresion/logica-impresion.ts';
 import { useDatosDeEmpresaParaImprimir } from '../../shared/impresion/usar-datos-de-empresa.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
+import { confirmar } from '../../shared/ui/confirmar.ts';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { Esqueleto } from '../../shared/ui/esqueleto.tsx';
 import { notificar } from '../../shared/ui/notificar.ts';
@@ -26,7 +27,35 @@ function BotonDeWhatsApp({ c, contactoId }: { c: ConstanciaDto; contactoId: stri
     if (!enlace) notificar('El cliente no tiene un teléfono válido registrado.', 'error');
     else window.open(enlace, '_blank', 'noopener,noreferrer');
   };
-  return <div className="no-imprimir m-2 flex sm:justify-end"><Boton onClick={enviar} disabled={cliente.isPending}>Enviar por WhatsApp</Boton></div>;
+  return <Boton onClick={enviar} disabled={cliente.isPending}>Enviar por WhatsApp</Boton>;
+}
+
+/** Anula la vigente y saca otra con los datos de hoy: para corregir el documento del cliente o sumar el detalle. */
+function BotonDeReemitir({ c, alTerminar }: { c: ConstanciaDto; alTerminar: () => void }) {
+  const [emitiendo, setEmitiendo] = useState(false);
+  const reemitir = async () => {
+    const si = await confirmar('Volver a emitir la constancia', `${c.codigo} quedará anulada y saldrá una nueva, con otro número y los datos de hoy.`, { textoConfirmar: 'Volver a emitir' });
+    if (!si) return;
+    setEmitiendo(true);
+    if (await resolverAccion(emitirConstancia(c.deudaId, true), 'Constancia emitida de nuevo.')) alTerminar();
+    setEmitiendo(false);
+  };
+  return <Boton disabled={emitiendo} onClick={() => void reemitir()}>Volver a emitir</Boton>;
+}
+
+/** Lo que se hace con la vigente, fuera de la hoja: no se imprime. */
+function AccionesDeVigente({ c, d, alReemitir }: { c: ConstanciaDto; d: DeudaConAbonosDto; alReemitir: () => void }) {
+  const puedeEditar = usePuedeEditar('registro:editar');
+  const faltaElDetalle = !c.trabajo && (d.origenTipo === 'pedido' || d.origenTipo === 'produccion');
+  return (
+    <div className="no-imprimir m-2 flex flex-col gap-2">
+      {faltaElDetalle && puedeEditar ? <p role="status" className="rounded-md border border-borde bg-superficie p-3 text-sm text-texto">Esta constancia no lleva el detalle del trabajo. Vuelve a emitirla para incluirlo.</p> : null}
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+        {puedeEditar ? <BotonDeReemitir c={c} alTerminar={alReemitir} /> : null}
+        <BotonDeWhatsApp c={c} contactoId={d.contactoId} />
+      </div>
+    </div>
+  );
 }
 
 function Documento({ c }: { c: ConstanciaDto }) {
@@ -81,7 +110,7 @@ export function PantallaConstancia() {
   return (
     <div className="flex flex-col">
       <BarraDeImpresion onVolver={() => void navegar(`/m/registro/deudas/${id}`)} etiquetaVolver="Volver a la deuda" />
-      {c.estado === 'vigente' ? <BotonDeWhatsApp c={c} contactoId={deuda.data.contactoId} /> : null}
+      {c.estado === 'vigente' ? <AccionesDeVigente c={c} d={deuda.data} alReemitir={() => void navegar(`/m/registro/deudas/${id}/constancia`, { replace: true })} /> : null}
       <Documento c={c} />
     </div>
   );

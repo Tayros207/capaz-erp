@@ -1,6 +1,9 @@
 import type { ConstanciaDto } from '@capaz/shared';
+import { textoDeFichaConEtiquetas } from '@capaz/shared';
+import { formatearCantidad } from '../../shared/formato/milesimas.ts';
+import { textoDeUnitario } from '../../shared/formato/precio-total.ts';
 import { formatearSoles } from '../../shared/formato/soles.ts';
-import type { FilaDeTotal } from '../../shared/impresion/logica-impresion.ts';
+import { filasDeTotales, type FilaDeTotal } from '../../shared/impresion/logica-impresion.ts';
 import { ETIQUETA_DE_MEDIO, diaEnZona, formatearDia } from './logica.ts';
 
 // Lógica pura de la constancia de cancelación: qué dice el documento a partir de la foto que guardó el servidor.
@@ -21,6 +24,30 @@ export function declaracionDeConstancia(c: ConstanciaDto): string {
   }
   const documento = c.clienteDocumento ? ` (${c.clienteDocumento})` : '';
   return `Se deja constancia de que ${c.clienteNombre}${documento} ha cancelado en su totalidad «${c.concepto}», por un total de ${formatearSoles(totalDelTrabajo(c))}. A la fecha de emisión no registra saldo pendiente por este trabajo.`;
+}
+
+/**
+ * Los precios del detalle solo se imprimen si cuadran con lo certificado (antes o después de los cambios acordados): si el
+ * pedido dice otra cosa que la cuenta, se describe el trabajo sin importes para que el documento no se contradiga.
+ */
+export const muestraPrecios = (c: ConstanciaDto): boolean =>
+  c.trabajo !== null && (c.trabajo.totalCentimos === c.totalOriginalCentimos || c.trabajo.totalCentimos === totalDelTrabajo(c));
+
+export const filasDelTrabajo = (c: ConstanciaDto) =>
+  (c.trabajo?.lineas ?? []).map((l, i) => ({
+    n: i + 1,
+    descripcion: l.descripcion,
+    ficha: textoDeFichaConEtiquetas(l),
+    cantidad: formatearCantidad(l.cantidadMilesimas, l.unidad),
+    precio: `S/ ${textoDeUnitario(l.cantidadMilesimas, l.precioUnitarioMilesimas, l.importeCentimos)}`,
+    importe: formatearSoles(l.importeCentimos),
+  }));
+
+/** Subtotal, IGV y total bajo el detalle, solo cuando hay IGV: sin él, el total ya está junto a los pagos. */
+export function totalesDelTrabajo(c: ConstanciaDto): FilaDeTotal[] {
+  const t = c.trabajo;
+  if (!t || t.igvCentimos === 0 || !muestraPrecios(c)) return [];
+  return filasDeTotales({ subtotal: t.subtotalCentimos, igv: t.igvCentimos, total: t.totalCentimos }, t.igvPorcentaje / 100);
 }
 
 export const filasDePagos = (c: ConstanciaDto) =>

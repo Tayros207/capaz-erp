@@ -373,6 +373,8 @@ export const registroConstancias = registro.table(
     aFavorCentimos: bigint('a_favor_centimos', { mode: 'number' }).notNull().default(0),
     pagos: jsonb('pagos').notNull(),
     ajustes: jsonb('ajustes').notNull().default(sql`'[]'::jsonb`),
+    /** Líneas y totales del pedido u orden que se pagó (0049). `null` = la cuenta no nació de un trabajo. */
+    trabajo: jsonb('trabajo'),
     estado: text('estado').notNull().default('vigente'),
     anuladaEn: timestamp('anulada_en', { withTimezone: true }),
     anuladaPor: text('anulada_por'),
@@ -387,6 +389,7 @@ export const registroConstancias = registro.table(
     check('constancia_total', sql`${t.totalCentimos} > 0 and ${t.totalOriginalCentimos} > 0 and ${t.aFavorCentimos} >= 0`),
     check('constancia_pagos', sql`jsonb_typeof(${t.pagos}) = 'array' and jsonb_typeof(${t.ajustes}) = 'array'`),
     check('constancia_estado', sql`${t.estado} in ('vigente', 'anulada')`),
+    check('constancia_trabajo', sql`${t.trabajo} is null or jsonb_typeof(${t.trabajo}) = 'object'`),
     check('constancia_anulacion', sql`(${t.estado} = 'anulada') = (${t.anuladaEn} is not null)`),
     uniqueIndex('uq_registro_constancias_vigente').on(t.tenantId, t.deudaId).where(sql`${t.estado} = 'vigente'`),
     index('idx_registro_constancias_deuda').on(t.tenantId, t.deudaId, t.creadoEn.desc()),

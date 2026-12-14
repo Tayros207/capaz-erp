@@ -1,5 +1,7 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { RegistroDeHerramientas } from '../../../core/herramientas/registro.js';
+import { RegistroDeTrabajos } from '../../../core/trabajos/registro-de-trabajos.js';
+import { trabajoDeLaOrden } from '../trabajo.js';
 import { ordenAnular, ordenCobrar, ordenCrear, ordenEditar, ordenEstado } from './ordenes-escritura.js';
 import { ordenesListar, ordenVer } from './ordenes-lectura.js';
 import { ordenesPreciosAnteriores } from './precios-anteriores.js';
@@ -14,12 +16,16 @@ export const HERRAMIENTAS_DE_PRODUCCION = [
   maquinaDeTallerParar, maquinaDeTallerReactivar, mantenimientoAnotar, mantenimientoAnular,
 ] as const;
 
-/** Las herramientas del módulo de producción. No consume eventos: los emite para Finanzas. */
+/** Las herramientas del módulo de producción y su lector de trabajos. No consume eventos: los emite para Finanzas. */
 @Injectable()
 export class HerramientasDeProduccion implements OnModuleInit {
-  constructor(@Inject(RegistroDeHerramientas) private readonly registro: RegistroDeHerramientas) {}
+  constructor(
+    @Inject(RegistroDeHerramientas) private readonly registro: RegistroDeHerramientas,
+    @Inject(RegistroDeTrabajos) private readonly trabajos: RegistroDeTrabajos,
+  ) {}
 
   onModuleInit(): void {
     this.registro.agregar([...HERRAMIENTAS_DE_PRODUCCION]);
+    this.trabajos.agregar(trabajoDeLaOrden);
   }
 }

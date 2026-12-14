@@ -4,9 +4,11 @@ import { RegistroDeConsumidores } from '../../../core/eventos/registro-de-consum
 import { EjecutorDeHerramientas } from '../../../core/herramientas/ejecutor.js';
 import { RegistroDeHerramientas } from '../../../core/herramientas/registro.js';
 import { Invocador } from '../../../core/intercambio/invocador.js';
+import { RegistroDeTrabajos } from '../../../core/trabajos/registro-de-trabajos.js';
 import { CONFIG, type Config } from '../../../infra/config/config.js';
 import { CONSUMIDORES_DE_ORDENES } from '../consumidores.js';
 import { entregaVence } from '../fuentes.js';
+import { trabajoDelPedido } from '../trabajo.js';
 import { pedidoAnotar, pedidoCrear, pedidoEditar } from './pedidos-escritura.js';
 import { pedidoEditarDatos } from './pedidos-datos.js';
 import { pedidoCorregir } from './pedidos-correccion.js';
@@ -20,7 +22,7 @@ import { crearHerramientasDeEnlacesDePedido } from './pedidos-enlaces.js';
 import { guiaPreparar, guiaVer, guiasListar } from './guias-lectura.js';
 import { ordenesResumen, pedidoVer, pedidosListar } from './pedidos-lectura.js';
 
-/** Las herramientas, la fuente de tiempo del módulo de pedidos. y los consumidores del puente cotización → pedido. */
+/** Las herramientas, la fuente de tiempo, el lector de trabajos y los consumidores del puente cotización → pedido. */
 @Injectable()
 export class HerramientasDeOrdenes implements OnModuleInit {
   constructor(
@@ -29,6 +31,7 @@ export class HerramientasDeOrdenes implements OnModuleInit {
     @Inject(RegistroDeFuentesDeTiempo) private readonly fuentes: RegistroDeFuentesDeTiempo,
     @Inject(EjecutorDeHerramientas) private readonly ejecutor: EjecutorDeHerramientas,
     @Inject(CONFIG) private readonly config: Pick<Config, 'BETTER_AUTH_URL'>,
+    @Inject(RegistroDeTrabajos) private readonly trabajos: RegistroDeTrabajos,
   ) {}
 
   onModuleInit(): void {
@@ -37,5 +40,6 @@ export class HerramientasDeOrdenes implements OnModuleInit {
     this.registro.agregar(crearHerramientasDeEnlacesDePedido({ urlBase: this.config.BETTER_AUTH_URL }));
     this.consumidores.agregar(CONSUMIDORES_DE_ORDENES);
     this.fuentes.agregar([entregaVence]);
+    this.trabajos.agregar(trabajoDelPedido);
   }
 }

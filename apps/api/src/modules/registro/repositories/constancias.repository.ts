@@ -1,12 +1,12 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { AjusteDeConstanciaDto, ConstanciaDto, PagoDeConstanciaDto } from '@capaz/shared';
+import type { AjusteDeConstanciaDto, ConstanciaDto, PagoDeConstanciaDto, TrabajoDeConstanciaDto } from '@capaz/shared';
 import { clientes } from '../../../db/esquema/core-maestros.js';
 import { registroConstancias, registroDeudas } from '../../../db/esquema/registro.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
 import { codigoDeConstancia } from '../domain/constancia.js';
 import { codigoDeDeuda, type TipoDeDeuda } from '../domain/codigos.js';
 
-// Constancias de cancelación: se insertan y se leen. Anularlas es cosa de la base (0048).
+// Constancias de cancelación: se insertan y se leen. Se anulan solas en la base (0048) o al volver a emitirlas.
 
 const c = registroConstancias;
 
@@ -22,10 +22,19 @@ export type DatosDeConstancia = {
   aFavorCentimos: number;
   pagos: PagoDeConstanciaDto[];
   ajustes: AjusteDeConstanciaDto[];
+  trabajo: TrabajoDeConstanciaDto | null;
 };
 
 export async function insertarConstancia(tx: Transaccion, ctx: ContextoDeEmpresa, datos: DatosDeConstancia): Promise<void> {
   await tx.insert(c).values({ ...datos, tenantId: ctx.empresaId, creadoPor: ctx.usuarioId });
+}
+
+/** Para volver a emitir: la vigente queda anulada y deja libre el sitio de la nueva. */
+export async function anularVigente(tx: Transaccion, ctx: ContextoDeEmpresa, deudaId: string, motivo: string): Promise<void> {
+  await tx
+    .update(c)
+    .set({ estado: 'anulada', anuladaEn: sql`now()`, anuladaPor: ctx.usuarioId, motivoAnulacion: motivo })
+    .where(and(eq(c.tenantId, ctx.empresaId), eq(c.deudaId, deudaId), eq(c.estado, 'vigente')));
 }
 
 /** «RUC 20601234567», o `null` si el cliente no tiene documento anotado. */
@@ -66,6 +75,7 @@ export async function constanciasDeDeuda(tx: Transaccion, ctx: ContextoDeEmpresa
     aFavorCentimos: f.aFavorCentimos,
     pagos: f.pagos as PagoDeConstanciaDto[],
     ajustes: f.ajustes as AjusteDeConstanciaDto[],
+    trabajo: f.trabajo as TrabajoDeConstanciaDto | null,
     estado: f.estado as ConstanciaDto['estado'],
     emitidaEn: f.creadoEn.toISOString(),
     emitidaPorNombre: nombres.get(f.creadoPor) ?? null,

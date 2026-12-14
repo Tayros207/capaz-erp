@@ -23,6 +23,30 @@ export const ajusteDeConstanciaSchema = z.strictObject({
 });
 export type AjusteDeConstanciaDto = z.infer<typeof ajusteDeConstanciaSchema>;
 
+/** Una línea del trabajo pagado, con su ficha, como estaba al emitir. */
+export const lineaDeTrabajoSchema = z.strictObject({
+  descripcion: z.string(),
+  unidad: z.string(),
+  cantidadMilesimas: z.number().int(),
+  precioUnitarioMilesimas: z.number().int(),
+  importeCentimos: z.number().int(),
+  material: z.string().nullable(),
+  medida: z.string().nullable(),
+  colores: z.string().nullable(),
+  acabado: z.string().nullable(),
+});
+export type LineaDeTrabajoDto = z.infer<typeof lineaDeTrabajoSchema>;
+
+/** El pedido u orden que se pagó: sus líneas y sus totales (los importes incluyen el IGV). */
+export const trabajoDeConstanciaSchema = z.strictObject({
+  lineas: z.array(lineaDeTrabajoSchema),
+  subtotalCentimos: z.number().int(),
+  igvCentimos: z.number().int(),
+  igvPorcentaje: z.number().int(),
+  totalCentimos: z.number().int(),
+});
+export type TrabajoDeConstanciaDto = z.infer<typeof trabajoDeConstanciaSchema>;
+
 export const constanciaSchema = z.strictObject({
   id: z.string(),
   codigo: z.string(),
@@ -36,6 +60,8 @@ export const constanciaSchema = z.strictObject({
   aFavorCentimos: z.number().int(),
   pagos: z.array(pagoDeConstanciaSchema),
   ajustes: z.array(ajusteDeConstanciaSchema),
+  /** `null` en las cuentas anotadas a mano (basta su concepto) y en las constancias emitidas antes de 0049. */
+  trabajo: trabajoDeConstanciaSchema.nullable(),
   estado: z.enum(ESTADOS_DE_CONSTANCIA),
   emitidaEn: z.iso.datetime(),
   emitidaPorNombre: z.string().nullable(),
@@ -47,6 +73,7 @@ export type ConstanciaDto = z.infer<typeof constanciaSchema>;
 const deLaDeuda = z.strictObject({ deudaId: z.uuid() });
 
 export const contratosDeRegistroConstancias = {
-  constancia_emitir: contrato(deLaDeuda, z.strictObject({ constancia: constanciaSchema, yaExistia: z.boolean() })),
+  /** `reemitir`: anula la vigente y saca otra con número nuevo (cambió un dato del cliente o del trabajo). */
+  constancia_emitir: contrato(z.strictObject({ deudaId: z.uuid(), reemitir: z.boolean().optional() }), z.strictObject({ constancia: constanciaSchema, yaExistia: z.boolean() })),
   constancias_listar: contrato(deLaDeuda, z.strictObject({ items: z.array(constanciaSchema) })),
 } as const;
