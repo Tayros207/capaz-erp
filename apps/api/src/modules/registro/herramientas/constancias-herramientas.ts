@@ -1,7 +1,8 @@
-import { exito, rechazo, type AjusteDeConstanciaDto, type ConstanciaDto, type MotivoDeCorreccion } from '@capaz/shared';
+import { exito, formatearSoles, rechazo, type AjusteDeConstanciaDto, type ConstanciaDto, type MotivoDeCorreccion } from '@capaz/shared';
 import { siguienteNumero } from '../../../core/correlativos/siguiente-numero.js';
 import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
+import { cuadraConElTrabajo, cuentasDeTrabajos } from '../../../core/trabajos/cuenta-del-trabajo.js';
 import type { RegistroDeTrabajos } from '../../../core/trabajos/registro-de-trabajos.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
 import { CLAVE_DE_CONSTANCIA, puedeCertificarse } from '../domain/constancia.js';
@@ -31,6 +32,22 @@ async function trabajoDeLaDeuda(trabajos: RegistroDeTrabajos, tx: Transaccion, c
   if (!d.origenTipo || !d.origenId) return null;
   const t = await trabajos.leer(tx, ctx, d.origenTipo, d.origenId);
   return t && t.clienteId === d.contactoId ? t.detalle : null;
+}
+
+/** De dónde viene la cuenta, como se nombra en un mensaje. */
+const TRABAJO: Record<string, string> = { pedido: 'El pedido', produccion: 'La orden' };
+
+/**
+ * Por qué no se puede decir que ese trabajo está cancelado: su pedido u orden vale otra cosa que la cuenta (se corrigió y la
+ * cuenta todavía no). `null` si cuadran o si la cuenta no nació de un trabajo que se pueda leer.
+ */
+async function descuadreConElTrabajo(trabajos: RegistroDeTrabajos, tx: Transaccion, ctx: ContextoDeEmpresa, d: DeudaConContacto): Promise<string | null> {
+  const trabajo = await trabajoDeLaDeuda(trabajos, tx, ctx, d);
+  if (!trabajo || !d.origenTipo || !d.origenId) return null;
+  const cuenta = (await cuentasDeTrabajos(tx, ctx, d.origenTipo, [d.origenId])).get(d.origenId);
+  if (!cuenta || cuadraConElTrabajo(cuenta, trabajo.totalCentimos)) return null;
+  const nombre = TRABAJO[d.origenTipo] ?? 'El trabajo';
+  return `${nombre} dice ${formatearSoles(trabajo.totalCentimos)} y su cuenta en Finanzas ${formatearSoles(cuenta.totalCentimos - cuenta.aFavorCentimos)}: no se puede certificar que está cancelado hasta que cuadren. Aprueba el ajuste en la Bandeja o ajusta la cuenta.`;
 }
 
 /** La foto de la deuda al certificarla: cliente, pagos vigentes y cambios del total. */
@@ -73,7 +90,7 @@ const AYUDA_DE_EMITIR = {
   ],
   ejemploTecleado: 'emitir la constancia de cancelación de la deuda CXC-2026-0007',
   ejemploHablado: 'hazle a José Pérez su constancia de que ya canceló todo',
-  erroresComunes: ['Todavía falta cobrar una parte.', 'Es una cuenta por pagar.', 'La deuda está anulada.'],
+  erroresComunes: ['Todavía falta cobrar una parte.', 'El pedido u orden vale otra cosa que la cuenta: falta ajustarla.', 'Es una cuenta por pagar.', 'La deuda está anulada.'],
   relacionadas: ['constancias_listar', 'deuda_ver', 'deuda_abonar'],
 };
 
@@ -91,30 +108,36 @@ export const crearConstanciaEmitir = (trabajos: RegistroDeTrabajos) =>
       const d = await verDeuda(tx, ctx, args.deudaId, null);
       if (!d) throw new Error('La deuda bloqueada no se pudo leer.');
       const previa = (await constanciasDeDeuda(tx, ctx, d.id)).find((x) => x.estado === 'vigente');
-      if (previa && !args.reemitir) return exito({ constancia: previa, yaExistia: true });
+      const descuadre = await descuadreConElTrabajo(trabajos, tx, ctx, d);
+      if (previa && !args.reemitir && !descuadre) return exito({ constancia: previa, yaExistia: true });
       const regla = puedeCertificarse({ tipo: d.tipo as TipoDeDeuda, estado: d.estado as EstadoDeDeuda, totalCentimos: d.totalCentimos, abonadoCentimos: d.abonadoCentimos });
       if (!regla.ok) return rechazoDe(regla);
+      if (descuadre) return rechazo('conflicto', descuadre);
       if (previa) await anularVigente(tx, ctx, d.id, 'Se volvió a emitir con otro número');
       return exito({ constancia: await emitirNueva(trabajos, tx, ctx, d), yaExistia: false });
     },
   });
 
-export const constanciasListar = definirHerramienta('constancias_listar', {
-  modulo: MODULO,
-  permiso: 'registro:ver',
-  criticidad: 'lectura',
-  ayuda: {
-    titulo: 'Ver las constancias de una deuda',
-    paraQueSirve: 'Muestra la constancia de cancelación vigente de una deuda y las que se anularon, con su motivo.',
-    cuandoUsarla: 'Para reimprimir la constancia de un trabajo o saber por qué una dejó de valer.',
-    campos: [{ nombre: 'deudaId', queSeAnota: 'Identificador de la deuda.', ejemplo: ID_DE_EJEMPLO }],
-    ejemploTecleado: 'ver la constancia de la deuda CXC-2026-0007',
-    ejemploHablado: 'muéstrame la constancia de cancelación de José Pérez',
-    erroresComunes: ['La deuda no existe, es de otra empresa o no la creaste tú.'],
-    relacionadas: ['constancia_emitir', 'deuda_ver'],
-  },
-  async ejecutar(args, ctx, tx) {
-    if (!(await verDeuda(tx, ctx, args.deudaId, propietarioDe(ctx)))) return rechazo('no_encontrado', 'No existe esa deuda.');
-    return exito({ items: await constanciasDeDeuda(tx, ctx, args.deudaId) });
-  },
-});
+export const crearConstanciasListar = (trabajos: RegistroDeTrabajos) =>
+  definirHerramienta('constancias_listar', {
+    modulo: MODULO,
+    permiso: 'registro:ver',
+    criticidad: 'lectura',
+    ayuda: {
+      titulo: 'Ver las constancias de una deuda',
+      paraQueSirve: 'Muestra la constancia de cancelación vigente de una deuda y las que se anularon, con su motivo.',
+      cuandoUsarla: 'Para reimprimir la constancia de un trabajo o saber por qué una dejó de valer.',
+      campos: [{ nombre: 'deudaId', queSeAnota: 'Identificador de la deuda.', ejemplo: ID_DE_EJEMPLO }],
+      ejemploTecleado: 'ver la constancia de la deuda CXC-2026-0007',
+      ejemploHablado: 'muéstrame la constancia de cancelación de José Pérez',
+      erroresComunes: ['La deuda no existe, es de otra empresa o no la creaste tú.'],
+      relacionadas: ['constancia_emitir', 'deuda_ver'],
+    },
+    async ejecutar(args, ctx, tx) {
+      const d = await verDeuda(tx, ctx, args.deudaId, propietarioDe(ctx));
+      if (!d) return rechazo('no_encontrado', 'No existe esa deuda.');
+      const items = await constanciasDeDeuda(tx, ctx, d.id);
+      const hayVigente = items.some((x) => x.estado === 'vigente');
+      return exito({ items, descuadre: hayVigente ? await descuadreConElTrabajo(trabajos, tx, ctx, d) : null });
+    },
+  });

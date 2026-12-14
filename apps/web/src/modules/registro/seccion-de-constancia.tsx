@@ -22,6 +22,7 @@ export function SeccionDeConstancia({ d }: { d: DeudaConAbonosDto }) {
   return (
     <section aria-label="Constancia de cancelación" className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-3 text-texto">
       <h2 className="font-titulo font-semibold">Constancia de cancelación</h2>
+      {consulta.data.descuadre ? <p role="alert" className="text-sm text-aviso">{consulta.data.descuadre}</p> : null}
       {hayEnlace ? <Link to={ruta} className={ENLACE}>{vigente ? `Ver ${vigente.codigo}` : 'Emitir constancia'}</Link> : null}
       {anuladas.length > 0 ? (
         <ul className="flex flex-col gap-1 text-sm text-texto-suave">

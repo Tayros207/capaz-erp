@@ -17,7 +17,7 @@ import { usePermisosDeProduccion } from './acciones.ts';
 import { listarOrdenes, POR_PAGINA } from './api.ts';
 import { CLAVE_PRODUCCION } from './claves.ts';
 import { HojaDeOrden } from './hoja-orden.tsx';
-import { ETIQUETA_DE_ESTADO, FILTROS, hoyLocal, textoDeEntrega, TONO_DE_ESTADO, type FiltroDeOrdenes } from './logica.ts';
+import { aCuentaDe, ETIQUETA_DE_ESTADO, FILTROS, hoyLocal, textoDeEntrega, TONO_DE_ESTADO, type FiltroDeOrdenes } from './logica.ts';
 import { Cargando } from './marco.tsx';
 
 const monto = (c: number) => <span className="tabular-nums">{formatearSoles(c)}</span>;
@@ -40,7 +40,7 @@ function columnas(hoy: string): Array<Columna<OrdenDeProduccionDto>> {
     },
     { id: 'entrega', titulo: 'Entrega', celda: (o) => <span className={o.atrasada ? 'font-medium text-peligro' : undefined}>{textoDeEntrega(o, hoy)}</span> },
     { id: 'total', titulo: 'Total', alinear: 'derecha', celda: (o) => monto(o.totalCentimos) },
-    { id: 'cuenta', titulo: 'A cuenta', alinear: 'derecha', celda: (o) => monto(o.adelantoCentimos) },
+    { id: 'cuenta', titulo: 'A cuenta', alinear: 'derecha', celda: (o) => monto(aCuentaDe(o)) },
     { id: 'falta', titulo: 'Falta cancelar', alinear: 'derecha', celda: (o) => <span className={`tabular-nums ${o.saldoCentimos > 0 && o.estado !== 'anulada' ? 'font-medium text-aviso' : ''}`}>{formatearSoles(o.saldoCentimos)}</span> },
     { id: 'estado', titulo: 'Estado', celda: (o) => <Insignia tono={TONO_DE_ESTADO[o.estado]}>{ETIQUETA_DE_ESTADO[o.estado]}</Insignia> },
   ];

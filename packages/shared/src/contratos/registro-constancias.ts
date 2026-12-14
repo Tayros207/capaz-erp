@@ -75,5 +75,6 @@ const deLaDeuda = z.strictObject({ deudaId: z.uuid() });
 export const contratosDeRegistroConstancias = {
   /** `reemitir`: anula la vigente y saca otra con número nuevo (cambió un dato del cliente o del trabajo). */
   constancia_emitir: contrato(z.strictObject({ deudaId: z.uuid(), reemitir: z.boolean().optional() }), z.strictObject({ constancia: constanciaSchema, yaExistia: z.boolean() })),
-  constancias_listar: contrato(deLaDeuda, z.strictObject({ items: z.array(constanciaSchema) })),
+  /** `descuadre`: por qué la vigente ya no se puede entregar (su pedido u orden cambió y la cuenta todavía no), o `null`. */
+  constancias_listar: contrato(deLaDeuda, z.strictObject({ items: z.array(constanciaSchema), descuadre: z.string().nullable() })),
 } as const;

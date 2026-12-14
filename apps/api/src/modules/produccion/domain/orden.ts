@@ -1,4 +1,5 @@
 import type { EstadoDeOrdenDeProduccion, EstadoDePagoDeOrden } from '@capaz/shared';
+import { saldoDelTrabajo, type CuentaDelTrabajo } from '../../../core/trabajos/cuenta-del-trabajo.js';
 
 // Reglas puras de las órdenes de trabajo: código, estados, saldo, fechas y avisos. Sin base ni framework.
 // Siguen las reglas de SF/Tairos.RC: los estados se mueven libremente mientras la orden esté viva; «entregado» es final;
@@ -35,6 +36,24 @@ export function estadoDePago(totalCentimos: number, adelantoCentimos: number): E
   if (adelantoCentimos <= 0) return 'sin_adelanto';
   return saldoDe(totalCentimos, adelantoCentimos) <= 0 ? 'pagado' : 'con_adelanto';
 }
+
+/**
+ * Lo cobrado, lo que falta y cómo va el pago. Con cuenta en Finanzas manda lo que se cobró allí; sin ella (la propuesta sigue
+ * en la bandeja o la empresa no lleva Finanzas), lo anotado en la orden.
+ */
+export function pagoDeLaOrden(o: { totalCentimos: number; adelantoCentimos: number }, cuenta: CuentaDelTrabajo | undefined) {
+  const cobradoCentimos = cuenta ? cuenta.abonadoCentimos : null;
+  const saldoCentimos = cuenta ? saldoDelTrabajo(cuenta, o.totalCentimos) : saldoDe(o.totalCentimos, o.adelantoCentimos);
+  const pagado = cobradoCentimos ?? o.adelantoCentimos;
+  return { cobradoCentimos, saldoCentimos, estadoDePago: estadoDePago(saldoCentimos + pagado, pagado) };
+}
+
+/**
+ * El dinero del cliente que hay en el trabajo: lo anotado como adelanto o, si en Finanzas se cobró más, eso (sin pasar del
+ * total). Es lo que hay que devolver o retener al anular.
+ */
+export const dineroEntregado = (o: { totalCentimos: number; adelantoCentimos: number }, cuenta: CuentaDelTrabajo | undefined): number =>
+  Math.max(o.adelantoCentimos, Math.min(cuenta?.abonadoCentimos ?? 0, o.totalCentimos));
 
 /** Total mayor que cero y adelanto entre cero y el total (puede igualarlo). */
 export function comprobarMontos(o: { totalCentimos: number; adelantoCentimos: number }): Comprobacion {

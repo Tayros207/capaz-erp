@@ -1,8 +1,9 @@
 import type { EstadoDeOrdenDeProduccion, LineaDeOrdenDto, OrdenDeProduccionCompletaDto, OrdenDeProduccionDto } from '@capaz/shared';
-import { codigoDeOrden, estaAtrasada, estadoDePago, resumenDeLineas, saldoDe } from '../domain/orden.js';
+import type { CuentaDelTrabajo } from '../../../core/trabajos/cuenta-del-trabajo.js';
+import { codigoDeOrden, estaAtrasada, pagoDeLaOrden, resumenDeLineas } from '../domain/orden.js';
 import type { EventoDeOrden, Item, Orden } from '../repositories/ordenes.repository.js';
 
-export const aOrdenDto = (o: Orden, items: readonly Item[], hoy: string): OrdenDeProduccionDto => ({
+export const aOrdenDto = (o: Orden, items: readonly Item[], hoy: string, cuenta: CuentaDelTrabajo | undefined): OrdenDeProduccionDto => ({
   id: o.id,
   codigo: codigoDeOrden(o.anio, o.numero),
   numero: o.numero,
@@ -17,8 +18,7 @@ export const aOrdenDto = (o: Orden, items: readonly Item[], hoy: string): OrdenD
   totalLineas: items.length,
   totalCentimos: o.totalCentimos,
   adelantoCentimos: o.adelantoCentimos,
-  saldoCentimos: saldoDe(o.totalCentimos, o.adelantoCentimos),
-  estadoDePago: estadoDePago(o.totalCentimos, o.adelantoCentimos),
+  ...pagoDeLaOrden(o, cuenta),
   notas: o.notas,
   entregadoEn: o.entregadoEn?.toISOString() ?? null,
   anuladoEn: o.anuladoEn?.toISOString() ?? null,
@@ -40,8 +40,8 @@ export const aLineaDto = (i: Item): LineaDeOrdenDto => ({
   acabado: i.acabado,
 });
 
-export const aOrdenCompleta = (o: Orden, items: readonly Item[], eventos: readonly EventoDeOrden[], hoy: string): OrdenDeProduccionCompletaDto => ({
-  ...aOrdenDto(o, items, hoy),
+export const aOrdenCompleta = (o: Orden, items: readonly Item[], eventos: readonly EventoDeOrden[], hoy: string, cuenta: CuentaDelTrabajo | undefined): OrdenDeProduccionCompletaDto => ({
+  ...aOrdenDto(o, items, hoy, cuenta),
   lineas: items.map(aLineaDto),
   historial: eventos.map((e) => ({
     tipo: e.tipo as OrdenDeProduccionCompletaDto['historial'][number]['tipo'],

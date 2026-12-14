@@ -246,7 +246,7 @@ describe('produccion_orden_anular', () => {
 });
 
 describe('produccion_orden_editar avisa a Finanzas (orden_corregida)', () => {
-  const mias = async (id: string) => (await propuestas()).filter((b) => b.origenRef === `produccion:${id}` && b.herramienta === 'deuda_editar');
+  const mias = async (id: string) => (await propuestas()).filter((b) => String(b.origenRef).startsWith(`produccion:${id}:ajuste:`));
   let id: string;
   let deudaId: string;
 
@@ -259,37 +259,37 @@ describe('produccion_orden_editar avisa a Finanzas (orden_corregida)', () => {
     deudaId = (await datosDe(dueno, 'deudas_listar', { tipo: 'por_cobrar', estado: 'todas', origenTipo: 'produccion', origenId: id })).items[0].id;
   });
 
-  it('cambiar el total emite el evento con antes y después y propone un borrador de prioridad alta sin tocar la deuda', async () => {
+  it('cambiar el total emite el evento con antes y después y propone ajustar la deuda, sin tocarla', async () => {
     datosDe_(await dueno.herramienta('produccion_orden_editar', { id, lineas: [volantes({ cantidadMilesimas: 2_000_000 })] }));
     expect((await eventosDe('produccion.orden_corregida')).at(-1)).toMatchObject({ id, totalAnteriorCentimos: 24_000, totalNuevoCentimos: 48_000, adelantoAnteriorCentimos: 10_000, adelantoNuevoCentimos: 10_000, entregaAnterior: '2099-03-20', entregaNueva: '2099-03-20' });
     await drenar();
     const [b, ...resto] = await mias(id);
     expect(resto).toEqual([]);
-    expect(b).toMatchObject({ estado: 'pendiente', prioridad: 'alta', origen: 'modulo', args: { id: deudaId } });
-    expect(b.args.notas).toContain('cambió de S/ 240.00 a S/ 480.00: la deuda quedó con S/ 240.00; revisa');
+    expect(b).toMatchObject({ herramienta: 'deuda_ajustar', estado: 'pendiente', prioridad: 'alta', origen: 'modulo', args: { id: deudaId, nuevoTotalCentimos: 48_000 } });
+    expect(b.resumen).toContain('ahora vale S/ 480.00 y la cuenta sigue en S/ 240.00');
     expect(b.args.venceEn).toBeUndefined();
     expect((await datosDe(dueno, 'deuda_ver', { id: deudaId })).totalCentimos).toBe(24_000);
   });
 
-  it('aprobar el borrador no falla: deja el aviso en las notas de la deuda y el total sigue igual', async () => {
+  it('aprobar el ajuste deja la deuda con el total de la orden y lo abonado intacto', async () => {
     const [b] = await mias(id);
     const r = await dueno.herramienta('borrador_aprobar', { id: b.id });
     expect(r.cuerpo.ok, JSON.stringify(r.cuerpo)).toBe(true);
-    expect(await datosDe(dueno, 'deuda_ver', { id: deudaId })).toMatchObject({ totalCentimos: 24_000, notas: expect.stringContaining('la deuda quedó con S/ 240.00') });
+    expect(await datosDe(dueno, 'deuda_ver', { id: deudaId })).toMatchObject({ totalCentimos: 48_000, abonadoCentimos: 10_000 });
   });
 
-  it('cambiar solo la entrega (la deuda vencía ese día) propone mover el vencimiento, sin aviso de total', async () => {
+  it('cambiar solo la entrega (la deuda vencía ese día) propone mover el vencimiento, sin ajuste de total', async () => {
     datosDe_(await dueno.herramienta('produccion_orden_editar', { id, entregaEl: '2099-04-01' }));
     await drenar();
     const pendientes = (await mias(id)).filter((b) => b.estado === 'pendiente');
     expect(pendientes).toHaveLength(1);
+    expect(pendientes[0]).toMatchObject({ herramienta: 'deuda_editar', prioridad: 'normal' });
     expect(pendientes[0].args).toEqual({ id: deudaId, venceEn: '2099-04-01' });
-    expect(pendientes[0].prioridad).toBe('normal');
     expect((await dueno.herramienta('borrador_aprobar', { id: pendientes[0].id })).cuerpo.ok).toBe(true);
     expect((await datosDe(dueno, 'deuda_ver', { id: deudaId })).venceEn).toBe('2099-04-01');
   });
 
-  it('corregir solo notas no emite evento; una orden sin deuda viva no propone nada', async () => {
+  it('corregir solo notas no emite evento; una orden sin deuda viva no propone ajustes', async () => {
     const antes = (await eventosDe('produccion.orden_corregida')).length;
     datosDe_(await dueno.herramienta('produccion_orden_editar', { id, notas: 'Sin cambio de dinero' }));
     expect(await eventosDe('produccion.orden_corregida')).toHaveLength(antes);

@@ -5,7 +5,8 @@ import { borradores } from '../../db/esquema/core-automatizaciones.js';
 import type { Consumidor } from '../../core/eventos/tipos.js';
 import type { Transaccion } from '../../infra/database/con-empresa.js';
 import { hoyDeLaEmpresa } from '../../core/empresas/hoy.js';
-import { notasConAviso, propuestasAlCancelar } from './domain/cancelacion-de-pedido.js';
+import { propuestasAlCancelar } from './domain/cancelacion-de-pedido.js';
+import { CONSUMIDORES_DE_PRODUCCION } from './consumidores-de-produccion.js';
 import { diaParaResumen, vencimientoDeCompra } from './domain/compra-a-credito.js';
 import { normalizarNombre } from './domain/catalogos.js';
 import { versionDePedidoEnReferencia } from './domain/ajuste.js';
@@ -22,8 +23,6 @@ import { plazoDePagoDeProveedor } from './repositories/proveedores.repository.js
 const ORIGEN_PEDIDO = 'pedido';
 /** Ídem para la recepción de una compra (la deuda por pagar nace al recibir, por lo recibido: P3-4). */
 const ORIGEN_COMPRA = 'compra';
-/** Ídem para una orden de producción: la deuda nace con la orden, por su total, y el adelanto entra en el mismo gesto. */
-const ORIGEN_PRODUCCION = 'produccion';
 
 /** Un pedido confirmado con importe propone su cuenta por cobrar, salvo que ya exista una deuda viva de ese pedido. */
 export const registroPedidoConfirmado: Consumidor = {
@@ -173,157 +172,6 @@ export const registroAdelantoRegistrado: Consumidor = {
   },
 };
 
-/**
- * Una orden de trabajo (taller) propone su cuenta por cobrar. Con adelanto, la deuda y el adelanto nacen en un
- * solo gesto (`deuda_crear_con_adelanto`); si el adelanto es el total, solo se registra el ingreso. Sin total no hace nada.
- */
-export const registroProduccionOrdenCreada: Consumidor = {
-  nombre: 'registro_produccion_orden_creada',
-  modulo: 'registro',
-  evento: 'produccion.orden_creada',
-  async manejar(e, ctx, tx) {
-    const carga = EVENTOS['produccion.orden_creada'].parse(e.carga);
-    if (carga.totalCentimos <= 0) return;
-    if (await deudaVivaPorOrigen(tx, ctx, ORIGEN_PRODUCCION, carga.id)) return;
-    const concepto = `Orden ${carga.codigo}: ${carga.descripcion}`.slice(0, 200);
-    const origenRef = `produccion:${carga.id}`;
-    // Pagada del todo al encargarla: nace igual como deuda, con su pago anotado, para que se le pueda dar constancia.
-    const adelantoCentimos = Math.min(carga.adelantoCentimos, carga.totalCentimos);
-    // Sin nada por cobrar no hay vencimiento: con él, aprobar la propuesta después de la entrega se rechazaría.
-    const venceEn = adelantoCentimos < carga.totalCentimos ? (carga.entregaEl ?? undefined) : undefined;
-    const base = { tipo: 'por_cobrar', contactoId: carga.clienteId, concepto, totalCentimos: carga.totalCentimos, venceEn, origenTipo: ORIGEN_PRODUCCION, origenId: carga.id };
-    await proponerBorrador(tx, {
-      herramienta: adelantoCentimos > 0 ? 'deuda_crear_con_adelanto' : 'deuda_crear',
-      args: adelantoCentimos > 0 ? { ...base, adelantoCentimos, origen: 'modulo' } : base,
-      resumen: resumenDeOrdenNueva(carga.codigo, carga.totalCentimos, adelantoCentimos),
-      origen: 'modulo',
-      origenRef,
-      propuestoPor: 'sistema',
-    });
-  },
-};
-
-const resumenDeOrdenNueva = (codigo: string, total: number, adelanto: number): string => {
-  if (adelanto === 0) return `Cobrar ${formatearSoles(total)} por la orden ${codigo}`;
-  if (adelanto === total) return `Anotar la orden ${codigo} como pagada: ${formatearSoles(total)} cobrados`;
-  return `Cobrar ${formatearSoles(total)} por la orden ${codigo}, con adelanto de ${formatearSoles(adelanto)} (falta ${formatearSoles(total - adelanto)})`;
-};
-
-/** Propone cobrar el saldo de la deuda viva de una orden. Sin deuda viva, sin saldo o con un cobro ya propuesto no hace nada. */
-async function proponerCobroDeOrden(tx: Parameters<Consumidor['manejar']>[2], ctx: Parameters<Consumidor['manejar']>[1], orden: { id: string; codigo: string }): Promise<void> {
-  const viva = await deudaVivaPorOrigen(tx, ctx, ORIGEN_PRODUCCION, orden.id);
-  if (!viva) return;
-  const saldo = viva.totalCentimos - viva.abonadoCentimos;
-  if (saldo <= 0) return;
-  // Solo lectura: un cobro del saldo aún pendiente en la bandeja no se vuelve a proponer.
-  const [pendiente] = await tx
-    .select({ id: borradores.id })
-    .from(borradores)
-    .where(and(eq(borradores.tenantId, ctx.empresaId), eq(borradores.herramienta, 'deuda_abonar'), eq(borradores.origenRef, `produccion:${orden.id}`), eq(borradores.estado, 'pendiente')))
-    .limit(1);
-  if (pendiente) return;
-  await proponerBorrador(tx, {
-    herramienta: 'deuda_abonar',
-    args: { id: viva.id, montoCentimos: saldo },
-    resumen: `Cobrar lo que falta, ${formatearSoles(saldo)}, de la orden ${orden.codigo}`,
-    origen: 'modulo',
-    origenRef: `produccion:${orden.id}`,
-    propuestoPor: 'sistema',
-  });
-}
-
-/** Una orden entregada propone cobrar lo que falta. */
-export const registroProduccionOrdenEntregada: Consumidor = {
-  nombre: 'registro_produccion_orden_entregada',
-  modulo: 'registro',
-  evento: 'produccion.orden_entregada',
-  async manejar(e, ctx, tx) {
-    const carga = EVENTOS['produccion.orden_entregada'].parse(e.carga);
-    await proponerCobroDeOrden(tx, ctx, carga);
-  },
-};
-
-/** «Anotar que ya me pagó»: la orden pide cobrar lo que falta. */
-export const registroProduccionCobroPedido: Consumidor = {
-  nombre: 'registro_produccion_cobro_pedido',
-  modulo: 'registro',
-  evento: 'produccion.orden_cobro_pedido',
-  async manejar(e, ctx, tx) {
-    const carga = EVENTOS['produccion.orden_cobro_pedido'].parse(e.carga);
-    await proponerCobroDeOrden(tx, ctx, carga);
-  },
-};
-
-/**
- * Una orden anulada propone anular su deuda viva, con prioridad alta. Si el cliente había dejado un adelanto, el resumen dice
- * qué se hizo con él: si se devolvió, hay que anular antes ese cobro; si se retuvo, la deuda queda por revisar a mano.
- */
-export const registroProduccionOrdenAnulada: Consumidor = {
-  nombre: 'registro_produccion_orden_anulada',
-  modulo: 'registro',
-  evento: 'produccion.orden_anulada',
-  async manejar(e, ctx, tx) {
-    const carga = EVENTOS['produccion.orden_anulada'].parse(e.carga);
-    const viva = await deudaVivaPorOrigen(tx, ctx, ORIGEN_PRODUCCION, carga.id);
-    if (!viva) return;
-    const nota =
-      carga.destinoAdelanto === 'devuelto' ? ` (el adelanto de ${formatearSoles(carga.adelantoCentimos)} se devolvió: anula antes ese cobro)`
-      : carga.destinoAdelanto === 'retenido' ? ` (se retuvo el adelanto de ${formatearSoles(carga.adelantoCentimos)}: revisa a mano el saldo)`
-      : '';
-    await proponerBorrador(tx, {
-      herramienta: 'deuda_anular',
-      args: { id: viva.id, motivo: `Orden ${carga.codigo} anulada` },
-      resumen: `Anular la deuda de la orden ${carga.codigo}, que fue anulada${nota}`,
-      origen: 'modulo',
-      origenRef: `produccion:${carga.id}`,
-      prioridad: 'alta',
-      propuestoPor: 'sistema',
-    });
-  },
-};
-
-/**
- * Una orden corregida con otro total o vencimiento propone revisar su deuda viva. No existe un ajuste de total (el
- * total de una deuda no se cambia: se anula y se crea otra), así que el borrador usa `deuda_editar`, que sí existe y
- * es inocua: deja el aviso «el total cambió de S/ X a S/ Y, la deuda sigue por S/ X; revisa» en las notas de la deuda
- * (prioridad alta, para que se vea) y, si la entrega cambió y la deuda vencía ese día, mueve también el vencimiento.
- * Al aprobarlo la deuda no cambia de importe: la persona decide después si anula y vuelve a crear. Sin deuda viva, o sin
- * nada que avisar, no hace nada. Dos correcciones seguidas proponen dos borradores (cada una es un hecho distinto).
- */
-export const registroProduccionOrdenCorregida: Consumidor = {
-  nombre: 'registro_produccion_orden_corregida',
-  modulo: 'registro',
-  evento: 'produccion.orden_corregida',
-  async manejar(e, ctx, tx) {
-    const carga = EVENTOS['produccion.orden_corregida'].parse(e.carga);
-    const viva = await deudaVivaPorOrigen(tx, ctx, ORIGEN_PRODUCCION, carga.id);
-    if (!viva) return;
-    const cambioElTotal = carga.totalNuevoCentimos !== carga.totalAnteriorCentimos;
-    const mueveVencimiento = carga.entregaNueva !== carga.entregaAnterior && viva.venceEn !== null && viva.venceEn === carga.entregaAnterior;
-    if (!cambioElTotal && !mueveVencimiento) return;
-    const partes: string[] = [];
-    const args: { id: string; notas?: string; venceEn?: string | null } = { id: viva.id };
-    if (cambioElTotal) {
-      const aviso = `El total de la orden ${carga.codigo} cambió de ${formatearSoles(carga.totalAnteriorCentimos)} a ${formatearSoles(carga.totalNuevoCentimos)}: la deuda quedó con ${formatearSoles(viva.totalCentimos)}; revisa.`;
-      args.notas = notasConAviso(viva.notas, aviso);
-      partes.push(aviso);
-    }
-    if (mueveVencimiento) {
-      args.venceEn = carga.entregaNueva;
-      partes.push(`La entrega pasó a ${carga.entregaNueva ?? 'sin fecha'}: el vencimiento se mueve con ella.`);
-    }
-    await proponerBorrador(tx, {
-      herramienta: 'deuda_editar',
-      args,
-      resumen: partes.join(' ').slice(0, 500),
-      origen: 'modulo',
-      origenRef: `produccion:${carga.id}`,
-      ...(cambioElTotal && { prioridad: 'alta' as const }),
-      propuestoPor: 'sistema',
-    });
-  },
-};
-
 /** Un pedido con la entrega corregida propone mover el vencimiento de su deuda viva, solo si vencía justo en la entrega anterior. */
 export const registroPedidoDatosEditados: Consumidor = {
   nombre: 'registro_pedido_datos_editados',
@@ -424,4 +272,4 @@ async function ponerAlDiaLosAjustesViejos(tx: Transaccion, carga: CargaDe<'pedid
   });
 }
 
-export const CONSUMIDORES_DE_REGISTRO: readonly Consumidor[] = [registroPedidoCorregido, registroPedidoConfirmado, registroPedidoCancelado, registroPedidoEntregado, registroCompraRecibida, registroAdelantoRegistrado, registroProduccionOrdenCreada, registroProduccionOrdenEntregada, registroProduccionCobroPedido, registroProduccionOrdenAnulada, registroProduccionOrdenCorregida, registroPedidoDatosEditados];
+export const CONSUMIDORES_DE_REGISTRO: readonly Consumidor[] = [registroPedidoCorregido, registroPedidoConfirmado, registroPedidoCancelado, registroPedidoEntregado, registroCompraRecibida, registroAdelantoRegistrado, ...CONSUMIDORES_DE_PRODUCCION, registroPedidoDatosEditados];

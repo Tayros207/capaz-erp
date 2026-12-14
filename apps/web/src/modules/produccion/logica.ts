@@ -6,6 +6,7 @@ import {
   type EstadoDePagoDeOrden,
   type LineaDeOrdenDto,
   type OrdenDeProduccionCompletaDto,
+  type OrdenDeProduccionDto,
 } from '@capaz/shared';
 import { formatoDeHoja, renglonesDeDocumento, type FormatoDeHoja } from '../../shared/impresion/logica-impresion.ts';
 import type { Opcion } from '../../shared/ui/selector-de-registro.tsx';
@@ -53,6 +54,13 @@ export function avanceDe(estado: EstadoDeOrdenDeProduccion): { texto: string; a:
     default: return null;
   }
 }
+
+/** Lo que el cliente lleva pagado: lo cobrado en Finanzas y, mientras la orden no tenga cuenta allí, el adelanto anotado. */
+export const aCuentaDe = (o: Pick<OrdenDeProduccionDto, 'adelantoCentimos' | 'cobradoCentimos'>): number => o.cobradoCentimos ?? o.adelantoCentimos;
+
+/** El dinero que hay que devolver o retener al anular (la misma cuenta que hace el servidor). */
+export const dineroEntregado = (o: Pick<OrdenDeProduccionDto, 'adelantoCentimos' | 'cobradoCentimos' | 'totalCentimos'>): number =>
+  Math.max(o.adelantoCentimos, Math.min(o.cobradoCentimos ?? 0, o.totalCentimos));
 
 /** Qué se puede hacer con una orden según su estado (quién puede lo decide el permiso). */
 export const accionesDeOrden = (o: Pick<OrdenDeProduccionCompletaDto, 'estado' | 'saldoCentimos'>) => ({

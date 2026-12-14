@@ -10,7 +10,7 @@ import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
 import { verOrden } from './api.ts';
 import { CLAVE_PRODUCCION } from './claves.ts';
 import { Cargando } from './marco.tsx';
-import { ETIQUETA_DE_ESTADO, formatoDeLaOrden, textoDeTrabajo } from './logica.ts';
+import { aCuentaDe, ETIQUETA_DE_ESTADO, formatoDeLaOrden, textoDeTrabajo } from './logica.ts';
 
 // Documento imprimible de una orden de trabajo del taller: lo que se le pasa al cliente (qué pidió, la receta, cuánto dejó
 // a cuenta y cuánto falta) y a quien produce. Se imprime o se guarda como PDF desde el navegador.
@@ -41,7 +41,7 @@ function filasDe(o: OrdenDeProduccionCompletaDto) {
 
 function totalesDe(o: OrdenDeProduccionCompletaDto): FilaDeTotal[] {
   const filas: FilaDeTotal[] = [{ etiqueta: 'Total', valor: formatearSoles(o.totalCentimos), destacado: true }];
-  if (o.adelantoCentimos > 0) filas.push({ etiqueta: 'A cuenta', valor: formatearSoles(o.adelantoCentimos) });
+  if (aCuentaDe(o) > 0) filas.push({ etiqueta: 'A cuenta', valor: formatearSoles(aCuentaDe(o)) });
   filas.push({ etiqueta: o.saldoCentimos === 0 ? 'Saldo' : 'Falta cancelar', valor: o.saldoCentimos === 0 ? 'CANCELADO' : formatearSoles(o.saldoCentimos), destacado: true });
   return filas;
 }

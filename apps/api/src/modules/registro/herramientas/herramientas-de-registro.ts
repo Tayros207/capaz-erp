@@ -27,7 +27,7 @@ import { registroCoberturaDelMes } from './cobertura-herramientas.js';
 import { semanaRevisar } from './cierre-revisar.js';
 import { semanaCerrar } from './cierre-cerrar.js';
 import { comprobanteAnular, comprobanteRegistrar, comprobantesListar } from './comprobantes-herramientas.js';
-import { constanciasListar, crearConstanciaEmitir } from './constancias-herramientas.js';
+import { crearConstanciaEmitir, crearConstanciasListar } from './constancias-herramientas.js';
 import { deudasCopiarFijos } from './pagos-fijos-herramientas.js';
 import { politicaFiscalGuardar, politicaFiscalVer } from './politica-fiscal-herramientas.js';
 
@@ -66,7 +66,6 @@ export const HERRAMIENTAS_DE_REGISTRO = [
   deudaCrearConAdelanto,
   deudaAnular,
   deudaAnularConPagos,
-  constanciasListar,
   cajaDelDia,
   registroResumen,
   registroCoberturaDelMes,
@@ -87,7 +86,7 @@ export class HerramientasDeRegistro implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.herramientas.agregar([...HERRAMIENTAS_DE_REGISTRO, crearConstanciaEmitir(this.trabajos)]);
+    this.herramientas.agregar([...HERRAMIENTAS_DE_REGISTRO, crearConstanciaEmitir(this.trabajos), crearConstanciasListar(this.trabajos)]);
     this.consumidores.agregar(CONSUMIDORES_DE_REGISTRO);
     this.fuentes.agregar(FUENTES_DE_REGISTRO);
     this.interpretes.agregar([interpreteDeRegistro]);

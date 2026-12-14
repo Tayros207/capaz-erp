@@ -2,7 +2,7 @@ import { exito, rechazo } from '@capaz/shared';
 import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
 import { itemsDeOrdenes, listarOrdenes } from '../repositories/ordenes.repository.js';
-import { ID, ID_DE_EJEMPLO, MODULO, responderOrden } from './comunes.js';
+import { ID, ID_DE_EJEMPLO, MODULO, cuentasDeOrdenes, responderOrden } from './comunes.js';
 import { aOrdenDto } from './mapeo.js';
 
 export const ordenesListar = definirHerramienta('produccion_ordenes_listar', {
@@ -29,8 +29,10 @@ export const ordenesListar = definirHerramienta('produccion_ordenes_listar', {
     const r = await listarOrdenes(tx, ctx, { limite: args.limite, cursor: args.cursor, estado: args.estado, desde: args.desde, hasta: args.hasta, clienteId: args.clienteId, buscar: args.buscar });
     if (r === 'cursor_invalido') return rechazo('argumentos_invalidos', 'El cursor no es válido.');
     const hoy = await hoyDeLaEmpresa(tx);
-    const items = await itemsDeOrdenes(tx, ctx, r.items.map((o) => o.id));
-    return exito({ items: r.items.map((o) => aOrdenDto(o, items.get(o.id) ?? [], hoy.dia)), siguiente: r.siguiente });
+    const ids = r.items.map((o) => o.id);
+    const items = await itemsDeOrdenes(tx, ctx, ids);
+    const cuentas = await cuentasDeOrdenes(tx, ctx, ids);
+    return exito({ items: r.items.map((o) => aOrdenDto(o, items.get(o.id) ?? [], hoy.dia, cuentas.get(o.id))), siguiente: r.siguiente });
   },
 });
 

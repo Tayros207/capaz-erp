@@ -10,6 +10,8 @@ import {
   comprobarCambioDeEstado,
   comprobarFechas,
   comprobarMontos,
+  dineroEntregado,
+  pagoDeLaOrden,
   resumenDeLineas,
   saldoDe,
   sePuedeAnular,
@@ -17,7 +19,7 @@ import {
   totalTrasRetener,
 } from '../domain/orden.js';
 import { actualizarOrden, agregarEvento, clienteVigente, crearOrden, reemplazarItems, verOrden, type LineaPreparada } from '../repositories/ordenes.repository.js';
-import { ID, MODULO, NO_EXISTE, auditarOrden, responderOrden } from './comunes.js';
+import { ID, MODULO, NO_EXISTE, auditarOrden, cuentaDeLaOrden, responderOrden } from './comunes.js';
 
 // Alta, edición, cambio de estado, cobro y anulación de órdenes de trabajo (reglas de SF). Cada paso deja su fila en el
 // historial y, cuando corresponde, su evento en la misma transacción: Finanzas lo consume para PROPONER la deuda con su
@@ -122,13 +124,14 @@ export const ordenEditar = definirHerramienta('produccion_orden_editar', {
       ...(args.notas !== undefined && { notas: args.notas?.trim() || null }),
     });
     await agregarEvento(tx, ctx, { ordenId: o.id, tipo: 'editada', estadoAnterior: o.estado, estadoNuevo: o.estado, nota: `Total ${total}, adelanto ${adelanto}, falta ${saldoDe(total, adelanto)}` });
-    // Si cambió dinero o entrega, Finanzas lo sabe: propone revisar la deuda de la orden (nunca la toca sola).
+    // Si cambió dinero, entrega o cliente, Finanzas lo sabe: propone poner al día la cuenta de la orden (nunca la toca sola).
     const entregaNueva = args.entregaEl !== undefined ? args.entregaEl : o.entregaEl;
-    if (total !== o.totalCentimos || adelanto !== o.adelantoCentimos || entregaNueva !== o.entregaEl) {
+    const clienteNuevo = args.clienteId ?? o.clienteId;
+    if (total !== o.totalCentimos || adelanto !== o.adelantoCentimos || entregaNueva !== o.entregaEl || clienteNuevo !== o.clienteId) {
       await emitir(tx, 'produccion.orden_corregida', {
         id: o.id,
         codigo: codigoDeOrden(o.anio, o.numero),
-        clienteId: args.clienteId ?? o.clienteId,
+        clienteId: clienteNuevo,
         totalAnteriorCentimos: o.totalCentimos,
         totalNuevoCentimos: total,
         adelantoAnteriorCentimos: o.adelantoCentimos,
@@ -165,7 +168,8 @@ export const ordenEstado = definirHerramienta('produccion_orden_estado', {
     await actualizarOrden(tx, ctx, o.id, { estado: args.estado, entregada: args.estado === 'entregado', reactivada: o.estado === 'anulada' });
     await agregarEvento(tx, ctx, { ordenId: o.id, tipo: 'estado', estadoAnterior: o.estado, estadoNuevo: args.estado, nota: args.nota?.trim() || null });
     if (args.estado === 'entregado') {
-      await emitir(tx, 'produccion.orden_entregada', { id: o.id, codigo: codigoDeOrden(o.anio, o.numero), clienteId: o.clienteId, saldoCentimos: saldoDe(o.totalCentimos, o.adelantoCentimos) });
+      const { saldoCentimos } = pagoDeLaOrden(o, await cuentaDeLaOrden(tx, ctx, o.id));
+      await emitir(tx, 'produccion.orden_entregada', { id: o.id, codigo: codigoDeOrden(o.anio, o.numero), clienteId: o.clienteId, saldoCentimos });
     }
     return responderOrden(tx, ctx, o.id);
   },
@@ -182,7 +186,7 @@ export const ordenCobrar = definirHerramienta('produccion_orden_cobrar', {
     campos: [ID],
     ejemploTecleado: 'ya me pagó la orden OT-2026-0007',
     ejemploHablado: 'Cristina ya pagó lo que faltaba de la orden siete',
-    erroresComunes: ['Este trabajo ya está pagado del todo.', 'Una orden anulada no se cobra.'],
+    erroresComunes: ['Este trabajo ya está pagado del todo.', 'La cuenta todavía no tiene la corrección de la orden: falta aprobar el ajuste.', 'Una orden anulada no se cobra.'],
     relacionadas: ['deuda_abonar', 'produccion_orden_ver'],
   },
   auditar: auditarOrden,
@@ -190,8 +194,10 @@ export const ordenCobrar = definirHerramienta('produccion_orden_cobrar', {
     const o = await verOrden(tx, ctx, args.id, { bloquear: true });
     if (!o) return rechazo('no_encontrado', NO_EXISTE);
     if (o.estado === 'anulada') return rechazo('conflicto', 'La orden está anulada y no se puede cobrar.');
-    const saldo = saldoDe(o.totalCentimos, o.adelantoCentimos);
+    const cuenta = await cuentaDeLaOrden(tx, ctx, o.id);
+    const saldo = pagoDeLaOrden(o, cuenta).saldoCentimos;
     if (saldo <= 0) return rechazo('conflicto', 'Este trabajo ya está pagado del todo.');
+    if (cuenta && cuenta.totalCentimos === cuenta.abonadoCentimos) return rechazo('conflicto', 'En Finanzas la cuenta de esta orden todavía no tiene la corrección: aprueba primero el ajuste en la Bandeja.');
     await agregarEvento(tx, ctx, { ordenId: o.id, tipo: 'cobro', estadoAnterior: o.estado, estadoNuevo: o.estado, nota: `Se pidió cobrar el saldo: ${saldo} céntimos` });
     await emitir(tx, 'produccion.orden_cobro_pedido', { id: o.id, codigo: codigoDeOrden(o.anio, o.numero), clienteId: o.clienteId, saldoCentimos: saldo });
     return responderOrden(tx, ctx, o.id);
@@ -217,12 +223,13 @@ export const ordenAnular = definirHerramienta('produccion_orden_anular', {
     const o = await verOrden(tx, ctx, args.id, { bloquear: true });
     if (!o) return rechazo('no_encontrado', NO_EXISTE);
     if (!sePuedeAnular(o.estado as never)) return rechazo('conflicto', 'Solo se anula una orden que todavía no se entregó.');
-    const anulacion = comprobarAnulacion(o.adelantoCentimos, args.destinoAdelanto);
+    const dinero = dineroEntregado(o, await cuentaDeLaOrden(tx, ctx, o.id));
+    const anulacion = comprobarAnulacion(dinero, args.destinoAdelanto);
     if (!anulacion.ok) return rechazo('argumentos_invalidos', anulacion.motivo);
-    const destino = o.adelantoCentimos > 0 ? (args.destinoAdelanto ?? null) : null;
-    await actualizarOrden(tx, ctx, o.id, { estado: 'anulada', anulada: { motivo: args.motivo, destinoAdelanto: destino }, ...(destino === 'retenido' && { totalCentimos: totalTrasRetener(o.adelantoCentimos) }) });
+    const destino = dinero > 0 ? (args.destinoAdelanto ?? null) : null;
+    await actualizarOrden(tx, ctx, o.id, { estado: 'anulada', anulada: { motivo: args.motivo, destinoAdelanto: destino }, ...(destino === 'retenido' && { totalCentimos: totalTrasRetener(dinero) }) });
     await agregarEvento(tx, ctx, { ordenId: o.id, tipo: 'anulada', estadoAnterior: o.estado, estadoNuevo: 'anulada', nota: args.motivo });
-    await emitir(tx, 'produccion.orden_anulada', { id: o.id, codigo: codigoDeOrden(o.anio, o.numero), adelantoCentimos: o.adelantoCentimos, destinoAdelanto: destino });
+    await emitir(tx, 'produccion.orden_anulada', { id: o.id, codigo: codigoDeOrden(o.anio, o.numero), adelantoCentimos: dinero, destinoAdelanto: destino });
     return responderOrden(tx, ctx, o.id);
   },
 });

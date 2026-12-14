@@ -63,7 +63,9 @@ export const ordenDeProduccionSchema = z.strictObject({
   totalLineas: z.number().int(),
   totalCentimos: z.number().int(),
   adelantoCentimos: z.number().int(),
-  /** Lo que falta cancelar: total menos adelanto. */
+  /** Lo cobrado en Finanzas (adelanto y abonos); `null` mientras la orden no tenga cuenta allí. */
+  cobradoCentimos: z.number().int().nullable(),
+  /** Lo que falta cancelar: según la cuenta en Finanzas o, sin ella, total menos adelanto. */
   saldoCentimos: z.number().int(),
   estadoDePago: z.enum(ESTADOS_DE_PAGO),
   notas: z.string().nullable(),

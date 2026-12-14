@@ -3,7 +3,7 @@ import { codigoDeOrden, estaAtrasada, saldoDe } from './orden.js';
 
 // «Mi día» de producción: puro. Las órdenes de trabajo vivas que vencen hoy o mañana o ya están atrasadas (regla
 // `estaAtrasada`), con la pregunta «¿ya está listo?» o «¿ya se entregó?». Si el trabajo ya está pagado (según lo anotado en
-// la orden) va como anotación: si Finanzas tiene la deuda de esa orden, su dato manda (lo decide el núcleo al componer).
+// su cuenta o la orden) va como anotación: si Finanzas tiene la deuda de esa orden, su dato manda (lo decide el núcleo al componer).
 
 export type OrdenEnCurso = {
   id: string;
@@ -16,6 +16,8 @@ export type OrdenEnCurso = {
   clienteId: string;
   clienteNombre: string;
   clienteTelefono: string | null;
+  /** Lo que dice su cuenta en Finanzas, si la tiene. */
+  saldoCentimos?: number;
 };
 
 const PREGUNTA: Record<OrdenEnCurso['estado'], string> = {
@@ -59,11 +61,11 @@ export function tarjetasDeOrdenes(ordenes: readonly OrdenEnCurso[], hoy: string)
   });
 }
 
-/** «Pagado» o «Debe S/ X» de cada orden del panel, con lo anotado en la propia orden (total − adelanto). */
+/** «Pagado» o «Debe S/ X» de cada orden del panel: según su cuenta o, sin ella, lo anotado en la orden (total − adelanto). */
 export function anotacionesDeOrdenes(ordenes: readonly OrdenEnCurso[], hoy: string): Anotacion[] {
   return porEntregar(ordenes, hoy).map((o): Anotacion => {
     const entidad = { tipo: 'orden_trabajo' as const, id: o.id };
-    const saldo = saldoDe(o.totalCentimos, o.adelantoCentimos);
+    const saldo = o.saldoCentimos ?? saldoDe(o.totalCentimos, o.adelantoCentimos);
     return saldo <= 0
       ? { entidad, texto: 'Pagado', tono: 'exito', pagado: true, conAdelanto: true }
       : { entidad, texto: `Debe ${formatearSoles(saldo)}`, tono: 'aviso', pagado: false, conAdelanto: o.adelantoCentimos > 0 };

@@ -18,7 +18,7 @@ import { anularOrden, cambiarEstado, cobrarOrden, verOrden } from './api.ts';
 import { CLAVE_PRODUCCION } from './claves.ts';
 import { HojaDeAnular } from './hoja-anular.tsx';
 import { HojaDeOrden } from './hoja-orden.tsx';
-import { accionesDeOrden, avanceDe, ETIQUETA_DE_ESTADO, ETIQUETA_DE_PAGO, hoyLocal, textoDeEntrega, TONO_DE_ESTADO } from './logica.ts';
+import { aCuentaDe, accionesDeOrden, avanceDe, dineroEntregado, ETIQUETA_DE_ESTADO, ETIQUETA_DE_PAGO, hoyLocal, textoDeEntrega, TONO_DE_ESTADO } from './logica.ts';
 import { Cargando } from './marco.tsx';
 
 const detalleDeMaquina = (l: LineaDeOrdenDto) => [l.material, l.medida, l.colores, l.acabado].filter(Boolean).join(' · ');
@@ -63,7 +63,7 @@ function Contenido({ o }: { o: OrdenDeProduccionCompletaDto }) {
       />
       <GrupoDeCifras etiqueta="Cuenta de la orden">
         <Cifra etiqueta="Valor del trabajo" valor={formatearSoles(o.totalCentimos)} />
-        <Cifra etiqueta="A cuenta" valor={formatearSoles(o.adelantoCentimos)} tono={o.adelantoCentimos > 0 ? 'exito' : 'neutro'} ayuda={ETIQUETA_DE_PAGO[o.estadoDePago]} />
+        <Cifra etiqueta="A cuenta" valor={formatearSoles(aCuentaDe(o))} tono={aCuentaDe(o) > 0 ? 'exito' : 'neutro'} ayuda={ETIQUETA_DE_PAGO[o.estadoDePago]} />
         <Cifra etiqueta="Falta cancelar" valor={formatearSoles(o.saldoCentimos)} tono={o.saldoCentimos > 0 && o.estado !== 'anulada' ? 'aviso' : 'exito'} />
       </GrupoDeCifras>
       <dl className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +89,7 @@ function Contenido({ o }: { o: OrdenDeProduccionCompletaDto }) {
       <HojaDeAnular
         abierto={anulando}
         codigo={o.codigo}
-        adelantoCentimos={o.adelantoCentimos}
+        adelantoCentimos={dineroEntregado(o)}
         alCerrar={() => setAnulando(false)}
         alEnviar={(motivo, destino) => resolverAccion(anularOrden({ id: o.id, motivo, ...(destino && { destinoAdelanto: destino }) }), `Orden ${o.codigo} anulada.`)}
       />

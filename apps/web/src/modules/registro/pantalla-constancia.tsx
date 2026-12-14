@@ -107,6 +107,11 @@ export function PantallaConstancia() {
   const ver = parametros.get('ver');
   const c = constancias.data.items.find((x) => (ver ? x.id === ver : x.estado === 'vigente'));
   if (!c) return <SinConstancia d={deuda.data} />;
+  // Ya no dice lo mismo que el trabajo: no se muestra para que nadie la imprima ni la mande.
+  if (c.estado === 'vigente' && constancias.data.descuadre) {
+    const volver = <Link to={`/m/registro/deudas/${id}`} className="font-medium text-accion underline">Volver a la deuda</Link>;
+    return <EstadoVacio titulo={`No entregues la ${c.codigo}`} descripcion={constancias.data.descuadre} icono="caja" accion={volver} />;
+  }
   return (
     <div className="flex flex-col">
       <BarraDeImpresion onVolver={() => void navegar(`/m/registro/deudas/${id}`)} etiquetaVolver="Volver a la deuda" />
