@@ -337,6 +337,13 @@
       "when": 1797007582189,
       "tag": "0047_comprobantes_factura_de_proveedor",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797258978761,
+      "tag": "0048_constancias_de_cancelacion",
+      "breakpoints": true
     }
   ]
 }

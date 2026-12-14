@@ -34,6 +34,7 @@ export function PagosDelPedido({ saldo }: { saldo: SaldoDelPedido | null }) {
       ) : null}
       {saldo.aFavorCentimos > 0 ? <p className="font-semibold text-exito">A favor del cliente: {formatearSoles(saldo.aFavorCentimos)}</p> : null}
       <Link to={`/m/registro/deudas/${saldo.deudaId}`} className="w-fit text-sm font-medium text-accion underline">Ver la deuda {saldo.codigo}</Link>
+      {estado === 'Pagado' ? <Link to={`/m/registro/deudas/${saldo.deudaId}/constancia`} className="w-fit text-sm font-medium text-accion underline">Constancia de cancelación</Link> : null}
     </section>
   );
 }

@@ -23,6 +23,7 @@ import { HojaParaAnularTodo } from './hoja-anular-todo.tsx';
 import { HojaDeDeuda } from './hoja-deuda.tsx';
 import { HojaMotivo } from './hoja-motivo.tsx';
 import { HistoriaDeLaDeuda } from './historia-de-la-deuda.tsx';
+import { SeccionDeConstancia } from './seccion-de-constancia.tsx';
 import { estaAbierta, formatearDia, PASOS_DE_DEUDA, pasoDeDeuda, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda } from './logica.ts';
 import { useCuentas, usePuedeEditar } from './use-registro.ts';
 import { useDeudasConTrabajo } from './use-trabajos.ts';
@@ -89,6 +90,7 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
         <Dato nombre="Registrada">{formatearFechaHora(d.creadoEn)}</Dato>
         {d.anuladoEn ? <Dato nombre="Anulada">{formatearFechaHora(d.anuladoEn)} · {d.motivoAnulacion ?? 'Sin motivo'}</Dato> : null}
       </dl>
+      <SeccionDeConstancia d={d} />
       <HistoriaDeLaDeuda d={vista} />
       <HojaDeAbono abierto={hoja === 'abono'} deuda={d} abonos={d.abonos} cuentas={cuentas.data?.items ?? []} alCerrar={() => setHoja(null)} />
       <HojaDeDeuda abierto={hoja === 'editar'} deuda={d} alCerrar={() => setHoja(null)} />

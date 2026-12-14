@@ -344,7 +344,9 @@ export const crearDeudaConAdelantoSchema = z
     origenTipo: texto(40).min(1).optional(),
     origenId: texto(100).min(1).optional(),
   })
-  .refine((v) => v.adelantoCentimos < v.totalCentimos, { error: 'El adelanto debe ser menor que el total.' })
+  // Una orden de producción puede nacer pagada del todo (el cliente canceló al encargarla): sin esta excepción no habría
+  // deuda, ni pago anotado en ella, ni constancia de cancelación. En lo demás, pagar todo se anota como deuda y abono.
+  .refine((v) => v.adelantoCentimos < v.totalCentimos || (v.origenTipo === 'produccion' && v.adelantoCentimos === v.totalCentimos), { error: 'El adelanto debe ser menor que el total.' })
   .refine((v) => (v.origenTipo === undefined) === (v.origenId === undefined), { error: 'El origen se indica completo (tipo e identificador) o no se indica.' });
 
 export const cajaDelDiaSchema = z.strictObject({

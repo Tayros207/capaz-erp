@@ -92,6 +92,10 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     sql: `insert into registro.movimientos (id, tenant_id, numero, anio, tipo, fecha, monto_centimos, cuenta_id, creado_por) values (md5($1::text || 'm1')::uuid, $1, 1, 2026, 'ingreso', date '2026-01-01', 500, md5($1::text || 'r1')::uuid, 'u1')`,
     modo: 'insercion',
   },
+  'registro.constancias': {
+    sql: `insert into registro.constancias (tenant_id, numero, anio, deuda_id, cliente_nombre, concepto, total_original_centimos, total_centimos, pagos, creado_por) values ($1, 1, 2026, md5($1::text || 'r3')::uuid, 'Cliente', 'Venta', 1000, 1000, '[]', 'u1')`,
+    modo: 'insercion',
+  },
   'crm.etapas': {
     sql: `insert into crm.etapas (id, tenant_id, nombre, nombre_normalizado, orden, creado_por) values (md5($1::text || 'c1')::uuid, $1, 'Nuevo', 'nuevo', 0, 'u1')`,
     modo: 'completo',

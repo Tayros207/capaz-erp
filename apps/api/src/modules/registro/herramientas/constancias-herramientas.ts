@@ -1,0 +1,99 @@
+import { exito, rechazo, type AjusteDeConstanciaDto, type MotivoDeCorreccion } from '@capaz/shared';
+import { siguienteNumero } from '../../../core/correlativos/siguiente-numero.js';
+import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
+import { definirHerramienta } from '../../../core/herramientas/tipos.js';
+import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
+import { CLAVE_DE_CONSTANCIA, puedeCertificarse } from '../domain/constancia.js';
+import type { TipoDeDeuda } from '../domain/codigos.js';
+import type { EstadoDeDeuda } from '../domain/deuda.js';
+import { ajustesDeDeuda } from '../repositories/ajustes.repository.js';
+import { constanciasDeDeuda, documentoDelCliente, insertarConstancia, type DatosDeConstancia } from '../repositories/constancias.repository.js';
+import { bloquearDeuda, verDeuda, type DeudaConContacto } from '../repositories/deudas.repository.js';
+import { abonosDeDeuda } from '../repositories/movimientos.repository.js';
+import { ID_DE_EJEMPLO, MODULO, propietarioDe, rechazoDe } from './comun.js';
+import { aMovimientoDto } from './mapeo.js';
+
+// Constancia de cancelación de una cuenta por cobrar: numerada, con la foto de sus pagos. No mueve dinero.
+
+/** Lo que lee el cliente sobre un cambio del total. La nota libre del ajuste es interna y no sale en el documento. */
+const CAMBIO_PARA_EL_CLIENTE: Record<MotivoDeCorreccion, string> = {
+  igv: 'IGV',
+  precio_acordado: 'Precio acordado',
+  cantidad: 'Cambio de cantidad',
+  lineas: 'Cambio en el detalle del trabajo',
+  error_digitacion: 'Corrección del importe',
+  otro: 'Otro cambio acordado',
+};
+
+/** La foto de la deuda al certificarla: cliente, pagos vigentes y cambios del total. */
+async function fotoDeLaDeuda(tx: Transaccion, ctx: ContextoDeEmpresa, d: DeudaConContacto): Promise<Omit<DatosDeConstancia, 'numero' | 'anio'>> {
+  const abonos = (await abonosDeDeuda(tx, ctx, d.id)).filter((a) => a.estado === 'activo').map(aMovimientoDto);
+  const ajustes = await ajustesDeDeuda(tx, ctx, d.id);
+  return {
+    deudaId: d.id,
+    clienteNombre: d.contactoNombre,
+    clienteDocumento: await documentoDelCliente(tx, ctx, d.contactoId),
+    concepto: d.concepto,
+    totalOriginalCentimos: d.totalCentimos - ajustes.reduce((s, a) => s + a.montoCentimos, 0),
+    totalCentimos: d.totalCentimos,
+    aFavorCentimos: ajustes[0]?.aFavorCentimos ?? 0,
+    pagos: abonos.map((a) => ({ codigo: a.codigo, fecha: a.fecha, medio: a.medioDePago, montoCentimos: a.montoCentimos })),
+    // Del más antiguo al más nuevo, como se leen en el documento.
+    ajustes: [...ajustes].reverse().map((a): AjusteDeConstanciaDto => ({ fecha: a.creadoEn, montoCentimos: a.montoCentimos, motivo: CAMBIO_PARA_EL_CLIENTE[a.motivoCodigo] })),
+  };
+}
+
+export const constanciaEmitir = definirHerramienta('constancia_emitir', {
+  modulo: MODULO,
+  permiso: 'registro:editar',
+  criticidad: 'normal',
+  ayuda: {
+    titulo: 'Emitir la constancia de cancelación',
+    paraQueSirve: 'Certifica que un trabajo o una deuda por cobrar quedó pagada del todo, con número propio y el detalle de cada pago. Si después se anula un pago o cambia el total, la constancia se anula sola.',
+    cuandoUsarla: 'Cuando el cliente terminó de pagar y pide un documento que diga que ya no debe nada de ese trabajo. Si ya hay una vigente, devuelve la misma.',
+    campos: [{ nombre: 'deudaId', queSeAnota: 'Identificador de la cuenta por cobrar.', ejemplo: ID_DE_EJEMPLO }],
+    ejemploTecleado: 'emitir la constancia de cancelación de la deuda CXC-2026-0007',
+    ejemploHablado: 'hazle a José Pérez su constancia de que ya canceló todo',
+    erroresComunes: ['Todavía falta cobrar una parte.', 'Es una cuenta por pagar.', 'La deuda está anulada.'],
+    relacionadas: ['constancias_listar', 'deuda_ver', 'deuda_abonar'],
+  },
+  auditar: (a, d) => ({ entidadTipo: 'deuda', entidadId: a.deudaId, resumen: d ? { constancia: d.constancia.codigo, totalCentimos: d.constancia.totalCentimos, yaExistia: d.yaExistia } : undefined }),
+  async ejecutar(args, ctx, tx) {
+    // Con la deuda bloqueada nadie anula un pago ni ajusta el total mientras se saca la foto.
+    if (!(await bloquearDeuda(tx, ctx, args.deudaId, propietarioDe(ctx)))) return rechazo('no_encontrado', 'No existe esa deuda.');
+    const d = await verDeuda(tx, ctx, args.deudaId, null);
+    if (!d) throw new Error('La deuda bloqueada no se pudo leer.');
+    const vigente = async () => (await constanciasDeDeuda(tx, ctx, d.id)).find((x) => x.estado === 'vigente');
+    const previa = await vigente();
+    if (previa) return exito({ constancia: previa, yaExistia: true });
+    const regla = puedeCertificarse({ tipo: d.tipo as TipoDeDeuda, estado: d.estado as EstadoDeDeuda, totalCentimos: d.totalCentimos, abonadoCentimos: d.abonadoCentimos });
+    if (!regla.ok) return rechazoDe(regla);
+    const { anio } = await hoyDeLaEmpresa(tx);
+    const foto = await fotoDeLaDeuda(tx, ctx, d);
+    const numero = await siguienteNumero(tx, CLAVE_DE_CONSTANCIA, { anio });
+    await insertarConstancia(tx, ctx, { ...foto, numero, anio });
+    const nueva = await vigente();
+    if (!nueva) throw new Error('La constancia recién emitida no se pudo leer.');
+    return exito({ constancia: nueva, yaExistia: false });
+  },
+});
+
+export const constanciasListar = definirHerramienta('constancias_listar', {
+  modulo: MODULO,
+  permiso: 'registro:ver',
+  criticidad: 'lectura',
+  ayuda: {
+    titulo: 'Ver las constancias de una deuda',
+    paraQueSirve: 'Muestra la constancia de cancelación vigente de una deuda y las que se anularon, con su motivo.',
+    cuandoUsarla: 'Para reimprimir la constancia de un trabajo o saber por qué una dejó de valer.',
+    campos: [{ nombre: 'deudaId', queSeAnota: 'Identificador de la deuda.', ejemplo: ID_DE_EJEMPLO }],
+    ejemploTecleado: 'ver la constancia de la deuda CXC-2026-0007',
+    ejemploHablado: 'muéstrame la constancia de cancelación de José Pérez',
+    erroresComunes: ['La deuda no existe, es de otra empresa o no la creaste tú.'],
+    relacionadas: ['constancia_emitir', 'deuda_ver'],
+  },
+  async ejecutar(args, ctx, tx) {
+    if (!(await verDeuda(tx, ctx, args.deudaId, propietarioDe(ctx)))) return rechazo('no_encontrado', 'No existe esa deuda.');
+    return exito({ items: await constanciasDeDeuda(tx, ctx, args.deudaId) });
+  },
+});

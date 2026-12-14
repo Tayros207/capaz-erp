@@ -187,30 +187,26 @@ export const registroProduccionOrdenCreada: Consumidor = {
     if (await deudaVivaPorOrigen(tx, ctx, ORIGEN_PRODUCCION, carga.id)) return;
     const concepto = `Orden ${carga.codigo}: ${carga.descripcion}`.slice(0, 200);
     const origenRef = `produccion:${carga.id}`;
-    if (carga.adelantoCentimos >= carga.totalCentimos) {
-      await proponerBorrador(tx, {
-        herramienta: 'movimiento_registrar',
-        args: { tipo: 'ingreso', montoCentimos: carga.totalCentimos, contactoId: carga.clienteId, descripcion: concepto, origen: 'modulo', origenRef },
-        resumen: `Registrar el cobro de ${formatearSoles(carga.totalCentimos)} de la orden ${carga.codigo}`,
-        origen: 'modulo',
-        origenRef,
-        propuestoPor: 'sistema',
-      });
-      return;
-    }
-    const base = { tipo: 'por_cobrar', contactoId: carga.clienteId, concepto, totalCentimos: carga.totalCentimos, venceEn: carga.entregaEl ?? undefined, origenTipo: ORIGEN_PRODUCCION, origenId: carga.id };
+    // Pagada del todo al encargarla: nace igual como deuda, con su pago anotado, para que se le pueda dar constancia.
+    const adelantoCentimos = Math.min(carga.adelantoCentimos, carga.totalCentimos);
+    // Sin nada por cobrar no hay vencimiento: con él, aprobar la propuesta después de la entrega se rechazaría.
+    const venceEn = adelantoCentimos < carga.totalCentimos ? (carga.entregaEl ?? undefined) : undefined;
+    const base = { tipo: 'por_cobrar', contactoId: carga.clienteId, concepto, totalCentimos: carga.totalCentimos, venceEn, origenTipo: ORIGEN_PRODUCCION, origenId: carga.id };
     await proponerBorrador(tx, {
-      herramienta: carga.adelantoCentimos > 0 ? 'deuda_crear_con_adelanto' : 'deuda_crear',
-      args: carga.adelantoCentimos > 0 ? { ...base, adelantoCentimos: carga.adelantoCentimos, origen: 'modulo' } : base,
-      resumen:
-        carga.adelantoCentimos > 0
-          ? `Cobrar ${formatearSoles(carga.totalCentimos)} por la orden ${carga.codigo}, con adelanto de ${formatearSoles(carga.adelantoCentimos)} (falta ${formatearSoles(carga.totalCentimos - carga.adelantoCentimos)})`
-          : `Cobrar ${formatearSoles(carga.totalCentimos)} por la orden ${carga.codigo}`,
+      herramienta: adelantoCentimos > 0 ? 'deuda_crear_con_adelanto' : 'deuda_crear',
+      args: adelantoCentimos > 0 ? { ...base, adelantoCentimos, origen: 'modulo' } : base,
+      resumen: resumenDeOrdenNueva(carga.codigo, carga.totalCentimos, adelantoCentimos),
       origen: 'modulo',
       origenRef,
       propuestoPor: 'sistema',
     });
   },
+};
+
+const resumenDeOrdenNueva = (codigo: string, total: number, adelanto: number): string => {
+  if (adelanto === 0) return `Cobrar ${formatearSoles(total)} por la orden ${codigo}`;
+  if (adelanto === total) return `Anotar la orden ${codigo} como pagada: ${formatearSoles(total)} cobrados`;
+  return `Cobrar ${formatearSoles(total)} por la orden ${codigo}, con adelanto de ${formatearSoles(adelanto)} (falta ${formatearSoles(total - adelanto)})`;
 };
 
 /** Propone cobrar el saldo de la deuda viva de una orden. Sin deuda viva, sin saldo o con un cobro ya propuesto no hace nada. */

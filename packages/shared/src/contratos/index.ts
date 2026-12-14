@@ -20,6 +20,7 @@ import { contratosDeAutomatizaciones, eventosDeAutomatizaciones } from './automa
 import { contratosDeIntercambio, eventosDeIntercambio } from './intercambio.js';
 import { contratosDePlataforma, eventosDePlataforma } from './plataforma.js';
 import { contratosDeRegistro, eventosDeRegistro } from './registro.js';
+import { contratosDeRegistroConstancias } from './registro-constancias.js';
 import { contratosDeCrm, eventosDeCrm } from './crm.js';
 import { contratosDeOrdenes, eventosDeOrdenes } from './ordenes.js';
 import { contratosDeGuias, eventosDeGuias } from './ordenes-guias.js';
@@ -62,6 +63,7 @@ export * from './automatizaciones.js';
 export * from './intercambio.js';
 export * from './plataforma.js';
 export * from './registro.js';
+export * from './registro-constancias.js';
 export * from './crm.js';
 export * from './ordenes.js';
 export * from './ordenes-guias.js';
@@ -105,6 +107,7 @@ export const CONTRATOS = {
   ...contratosDeAutomatizaciones,
   ...contratosDeIntercambio,
   ...contratosDeRegistro,
+  ...contratosDeRegistroConstancias,
   ...contratosDeCrm,
   ...contratosDeOrdenes,
   ...contratosDeGuias,

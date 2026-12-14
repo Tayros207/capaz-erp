@@ -196,14 +196,18 @@ describe('finanzas: la orden propone, la persona confirma', () => {
     expect(codigo(await dueno.herramienta('produccion_orden_anular', { id, motivo: 'x', destinoAdelanto: 'devuelto' }))).toBe('conflicto');
   });
 
-  it('una orden pagada del todo no se vuelve a cobrar', async () => {
+  it('una orden pagada del todo no se vuelve a cobrar; al aprobar su propuesta queda como deuda pagada', async () => {
     const pagada = datosDe_(await orden({ adelantoCentimos: 24_000 }));
     expect(mensaje(await dueno.herramienta('produccion_orden_cobrar', { id: pagada.id }))).toMatch(/ya está pagado del todo/);
     await drenar();
     const mias = (await propuestas()).filter((x) => x.origenRef === `produccion:${pagada.id}`);
     expect(mias).toHaveLength(1);
-    expect(mias[0]).toMatchObject({ herramienta: 'movimiento_registrar' });
-    expect(mias[0].args).toMatchObject({ tipo: 'ingreso', montoCentimos: 24_000, contactoId: cristina });
+    expect(mias[0]).toMatchObject({ herramienta: 'deuda_crear_con_adelanto' });
+    expect(mias[0].args).toMatchObject({ tipo: 'por_cobrar', totalCentimos: 24_000, adelantoCentimos: 24_000, contactoId: cristina, origenTipo: 'produccion', origenId: pagada.id });
+    // Sin vencimiento: aprobarla después de la fecha de entrega no puede fallar.
+    expect(mias[0].args.venceEn).toBeUndefined();
+    const aprobada = datosDe_(await dueno.herramienta('borrador_aprobar', { id: mias[0].id }));
+    expect(aprobada.resultado.deuda).toMatchObject({ estado: 'pagada', saldoCentimos: 0, origenTipo: 'produccion', origenId: pagada.id });
   });
 });
 

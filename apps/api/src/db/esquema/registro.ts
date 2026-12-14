@@ -352,3 +352,43 @@ export const registroPoliticaFiscal = registro.table(
     check('politica_fiscal_reglas', sql`jsonb_typeof(${t.reglasDeSerie}) = 'array' and jsonb_array_length(${t.reglasDeSerie}) <= 30`),
   ],
 );
+
+/**
+ * Constancias de cancelación (0048): la foto de una cuenta por cobrar pagada del todo, con sus pagos. No se editan: la base
+ * las anula sola si después cambia lo abonado o el total (disparadores de la 0048). Una sola vigente por deuda.
+ */
+export const registroConstancias = registro.table(
+  'constancias',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    tenantId: text('tenant_id').notNull(),
+    numero: integer('numero').notNull(),
+    anio: integer('anio').notNull(),
+    deudaId: uuid('deuda_id').notNull(),
+    clienteNombre: text('cliente_nombre').notNull(),
+    clienteDocumento: text('cliente_documento'),
+    concepto: text('concepto').notNull(),
+    totalOriginalCentimos: bigint('total_original_centimos', { mode: 'number' }).notNull(),
+    totalCentimos: bigint('total_centimos', { mode: 'number' }).notNull(),
+    aFavorCentimos: bigint('a_favor_centimos', { mode: 'number' }).notNull().default(0),
+    pagos: jsonb('pagos').notNull(),
+    ajustes: jsonb('ajustes').notNull().default(sql`'[]'::jsonb`),
+    estado: text('estado').notNull().default('vigente'),
+    anuladaEn: timestamp('anulada_en', { withTimezone: true }),
+    anuladaPor: text('anulada_por'),
+    motivoAnulacion: text('motivo_anulacion'),
+    creadoPor: text('creado_por').notNull(),
+    creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('registro_constancias_empresa_id').on(t.tenantId, t.id),
+    unique('registro_constancias_numero').on(t.tenantId, t.anio, t.numero),
+    foreignKey({ name: 'constancias_deuda_fk', columns: [t.tenantId, t.deudaId], foreignColumns: [registroDeudas.tenantId, registroDeudas.id] }),
+    check('constancia_total', sql`${t.totalCentimos} > 0 and ${t.totalOriginalCentimos} > 0 and ${t.aFavorCentimos} >= 0`),
+    check('constancia_pagos', sql`jsonb_typeof(${t.pagos}) = 'array' and jsonb_typeof(${t.ajustes}) = 'array'`),
+    check('constancia_estado', sql`${t.estado} in ('vigente', 'anulada')`),
+    check('constancia_anulacion', sql`(${t.estado} = 'anulada') = (${t.anuladaEn} is not null)`),
+    uniqueIndex('uq_registro_constancias_vigente').on(t.tenantId, t.deudaId).where(sql`${t.estado} = 'vigente'`),
+    index('idx_registro_constancias_deuda').on(t.tenantId, t.deudaId, t.creadoEn.desc()),
+  ],
+);

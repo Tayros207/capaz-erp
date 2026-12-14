@@ -7,6 +7,7 @@ export { PantallaAjustes } from './pantalla-ajustes.tsx';
 export { PantallaAntiguedad } from './pantalla-antiguedad.tsx';
 export { PantallaCaja } from './pantalla-caja.tsx';
 export { PantallaCierre } from './pantalla-cierre.tsx';
+export { PantallaConstancia } from './pantalla-constancia.tsx';
 export { PantallaDeuda } from './pantalla-deuda.tsx';
 export { PantallaDeudas } from './pantalla-deudas.tsx';
 export { PantallaMovimiento } from './pantalla-movimiento.tsx';

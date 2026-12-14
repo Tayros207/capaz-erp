@@ -26,6 +26,7 @@ import { registroCoberturaDelMes } from './cobertura-herramientas.js';
 import { semanaRevisar } from './cierre-revisar.js';
 import { semanaCerrar } from './cierre-cerrar.js';
 import { comprobanteAnular, comprobanteRegistrar, comprobantesListar } from './comprobantes-herramientas.js';
+import { constanciaEmitir, constanciasListar } from './constancias-herramientas.js';
 import { deudasCopiarFijos } from './pagos-fijos-herramientas.js';
 import { politicaFiscalGuardar, politicaFiscalVer } from './politica-fiscal-herramientas.js';
 
@@ -64,6 +65,8 @@ export const HERRAMIENTAS_DE_REGISTRO = [
   deudaCrearConAdelanto,
   deudaAnular,
   deudaAnularConPagos,
+  constanciaEmitir,
+  constanciasListar,
   cajaDelDia,
   registroResumen,
   registroCoberturaDelMes,

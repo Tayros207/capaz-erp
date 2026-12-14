@@ -8,6 +8,7 @@ const p = () => import('./pantallas-de-registro.ts');
 export const rutas: RouteObject[] = [
   // Documentos imprimibles: fuera del marco (sin navegación de sección) para que la hoja salga limpia.
   { path: 'm/registro/deudas/:id/abonos/:abonoId/recibo', lazy: perezosa(p, (m) => <m.PantallaRecibo />) },
+  { path: 'm/registro/deudas/:id/constancia', lazy: perezosa(p, (m) => <m.PantallaConstancia />) },
   { path: 'm/registro/estado-de-cuenta/:contactoId', lazy: perezosa(p, (m) => <m.PantallaEstadoDeCuenta />) },
   // Mostrador, contador y comprobantes van fuera de `m/registro` para que el menú no marque dos sitios; cada pantalla comprueba el acceso.
   { path: 'mostrador', lazy: perezosa(p, (m) => <m.PantallaMostrador />) },
