@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GrupoDeDeudaDto } from '@capaz/shared';
 import { FILTROS_VACIOS } from './logica.ts';
 import {
-  accionDeAbono, argumentosDeVista, avanceDeDeuda, conPuntos, cuentaYMedio, cuentasYMedios, enLista, esAdelanto, esDescripcionAutomatica, rutaDeFila, rutaParaAbonar,
+  accionDeAbono, argumentosDeVista, avanceDeDeuda, conPuntos, cuentaYMedio, cuentasYMedios, enLista, esAdelanto, esDescripcionAutomatica, loQueDebe, rutaDeFila, rutaParaAbonar,
   textoDePagos, textosDeMovimiento, vistaDe, detalleDeTrabajo, esFilaDeTrabajo, renglonesDeProductos, tituloDeQuitar,
 } from './logica-movimientos.ts';
 
@@ -155,5 +155,21 @@ describe('productos a la vista y mandar a la papelera', () => {
     const egreso = { ...base, tipo: 'egreso' as const, contactoNombre: 'Layli Zuñiga', montoCentimos: 60_000, transferenciaId: null };
     expect(tituloDeQuitar(egreso)).toBe('A la papelera: egreso de S/ 600.00 · Layli Zuñiga');
     expect(tituloDeQuitar({ ...egreso, transferenciaId: 't1' })).toBe('A la papelera: transferencia de S/ 600.00 (sus dos partes)');
+  });
+});
+
+describe('lo que ya debe quien está pagando', () => {
+  it('suma los saldos y pone primero la cuenta que vence antes', () => {
+    const debe = loQueDebe([
+      { id: 'sin-fecha', saldoCentimos: 1_000, venceEn: null },
+      { id: 'despues', saldoCentimos: 2_000, venceEn: '2026-12-30' },
+      { id: 'antes', saldoCentimos: 500, venceEn: '2026-11-02' },
+    ]);
+    expect(debe.totalCentimos).toBe(3_500);
+    expect(debe.cuentas.map((c) => c.id)).toEqual(['antes', 'despues', 'sin-fecha']);
+  });
+
+  it('sin cuentas abiertas no debe nada', () => {
+    expect(loQueDebe([])).toEqual({ totalCentimos: 0, cuentas: [] });
   });
 });

@@ -21,7 +21,7 @@ export const ETIQUETA_DE_ORIGEN: Record<OrigenDeBorrador, string> = {
   regla: 'Regla',
   conector: 'Conector',
   importacion: 'Importación',
-  modulo: 'Otro módulo',
+  modulo: 'Automático',
 };
 
 const VERBOS: Record<string, string> = {
@@ -126,17 +126,49 @@ export function filasDeArgumentos(args: unknown): FilaDeArgumento[] {
   return Object.entries(args).map(([clave, valor]) => ({ clave, etiqueta: etiquetaDeArgumento(clave), valor: valorDeArgumento(clave, valor) }));
 }
 
-const CODIGO_INTERNO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NOMBRES_PARA_LEER: Record<string, string> = { descripcion: 'Descripción', categoria: 'Categoría', medioDePago: 'Medio de pago', telefono: 'Teléfono' };
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const CODIGO_INTERNO = new RegExp(`^${UUID}$`, 'i');
+const LLEVA_CODIGO_INTERNO = new RegExp(UUID, 'i');
+const FECHA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
+const NOMBRES_PARA_LEER: Record<string, string> = { descripcion: 'Descripción', categoria: 'Categoría', medioDePago: 'Medio de pago', telefono: 'Teléfono', venceEn: 'Vence', motivoTexto: 'Motivo' };
+/** Claves que guardan a una persona: se muestran con su nombre y van primero. */
+const CLAVES_DE_PERSONA = new Set(['clienteId', 'contactoId']);
+const QUIEN_SEGUN_TIPO: Record<string, string> = { por_cobrar: 'Cliente', por_pagar: 'Proveedor', ingreso: 'Cliente', egreso: 'Proveedor' };
+
+/** La fila es el identificador de un cliente o proveedor: la pantalla pone su nombre. */
+export const esIdDePersona = (f: FilaDeArgumento): boolean => CLAVES_DE_PERSONA.has(f.clave) && CODIGO_INTERNO.test(f.valor);
+
+/** Las propuestas sobre una cuenta que ya existe (abonar, ajustar, editar) solo traen su código interno. */
+export function cuentaDeLaPropuesta(herramienta: string, args: unknown): string | null {
+  if (!herramienta.startsWith('deuda_') || !esObjetoPlano(args) || typeof args.id !== 'string') return null;
+  return CODIGO_INTERNO.test(args.id) ? args.id : null;
+}
+
+/** La referencia del origen solo si la entiende una persona: «pedido:<código interno>» no dice nada. */
+export const referenciaLegible = (referencia: string | null | undefined): string | null => (referencia && !LLEVA_CODIGO_INTERNO.test(referencia) ? referencia : null);
+
+function sirveParaDecidir(f: FilaDeArgumento): boolean {
+  if (CLAVES_DE_PERSONA.has(f.clave)) return true;
+  if (f.clave.startsWith('origen') || (f.clave === 'motivoCodigo' && f.valor === 'otro')) return false;
+  return !CODIGO_INTERNO.test(f.valor);
+}
+
+function valorParaLeer(f: FilaDeArgumento): string {
+  if (f.clave === 'tipo') return capitalizar(f.valor.replaceAll('_', ' '));
+  return f.valor.replace(FECHA_ISO, '$3/$2/$1');
+}
 
 /**
- * Las filas para quien solo va a decidir: sin identificadores internos (no le dicen nada) ni cómo se capturó, con tildes
- * y con la primera letra en mayúscula. El cliente se queda porque la pantalla pone su nombre. Corregir sigue mostrando todo.
+ * Las filas para quien solo va a decidir: sin identificadores internos ni de dónde vino el dato (eso no le dice nada),
+ * con tildes, mayúscula inicial y fechas como se escriben aquí. Corregir sigue mostrando todo.
  */
 export function filasParaLeer(args: unknown): FilaDeArgumento[] {
+  const tipo = esObjetoPlano(args) && typeof args.tipo === 'string' ? args.tipo : '';
+  const etiquetaPara = (f: FilaDeArgumento) => (f.clave === 'contactoId' ? (QUIEN_SEGUN_TIPO[tipo] ?? 'Contacto') : (NOMBRES_PARA_LEER[f.clave] ?? f.etiqueta));
   return filasDeArgumentos(args)
-    .filter((f) => f.clave === 'clienteId' || (f.clave !== 'origen' && !CODIGO_INTERNO.test(f.valor)))
-    .map((f) => ({ ...f, etiqueta: NOMBRES_PARA_LEER[f.clave] ?? f.etiqueta, valor: f.clave === 'tipo' ? f.valor.charAt(0).toLocaleUpperCase('es') + f.valor.slice(1).replaceAll('_', ' ') : f.valor }));
+    .filter(sirveParaDecidir)
+    .map((f) => ({ ...f, etiqueta: etiquetaPara(f), valor: valorParaLeer(f) }))
+    .sort((a, b) => Number(CLAVES_DE_PERSONA.has(b.clave)) - Number(CLAVES_DE_PERSONA.has(a.clave)));
 }
 
 /** Claves cuyo valor cambió respecto de lo que propuso el origen (para marcar lo corregido). */

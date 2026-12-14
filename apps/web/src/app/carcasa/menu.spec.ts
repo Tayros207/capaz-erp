@@ -17,7 +17,7 @@ const yoCon = (modulos: ModuloDeYo[], operador = false): Yo => ({
   empresas: [],
   puedeCrearEmpresas: false,
   modulos,
-  permisos: [],
+  permisos: ['miembros:ver'],
   operador,
 });
 
@@ -27,6 +27,11 @@ describe('menuDesdeYo', () => {
     expect(m.nucleo.map((i) => i.nombre)).toEqual(['Inicio', 'Bandeja', 'Clientes', 'Productos', 'Precios']);
     expect(m.nucleo.find((i) => i.clave === 'precios')).toMatchObject({ ruta: '/precios', estado: 'entra' });
     expect(m.ajustes.map((i) => i.nombre)).toEqual(['Empresa', 'Usuarios', 'Sucursales', 'Conecta', 'Automatizaciones', 'Historial']);
+  });
+
+  it('a quien no puede ver a las personas no le ofrece «Usuarios»', () => {
+    const m = menuDesdeYo({ ...yoCon([]), permisos: [] });
+    expect(m.ajustes.map((i) => i.nombre)).toEqual(['Empresa', 'Sucursales', 'Conecta', 'Automatizaciones', 'Historial']);
   });
 
   it('muestra siempre las cinco familias clásicas, aunque estén vacías, y las demás solo con módulos', () => {

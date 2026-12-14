@@ -103,8 +103,8 @@ function Contenido({ datos, mes, yo }: { datos: Datos; mes: string; yo: Yo }) {
         <Cifra etiqueta="Quedó" valor={formatearSoles(r.resultadoCentimos)} tono={r.resultadoCentimos < 0 ? 'peligro' : 'neutro'} />
       </GrupoDeCifras>
       <AntesDeMandarlo datos={datos} />
-      <PanelDeDeclaracion key={mes} datos={datos} mes={mes} yo={yo} opciones={declaracion} alCambiarOpciones={cambiarDeclaracion} />
-      <BotonDeDescarga key={mes} datos={datos} mes={mes} yo={yo} declaracion={declaracion} />
+      <PanelDeDeclaracion key={`declaracion-${mes}`} datos={datos} mes={mes} yo={yo} opciones={declaracion} alCambiarOpciones={cambiarDeclaracion} />
+      <BotonDeDescarga key={`descarga-${mes}`} datos={datos} mes={mes} yo={yo} declaracion={declaracion} />
       <p className="text-sm text-texto-suave">Hoy te deben {formatearSoles(debenCentimos)} y debes {formatearSoles(debesCentimos)}. El Excel trae el resumen, la caja y bancos con sus saldos, las ventas, las facturas de compra, el registro de ventas y de compras, la liquidación del IGV y la renta, los totales por día, cliente, proveedor y cuenta, y lo que te deben y lo que debes.</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <Lista titulo="De dónde entró" partes={r.ingresos} />

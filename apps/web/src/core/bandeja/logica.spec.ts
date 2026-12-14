@@ -3,9 +3,12 @@ import {
   accionDeAtajo,
   argumentosCorregidos,
   clavesCorregidas,
+  cuentaDeLaPropuesta,
   etiquetaDeCampo,
   filasDeArgumentos,
+  esIdDePersona,
   filasParaLeer,
+  referenciaLegible,
   formularioDeCorreccion,
   hayCambios,
   mensajeDeRechazoAlAprobar,
@@ -138,6 +141,27 @@ describe('lo que se lee antes de aprobar', () => {
   it('no enseña códigos internos ni cómo se capturó, y pone tildes y mayúsculas', () => {
     const filas = filasParaLeer({ tipo: 'egreso', origen: 'teclado', categoriaId: '01a1e543-ca4b-7a46-9df8-73847e4d4426', descripcion: 'Luz', montoCentimos: 18000 });
     expect(filas.map((f) => [f.etiqueta, f.valor])).toEqual([['Tipo', 'Egreso'], ['Descripción', 'Luz'], ['Monto', 'S/ 180.00']]);
+  });
+
+  it('pone primero a quién se le cobra, con su nombre, y no dice de dónde vino el dato', () => {
+    const id = '01a1e543-ca4b-7a46-9df8-73847e4d4426';
+    const filas = filasParaLeer({ concepto: 'Pedido PED-2026-000001', tipo: 'por_cobrar', venceEn: '2026-11-25', origenId: id, origenTipo: 'pedido', contactoId: id, totalCentimos: 18000 });
+    expect(filas.map((f) => [f.etiqueta, f.valor])).toEqual([['Cliente', id], ['Concepto', 'Pedido PED-2026-000001'], ['Tipo', 'Por cobrar'], ['Vence', '25/11/2026'], ['Total', 'S/ 180.00']]);
+    expect(esIdDePersona(filas[0]!)).toBe(true);
+    expect(filasParaLeer({ tipo: 'por_pagar', contactoId: id })[0]?.etiqueta).toBe('Proveedor');
+  });
+
+  it('sabe de qué cuenta habla una propuesta de abono', () => {
+    const id = '01a1e543-ca4b-7a46-9df8-73847e4d4426';
+    expect(cuentaDeLaPropuesta('deuda_abonar', { id, montoCentimos: 12000 })).toBe(id);
+    expect(cuentaDeLaPropuesta('pedido_editar', { id })).toBeNull();
+    expect(cuentaDeLaPropuesta('deuda_crear', { contactoId: id })).toBeNull();
+  });
+
+  it('calla la referencia interna del origen y deja la que se entiende', () => {
+    expect(referenciaLegible('pedido:01a1e543-ca4b-7a46-9df8-73847e4d4426')).toBeNull();
+    expect(referenciaLegible('orden:01a1e543-ca4b-7a46-9df8-73847e4d4426:adelanto')).toBeNull();
+    expect(referenciaLegible('Audio del 3 de mayo')).toBe('Audio del 3 de mayo');
   });
 
   it('conserva el cliente, que la pantalla muestra con su nombre', () => {

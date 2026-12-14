@@ -4,7 +4,7 @@ import { filtrosDisponibles, gruposFiltrados, avisosDeFuentes, avisoDeAccion, te
 
 const t = (o: Partial<TarjetaDeMiDia> & { clave: string }): TarjetaDeMiDia => ({
   grupo: 'entrega', urgencia: 'hoy', titulo: 'T', detalle: 'D', fecha: null, montoCentimos: null, cliente: null, entidad: { tipo: 'pedido', id: o.clave, codigo: 'PED-1' },
-  acciones: [], mensaje: null, cobro: null, modulo: 'ordenes', notas: [], ...o,
+  acciones: [], mensaje: null, cobro: null, modulo: 'ordenes', notas: [], propuestas: 0, ...o,
 });
 const panel = (tarjetas: TarjetaDeMiDia[]): MiDiaDto => ({
   fecha: '2026-11-18',
@@ -114,6 +114,17 @@ describe('filtros de «Mi día»', () => {
 
   it('ofrece solo los filtros con algo, con su cuenta', () => {
     expect(filtrosDisponibles(dia).map((f) => [f.clave, f.cuantas])).toEqual([['todo', 3], ['entregas', 1], ['dinero', 1], ['aprobar', 1]]);
+  });
+
+  it('«Por aprobar» cuenta propuestas, también las sumadas a la tarjeta de un trabajo', () => {
+    const conSumadas = {
+      grupos: [
+        { clave: 'atrasado', tarjetas: [{ ...tarjeta('a', 'entrega'), propuestas: 2 }, tarjeta('b', 'cobro')] },
+        { clave: 'por_aprobar', tarjetas: [{ ...tarjeta('c', 'aprobacion'), propuestas: 1 }] },
+      ],
+    } as unknown as Parameters<typeof gruposFiltrados>[0];
+    expect(filtrosDisponibles(conSumadas).find((f) => f.clave === 'aprobar')?.cuantas).toBe(3);
+    expect(gruposFiltrados(conSumadas, 'aprobar').flatMap((g) => g.tarjetas.map((t) => t.clave))).toEqual(['a', 'c']);
   });
 
   it('no ofrece filtros si todo es de la misma clase', () => {

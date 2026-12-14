@@ -52,7 +52,9 @@ export function ResumenDelCliente({ cliente }: { cliente: ClienteDto }) {
   const yo = useYo();
   const cuenta = useCuenta(cliente.id, !!yo && accesoA(yo, 'registro') !== null);
   const pedidos = usePedidosDe(cliente.id, !!yo && accesoA(yo, 'ordenes') !== null);
-  if (!yo || cliente.archivadoEn !== null || cliente.tipo === 'proveedor') return null;
+  if (!yo || cliente.archivadoEn !== null) return null;
+  // A quien está marcado como proveedor solo se le muestra si de verdad te debe o te encargó algo.
+  if (cliente.tipo === 'proveedor' && !cuenta?.debeCentimos && !pedidos?.length) return null;
   return (
     <section aria-label="Resumen del cliente" className="flex flex-col gap-4 rounded-tarjeta border border-borde bg-superficie p-4 shadow-tarjeta">
       {cuenta ? (

@@ -92,7 +92,13 @@ export const GRUPOS_DE_MI_DIA = ['atrasado', 'hoy', 'manana', 'por_cobrar', 'por
 export type GrupoDeMiDia = (typeof GRUPOS_DE_MI_DIA)[number];
 
 export const notaDeTarjetaSchema = z.strictObject({ texto: z.string(), tono: z.enum(TONOS_DE_NOTA) });
-export const tarjetaDeMiDiaSchema = z.strictObject({ ...tarjetaDePendienteSchema.shape, modulo: z.string(), notas: z.array(notaDeTarjetaSchema) });
+export const tarjetaDeMiDiaSchema = z.strictObject({
+  ...tarjetaDePendienteSchema.shape,
+  modulo: z.string(),
+  notas: z.array(notaDeTarjetaSchema),
+  /** Cuántas propuestas de la Bandeja representa: la suya, o las que se sumaron a la tarjeta de su trabajo. */
+  propuestas: z.number().int().min(0).default(0),
+});
 export type TarjetaDeMiDia = z.infer<typeof tarjetaDeMiDiaSchema>;
 
 export const resumenDeMiDiaSchema = z.strictObject({

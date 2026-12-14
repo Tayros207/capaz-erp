@@ -32,6 +32,16 @@ export function semanasDe(mes: string): string[][] {
   return semanas;
 }
 
+export const diaAnterior = (dia: string): string => masDias(dia, -1);
+
+/** Lo que va en el calendario (entre dos días) y lo que quedó atrasado antes de hoy, lo más antiguo primero. */
+export function repartir(todos: readonly Evento[], desde: string, hasta: string, hoy: string): { eventos: Evento[]; atrasados: Evento[] } {
+  return {
+    eventos: todos.filter((e) => e.dia >= desde && e.dia <= hasta),
+    atrasados: todos.filter((e) => e.dia < hoy).sort((a, b) => a.dia.localeCompare(b.dia)),
+  };
+}
+
 export function porDia(eventos: readonly Evento[]): Map<string, Evento[]> {
   const mapa = new Map<string, Evento[]>();
   for (const e of eventos) mapa.set(e.dia, [...(mapa.get(e.dia) ?? []), e]);

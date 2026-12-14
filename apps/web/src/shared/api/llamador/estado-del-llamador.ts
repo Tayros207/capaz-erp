@@ -14,9 +14,18 @@ export type EstadoDelLlamador = {
 
 export const ESTADO_INICIAL_DEL_LLAMADOR: EstadoDelLlamador = { enVuelo: 0, ultimoResultado: null, terminadas: 0 };
 
-export type EventoDelLlamador = { tipo: 'salio' } | { tipo: 'termino'; ok: boolean; sinConexion?: boolean };
+/** `lectura`: la llamada solo consultaba; no cuenta como guardar, aunque sí avisa si la red se cayó. */
+export type EventoDelLlamador = { tipo: 'salio'; lectura?: true } | { tipo: 'termino'; ok: boolean; sinConexion?: boolean; lectura?: true };
+
+function alConsultar(estado: EstadoDelLlamador, evento: EventoDelLlamador): EstadoDelLlamador {
+  if (evento.tipo === 'salio') return estado;
+  if (evento.sinConexion) return { ...estado, ultimoResultado: 'sin_conexion' };
+  // Una consulta que llegó quita el «Sin conexión», sin borrar cómo terminó lo último que se guardó.
+  return estado.ultimoResultado === 'sin_conexion' ? { ...estado, ultimoResultado: null } : estado;
+}
 
 export function reducirEstadoDelLlamador(estado: EstadoDelLlamador, evento: EventoDelLlamador): EstadoDelLlamador {
+  if (evento.lectura) return alConsultar(estado, evento);
   if (evento.tipo === 'salio') return { ...estado, enVuelo: estado.enVuelo + 1 };
   return {
     enVuelo: Math.max(0, estado.enVuelo - 1),

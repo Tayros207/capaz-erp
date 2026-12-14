@@ -52,7 +52,10 @@ function Lectura({ p }: { p: PedidoCompletoDto }) {
   return (
     <div className="flex flex-col gap-6">
       <dl className="grid gap-4 sm:grid-cols-2">
-        <Dato etiqueta="Cliente" valor={p.clienteNombre} />
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-sm text-texto-suave">Cliente</dt>
+          <dd className="break-words font-medium"><Link to={`/clientes/${p.clienteId}`} className="text-accion underline underline-offset-2">{p.clienteNombre}</Link></dd>
+        </div>
         <Dato etiqueta="Fecha del pedido" valor={formatearDia(p.fecha)} />
         <Dato etiqueta="Fecha de entrega" valor={formatearDia(p.entregaEl)} />
         <Dato etiqueta="Notas" valor={p.notas ?? ''} />

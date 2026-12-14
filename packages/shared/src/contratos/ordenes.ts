@@ -329,6 +329,8 @@ export const listarPedidosSchema = z.strictObject({
   /** Solo esos pedidos (para nombrar el trabajo en otras pantallas); respeta el alcance de quien pregunta. */
   ids: z.array(z.uuid()).min(1).max(100).optional(),
   estado: z.enum(FILTROS_DE_ESTADO_DE_PEDIDO).default('abiertos'),
+  /** Parte del código, del nombre del cliente o del trabajo (descripción, material, medida o acabado). */
+  texto: texto(80).min(1).optional(),
   clienteId: z.uuid().optional(),
   responsableId: texto(100).min(1).optional(),
   entregaDesde: dia.optional(),

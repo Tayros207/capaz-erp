@@ -7,6 +7,7 @@ import { CampoMonto } from '../../shared/ui/campo-monto.tsx';
 import { HojaInferior } from '../../shared/ui/hoja-inferior.tsx';
 import { SelectorDeRegistro } from '../../shared/ui/selector-de-registro.tsx';
 import { buscarContactos, crearDeudaConAdelanto, listarCategorias, registrarMovimiento } from './api.ts';
+import { AvisoDeLoQueDebe } from './aviso-de-deuda.tsx';
 import { BarraDeTotal } from './barra-de-total.tsx';
 import { CLAVE_REGISTRO } from './claves.ts';
 import {
@@ -114,6 +115,7 @@ function Contenido({ tipo, cuentas, alCerrar }: { tipo: TipoDeMovimiento; cuenta
             etiqueta={tipo === 'ingreso' ? 'Cliente' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos}
             placeholder={q.personaPlaceholder} error={verError('contacto')} textoSinResultados="Ningún cliente o proveedor se parece a eso"
           />
+          {tipo === 'ingreso' && form.contacto ? <AvisoDeLoQueDebe contactoId={form.contacto.id} alIr={alCerrar} /> : null}
         </SeccionDeHoja>
         <SeccionDeProductos
           numero={2} pregunta={q.productos} filas={form.productos} alCambiarFilas={(productos) => cambiar({ productos })} monto={form.monto} alCambiarMonto={(monto) => cambiar({ monto })}

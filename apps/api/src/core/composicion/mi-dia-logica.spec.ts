@@ -110,9 +110,16 @@ describe('componerMiDia', () => {
       borradores: [borrador({ id: 'd', origenRef: 'pedido:p1' }), borrador({ id: 'd2', origenRef: 'pedido:p1' }), borrador({ id: 'alta', origenRef: 'pedido:p1', herramienta: 'deuda_anular', args: {}, resumen: 'Anular la deuda', prioridad: 'alta' })],
     });
     expect(r.grupos.find((g) => g.clave === 'por_aprobar')!.tarjetas.map((t) => t.clave)).toEqual(['borrador:alta']);
-    // Dos borradores iguales no repiten la nota.
+    // Dos borradores iguales no repiten la nota, pero la tarjeta cuenta los dos.
     expect(r.grupos.find((g) => g.clave === 'hoy')!.tarjetas[0]!.notas).toEqual([{ texto: 'S/ 300.00 por aprobar', tono: 'aviso' }]);
+    expect(r.grupos.find((g) => g.clave === 'hoy')!.tarjetas[0]!.propuestas).toBe(2);
+    expect(r.grupos.find((g) => g.clave === 'por_aprobar')!.tarjetas[0]!.propuestas).toBe(1);
     expect(r.resumen.porAprobar).toBe(3);
+  });
+
+  it('con más borradores de los que se leyeron, el resumen dice el total de la Bandeja', () => {
+    const r = componerMiDia({ fecha: 'x', puedeEjecutar: todo, fuentes: [], borradores: [borrador({ id: 'd' })], totalPorAprobar: 137 });
+    expect(r.resumen.porAprobar).toBe(137);
   });
 
   it('la nota de un borrador siempre es corta: el monto si mueve dinero, si no «Por aprobar en la Bandeja»', () => {

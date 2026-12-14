@@ -33,6 +33,20 @@ const columnasDeLista = {
   trabajoDescripcion: dePrimeraLinea(sql`l.descripcion`),
   trabajoFicha: dePrimeraLinea(sql`nullif(concat_ws(' · ', l.material, l.medida, l.colores, l.acabado), '')`),
 };
+const SIN_MARCAS = /\p{M}/gu;
+/** El código como se lee en pantalla, en minúsculas; un borrador no tiene (da `null`). */
+const codigoEnMinusculas = sql`'ped-' || lower(${ordenesPedidos.serie}) || '-' || ${ordenesPedidos.anio} || '-' || lpad(${ordenesPedidos.numero}::text, greatest(4, length(${ordenesPedidos.numero}::text)), '0')`;
+
+/** Parte del código, del cliente o del trabajo de cualquiera de sus líneas, sin importar tildes ni mayúsculas. */
+function coincideCon(texto: string): SQL {
+  const limpio = texto.normalize('NFD').replace(SIN_MARCAS, '').toLowerCase();
+  const patron = `%${limpio.replace(/[\\%_]/g, '\\$&')}%`;
+  return or(
+    sql`${codigoEnMinusculas} like ${patron}`,
+    sql`${clientes.nombreNormalizado} like ${patron}`,
+    sql`exists (select 1 from ordenes.pedido_lineas l where l.tenant_id = ${ordenesPedidos.tenantId} and l.pedido_id = ${ordenesPedidos.id} and translate(lower(concat_ws(' ', l.descripcion, l.material, l.medida, l.acabado)), 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunaeiouun') like ${patron})`,
+  )!;
+}
 const conCliente = and(eq(clientes.tenantId, ordenesPedidos.tenantId), eq(clientes.id, ordenesPedidos.clienteId));
 
 /**
@@ -171,6 +185,7 @@ export type FiltrosDePedidos = {
   responsableId?: string;
   entregaDesde?: string;
   entregaHasta?: string;
+  texto?: string;
 };
 
 function filtroDeEstado(estado: FiltrosDePedidos['estado']): SQL | undefined {
@@ -196,6 +211,7 @@ export async function listarPedidos(
         deEmpresa(ctx),
         deAlcance(ctx, alcance),
         filtroDeEstado(f.estado),
+        f.texto ? coincideCon(f.texto) : undefined,
         f.ids ? inArray(ordenesPedidos.id, [...f.ids]) : undefined,
         f.clienteId ? eq(ordenesPedidos.clienteId, f.clienteId) : undefined,
         f.responsableId ? eq(ordenesPedidos.responsableId, f.responsableId) : undefined,

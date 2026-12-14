@@ -5,6 +5,7 @@ import {
   type EntradaDe,
   type MiDiaDto,
   type Respuesta,
+  type ResumenDeBorradores,
 } from '@capaz/shared';
 import { diaLocal } from '../automatizaciones/condiciones.js';
 import { hoyDeLaEmpresa } from '../empresas/hoy.js';
@@ -44,24 +45,37 @@ export function puedeEjecutarDesdeMiDia(registro: RegistroDeHerramientas, ctx: C
   };
 }
 
-async function leerBorradores(ejecutor: EjecutorDeHerramientas, registro: RegistroDeHerramientas, tx: Transaccion, ctx: ContextoDeHerramienta, fuentes: Fuentes): Promise<Borrador[]> {
+type Leidos = { borradores: Borrador[]; total: number };
+const SIN_BORRADORES: Leidos = { borradores: [], total: 0 };
+
+/** El total es el mismo número del menú: el de la lista, o el del resumen cuando no cupo en una página. */
+async function totalPendiente(ejecutor: EjecutorDeHerramientas, tx: Transaccion, ctx: ContextoDeHerramienta, leidos: number, hayMas: boolean): Promise<number> {
+  if (!hayMas) return leidos;
+  const r = await ejecutor.ejecutarDentro(tx, 'borradores_resumen', {}, { ctx });
+  return r.ok && 'datos' in r ? (r.datos as ResumenDeBorradores).pendientes : leidos;
+}
+
+async function leerBorradores(ejecutor: EjecutorDeHerramientas, registro: RegistroDeHerramientas, tx: Transaccion, ctx: ContextoDeHerramienta, fuentes: Fuentes): Promise<Leidos> {
   if (!ctx.permisos.includes('borradores:ver')) {
     fuentes.push({ modulo: 'borradores', incluida: false, aviso: 'sin acceso' });
-    return [];
+    return SIN_BORRADORES;
   }
-  const r = await ejecutor.ejecutarDentro(tx, 'borradores_listar', { estado: 'pendiente', limite: 50 }, { ctx });
+  const r = await ejecutor.ejecutarDentro(tx, 'borradores_listar', { estado: 'pendiente', limite: 100 }, { ctx });
   if (!r.ok || !('datos' in r)) {
     fuentes.push({ modulo: 'borradores', incluida: false, aviso: 'no se pudo consultar' });
-    return [];
+    return SIN_BORRADORES;
   }
-  fuentes.push({ modulo: 'borradores', incluida: true, aviso: null });
-  const items = (r.datos as { items: Borrador[] }).items;
+  const { items, siguiente } = r.datos as { items: Borrador[]; siguiente: string | null };
+  const total = await totalPendiente(ejecutor, tx, ctx, items.length, siguiente !== null);
+  const recorte = total > items.length ? `se muestran ${items.length} de ${total.toLocaleString('es-PE')}` : null;
+  fuentes.push({ modulo: 'borradores', incluida: true, aviso: recorte });
   // Quien no tiene el permiso de la herramienta propuesta tampoco la ve (misma regla que la bandeja).
   const permiso = (h: string) => registro.todas().find((x) => x.nombre === h)?.permiso ?? null;
-  return items.filter((b) => {
+  const borradores = items.filter((b) => {
     const p = permiso(b.herramienta);
     return p === null || ctx.permisos.includes(p);
   });
+  return { borradores, total };
 }
 
 export async function consultarMiDia(
@@ -95,7 +109,7 @@ export async function consultarMiDia(
     fuentes.push({ modulo: d.modulo, incluida: true, aviso: recorte });
     leidas.push({ modulo: d.modulo, soloLectura: !acceso.puedeEscribir, tarjetas: salida.data.tarjetas, anotaciones: salida.data.anotaciones });
   }
-  const borradores = await leerBorradores(ejecutor, registro, tx, ctx, fuentes);
+  const { borradores, total: totalPorAprobar } = await leerBorradores(ejecutor, registro, tx, ctx, fuentes);
   const diaDe = (instante: string) => diaLocal(new Date(instante), hoy.zona);
-  return exito({ ...componerMiDia({ fecha, fuentes: leidas, borradores, puedeEjecutar: puedeEjecutarDesdeMiDia(registro, ctx), diaDe }), fuentesConsultadas: fuentes });
+  return exito({ ...componerMiDia({ fecha, fuentes: leidas, borradores, totalPorAprobar, puedeEjecutar: puedeEjecutarDesdeMiDia(registro, ctx), diaDe }), fuentesConsultadas: fuentes });
 }

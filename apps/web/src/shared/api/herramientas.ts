@@ -1,4 +1,4 @@
-import { CONTRATOS, type EntradaDe, type NombreDeHerramienta, type Respuesta, type SalidaDe } from '@capaz/shared';
+import { CONTRATOS, esDeLectura, type EntradaDe, type NombreDeHerramienta, type Respuesta, type SalidaDe } from '@capaz/shared';
 import { confirmar } from '../ui/confirmar.ts';
 import { anotarLlamada } from './llamador/almacen.ts';
 import { ejecutarConConfirmacion, type ResultadoConfirmado } from './llamador/confirmacion.ts';
@@ -13,6 +13,7 @@ const llamarEnSerie = crearLlamadorEnSerie({
     return enviarHerramienta(nombre, args, confirmacion, clave, contrato.salida, undefined);
   },
   anotar: anotarLlamada,
+  esLectura: esDeLectura,
   nuevaClave: () => crypto.randomUUID(),
   esperar: (ms) => new Promise((resolver) => setTimeout(resolver, ms)),
 });

@@ -335,14 +335,14 @@ export function columnasDeTablero<T extends PedidoDto>(pedidos: readonly T[]): C
   });
 }
 
-export type GrupoDeEntregas = { id: 'atrasados' | 'hoy' | 'proximos'; titulo: string; pedidos: PedidoDto[] };
+export type GrupoDeEntregas<P extends PedidoDto = PedidoDto> = { id: 'atrasados' | 'hoy' | 'proximos'; titulo: string; pedidos: P[] };
 
 /** Atrasados (según el servidor), los de hoy y los de los próximos siete días; cada grupo por fecha de entrega. */
-export function agruparEntregas(pedidos: readonly PedidoDto[], hoy: string): GrupoDeEntregas[] {
+export function agruparEntregas<P extends PedidoDto>(pedidos: readonly P[], hoy: string): GrupoDeEntregas<P>[] {
   const limite = sumarDias(hoy, 7);
-  const porFecha = (a: PedidoDto, b: PedidoDto) => (a.entregaEl ?? '').localeCompare(b.entregaEl ?? '') || a.codigo.localeCompare(b.codigo);
-  const de = (filtro: (p: PedidoDto & { entregaEl: string }) => boolean) =>
-    pedidos.filter((p): p is PedidoDto & { entregaEl: string } => p.entregaEl !== null).filter(filtro).sort(porFecha);
+  const porFecha = (a: P, b: P) => (a.entregaEl ?? '').localeCompare(b.entregaEl ?? '') || a.codigo.localeCompare(b.codigo);
+  const de = (filtro: (p: P & { entregaEl: string }) => boolean) =>
+    pedidos.filter((p): p is P & { entregaEl: string } => p.entregaEl !== null).filter(filtro).sort(porFecha);
   return [
     { id: 'atrasados', titulo: 'Atrasados', pedidos: de((p) => p.atrasado) },
     { id: 'hoy', titulo: 'Hoy', pedidos: de((p) => p.entregaEl === hoy) },

@@ -6,6 +6,8 @@ export type DependenciasDelLlamador = {
   /** Una sola petición (sin reintentos). */
   enviar: (nombre: string, args: unknown, confirmacion: string | undefined, clave: string) => Promise<Respuesta<unknown>>;
   anotar: (evento: EventoDelLlamador) => void;
+  /** ¿Esa herramienta solo consulta? Sin él, toda llamada cuenta como guardar. */
+  esLectura?: (nombre: string) => boolean;
   nuevaClave: () => string;
   esperar: (ms: number) => Promise<void>;
   /** Reintentos tras una caída de red (con la misma clave de idempotencia). */
@@ -36,7 +38,8 @@ export function crearLlamadorEnSerie(dep: DependenciasDelLlamador) {
   }
 
   return function llamarEnSerie(nombre: string, args?: unknown, confirmacion?: string): Promise<Respuesta<unknown>> {
-    dep.anotar({ tipo: 'salio' });
+    const lectura = dep.esLectura?.(nombre) ? ({ lectura: true } as const) : {};
+    dep.anotar({ tipo: 'salio', ...lectura });
     const solicitud = enSerie(async () => {
       try {
         return await conReintentos(nombre, args, confirmacion);
@@ -44,7 +47,7 @@ export function crearLlamadorEnSerie(dep: DependenciasDelLlamador) {
         return rechazo('sin_conexion', 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.');
       }
     });
-    void solicitud.then((r) => dep.anotar({ tipo: 'termino', ok: r.ok, sinConexion: esSinConexion(r) }));
+    void solicitud.then((r) => dep.anotar({ tipo: 'termino', ok: r.ok, sinConexion: esSinConexion(r), ...lectura }));
     return solicitud;
   };
 }

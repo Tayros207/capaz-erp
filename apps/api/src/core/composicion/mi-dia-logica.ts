@@ -20,6 +20,8 @@ export type EntradaDeMiDia = {
   fuentes: readonly FuenteLeida[];
   /** Borradores pendientes que la persona puede ver. */
   borradores: readonly Borrador[];
+  /** Cuántos hay en la Bandeja cuando son más de los que se leyeron; sin él, los de `borradores`. */
+  totalPorAprobar?: number;
   /** ¿Puede esta persona ejecutar esa herramienta desde la pantalla? (permiso del módulo y no solo lectura). */
   puedeEjecutar: (herramienta: string) => boolean;
   /** Día local de un instante (para la fecha de un borrador); por defecto, el día UTC. */
@@ -73,6 +75,7 @@ function tarjetaDeBorrador(b: Borrador, modulo: string, diaDe: (instante: string
     mensaje: null,
     cobro: null,
     modulo,
+    propuestas: 1,
     notas: b.prioridad === 'alta' ? [{ texto: 'Prioridad alta', tono: 'peligro' }] : [],
   };
 }
@@ -81,6 +84,7 @@ const conModulo = (t: TarjetaDePendiente, f: FuenteLeida, puede: (h: string) => 
   ...t,
   modulo: f.modulo,
   notas: [],
+  propuestas: 0,
   acciones: f.soloLectura ? [] : t.acciones.filter((a) => puede(a.herramienta)),
 });
 
@@ -129,6 +133,7 @@ function sumarBorradores(tarjetas: TarjetaDeMiDia[], borradores: readonly Borrad
     const duenia = b.prioridad === 'alta' ? undefined : copia.find((t) => mismaEntidad(t, entidadDeBorrador(b)));
     const texto = notaDeBorrador(b);
     if (duenia) {
+      duenia.propuestas += 1;
       if (!duenia.notas.some((n) => n.texto === texto)) duenia.notas.push({ texto, tono: 'aviso' });
     } else propias.push(tarjetaDeBorrador(b, b.modulo, diaDe));
   }
@@ -171,7 +176,7 @@ export function componerMiDia(e: EntradaDeMiDia): Pick<MiDiaDto, 'fecha' | 'resu
       entregasDeHoy: todas.filter((t) => t.grupo === 'entrega' && t.urgencia === 'hoy').length,
       entregasAtrasadas: todas.filter((t) => t.grupo === 'entrega' && t.urgencia === 'atrasado').length,
       porCobrarVencidoCentimos: todas.filter((t) => t.grupo === 'cobro').reduce((s, t) => s + (t.montoCentimos ?? 0), 0),
-      porAprobar: e.borradores.length,
+      porAprobar: e.totalPorAprobar ?? e.borradores.length,
     },
   };
 }

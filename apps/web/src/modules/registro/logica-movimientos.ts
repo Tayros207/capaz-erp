@@ -164,3 +164,11 @@ export function rutaDeFila(m: Pick<MovimientoDto, 'id' | 'deudaId'> & { grupo?: 
   if (m.grupo && m.deudaId && m.grupo.totalCentimos !== null) return `/m/registro/deudas/${m.deudaId}`;
   return `/m/registro/movimientos/${m.id}`;
 }
+
+type CuentaConSaldo = { saldoCentimos: number; venceEn: string | null };
+
+/** Lo que un contacto todavía debe: el total y sus cuentas, la que vence antes primero (las que no tienen fecha, al final). */
+export function loQueDebe<D extends CuentaConSaldo>(deudas: readonly D[]): { totalCentimos: number; cuentas: D[] } {
+  const cuentas = [...deudas].sort((a, b) => (a.venceEn ?? '9999').localeCompare(b.venceEn ?? '9999'));
+  return { totalCentimos: cuentas.reduce((total, d) => total + d.saldoCentimos, 0), cuentas };
+}

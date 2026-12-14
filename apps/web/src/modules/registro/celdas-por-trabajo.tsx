@@ -40,7 +40,7 @@ export function AvanceDeTrabajo({ m, acciones }: { m: Agrupada; acciones: Accion
   const accion = accionDeAbono(m.grupo, acciones.puedeAbonar);
   const deudaId = m.deudaId;
   return (
-    <span className="flex min-w-60 flex-col gap-1">
+    <span className="flex min-w-0 flex-col gap-1 sm:min-w-60">
       <span className="text-sm tabular-nums">Pagado <span className="whitespace-nowrap">{avance.pagado}</span> de <span className="whitespace-nowrap">{avance.total}</span></span>
       <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-superficie-alta">
         <span className={`block h-full rounded-full ${avance.falta ? 'bg-aviso' : 'bg-exito'}`} style={{ width: `${avance.porcentaje}%` }} />

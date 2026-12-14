@@ -17,16 +17,14 @@ import { ETIQUETA_DE_ESTADO } from './logica.ts';
 import { Cargando, SeccionesDePedidos } from './marco.tsx';
 import { notificar } from '../../shared/ui/notificar.ts';
 import { useYo } from '../../shared/sesion/use-yo.ts';
-import { buscarClientes } from '../../core/clientes/api.ts';
-import { SelectorDeRegistro, type Opcion } from '../../shared/ui/selector-de-registro.tsx';
+import { Campo } from '../../shared/ui/campo.tsx';
+import { useRetardo } from '../../shared/ui/use-retardo.ts';
 import { accesoA } from '../../shared/sesion/acceso.ts';
 import { ETIQUETA_DE_FILTRO_DE_COBRO, FILTROS_DE_COBRO, cobrosAbiertosPorPedido, filtrarPorCobro, type FiltroDeCobro } from './cobro-en-lista.ts';
 import { columnaDeSaldo } from './columna-de-saldo.tsx';
 
 const FILTROS: FiltroDeEstado[] = ['abiertos', 'borrador', 'confirmado', 'en_proceso', 'listo', 'entregado', 'cancelado', 'todos'];
 const etiquetaDeFiltro = (f: FiltroDeEstado) => (f === 'abiertos' ? 'Abiertos' : f === 'todos' ? 'Todos' : ETIQUETA_DE_ESTADO[f]);
-
-const opcionesDeCliente = async (texto: string): Promise<Opcion[]> => datosOError(await buscarClientes(texto)).items.map((c) => ({ id: c.id, nombre: c.nombre }));
 
 export function PantallaPedidos() {
   const navegar = useNavigate();
@@ -36,12 +34,17 @@ export function PantallaPedidos() {
   const [estado, setEstado] = useState<FiltroDeEstado>('abiertos');
   const [cobro, setCobro] = useState<FiltroDeCobro>('todos');
   const [seleccion, setSeleccion] = useState<ReadonlySet<string>>(new Set());
-  const [cliente, setCliente] = useState<Opcion | null>(null);
-  // Al buscar por cliente se quiere todo lo suyo, no solo lo abierto.
-  const elegirCliente = (o: Opcion | null) => { setCliente(o); setEstado(o ? 'todos' : 'abiertos'); setSeleccion(new Set()); };
+  const [texto, setTexto] = useState('');
+  const buscado = useRetardo(texto.trim(), 300);
+  // Al buscar se quiere encontrarlo esté como esté, no solo entre los abiertos.
+  const alBuscar = (t: string) => {
+    if (!t.trim() !== !texto.trim()) setEstado(t.trim() ? 'todos' : 'abiertos');
+    setTexto(t);
+    setSeleccion(new Set());
+  };
   const lista = useInfiniteQuery({
-    queryKey: [...CLAVE_PEDIDOS, 'lista', estado, cliente?.id ?? null],
-    queryFn: async ({ pageParam }) => datosOError(await listarPedidos({ estado, ...(cliente && { clienteId: cliente.id }) }, pageParam)),
+    queryKey: [...CLAVE_PEDIDOS, 'lista', estado, buscado],
+    queryFn: async ({ pageParam }) => datosOError(await listarPedidos({ estado, ...(buscado && { texto: buscado }) }, pageParam)),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.siguiente ?? undefined,
   });
@@ -65,7 +68,7 @@ export function PantallaPedidos() {
       <SeccionesDePedidos />
       <div className="flex flex-col gap-2">
         <div className="max-w-md">
-          <SelectorDeRegistro etiqueta="¿De qué cliente?" valor={cliente} alCambiar={elegirCliente} buscar={opcionesDeCliente} textoSinResultados="Ningún cliente se parece a eso" />
+          <Campo etiqueta="Buscar" type="search" maxLength={80} placeholder="Cliente, trabajo o código…" value={texto} onChange={(e) => alBuscar(e.target.value)} />
         </div>
         <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={(v) => { setEstado(v); setSeleccion(new Set()); }} opciones={FILTROS.map((f) => ({ valor: f, texto: etiquetaDeFiltro(f) }))} />
         {cobros ? <ChipsDeFiltro etiqueta="Cobro" valor={cobro} alCambiar={(v) => { setCobro(v); setSeleccion(new Set()); }} opciones={FILTROS_DE_COBRO.map((f) => ({ valor: f, texto: ETIQUETA_DE_FILTRO_DE_COBRO[f] }))} /> : null}
@@ -90,7 +93,7 @@ export function PantallaPedidos() {
             clave={(p) => p.id}
             {...(editar && { seleccion, onSeleccion: setSeleccion })}
             onAbrir={(p) => void navegar(`/m/ordenes/${p.id}`)}
-            vacio={<EstadoVacio titulo={estado === 'abiertos' ? 'No hay pedidos abiertos' : 'Ningún pedido con ese estado'} descripcion="Los pedidos que anotes aparecerán aquí." icono="caja" accion={nuevo} />}
+            vacio={buscado ? <EstadoVacio titulo="Ningún pedido coincide" descripcion="Prueba con menos letras: parte del cliente, del trabajo o del código." icono="caja" /> : <EstadoVacio titulo={estado === 'abiertos' ? 'No hay pedidos abiertos' : 'Ningún pedido con ese estado'} descripcion="Los pedidos que anotes aparecerán aquí." icono="caja" accion={nuevo} />}
           />
           <CargarMas cursor={lista.hasNextPage ? (lista.data?.pages.at(-1)?.siguiente ?? null) : null} cargando={lista.isFetchingNextPage} onCargar={() => void lista.fetchNextPage()} resumen={cobro === 'todos' ? `Mostrando ${filas.length}` : `Mostrando ${filas.length} de ${todas.length} cargados`} />
         </>

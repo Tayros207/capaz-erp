@@ -32,6 +32,7 @@ export {
   type CuerpoDeHerramienta,
   type Criticidad,
 } from './herramientas.js';
+export { esDeLectura } from './lectura.js';
 export type { ManifiestoDeConector } from './conectores.js';
 export * from './contratos/index.js';
 export * from './agente.js';

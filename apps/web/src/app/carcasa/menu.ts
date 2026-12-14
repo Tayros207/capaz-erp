@@ -65,6 +65,9 @@ export const AJUSTES: readonly ItemDeMenu[] = [
   fijo('ajustes-historial', 'Historial', '/ajustes/historial', 'historial', 'Quién hizo qué y cuándo'),
 ];
 
+/** Entradas de Ajustes que, sin su permiso, solo llevan a un «Sin acceso»: no se ofrecen. */
+const PERMISO_DE_AJUSTE: Readonly<Record<string, string>> = { 'ajustes-usuarios': 'miembros:ver' };
+
 /** Solo se ofrece a operadores de la plataforma (`yo.operador`); la consola lo vuelve a comprobar en el servidor. */
 export const OPERADOR: readonly ItemDeMenu[] = [
   fijo('plataforma', 'Plataforma', '/plataforma', 'plataforma', 'Empresas, módulos y planes de los clientes'),
@@ -149,9 +152,10 @@ export function menuDesdeYo(yo: Yo): MenuDeYo {
     .filter((m) => !m.acceso.visible && m.acceso.motivo === 'baja_solo_lectura' && m.acceso.puedeEntrar && !m.enConstruccion)
     .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'))
     .map(itemDeModulo);
+  const permitidos = AJUSTES.filter((i) => { const p = PERMISO_DE_AJUSTE[i.clave]; return !p || yo.permisos.includes(p); });
   const ajustes = dadosDeBaja.length > 0
-    ? [...AJUSTES, fijo('ajustes-dados-de-baja', 'Dados de baja', RUTA_DE_DADOS_DE_BAJA, 'archivo', 'Módulos que ya no usas: solo para consultar')]
-    : [...AJUSTES];
+    ? [...permitidos, fijo('ajustes-dados-de-baja', 'Dados de baja', RUTA_DE_DADOS_DE_BAJA, 'archivo', 'Módulos que ya no usas: solo para consultar')]
+    : permitidos;
   return { nucleo, familias, ajustes, operador: yo.operador ? [...OPERADOR] : [], dadosDeBaja };
 }
 

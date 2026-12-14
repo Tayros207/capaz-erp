@@ -30,9 +30,10 @@ export const pedidosListar = definirHerramienta('pedidos_listar', {
   ayuda: {
     titulo: 'Listar pedidos',
     paraQueSirve: 'Muestra los pedidos, del más nuevo al más antiguo, por páginas. Sin filtro trae los abiertos.',
-    cuandoUsarla: 'Cuando quieres ver qué hay pendiente, lo de un cliente o lo que se entrega en ciertas fechas.',
+    cuandoUsarla: 'Cuando quieres ver qué hay pendiente, encontrar un trabajo, lo de un cliente o lo que se entrega en ciertas fechas.',
     campos: [
       { nombre: 'estado', queSeAnota: 'abiertos, borrador, confirmado, en_proceso, listo, entregado, cancelado o todos.', ejemplo: 'abiertos' },
+      { nombre: 'texto', queSeAnota: 'Parte del código, del nombre del cliente o del trabajo (opcional).', ejemplo: 'volantes' },
       { nombre: 'clienteId', queSeAnota: 'Solo los pedidos de ese cliente (opcional).', ejemplo: '0192f0c4-7b1e-7000-8000-000000000001' },
       { nombre: 'entregaDesde', queSeAnota: 'Entrega desde ese día (opcional).', ejemplo: '2026-03-01' },
       { nombre: 'entregaHasta', queSeAnota: 'Entrega hasta ese día (opcional).', ejemplo: '2026-03-07' },

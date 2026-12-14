@@ -23,6 +23,18 @@ const CLASE_ITEM =
   'flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-texto data-[selected=true]:bg-superficie-alta data-[selected=true]:text-texto';
 const CLASE_GRUPO = '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-texto-suave';
 
+/** Fuera de la lista de resultados a propósito: así Enter nunca lo elige solo. */
+function BotonDelAsistente({ texto, alPulsar }: { texto: string; alPulsar: () => void }) {
+  return (
+    <button type="button" onClick={alPulsar} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation(); }}
+      className="flex min-h-(--alto-control) w-full cursor-pointer items-center gap-3 border-t border-borde px-5 py-2 text-left text-sm text-texto hover:bg-superficie-alta">
+      <Sparkles aria-hidden className="size-4 shrink-0 text-asistente-2" />
+      <span className="min-w-0 flex-1 truncate">Pedírselo al asistente: «{texto.trim()}»</span>
+      <kbd className="hidden shrink-0 rounded-chip border border-borde px-1.5 py-0.5 text-[0.6875rem] text-texto-suave sm:block">Ctrl ↵</kbd>
+    </button>
+  );
+}
+
 /**
  * Paleta de comandos (Ctrl/Cmd + K): lleva a cualquier pantalla del menú a la que la persona tiene acceso,
  * ofrece accesos rápidos de los módulos activos y busca clientes con `clientes_buscar` (lo que la web ya consume).
@@ -55,6 +67,12 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
     alCambiar(false);
     void navegar(ruta);
   }
+  // Al asistente solo se le manda algo a propósito (botón o Ctrl+Enter): con Enter a secas se abre un resultado, nunca se envía.
+  const ofreceAsistente = puedePedir && texto.trim().length >= 4;
+  function pedir() {
+    alCambiar(false);
+    pedirAlAsistente(texto);
+  }
 
   return (
     <Command.Dialog open={abierta} onOpenChange={alCambiar} label="Paleta de comandos" shouldFilter={false} loop
@@ -62,7 +80,12 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(36rem,calc(100%-1.5rem))] -translate-x-1/2 overflow-hidden rounded-tarjeta border border-borde bg-superficie text-texto shadow-elevada">
       <div className="flex items-center gap-3 border-b border-borde px-4">
         <Search aria-hidden className="size-4 shrink-0 text-texto-suave" strokeWidth={1.75} />
-        <Command.Input value={texto} onValueChange={setTexto} placeholder={puedePedir ? 'Busca, o escribe lo que pasó…' : 'Busca una pantalla o un cliente…'}
+        <Command.Input value={texto} onValueChange={setTexto} onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || !ofreceAsistente) return;
+          e.preventDefault();
+          e.stopPropagation();
+          pedir();
+        }} placeholder={puedePedir ? 'Busca, o escribe lo que pasó…' : 'Busca una pantalla o un cliente…'}
           className="h-12 w-full bg-transparent text-sm text-texto outline-none focus-visible:!shadow-none placeholder:text-texto-suave" />
         <kbd className="hidden shrink-0 rounded-chip border border-borde px-1.5 py-0.5 text-[0.6875rem] text-texto-suave sm:block">Esc</kbd>
       </div>
@@ -70,14 +93,6 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
         <Command.Empty className="px-3 py-8 text-center text-sm text-texto-suave">
           {clientes.cargando ? 'Buscando…' : 'No hay resultados.'}
         </Command.Empty>
-        {puedePedir && texto.trim().length >= 4 ? (
-          <Command.Group heading="Asistente" className={CLASE_GRUPO}>
-            <Command.Item value="asistente-pedir" onSelect={() => { alCambiar(false); pedirAlAsistente(texto); }} className={CLASE_ITEM}>
-              <Sparkles aria-hidden className="size-4 shrink-0 text-asistente-2" />
-              <span className="flex-1 truncate">Pedírselo al asistente: «{texto.trim()}»</span>
-            </Command.Item>
-          </Command.Group>
-        ) : null}
         {preguntaDePrecio ? (
           <Command.Group heading="Precios" className={CLASE_GRUPO}>
             <Command.Item value="precio-pregunta" onSelect={() => ir(preguntaDePrecio)} className={CLASE_ITEM}>
@@ -121,6 +136,7 @@ export function PaletaDeComandos({ menu, abierta, alCambiar, puedeVerClientes, p
           </Command.Group>
         ) : null}
       </Command.List>
+      {ofreceAsistente ? <BotonDelAsistente texto={texto} alPulsar={pedir} /> : null}
       <div className="flex items-center gap-4 border-t border-borde bg-superficie-alta/60 px-4 py-2 text-xs text-texto-suave">
         <span>↑↓ moverse</span>
         <span>↵ abrir</span>

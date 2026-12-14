@@ -20,6 +20,19 @@ describe('estado del llamador', () => {
     expect(r(ESTADO_INICIAL_DEL_LLAMADOR, { tipo: 'termino', ok: false, sinConexion: true }).ultimoResultado).toBe('sin_conexion');
   });
 
+  it('consultar no dice «Guardando…» ni «Guardado»', () => {
+    const salio = r(ESTADO_INICIAL_DEL_LLAMADOR, { tipo: 'salio', lectura: true });
+    const llego = r(salio, { tipo: 'termino', ok: true, lectura: true });
+    expect(llego).toEqual(ESTADO_INICIAL_DEL_LLAMADOR);
+    expect(textoDelIndicador(llego, true)).toBeNull();
+  });
+
+  it('una consulta sin red avisa, y la siguiente que llega quita el aviso', () => {
+    const caida = r(ESTADO_INICIAL_DEL_LLAMADOR, { tipo: 'termino', ok: false, sinConexion: true, lectura: true });
+    expect(textoDelIndicador(caida, false)).toBe('Sin conexión');
+    expect(textoDelIndicador(r(caida, { tipo: 'termino', ok: true, lectura: true }), true)).toBeNull();
+  });
+
   it('el texto del indicador sigue Guardando, Guardado y Sin conexión', () => {
     const salio = r(ESTADO_INICIAL_DEL_LLAMADOR, { tipo: 'salio' });
     expect(textoDelIndicador(salio, false)).toBe('Guardando…');
