@@ -4,7 +4,7 @@ import type { ManifiestoDeEntrada } from '@capaz/shared';
 // La captura es tecleada; la voz llegará sobre estas mismas herramientas.
 export const manifiestoRegistro: ManifiestoDeEntrada = {
   codigo: 'registro',
-  nombre: 'Registro',
+  nombre: 'Dinero',
   descripcion: 'Caja, ingresos, egresos y cuentas por cobrar y por pagar.',
   version: '0.1.0',
   dependeDe: [],

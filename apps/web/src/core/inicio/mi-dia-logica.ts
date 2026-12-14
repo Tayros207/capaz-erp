@@ -46,11 +46,11 @@ export function fechaLarga(dia: string): string {
 export const hayPendientes = (m: MiDiaDto): boolean => m.total > 0;
 
 /** Como se llaman en el menú (los manifiestos de cada módulo); los borradores viven en la Bandeja. */
-const NOMBRE_DE_FUENTE: Record<string, string> = { ordenes: 'Pedidos', produccion: 'Producción', registro: 'Registro', cotizador: 'Cotizador', insumos: 'Inventario', crm: 'CRM', borradores: 'Bandeja' };
+const NOMBRE_DE_FUENTE: Record<string, string> = { ordenes: 'Pedidos', produccion: 'Producción', registro: 'Dinero', cotizador: 'Cotizador', insumos: 'Inventario', crm: 'CRM', borradores: 'Bandeja' };
 const nombreDeFuente = (modulo: string) => NOMBRE_DE_FUENTE[modulo] ?? modulo;
 const esSinAcceso = (f: MiDiaDto['fuentesConsultadas'][number]) => f.aviso === 'sin acceso';
 
-/** Los módulos a los que la persona no tiene acceso, para el pie («Sin datos de Registro y CRM»). Es normal, no es un error. */
+/** Los módulos a los que la persona no tiene acceso, para el pie («Sin datos de Dinero y CRM»). Es normal, no es un error. */
 export function avisosDeFuentes(m: MiDiaDto): string[] {
   return m.fuentesConsultadas.filter((f) => !f.incluida && esSinAcceso(f)).map((f) => nombreDeFuente(f.modulo));
 }

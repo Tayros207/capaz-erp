@@ -88,7 +88,7 @@ export function validarPago(pago: PagoDeHoja, ctx: { totalCentimos: number; hoy:
     if (monto) e.monto = monto;
   }
   if (pago.modo !== 'ninguno' && ctx.cuentas !== null && cuentaDeCobro(pago.cuentaId, ctx.cuentas) === null) {
-    e.cuenta = ctx.cuentas.length === 0 ? 'No hay cuentas donde anotar el cobro. Crea una en Registro.' : 'Elige la cuenta donde entra el dinero.';
+    e.cuenta = ctx.cuentas.length === 0 ? 'No hay cuentas donde anotar el cobro. Crea una en Dinero.' : 'Elige la cuenta donde entra el dinero.';
   }
   const vence = pago.modo === 'todo' ? null : errorDeVencimiento(pago.venceEn, ctx.hoy);
   if (vence) e.venceEn = vence;

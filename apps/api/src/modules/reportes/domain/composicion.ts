@@ -5,7 +5,7 @@ import type { BloqueDelPanelDto, IndicadorDto, SerieDelPanelDto, TipoDeIndicador
 
 /** Nombre visible por módulo; uno desconocido usa su código con inicial mayúscula. */
 const NOMBRES: Readonly<Record<string, string>> = {
-  registro: 'Registro',
+  registro: 'Dinero',
   ordenes: 'Pedidos',
   crm: 'CRM',
   compras: 'Compras',

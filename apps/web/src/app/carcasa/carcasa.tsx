@@ -10,6 +10,7 @@ import { useYo } from '../../shared/sesion/use-yo.ts';
 import { notificar } from '../../shared/ui/notificar.ts';
 import { AyudaDePantalla } from './ayuda-de-pantalla.tsx';
 import { BarraInferior } from './barra-inferior.tsx';
+import { destinosDeLaBarra } from './barra-logica.ts';
 import { BarraSuperior } from './barra-superior.tsx';
 import { MenuLateral } from './menu-lateral.tsx';
 import { PaletaDeComandos } from './paleta-de-comandos.tsx';
@@ -100,7 +101,7 @@ export function Carcasa() {
         </main>
       </div>
       <PaletaDeComandos menu={menu} abierta={paleta} alCambiar={setPaleta} puedeVerClientes={menu.nucleo.some((i) => i.clave === 'clientes' && i.ruta !== null)} puedePedir={puedeDictar(yo)} />
-      <BarraInferior menu={menu} alSalir={() => void salir()} pendientes={pendientes} />
+      <BarraInferior menu={menu} destinos={destinosDeLaBarra(menu, yo)} alSalir={() => void salir()} pendientes={pendientes} />
       <LanzadorDelAgente abierto={agente} alAbrir={() => { setAgente(true); setAgenteCargado(true); }} />
       {agenteCargado ? (
         <Suspense fallback={null}>

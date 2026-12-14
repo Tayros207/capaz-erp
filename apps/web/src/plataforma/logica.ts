@@ -138,7 +138,7 @@ export function mensajeDeRechazo(codigo: string, mensaje: string): string {
 
 /** Nombre legible por código técnico. Salen de los manifiestos del servidor; si aparece un módulo nuevo, se muestra su código capitalizado. */
 export const NOMBRES_DE_MODULO: Readonly<Record<string, string>> = {
-  registro: 'Registro',
+  registro: 'Dinero',
   crm: 'CRM',
   ordenes: 'Pedidos',
   insumos: 'Inventario',

@@ -49,11 +49,11 @@ describe('textos y colores', () => {
     expect(Object.values(TITULO_DE_GRUPO)).toEqual(['Atrasado', 'Hoy', 'Mañana', 'Por cobrar', 'Clientes por llamar', 'Por aprobar', 'Más adelante']);
   });
   it('avisos de módulos sin acceso y confirmación de acción', () => {
-    expect(avisosDeFuentes(panel([]))).toEqual(['Registro']);
+    expect(avisosDeFuentes(panel([]))).toEqual(['Dinero']);
     expect(avisoDeAccion('Ya se entregó', { entidad: { tipo: 'pedido', id: 'p', codigo: 'PED-1' } })).toBe('Anotado: ya se entregó · PED-1');
     expect(avisoDeAccion('Ya está listo', { entidad: { tipo: 'orden_trabajo', id: 'o', codigo: 'OT-2026-0005' } })).toBe('Anotado: ya está listo · OT-2026-0005');
-    expect(enLista(['Registro'])).toBe('Registro');
-    expect(enLista(['Pedidos', 'Registro', 'CRM'])).toBe('Pedidos, Registro y CRM');
+    expect(enLista(['Dinero'])).toBe('Dinero');
+    expect(enLista(['Pedidos', 'Dinero', 'CRM'])).toBe('Pedidos, Dinero y CRM');
   });
 });
 
@@ -63,7 +63,7 @@ describe('módulos que fallan', () => {
     expect(estaAlDia(vacio([{ modulo: 'ordenes', incluida: true, aviso: null }, { modulo: 'crm', incluida: false, aviso: 'sin acceso' }]))).toBe(true);
     const conFalla = vacio([{ modulo: 'ordenes', incluida: true, aviso: null }, { modulo: 'registro', incluida: false, aviso: 'no se pudo consultar' }, { modulo: 'insumos', incluida: false, aviso: 'respuesta no válida' }]);
     expect(estaAlDia(conFalla)).toBe(false);
-    expect(fuentesConFalla(conFalla)).toEqual(['Registro', 'Inventario']);
+    expect(fuentesConFalla(conFalla)).toEqual(['Dinero', 'Inventario']);
     expect(avisosDeFuentes(conFalla)).toEqual([]);
   });
   it('un módulo con más tarjetas que el tope se avisa (no es una falla)', () => {

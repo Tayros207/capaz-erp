@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { formatearSoles, type DeudaDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
@@ -139,6 +139,9 @@ export function PantallaDeudas({ tipo }: { tipo: TipoDeDeuda }) {
     <div className="flex flex-col gap-4">
       <EncabezadoDePagina titulo={TITULO_DE_DEUDAS[tipo]} accionPrincipal={puedeEditar ? <Boton variante="primario" icono="mas" onClick={() => setNueva(true)}>Nueva deuda</Boton> : undefined} accionesSecundarias={botonDeFijos} />
       <CifrasDeDeudas tipo={tipo} />
+      <Link to={`/m/registro/antiguedad?tipo=${tipo}`} className="self-start text-sm font-medium text-accion underline underline-offset-2">
+        Ver por antigüedad: cuánto lleva vencido
+      </Link>
       <ChipsDeFiltro etiqueta="Mostrar" valor={estado} alCambiar={setEstado} opciones={Object.entries(ETIQUETA_DE_FILTRO_DE_DEUDAS).map(([valor, texto]) => ({ valor: valor as FiltroDeDeudas, texto }))} />
       <ListaDeDeudas tipo={tipo} estado={estado} />
       <HojaDeDeudaNueva abierto={nueva} tipo={tipo} alCerrar={() => setNueva(false)} />

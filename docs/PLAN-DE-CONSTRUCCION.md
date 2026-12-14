@@ -733,7 +733,7 @@ Cada una trae la recomendación con la que quedó escrita la ficha: **si no hay 
 | **D17** | **¿Los precios de un pedido incluyen IGV?** | **Sí, 18 %**, guardando el porcentaje en cada pedido. Es como cotiza un taller al público | **M-ordenes-s1 (ronda 9)**, la tabla `ordenes.pedidos` y la pantalla de líneas |
 | D18 | Estados del pedido | `borrador`, `confirmado`, `en_proceso`, `listo`, `entregado`, `cancelado` (se agrega «Listo»: terminado y esperando recojo) | Nada |
 | D19 | `registro` por defecto con prueba de 30 días (era D9) | Mantener, y quitar «en construcción» al integrar sus pantallas | X2 |
-| D20 | Nombre visible del módulo `registro` | «Caja y cuentas» mientras el Registro por voz no exista; el código sigue siendo `registro`. ADR-015 decía «Registro» | Nada: una línea del manifiesto |
+| D20 | Nombre visible del módulo `registro` | **Decidido (2026-12-14): «Dinero».** El código y las rutas siguen siendo `registro`. ADR-015 decía «Registro» | Nada: una línea del manifiesto |
 | D21 | Aprobar ADR-016 (reglas de los módulos clásicos) | Aprobar, con revisión de Keny de los puntos 1 a 3 | Nada si se aprueba como está |
 | D22 | Arreglar ya el envío de webhooks a nombres de host (fallo de la ola 1) | Sí, dentro de C1 | Nada; sin el arreglo, los webhooks de salida no funcionan en producción |
 | D23 | Revisión visual de la ola 1 por tandas (kit, acceso y carcasa primero) antes de lanzar las pantallas de la ola 2 | Hacerla durante las rondas 7 a 10 | Nada; sin ella, las pantallas nuevas heredan lo que haya que corregir |

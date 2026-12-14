@@ -51,6 +51,7 @@ function Movimientos({ fecha }: { fecha: string }) {
 
 /** Caja del día: una tarjeta por cuenta (saldo inicial, ingresos, egresos, saldo final) y debajo los movimientos. */
 export function PantallaCaja() {
+  const navegar = useNavigate();
   const [hoy] = useState(() => diaEnZona(new Date()));
   const [fecha, setFecha] = useState(hoy);
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : hoy;
@@ -58,7 +59,7 @@ export function PantallaCaja() {
 
   return (
     <div className="flex flex-col gap-4">
-      <EncabezadoDePagina titulo="Caja del día" />
+      <EncabezadoDePagina titulo="Caja del día" accionesSecundarias={<Boton onClick={() => void navegar('/m/registro/cierre')}>Cierre semanal</Boton>} />
       <CoberturaDelMes hoy={hoy} />
       <div className="max-w-xs">
         <Campo etiqueta="Fecha" type="date" max={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />

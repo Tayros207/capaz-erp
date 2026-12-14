@@ -16,7 +16,7 @@ export function NavegacionDeSeccion({ etiqueta, secciones }: { etiqueta: string;
     nav.scrollLeft += activa.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - activa.offsetWidth) / 2;
   }, [pathname, secciones.length]);
   return (
-    <nav ref={fila} aria-label={etiqueta} className="flex gap-1 overflow-x-auto border-b border-borde-fuerte sm:flex-wrap sm:overflow-visible">
+    <nav ref={fila} aria-label={etiqueta} className="flex overflow-x-auto sm:gap-1 border-b border-borde-fuerte sm:flex-wrap sm:overflow-visible">
       {secciones.map((s) => (
         <NavLink
           key={s.a}
@@ -24,7 +24,7 @@ export function NavegacionDeSeccion({ etiqueta, secciones }: { etiqueta: string;
           end={s.fin}
           className={({ isActive }) =>
             unir(
-              '-mb-px inline-flex min-h-(--alto-control) shrink-0 items-center border-b-2 px-4 font-medium whitespace-nowrap',
+              '-mb-px inline-flex min-h-(--alto-control) shrink-0 items-center border-b-2 px-2 font-medium whitespace-nowrap sm:px-4',
               isActive ? 'border-accion text-texto' : 'border-transparent text-texto-suave hover:text-texto',
             )
           }

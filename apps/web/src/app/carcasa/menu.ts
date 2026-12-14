@@ -41,7 +41,7 @@ const fijo = (clave: string, nombre: string, ruta: string, icono: string, descri
 
 /** Los nombres que no se entienden solos llevan su traducción debajo (el nombre no cambia: se usa en todo el sistema). */
 export const AYUDA_DE_MODULO: Record<string, string> = {
-  registro: 'Dinero que entra y sale',
+  registro: 'Caja, cobros y pagos',
   crm: 'Ventas por cerrar',
   cotizador: 'Calcular precios',
   insumos: 'Materiales y stock',
@@ -158,9 +158,6 @@ export function menuDesdeYo(yo: Yo): MenuDeYo {
     : permitidos;
   return { nucleo, familias, ajustes, operador: yo.operador ? [...OPERADOR] : [], dadosDeBaja };
 }
-
-/** Los cuatro destinos de la barra inferior móvil (el resto va en «Más»). */
-export const DESTINOS_INFERIORES = ['inicio', 'bandeja', 'clientes', 'productos'] as const;
 
 /**
  * Guarda de módulo: si la ruta es `/m/<codigo>/…` y esa persona no puede entrar, devuelve el aviso

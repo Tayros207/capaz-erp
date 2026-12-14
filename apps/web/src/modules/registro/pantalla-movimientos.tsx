@@ -7,6 +7,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { ChipsDeFiltro } from '../../shared/ui/chips-de-filtro.tsx';
 import { CargarMas } from '../../shared/ui/datos/cargar-mas.tsx';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
+import { MenuDeAcciones } from '../../shared/ui/datos/menu-de-acciones.tsx';
 import { Lista } from '../../shared/ui/datos/lista.tsx';
 import type { Columna } from '../../shared/ui/datos/lista-tipos.ts';
 import { EstadoVacio } from '../../shared/ui/estado-vacio.tsx';
@@ -103,12 +104,22 @@ function ListaDeMovimientos({ filtros, inicial, vista, papelera, alNuevo }: Prop
   );
 }
 
-function Acciones({ cuentas, alNuevo, alTransferir }: { cuentas: readonly CuentaDto[]; alNuevo: (t: TipoDeMovimiento) => void; alTransferir: () => void }) {
+type PropsDeAcciones = { cuentas: readonly CuentaDto[]; escribe: boolean; alNuevo: (t: TipoDeMovimiento) => void; alTransferir: () => void };
+
+/** Lo de todos los días a la vista; transferir, las cuentas y la Papelera, en «Opciones». */
+function Acciones({ cuentas, escribe, alNuevo, alTransferir }: PropsDeAcciones) {
+  const navegar = useNavigate();
   const transferible = puedeTransferir(cuentas);
+  const transferir = { etiqueta: transferible ? 'Transferir entre cuentas' : 'Transferir (necesitas dos cuentas)', deshabilitada: !transferible, onSeleccionar: alTransferir };
+  const mas = [
+    ...(escribe ? [transferir] : []),
+    { etiqueta: 'Cuentas y categorías', onSeleccionar: () => void navegar('/m/registro/ajustes') },
+    { etiqueta: 'Papelera', onSeleccionar: () => void navegar('/m/registro/papelera') },
+  ];
   return (
     <>
-      <Boton onClick={alTransferir} disabled={!transferible} title={transferible ? undefined : 'Necesitas al menos dos cuentas'}>Transferir entre cuentas</Boton>
-      <Boton icono="mas" onClick={() => alNuevo('egreso')}>Nuevo egreso</Boton>
+      <MenuDeAcciones etiqueta="Opciones de Dinero" texto="Opciones" acciones={mas} />
+      {escribe ? <Boton icono="mas" onClick={() => alNuevo('egreso')}>Nuevo egreso</Boton> : null}
     </>
   );
 }
@@ -135,7 +146,7 @@ export function PantallaMovimientos({ papelera = false }: { papelera?: boolean }
       <EncabezadoDePagina
         titulo={papelera ? 'Papelera' : 'Movimientos'}
         accionPrincipal={escribe ? <Boton variante="primario" icono="mas" onClick={() => setNuevo('ingreso')}>Nuevo ingreso</Boton> : undefined}
-        accionesSecundarias={escribe ? <Acciones cuentas={listaDeCuentas} alNuevo={setNuevo} alTransferir={() => setTransfiriendo(true)} /> : undefined}
+        accionesSecundarias={papelera ? undefined : <Acciones cuentas={listaDeCuentas} escribe={escribe} alNuevo={setNuevo} alTransferir={() => setTransfiriendo(true)} />}
       />
       {papelera ? (
         <p className="text-sm text-texto-suave">Aquí están los movimientos anulados o reemplazados por una corrección. Ábrelos para restaurarlos; nada se borra.</p>

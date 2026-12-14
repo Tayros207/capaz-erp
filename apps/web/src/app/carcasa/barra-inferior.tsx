@@ -6,14 +6,17 @@ import { unir } from '../../shared/ui/unir.ts';
 import { IconoMenu } from './iconos-menu.tsx';
 import { InsigniaDePendientes } from './insignia-de-pendientes.tsx';
 import { ListaDeMenu } from './lista-de-menu.tsx';
-import { DESTINOS_INFERIORES, type MenuDeYo } from './menu.ts';
+import type { ItemDeMenu, MenuDeYo } from './menu.ts';
 
 const clase = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] text-lateral-suave';
 
-/** Barra inferior del móvil: cuatro destinos y «Más», que abre todo el menú. */
-export function BarraInferior({ menu, alSalir, pendientes = 0 }: { menu: MenuDeYo; alSalir: () => void; pendientes?: number }) {
+type Props = { menu: MenuDeYo; destinos: ItemDeMenu[]; alSalir: () => void; pendientes?: number };
+
+/** Barra inferior del móvil: los destinos de la persona (ver `barra-logica.ts`) y «Más», que abre todo el menú. */
+export function BarraInferior({ menu, destinos, alSalir, pendientes = 0 }: Props) {
   const [abierta, setAbierta] = useState(false);
-  const destinos = DESTINOS_INFERIORES.map((c) => menu.nucleo.find((i) => i.clave === c)).filter((i) => i !== undefined);
+  // Sin «Bandeja» entre los botones, lo que espera aprobación se avisa en «Más» para que no se pierda.
+  const enLaBarra = destinos.some((d) => d.clave === 'bandeja');
   return (
     <>
       <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-lateral-borde bg-lateral/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden">
@@ -27,7 +30,10 @@ export function BarraInferior({ menu, alSalir, pendientes = 0 }: { menu: MenuDeY
           </NavLink>
         ))}
         <button type="button" className={unir(clase, 'cursor-pointer')} onClick={() => setAbierta(true)} aria-haspopup="dialog">
-          <Icono nombre="menu" />
+          <span className="relative">
+            <Icono nombre="menu" />
+            {enLaBarra ? null : <InsigniaDePendientes cantidad={pendientes} className="absolute -top-1.5 left-3 h-4 text-[0.6875rem]" />}
+          </span>
           Más
         </button>
       </nav>

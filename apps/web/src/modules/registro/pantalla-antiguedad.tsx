@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { formatearSoles, type FilaDeAntiguedadDto } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { llamar } from '../../shared/api/herramientas.ts';
@@ -34,7 +34,9 @@ const COLUMNAS: Array<Columna<FilaDeAntiguedadDto>> = [
 export function PantallaAntiguedad() {
   const navegar = useNavigate();
   const [hoy] = useState(() => diaEnZona(new Date()));
-  const [tipo, setTipo] = useState<Tipo>('por_cobrar');
+  // Desde «Por pagar» llega ya puesto en lo que debo.
+  const [parametros] = useSearchParams();
+  const [tipo, setTipo] = useState<Tipo>(parametros.get('tipo') === 'por_pagar' ? 'por_pagar' : 'por_cobrar');
   const [fecha, setFecha] = useState(hoy);
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : hoy;
   const consulta = useQuery({ queryKey: [...CLAVE_REGISTRO, 'antiguedad', tipo, dia], queryFn: async () => datosOError(await llamar('deudas_antiguedad', { tipo, fecha: dia })) });

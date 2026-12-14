@@ -58,8 +58,8 @@ describe('panel y filas', () => {
     const b = bloqueDe('registro', { ingresosCentimos: 123450, cuantos: 2 }, false);
     expect(filasPlanas([b])).toEqual([
       ['Módulo', 'Indicador', 'Valor', 'Unidad'],
-      ['Registro', 'Ingresos', '1234.50', 'soles'],
-      ['Registro', 'Cuantos', '2', 'cantidad'],
+      ['Dinero', 'Ingresos', '1234.50', 'soles'],
+      ['Dinero', 'Cuantos', '2', 'cantidad'],
     ]);
   });
   it('céntimos a texto, con negativos', () => {

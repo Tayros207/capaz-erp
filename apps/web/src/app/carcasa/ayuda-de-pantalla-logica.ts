@@ -24,7 +24,7 @@ export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/m/insumos': 'Cuánto material te queda. Te avisa lo que está por acabarse.',
   '/m/produccion': 'Las órdenes de trabajo del taller: qué se está haciendo y qué sigue.',
   '/m/personal': 'Tu equipo: asistencia, adelantos y vacaciones.',
-  '/m/reportes': 'Cómo va el negocio: ventas, cobros y gastos en gráficos.',
+  '/m/reportes': 'Cómo va el negocio: cuánto entró y salió, en qué se gastó, quién te debe y cómo van los pedidos.',
   '/m/mcp': 'Aquí se conecta Notion u otro servicio para pedirle cosas al asistente, por ejemplo «busca en Notion cómo se calibra la plotter».',
 };
 
