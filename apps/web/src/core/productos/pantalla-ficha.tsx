@@ -145,7 +145,7 @@ function Contenido({ producto }: { producto: ProductoDto }) {
           },
         ]}
       />
-      <SeccionesAmpliadasDeProducto productoId={producto.id} unidadBase={producto.unidad} puedeEditar={puedeEditar && !archivado} />
+      <SeccionesAmpliadasDeProducto productoId={producto.id} nombre={producto.nombre} unidadBase={producto.unidad} puedeEditar={puedeEditar && !archivado} />
     </div>
   );
 }

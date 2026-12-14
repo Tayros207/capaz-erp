@@ -85,6 +85,7 @@ export const DINERO: ReadonlySet<string> = new Set([
   'deuda_crear_con_adelanto', 'deuda_editar', 'lista_precio_archivar', 'lista_precio_crear',
   'lista_precio_restaurar', 'movimiento_registrar', 'pedido_corregir', 'produccion_orden_anular',
   'produccion_orden_crear', 'produccion_orden_editar', 'productos_ficha_guardar', 'solicitud_resolver',
+  'precio_proveedor_anotar', 'precio_proveedor_anular',
   'tarifa_archivar', 'tarifa_crear', 'tarifa_restaurar',
 ]);
 

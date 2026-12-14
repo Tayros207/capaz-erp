@@ -81,6 +81,7 @@ export function PantallaProductos() {
       <EncabezadoDePagina
         titulo="Productos"
         accionPrincipal={puedeEditar ? <Boton variante="primario" icono="mas" onClick={() => setNuevo(true)}>Nuevo producto</Boton> : undefined}
+        accionesSecundarias={<Boton onClick={() => void navegar('/productos/precios')}>Precios de proveedores</Boton>}
       />
       <div className="flex flex-col gap-3">
         <BarraDeBusqueda valor={texto} onCambio={setTexto} etiqueta="Buscar productos" placeholder="Buscar por nombre o código…" />

@@ -41,6 +41,7 @@ import { contratosDePreciosAnteriores } from './precios-anteriores.js';
 import { contratosDeMiDia } from './mi-dia.js';
 import { contratosDeAgente } from './agente.js';
 import { contratosDeMcp, eventosDeMcp } from './mcp.js';
+import { contratosDePreciosDeProveedor, eventosDePreciosDeProveedor } from './precios-proveedor.js';
 
 export * from './ficha-de-maquina.js';
 export * from './empresa.js';
@@ -50,6 +51,7 @@ export * from './miembros.js';
 export * from './clientes.js';
 export * from './productos.js';
 export * from './maestros-ampliados.js';
+export * from './precios-proveedor.js';
 export * from './clientes-fusion.js';
 export * from './produccion.js';
 export * from './personal-contratos.js';
@@ -95,6 +97,7 @@ export const CONTRATOS = {
   ...contratosDeClientes,
   ...contratosDeProductos,
   ...contratosDeMaestrosAmpliados,
+  ...contratosDePreciosDeProveedor,
   ...contratosDeClientesFusion,
   ...contratosDeProduccion,
   ...contratosDePersonalContratos,
@@ -141,6 +144,7 @@ export const EVENTOS = {
   ...eventosDeClientes,
   ...eventosDeProductos,
   ...eventosDeMaestrosAmpliados,
+  ...eventosDePreciosDeProveedor,
   ...eventosDeClientesFusion,
   ...eventosDeProduccion,
   ...eventosDePersonalContratos,

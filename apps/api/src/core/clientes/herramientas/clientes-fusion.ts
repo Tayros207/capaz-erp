@@ -5,6 +5,7 @@ import { definirHerramienta, type ContextoDeHerramienta } from '../../herramient
 import { conPuntoDeGuardado, type Transaccion } from '../../../infra/database/con-empresa.js';
 import type { TipoDeCliente } from '../domain/cliente.js';
 import { combinarTipos, completarDatos, totalDeFilas } from '../domain/fusion.js';
+import { moverPreciosDeProveedor } from '../../productos/repositories/precios-proveedor.repository.js';
 import type { Cliente } from '../repositories/clientes.repository.js';
 import {
   completarDestino,
@@ -74,7 +75,7 @@ export const clientesFusionar = definirHerramienta('clientes_fusionar', {
   criticidad: 'critica',
   ayuda: {
     titulo: 'Fusionar dos clientes repetidos',
-    paraQueSirve: 'Reúne en un solo cliente todo lo del repetido: deudas, movimientos, pedidos, compras, oportunidades, cotizaciones, contactos y direcciones. El repetido queda archivado y marcado como fusionado; lo que le falte al que se conserva (teléfono, correo, documento) se completa. Pide confirmación y no se deshace.',
+    paraQueSirve: 'Reúne en un solo cliente todo lo del repetido: deudas, movimientos, pedidos, compras, oportunidades, cotizaciones, precios de proveedor, contactos y direcciones. El repetido queda archivado y marcado como fusionado; lo que le falte al que se conserva (teléfono, correo, documento) se completa. Pide confirmación y no se deshace.',
     cuandoUsarla: 'Cuando dos fichas son la misma persona o empresa y quieres un solo saldo y un solo historial.',
     campos: [{ nombre: 'origenId', queSeAnota: 'El cliente repetido, que dejará de usarse.', ejemplo: ID_EJEMPLO }, { nombre: 'destinoId', queSeAnota: 'El cliente que se conserva.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000002' }],
     ejemploTecleado: 'fusionar José Perez en José Pérez',
@@ -118,6 +119,8 @@ export const clientesFusionar = definirHerramienta('clientes_fusionar', {
     }
     const propios = await moverContactosYDirecciones(tx, ctx, origen.id, destino.id);
     await moverComercial(tx, ctx, origen.id, destino.id);
+    const precios = await moverPreciosDeProveedor(tx, ctx, origen.id, destino.id);
+    if (precios > 0) reasignadas.push({ tabla: 'core.precios_proveedor', filas: precios });
     if (propios > 0) reasignadas.push({ tabla: 'core.cliente_contactos y direcciones', filas: propios });
     // Primero el repetido deja de contar (libera nombre y documento), después el destino se completa con sus datos.
     await marcarFusionado(tx, ctx, origen.id, destino.id);

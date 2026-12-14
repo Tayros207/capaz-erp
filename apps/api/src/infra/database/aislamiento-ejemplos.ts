@@ -43,6 +43,7 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
   'core.producto_unidades': { sql: `insert into core.producto_unidades (id, tenant_id, producto_id, unidad, factor_milesimas, creado_por) values (md5($1::text || 'pu')::uuid, $1, md5($1::text || 'pr')::uuid, 'caja', 12000, 'u1')`, modo: 'completo' },
   'core.sucursales': { sql: `insert into core.sucursales (id, tenant_id, codigo, nombre) values (md5($1::text || 'su')::uuid, $1, 'LIM', 'Lima')`, modo: 'completo' },
   'core.conexiones': { sql: `insert into core.conexiones (id, tenant_id, conector, creado_por) values (md5($1::text || 'c1')::uuid, $1, 'ejemplo', 'u1')`, modo: 'completo' },
+  'core.precios_proveedor': { sql: `insert into core.precios_proveedor (id, tenant_id, producto_id, proveedor_id, presentacion, precio_milesimas, vigente_desde, creado_por) values (md5($1::text || 'pp')::uuid, $1, md5($1::text || 'pr')::uuid, md5($1::text || 'cl')::uuid, 'unidad', 1000, date '2026-01-01', 'u1')`, modo: 'insercion' },
   'core.referencias_externas': { sql: `insert into core.referencias_externas (tenant_id, conector, entidad, id_interno, id_externo) values ($1, 'ejemplo', 'cliente', 'i1', 'x1')`, modo: 'completo' },
   'core.sincronizaciones': {
     sql: `insert into core.sincronizaciones (tenant_id, conector, conexion_id, tipo, entidad, iniciado_por) values ($1, 'ejemplo', md5($1::text || 'c1')::uuid, 'importar', 'cliente', 'u1')`,
