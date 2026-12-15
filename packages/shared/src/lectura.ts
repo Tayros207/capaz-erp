@@ -10,8 +10,10 @@ const SUELTAS = new Set([
   'cuadro_calcular',
   'cuadro_generar_referencias',
   'empresa_ver_configuracion',
+  'apunte_historial',
   'guia_preparar',
   'lista_precio_historial',
+  'pagos_historial',
   'registro_cobertura_del_mes',
   'semana_revisar',
 ]);

@@ -61,3 +61,9 @@ export const generarEnlaceDePedido = (id: string) =>
   llamarConfirmando('pedido_enlace_generar', { id }, { titulo: 'Compartir el avance con el cliente', textoConfirmar: 'Crear enlace' });
 export const listarEnlacesDePedido = (pedidoId: string) => llamar('pedido_enlaces_listar', { pedidoId });
 export const revocarEnlaceDePedido = (id: string) => llamar('pedido_enlace_revocar', { id });
+
+// Etapas de producción (tablero): ver, mover un pedido y configurarlas (`ordenes:configurar`).
+export const listarEtapas = (incluirArchivadas = false) => llamar('pedido_etapas_listar', { incluirArchivadas });
+export const cambiarEtapaDePedido = (id: string, etapaId: string) => llamar('pedido_cambiar_etapa', { id, etapaId });
+export const guardarEtapa = (args: EntradaDe<'pedido_etapa_guardar'>) => llamar('pedido_etapa_guardar', args);
+export const archivarEtapa = (id: string) => llamar('pedido_etapa_archivar', { id });

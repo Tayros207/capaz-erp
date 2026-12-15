@@ -14,6 +14,8 @@ import { pedidoEditarDatos } from './pedidos-datos.js';
 import { pedidoCorregir } from './pedidos-correccion.js';
 import { pedidoCorreccionesListar } from './pedidos-correcciones-lectura.js';
 import { pedidoCambiarEstado, pedidoCancelar, pedidoConfirmar } from './pedidos-estado.js';
+import { HERRAMIENTAS_DE_CONFIGURACION_DE_ETAPAS } from './etapas-config.js';
+import { pedidoCambiarEtapa } from './pedido-cambiar-etapa.js';
 import { crearHerramientasDeHistorial } from './pedidos-historial.js';
 import { pedidosPreciosAnteriores } from './pedidos-precios-anteriores.js';
 import { ordenesPendientes } from './pedidos-pendientes.js';
@@ -35,7 +37,7 @@ export class HerramientasDeOrdenes implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.registro.agregar([pedidoCrear, pedidoEditar, pedidoEditarDatos, pedidoCorregir, pedidoCorreccionesListar, pedidoVer, pedidosListar, pedidoAnotar, pedidoConfirmar, pedidoCambiarEstado, pedidoCancelar, ordenesResumen, pedidosPreciosAnteriores, ordenesPendientes, guiaPreparar, guiaEmitir, guiaVer, guiasListar, guiaAnular]);
+    this.registro.agregar([pedidoCrear, pedidoEditar, pedidoEditarDatos, pedidoCorregir, pedidoCorreccionesListar, pedidoVer, pedidosListar, pedidoAnotar, pedidoConfirmar, pedidoCambiarEstado, pedidoCambiarEtapa, ...HERRAMIENTAS_DE_CONFIGURACION_DE_ETAPAS, pedidoCancelar, ordenesResumen, pedidosPreciosAnteriores, ordenesPendientes, guiaPreparar, guiaEmitir, guiaVer, guiasListar, guiaAnular]);
     this.registro.agregar(crearHerramientasDeHistorial(new Invocador(this.ejecutor)));
     this.registro.agregar(crearHerramientasDeEnlacesDePedido({ urlBase: this.config.BETTER_AUTH_URL }));
     this.consumidores.agregar(CONSUMIDORES_DE_ORDENES);

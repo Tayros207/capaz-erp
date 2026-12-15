@@ -358,6 +358,20 @@
       "when": 1797273165603,
       "tag": "0050_precios_de_proveedor",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797345766675,
+      "tag": "0051_pagos_en_dinero",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797349476935,
+      "tag": "0052_tablero_de_trabajo",
+      "breakpoints": true
     }
   ]
 }

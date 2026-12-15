@@ -22,6 +22,9 @@ import { HojaDeAbono } from './hoja-abono.tsx';
 import { HojaParaAnularTodo } from './hoja-anular-todo.tsx';
 import { HojaDeDeuda } from './hoja-deuda.tsx';
 import { HojaMotivo } from './hoja-motivo.tsx';
+import { HojaProgramarPago } from './pagos/hoja-programar-pago.tsx';
+import { aDeudaParaPagar } from './pagos/logica-programar.ts';
+import { usePermisosDePagos } from './pagos/use-pagos.ts';
 import { HistoriaDeLaDeuda } from './historia-de-la-deuda.tsx';
 import { SeccionDeConstancia } from './seccion-de-constancia.tsx';
 import { estaAbierta, formatearDia, PASOS_DE_DEUDA, pasoDeDeuda, textoDeEstadoDeDeuda, TITULO_DE_DEUDAS, tonoDeEstadoDeDeuda } from './logica.ts';
@@ -50,8 +53,9 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
   const cuentas = useCuentas();
   const puedeEditar = usePuedeEditar('registro:editar');
   const puedeAnular = usePuedeEditar('registro:anular');
-  const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | 'todo' | null>(null);
+  const [hoja, setHoja] = useState<'abono' | 'editar' | 'anular' | 'todo' | 'pago' | null>(null);
   const abierta = estaAbierta(d);
+  const puedeProgramar = usePermisosDePagos().programar && d.tipo === 'por_pagar' && abierta;
   // Con pagos vigentes, anular la deuda sola no se puede: se ofrece «Anular todo».
   const conPagos = d.estado !== 'anulada' && d.abonos.some((a) => a.estado === 'activo');
   // Para mostrar, con el trabajo del pedido; las hojas de editar y abonar siguen con la deuda tal como está anotada.
@@ -68,6 +72,7 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
         accionesSecundarias={
           <>
             <Insignia tono={tonoDeEstadoDeDeuda(d)}>{textoDeEstadoDeDeuda(d)}</Insignia>
+            {puedeProgramar ? <Boton onClick={() => setHoja('pago')}>Programar pago</Boton> : null}
             {abierta && puedeEditar ? <Boton onClick={() => setHoja('editar')}>Editar</Boton> : null}
             {abierta && puedeAnular && !conPagos ? <MenuDeAcciones etiqueta="Más acciones de la deuda" texto="Más" acciones={[{ etiqueta: 'Anular', peligro: true, onSeleccionar: () => setHoja('anular') }]} /> : null}
             {conPagos && puedeAnular ? <Boton variante="peligro" icono="borrar" onClick={() => setHoja('todo')}>Anular todo</Boton> : null}
@@ -93,6 +98,7 @@ function Contenido({ d }: { d: DeudaConAbonosDto }) {
       <SeccionDeConstancia d={d} />
       <HistoriaDeLaDeuda d={vista} />
       <HojaDeAbono abierto={hoja === 'abono'} deuda={d} abonos={d.abonos} cuentas={cuentas.data?.items ?? []} alCerrar={() => setHoja(null)} />
+      <HojaProgramarPago abierto={hoja === 'pago'} deuda={hoja === 'pago' ? aDeudaParaPagar(d) : null} alCerrar={() => setHoja(null)} />
       <HojaDeDeuda abierto={hoja === 'editar'} deuda={d} alCerrar={() => setHoja(null)} />
       <HojaParaAnularTodo deudaId={hoja === 'todo' ? d.id : null} alCerrar={() => setHoja(null)} />
       <HojaMotivo

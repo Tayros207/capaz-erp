@@ -3,10 +3,11 @@ import { perezosa } from '../../shared/rutas/perezosa.ts';
 
 const p = () => import('./pantallas-de-ordenes.ts');
 
-// Pedidos: lista, tablero por estado, entregas, guías de entrega, alta y ficha. Las rutas de guías van antes de `:id`. Herramientas pedido_* y pedidos_listar.
+// Pedidos: lista, tablero de producción por etapa (y sus ajustes), entregas, guías de entrega, alta y ficha. Las rutas de guías van antes de `:id`. Herramientas pedido_* y pedidos_listar.
 export const rutas: RouteObject[] = [
   { path: 'm/ordenes', lazy: perezosa(p, (m) => <m.PantallaPedidos />) },
   { path: 'm/ordenes/tablero', lazy: perezosa(p, (m) => <m.PantallaTableroDePedidos />) },
+  { path: 'm/ordenes/etapas', lazy: perezosa(p, (m) => <m.PantallaEtapas />) },
   { path: 'm/ordenes/entregas', lazy: perezosa(p, (m) => <m.PantallaEntregas />) },
   { path: 'm/ordenes/nuevo', lazy: perezosa(p, (m) => <m.PantallaNuevoPedido />) },
   { path: 'm/ordenes/correcciones', lazy: perezosa(p, (m) => <m.PantallaCorrecciones />) },

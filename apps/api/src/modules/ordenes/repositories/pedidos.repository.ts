@@ -11,20 +11,32 @@ import { coincideConNumero } from '../../../core/clientes/repositories/coincide-
 // defensa en profundidad). `alcance: 'propios'` limita a lo que la persona creó o tiene a cargo (R4).
 
 export type Alcance = 'todos' | 'propios';
-export type Pedido = typeof ordenesPedidos.$inferSelect & { clienteNombre: string; lineas: number };
+/** `etapaEfectiva*`: la etapa en que se ve el pedido (la guardada o, sin ella, la primera activa de su estado); `etapaId` es solo la guardada. */
+export type Pedido = typeof ordenesPedidos.$inferSelect & { clienteNombre: string; lineas: number; etapaEfectivaId: string | null; etapaEfectivaNombre: string | null };
 /** En la lista viaja además la primera línea: qué hay que hacer. */
 export type PedidoDeLista = Pedido & { trabajoDescripcion: string | null; trabajoFicha: string | null };
 export type LineaDePedido = typeof ordenesPedidoLineas.$inferSelect;
 export type EventoDePedido = typeof ordenesPedidoEventos.$inferSelect & { usuarioNombre: string | null; guiaSerie: string | null; guiaNumero: number | null };
-export type TipoDeEvento = 'creado' | 'editado' | 'confirmado' | 'estado' | 'cancelado' | 'nota' | 'datos_editados' | 'corregido' | 'guia_emitida' | 'guia_anulada';
+export type TipoDeEvento = 'creado' | 'editado' | 'confirmado' | 'estado' | 'cancelado' | 'nota' | 'datos_editados' | 'corregido' | 'guia_emitida' | 'guia_anulada' | 'etapa';
 
 const deEmpresa = (ctx: ContextoDeEmpresa) => eq(ordenesPedidos.tenantId, ctx.empresaId);
 export const deAlcance = (ctx: ContextoDeEmpresa, alcance: Alcance): SQL | undefined =>
   alcance === 'propios' ? or(eq(ordenesPedidos.creadoPor, ctx.usuarioId), eq(ordenesPedidos.responsableId, ctx.usuarioId)) : undefined;
 
+/**
+ * Un dato de la etapa en que está el pedido: la guardada si sigue activa y es de su estado; si no, la primera activa de su estado (D4).
+ * Un borrador o un cancelado no tienen (su estado no lleva etapas). Igual que `etapaEfectiva` del dominio.
+ */
+const deEtapaEfectiva = (dato: SQL) =>
+  sql<string | null>`coalesce(
+    (select ${dato} from ordenes.pedido_etapas e where e.tenant_id = ${ordenesPedidos.tenantId} and e.id = ${ordenesPedidos.etapaId} and e.activa and e.estado = ${ordenesPedidos.estado}),
+    (select ${dato} from ordenes.pedido_etapas e where e.tenant_id = ${ordenesPedidos.tenantId} and e.activa and e.estado = ${ordenesPedidos.estado} order by e.posicion, e.nombre, e.id limit 1))`;
+
 const columnas = {
   ...getTableColumns(ordenesPedidos),
   clienteNombre: clientes.nombre,
+  etapaEfectivaId: deEtapaEfectiva(sql`e.id::text`),
+  etapaEfectivaNombre: deEtapaEfectiva(sql`e.nombre`),
   lineas: sql<number>`(select count(*)::int from ordenes.pedido_lineas l where l.tenant_id = ${ordenesPedidos.tenantId} and l.pedido_id = ${ordenesPedidos.id})`,
 };
 /** Un dato de la primera línea de cada pedido (`null` sin líneas). */
@@ -140,13 +152,18 @@ export type CambiosDePedido = Partial<
   Pick<
     typeof ordenesPedidos.$inferInsert,
     | 'clienteId' | 'entregaEl' | 'responsableId' | 'notas' | 'sucursalId' | 'subtotalCentimos' | 'igvCentimos' | 'totalCentimos' | 'igvPorcentaje'
-    | 'version' | 'estado' | 'numero' | 'serie' | 'anio' | 'canceladoPor' | 'motivoCancelacion'
+    | 'version' | 'estado' | 'numero' | 'serie' | 'anio' | 'canceladoPor' | 'motivoCancelacion' | 'etapaId'
   >
 > & { confirmadoAhora?: boolean; entregadoAhora?: boolean; canceladoAhora?: boolean };
 
-/** Aplica los cambios a un pedido ya comprobado (y bloqueado) por la herramienta. */
+/**
+ * Aplica los cambios a un pedido ya comprobado (y bloqueado) por la herramienta.
+ * La etapa va con el estado: si cambia el estado y no se dice a qué etapa, la etapa guardada se limpia (no corresponde al estado
+ * nuevo) y el pedido queda en la primera de su estado nuevo (D4). Es el único lugar donde se escribe el estado.
+ */
 export async function actualizarPedido(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, cambios: CambiosDePedido): Promise<void> {
-  const { confirmadoAhora, entregadoAhora, canceladoAhora, ...campos } = cambios;
+  const { confirmadoAhora, entregadoAhora, canceladoAhora, ...resto } = cambios;
+  const campos = resto.estado !== undefined && resto.etapaId === undefined ? { ...resto, etapaId: null } : resto;
   const r = await tx
     .update(ordenesPedidos)
     .set({

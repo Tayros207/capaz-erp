@@ -20,7 +20,7 @@ export const ESTADOS_EN_CURSO_DE_PEDIDO = ['confirmado', 'en_proceso', 'listo'] 
 /** Destinos que admite `pedido_cambiar_estado`. */
 export const ESTADOS_DE_AVANCE_DE_PEDIDO = ['confirmado', 'en_proceso', 'listo', 'entregado'] as const satisfies readonly EstadoDePedido[];
 export const FILTROS_DE_ESTADO_DE_PEDIDO = ['abiertos', ...ESTADOS_DE_PEDIDO, 'todos'] as const;
-export const TIPOS_DE_EVENTO_DE_PEDIDO = ['creado', 'editado', 'confirmado', 'estado', 'cancelado', 'nota', 'datos_editados', 'corregido', 'guia_emitida', 'guia_anulada'] as const;
+export const TIPOS_DE_EVENTO_DE_PEDIDO = ['creado', 'editado', 'confirmado', 'estado', 'cancelado', 'nota', 'datos_editados', 'corregido', 'guia_emitida', 'guia_anulada', 'etapa'] as const;
 /** Por qué se corrige un pedido o una deuda ya confirmados: lo elige quien corrige; el texto libre es opcional (obligatorio con `otro`). */
 export const MOTIVOS_DE_CORRECCION = ['igv', 'precio_acordado', 'cantidad', 'lineas', 'error_digitacion', 'otro'] as const;
 export type MotivoDeCorreccion = (typeof MOTIVOS_DE_CORRECCION)[number];
@@ -137,6 +137,9 @@ export const pedidoSchema = z.strictObject({
   entregaEl: z.iso.date().nullable(),
   atrasado: z.boolean(),
   responsableId: z.string().nullable(),
+  /** Etapa de producción en que está (la guardada o, si no tiene, la primera de su estado); `null` si su estado no lleva etapas. */
+  etapaId: z.string().nullable().optional(),
+  etapaNombre: z.string().nullable().optional(),
   igvPorcentaje: z.number().int(),
   subtotalCentimos: z.number().int(),
   igvCentimos: z.number().int(),

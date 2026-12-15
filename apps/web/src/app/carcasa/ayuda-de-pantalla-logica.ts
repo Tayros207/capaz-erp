@@ -3,7 +3,8 @@
 
 export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/mostrador': 'Toca los productos, elige cómo paga y cobra. Si se lo lleva sin pagar todo, elige «Fiado»: queda anotado en «Por cobrar». El ticket no es una boleta.',
-  '/agenda': 'Tu mes de un vistazo: qué entregas, qué cobras, qué pagas y a quién llamar. Toca un día para verlo.',
+  '/agenda': 'Tu día: lo atrasado, lo de hoy y lo que anotaste. Escribe un apunte y pulsa Enter; márcalo hecho con un toque. «Semana» y «Mes» te muestran más días.',
+  '/m/ordenes/etapas': 'Las etapas son las columnas del tablero de Producción. Cada una pertenece a un estado del pedido, que no se puede cambiar después.',
   '/contador': 'Elige el mes y descarga lo que entró y salió para tu contador.',
   '/m/produccion/maquinas': 'Anota tus máquinas y cada cuánto les toca mantenimiento. Cuando toque, sale en «Mi día».',
   '/bandeja': 'Aquí espera lo que el sistema preparó por ti (un cobro, un gasto, una entrada de material). Ábrelo, revísalo y aprueba o descarta: nada se aplica solo.',

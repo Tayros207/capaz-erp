@@ -9,6 +9,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { EncabezadoDePagina } from '../../shared/ui/datos/encabezado-de-pagina.tsx';
 import { unir } from '../../shared/ui/unir.ts';
 import { Calendario } from './calendario.tsx';
+import { NavegacionDeAgenda } from './navegacion-de-agenda.tsx';
 import { areasDeLaAgenda, cargarAgenda } from './consultas.ts';
 import { CLASES, moverMes, nombreDelDia, nombreDelMes, porDia, semanasDe, type ClaseDeEvento, type Evento } from './logica.ts';
 
@@ -51,7 +52,7 @@ function DelDia({ dia, eventos, atrasados }: { dia: string; eventos: Evento[]; a
   );
 }
 
-/** El calendario del negocio: entregas, cobros, pagos y llamadas en un solo sitio. */
+/** El calendario del mes (vista «Mes» de la agenda): entregas, cobros, pagos y llamadas en un solo sitio. */
 export function PantallaAgenda() {
   const yo = useYo();
   const [hoy] = useState(hoyEnLaEmpresa);
@@ -71,6 +72,7 @@ export function PantallaAgenda() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
       <EncabezadoDePagina titulo="Agenda" />
+      <NavegacionDeAgenda />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Boton aria-label="Mes anterior" onClick={() => irA(moverMes(mes, -1))}><ChevronLeft aria-hidden className="size-4" /></Boton>

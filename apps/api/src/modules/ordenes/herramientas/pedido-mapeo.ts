@@ -21,6 +21,8 @@ export const aPedidoDto = (f: Pedido, hoy: string): PedidoDto => ({
   entregaEl: f.entregaEl,
   atrasado: estaAtrasado(f.estado as EstadoDePedido, f.entregaEl, hoy),
   responsableId: f.responsableId,
+  etapaId: f.etapaEfectivaId,
+  etapaNombre: f.etapaEfectivaNombre,
   igvPorcentaje: f.igvPorcentaje,
   subtotalCentimos: f.subtotalCentimos,
   igvCentimos: f.igvCentimos,
