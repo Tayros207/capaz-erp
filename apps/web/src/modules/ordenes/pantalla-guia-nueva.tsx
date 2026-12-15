@@ -62,7 +62,7 @@ function Armador({ origen }: { origen: ReturnType<typeof leerRutaDeGuiaNueva> })
         <h2 className="font-titulo font-semibold text-texto">Vista previa</h2>
       </div>
       <VistaPreviaDeHoja>
-        <HojaImprimible titulo={tituloDeGuia(previa)} empresa={a.empresa} aviso={AVISO_DE_GUIA} compacta formato={formatoDeGuia(previa)} para={previa.destinatarioNombre}>
+        <HojaImprimible titulo={tituloDeGuia(previa)} empresa={a.empresa} aviso={AVISO_DE_GUIA} compacta unaSolaHoja formato={formatoDeGuia(previa)} para={previa.destinatarioNombre}>
           <CuerpoDeGuia guia={previa} />
         </HojaImprimible>
       </VistaPreviaDeHoja>

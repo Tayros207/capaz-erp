@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   AVISO_DOCUMENTO_INTERNO,
+  ALTO_DE_PAPEL_MM,
+  ESCALA_MINIMA_DE_HOJA,
   alineacionPorDefecto,
+  escalaParaUnaHoja,
   filasDeTotales,
   formatoDeHoja,
   formatearCelda,
@@ -111,5 +114,34 @@ describe('partirTitulo', () => {
   it('un título sin número queda entero', () => {
     expect(partirTitulo('Estado de cuenta')).toEqual({ tipo: 'Estado de cuenta', numero: null, detalle: null });
     expect(partirTitulo('Guía de entrega (por emitir)')).toEqual({ tipo: 'Guía de entrega (por emitir)', numero: null, detalle: null });
+  });
+});
+
+describe('escalaParaUnaHoja (achicar lo justo para que salga en una sola hoja)', () => {
+  const px = (mm: number) => (mm * 96) / 25.4;
+
+  it('si el contenido cabe en el papel no se achica', () => {
+    expect(escalaParaUnaHoja(px(120), 'a4')).toBe(1);
+    expect(escalaParaUnaHoja(px(ALTO_DE_PAPEL_MM.a5 - 1), 'a5')).toBe(1);
+  });
+
+  it('si no cabe, se achica en proporción y siempre hacia abajo para que sobre un poco de papel', () => {
+    const e = escalaParaUnaHoja(px(400), 'a4');
+    expect(e).toBeLessThan(296 / 400 + 0.001);
+    expect(e).toBeGreaterThan(0.7);
+    expect(px(400) * e).toBeLessThanOrEqual(px(ALTO_DE_PAPEL_MM.a4));
+  });
+
+  it('el mismo contenido se achica más en A5 que en A4', () => {
+    expect(escalaParaUnaHoja(px(300), 'a5')).toBeLessThan(escalaParaUnaHoja(px(300), 'a4'));
+  });
+
+  it('nunca baja del mínimo legible: más allá, sigue en otra hoja', () => {
+    expect(escalaParaUnaHoja(px(2000), 'a4')).toBe(ESCALA_MINIMA_DE_HOJA);
+  });
+
+  it('un alto desconocido (sin medidas, como en pruebas) no achica', () => {
+    expect(escalaParaUnaHoja(0, 'a4')).toBe(1);
+    expect(escalaParaUnaHoja(Number.NaN, 'a4')).toBe(1);
   });
 });

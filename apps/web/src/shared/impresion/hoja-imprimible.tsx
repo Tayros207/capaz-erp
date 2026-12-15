@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import './impresion.css';
 import './documento.css';
 import {
@@ -15,6 +15,7 @@ import {
   type ValorDeCelda,
   TEXTO_DE_CREDITO,
   type FormatoDeHoja,
+  escalaParaUnaHoja,
 } from './logica-impresion.ts';
 import { unir } from '../ui/unir.ts';
 import { Boton } from '../ui/boton.tsx';
@@ -42,6 +43,8 @@ type PropsHoja = {
   vigencia?: string | null;
   /** Menos aire entre bloques y filas, para que un documento con mucho contenido (la guía) quepa en una sola hoja. */
   compacta?: boolean;
+  /** Si el contenido no cabe en una hoja de su formato, se achica lo justo (hasta 60 %) para que salga en una sola. */
+  unaSolaHoja?: boolean;
 };
 
 /** Mientras la hoja está en pantalla, la página se llama como el documento: de ahí sale el nombre al guardar como PDF. */
@@ -55,13 +58,33 @@ function useNombreDelDocumento(nombre: string) {
   }, [nombre]);
 }
 
+/** Achica el contenido lo justo para que quepa en el papel. La hoja mide en pantalla lo mismo que impresa, así que se mide aquí. */
+function useAjusteAUnaHoja(hoja: RefObject<HTMLElement | null>, activo: boolean, formato: FormatoDeHoja) {
+  useLayoutEffect(() => {
+    const el = hoja.current;
+    if (!el || !activo) return;
+    const ajustar = () => {
+      el.style.setProperty('--ajuste', '1');
+      const escala = escalaParaUnaHoja(el.scrollHeight, formato);
+      el.style.setProperty('--ajuste', String(escala));
+    };
+    ajustar();
+    // Al cargar la tipografía el alto cambia; y el navegador avisa justo antes de imprimir.
+    void document.fonts?.ready.then(ajustar);
+    window.addEventListener('beforeprint', ajustar);
+    return () => window.removeEventListener('beforeprint', ajustar);
+  });
+}
+
 /** Hoja A4 con encabezado de la empresa, título, contenido y pie. En pantalla es la vista previa. */
-export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre, vigencia, compacta }: PropsHoja) {
+export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre, vigencia, compacta, unaSolaHoja }: PropsHoja) {
   useNombreDelDocumento(nombreDelDocumento(nombre ?? titulo, para));
+  const hoja = useRef<HTMLElement>(null);
+  useAjusteAUnaHoja(hoja, unaSolaHoja === true, formato);
   const datos = normalizarEmpresa(empresa);
   const lineasPie = lineasDelPie(pie ?? datos.pieDeDocumento, aviso);
   return (
-    <article className={unir('hoja-imprimible', formato !== 'a4' && `hoja-${formato}`, compacta && 'hoja-compacta')} aria-label={`Vista previa: ${titulo}`}>
+    <article ref={hoja} className={unir('hoja-imprimible', formato !== 'a4' && `hoja-${formato}`, compacta && 'hoja-compacta')} data-una-sola-hoja={unaSolaHoja ? '' : undefined} aria-label={`Vista previa: ${titulo}`}>
       <EncabezadoDeDocumento titulo={titulo} empresa={datos} vigencia={vigencia} />
       <div className="doc-cuerpo flex flex-col gap-4">{children}</div>
       {lineasPie.length > 0 && (

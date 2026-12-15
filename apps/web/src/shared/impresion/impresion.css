@@ -110,10 +110,8 @@
 .hoja-imprimible.hoja-compacta .doc-pie { padding-top: 1.5mm; }
 .hoja-imprimible.hoja-compacta .credito-erp { padding-top: 1.5mm; }
 
-@media print {
-  /* La A4 compacta (la guía) usa márgenes más angostos: cada milímetro suma para que todo quede en una sola hoja. */
-  .hoja-imprimible.hoja-compacta:not(.hoja-a5):not(.hoja-a6) { padding: 8mm 10mm; }
-}
+/* La A4 compacta (la guía) usa márgenes más angostos, en pantalla y en papel: cada milímetro suma para que todo quede en una sola hoja. */
+.hoja-imprimible.hoja-compacta:not(.hoja-a5):not(.hoja-a6) { padding: 8mm 10mm; }
 
 @media print {
   /* La hoja compacta mide lo que su papel y va centrada: si el navegador imprime en A4, no queda tirada en una esquina. */
@@ -122,3 +120,9 @@
   @page a5 { size: 148mm 210mm; margin: 0; }
   @page a6 { size: 105mm 148mm; margin: 0; }
 }
+
+/* Una sola hoja: si el contenido no cabe en su papel, se achica con `zoom` (la cuenta la hace `useAjusteAUnaHoja` y la deja en --ajuste).
+   El ancho y el alto se compensan para que la hoja siga midiendo lo que su papel, en pantalla y al imprimir. */
+[data-una-sola-hoja] { zoom: var(--ajuste, 1); }
+[data-una-sola-hoja].hoja-imprimible:not(.hoja-a5):not(.hoja-a6) { width: calc(210mm / var(--ajuste, 1)); min-height: calc(295mm / var(--ajuste, 1)); }
+[data-una-sola-hoja].hoja-a5 { width: calc(148mm / var(--ajuste, 1)); }

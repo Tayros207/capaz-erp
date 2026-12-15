@@ -32,6 +32,24 @@ export function formatoDeHoja(perfil: PerfilDeHoja, renglones: number): FormatoD
   return renglones <= limite.a5 ? 'a5' : 'a4';
 }
 
+/** Alto del papel de cada formato, en milímetros. */
+export const ALTO_DE_PAPEL_MM: Readonly<Record<FormatoDeHoja, number>> = { a4: 297, a5: 210, a6: 148 };
+
+/** Hasta cuánto se achica un documento para que quepa en una hoja; más abajo la letra ya no se lee y sigue en otra hoja. */
+export const ESCALA_MINIMA_DE_HOJA = 0.6;
+
+const PX_POR_MM = 96 / 25.4;
+
+/** Cuánto achicar el contenido (de 0,6 a 1) para que su alto natural, en píxeles, quepa en el papel del formato. 1 si ya cabe. */
+export function escalaParaUnaHoja(altoNaturalPx: number, formato: FormatoDeHoja): number {
+  if (!Number.isFinite(altoNaturalPx) || altoNaturalPx <= 0) return 1;
+  // Un milímetro de margen de seguridad: el papel real y la pantalla no miden idéntico.
+  const disponible = (ALTO_DE_PAPEL_MM[formato] - 1) * PX_POR_MM;
+  if (altoNaturalPx <= disponible) return 1;
+  const escala = Math.floor((disponible / altoNaturalPx) * 100) / 100;
+  return Math.max(ESCALA_MINIMA_DE_HOJA, escala);
+}
+
 /** Cada línea cuenta 1, y 1 más por cada 80 caracteres de descripción; las notas cuentan 1 por cada 100 caracteres. */
 export function renglonesDeDocumento(descripciones: readonly string[], notas?: string | null): number {
   const deLineas = descripciones.reduce((s, d) => s + Math.max(1, Math.ceil(d.trim().length / CARACTERES_POR_RENGLON)), 0);
