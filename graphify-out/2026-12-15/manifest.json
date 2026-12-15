@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "docs/NEON-MIGRACION.md": {
-    "mtime": 1797356694.1565216,
-    "seen": 1797357580.7053585,
-    "ast_hash": "5865fcd78dd7ac6115d0ccfda13f4bc3",
+    "mtime": 1797357759.7592921,
+    "seen": 1797357991.3040988,
+    "ast_hash": "f661f30d11db70c346fde749a4623fc6",
     "semantic_hash": ""
   },
   "docs/PLAN-PARALELO.md": {
@@ -9876,15 +9876,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/guias.spec.ts": {
-    "mtime": 1797355562.0293825,
-    "seen": 1797355959.598638,
-    "ast_hash": "3bf724df4cd0013f83de470400e2d03a",
+    "mtime": 1797358911.5833328,
+    "seen": 1797359055.652694,
+    "ast_hash": "8dfe31475d556782dce5dc78c0d1f44a",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/guias.ts": {
-    "mtime": 1797355360.6828794,
-    "seen": 1797355959.5986412,
-    "ast_hash": "863ed7fbcf8b96364a9c37714ef9fbf9",
+    "mtime": 1797358911.5830278,
+    "seen": 1797359055.652697,
+    "ast_hash": "402b9c0e51ee4276d2373adfb1d2bac1",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/hoja-elegir-cliente.tsx": {
@@ -15852,9 +15852,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/cuerpo-de-guia.spec.tsx": {
-    "mtime": 1797355562.0295002,
-    "seen": 1797355959.5985703,
-    "ast_hash": "2227ab91c67e3f286c3bd23c13ebf7c8",
+    "mtime": 1797358911.5835333,
+    "seen": 1797359055.6526256,
+    "ast_hash": "add1e081e5b7b7e5a7dbe891e8768388",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0053_telefono_en_la_guia.sql": {
