@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { MAXIMO_DE_TEXTO_DE_CAPTURA, type EstadoDelAgente } from '@capaz/shared';
+import type { EstadoDelAgente } from '@capaz/shared';
 import { datosOError } from '../../shared/api/consultas.ts';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { AvisoDeFreno } from '../externo/aviso-de-freno.tsx';
@@ -21,6 +21,7 @@ import { almacenDelNavegador, leerConversacionRecordada, olvidarConversacion, re
 import { OrbeDelAsistente } from './orbe-del-asistente.tsx';
 import { SUGERENCIAS_CON_ASISTENTE, SUGERENCIAS_INICIALES } from './logica-hilo.ts';
 import { AVISO_SIN_IA, AVISO_SIN_PERMISO, AVISO_TOPE, MARCADOR_DE_LA_CAJA, SALUDO_CON_ASISTENTE, SALUDO_VACIO } from './logica-panel.ts';
+import { topeDeLaCaja } from './logica-caja.ts';
 import { pantallaDesdeRuta } from './logica-pantalla.ts';
 import { EncabezadoDeVista } from './piezas-de-vista.tsx';
 import { AjustesDelAsistente } from './ajustes-conectado.tsx';
@@ -112,9 +113,9 @@ function Cuerpo({ c, vista, estado, alVolver, alNavegar, alAbrir, alElegirSugere
   );
 }
 
-type PropsDePie = { c: Conversacion; voz: ReconocedorDeVoz; entrada: ReturnType<typeof useEntradaDeTexto>; puedeDictar: boolean; refTexto: RefObject<HTMLTextAreaElement | null> };
+type PropsDePie = { c: Conversacion; voz: ReconocedorDeVoz; entrada: ReturnType<typeof useEntradaDeTexto>; puedeDictar: boolean; refTexto: RefObject<HTMLTextAreaElement | null>; maximo: number };
 
-function Pie({ c, voz, entrada, puedeDictar, refTexto }: PropsDePie): ReactNode {
+function Pie({ c, voz, entrada, puedeDictar, refTexto, maximo }: PropsDePie): ReactNode {
   if (!puedeDictar) return <p role="status" className="text-sm text-texto-suave">{AVISO_SIN_PERMISO}</p>;
   return (
     <CajaDeMensaje
@@ -124,7 +125,7 @@ function Pie({ c, voz, entrada, puedeDictar, refTexto }: PropsDePie): ReactNode 
       alAlternarVoz={entrada.alAlternarVoz}
       voz={voz}
       ocupado={c.ocupado}
-      maximo={MAXIMO_DE_TEXTO_DE_CAPTURA}
+      maximo={maximo}
       marcador={MARCADOR_DE_LA_CAJA}
       refTexto={refTexto}
       alDetener={c.detener}
@@ -142,13 +143,15 @@ export function PanelDelAgente({ abierto, alCerrar, migas, puedeDictar }: Props)
   const navegar = useNavigate();
   const { pathname } = useLocation();
   const voz = useReconocedor();
-  const entrada = useEntradaDeTexto(voz);
   const estado = useQuery({ queryKey: CLAVE_ESTADO_DEL_AGENTE, queryFn: async () => datosOError(await estadoDelAgente()), enabled: abierto, staleTime: 30_000 });
-  const c = useConversacion(voz, entrada, pantallaDesdeRuta(pathname), estado.data?.activo === true);
+  const conectado = estado.data?.activo === true;
+  // Con el asistente activo la caja admite un mensaje largo; sin él, solo lo que cabe en un dictado.
+  const maximo = topeDeLaCaja(conectado);
+  const entrada = useEntradaDeTexto(voz, maximo);
+  const c = useConversacion(voz, entrada, pantallaDesdeRuta(pathname), conectado);
   const [vista, setVista] = useState<Vista>('conversacion');
   const [amplio, setAmplio] = useState(false);
   const restaurada = useRef(false);
-  const conectado = estado.data?.activo === true;
   const { abrir, conversacionId, hilo, ocupado } = c;
 
   // Al volver (recargar la página, volver mañana) se reabre la conversación que se estaba usando, si fue hace poco y el panel sigue vacío.
@@ -192,7 +195,7 @@ export function PanelDelAgente({ abierto, alCerrar, migas, puedeDictar }: Props)
   const pie = vista !== 'conversacion' ? null : (
     <>
       {c.freno ? <AvisoDeFreno freno={c.freno} alNueva={alNueva} /> : null}
-      <Pie c={c} voz={voz} entrada={entrada} puedeDictar={puedeDictar} refTexto={refTexto} />
+      <Pie c={c} voz={voz} entrada={entrada} puedeDictar={puedeDictar} refTexto={refTexto} maximo={maximo} />
     </>
   );
 

@@ -81,3 +81,34 @@ Comprobado además por HTTP con sesión de cada usuario: `yo` devuelve su empres
 - Las pruebas de la bandeja y de las automatizaciones que cuentan filas globales no deben correrse contra `capaz`; no es el caso de la suite.
 - Vencimientos de prueba: Compras (Distribuidora) y Pedidos (Ferretería) están «en prueba» por 15 y 10 días desde que se siembra; si venció, vuelve a correr el sembrador (`activar` renueva el plazo solo si el módulo no existe) o actívalo desde la consola `/plataforma`.
 - Si cambian las herramientas (nombres o argumentos), el sembrador fallará en esa sección y la dejará anotada con `⚠` sin detener las demás.
+
+## Ferretería: carga en masa en una empresa que ya existe
+
+`apps/api/scripts/sembrar-ferreteria.ts` llena **una** empresa tuya (por ejemplo, una de pruebas recién creada) con unos 100 registros por área, encadenados como en el uso real. A diferencia del sembrador de arriba, **no crea cuentas ni empresas y no abre la base**: inicia sesión con tu correo y escribe solo por la API.
+
+```bash
+pnpm db:up && pnpm db:migrar
+pnpm --filter api build && pnpm --filter api start     # en otra consola
+pnpm --filter api db:sembrar-ferreteria -- --empresa "Nombre exacto de la empresa"
+```
+
+- Pide correo y contraseña (la contraseña no se muestra). Sin consola: `CAPAZ_CORREO` y `CAPAZ_CLAVE`.
+- Contra un servidor desplegado: añade `--api https://tu-dominio`. Pide confirmar el nombre de la empresa; **lo cargado no se puede borrar registro por registro**.
+- Si a la empresa le faltan módulos, pregunta si los activa en prueba de 30 días (`--activar` responde que sí). Contra un servidor desplegado usa las conexiones `NEON_*` del `.env`; los que falten se omiten.
+- Publicado: `https://capaz-erp.vercel.app`. Con las credenciales en un archivo ignorado por git: `node --env-file=../../.env.sembrado scripts/sembrar-ferreteria.ts --api https://capaz-erp.vercel.app --empresa "Nombre"`.
+- Al final imprime los casos cargados, con un código de ejemplo de cada uno, y lo que no se pudo.
+- Se puede volver a correr: cuenta lo que hay y no repite.
+
+**La cascada:** catálogo y contactos → almacén → compras (recepción → entrada al almacén y deuda por pagar) → CRM → cotizaciones (aceptada → pedido) → pedidos y guías → taller → personal (adelanto → egreso) → cuentas, deudas, abonos, constancias y comprobantes. Lo que une un área con otra pasa por la **bandeja**: casi todo se aprueba y algo queda pendiente o descartado a propósito.
+
+**Caso que falla a propósito:** algunas deudas quedan pendientes en la bandeja con el vencimiento anterior a hoy. Al aprobarlas tal cual, el ERP responde «El vencimiento no puede ser anterior a la fecha de la deuda». Pasa cuando se confirma un pedido u orden cuya entrega ya venció.
+
+**Sin contraseña (desde el navegador).** Genera el script, inicia sesión en la página y pégalo en la consola (F12):
+
+```bash
+node_modules/.pnpm/esbuild@*/node_modules/esbuild/bin/esbuild apps/api/scripts/sembrar-en-navegador.ts --bundle --format=iife --charset=utf8 \
+  --define:CORREO_ESPERADO='"correo@de-la-cuenta.com"' --outfile=dist/sembrar-en-el-navegador.js
+```
+
+Solo corre en la sesión de ese correo, muestra la empresa y pide confirmar antes de escribir. No activa módulos: los que falten se omiten.
+

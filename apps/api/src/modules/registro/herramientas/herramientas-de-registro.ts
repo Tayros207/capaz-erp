@@ -1,5 +1,7 @@
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Optional, type OnModuleInit } from '@nestjs/common';
 import { RegistroDeFuentesDeTiempo } from '../../../core/automatizaciones/tipos.js';
+import { Cifrador } from '../../../core/conectores/cifrado.js';
+import { CIFRADOR } from '../../../core/conectores/tokens.js';
 import { RegistroDeConsumidores } from '../../../core/eventos/registro-de-consumidores.js';
 import { RegistroDeInterpretes } from '../../../core/captura/registro-de-interpretes.js';
 import { RegistroDeHerramientas } from '../../../core/herramientas/registro.js';
@@ -30,6 +32,22 @@ import { comprobanteAnular, comprobanteRegistrar, comprobantesListar } from './c
 import { crearConstanciaEmitir, crearConstanciasListar } from './constancias-herramientas.js';
 import { deudasCopiarFijos } from './pagos-fijos-herramientas.js';
 import { politicaFiscalGuardar, politicaFiscalVer } from './politica-fiscal-herramientas.js';
+import { cuentasProveedorListar } from './cuentas-proveedor-lectura.js';
+import { crearHerramientasDeCuentasDeProveedor } from './cuentas-proveedor-escritura.js';
+import { pagoEditar, pagoAnular } from './pago-editar-anular.js';
+import { pagoProgramar } from './pago-programar.js';
+import { pagosAprobar, pagosRechazar } from './pagos-aprobacion-herramientas.js';
+import { pagosConfigCambiar } from './pagos-config-cambiar.js';
+import { pagoVer, pagosConfigVer, pagosListar } from './pagos-lectura.js';
+import { loteArmar } from './lotes-armar.js';
+import { crearLoteExportar } from './lotes-exportar.js';
+import { loteSacarPago, loteAnular } from './lotes-cambios.js';
+import { loteVer, lotesListar } from './lotes-lectura.js';
+import { pagoComprobanteSubir, pagoComprobantesVer } from './pago-comprobantes.js';
+import { pagoMarcarFallido } from './pago-marcar-fallido.js';
+import { pagoMarcarPagado } from './pago-marcar-pagado.js';
+import { pagosHistorial, pagosResumen } from './pagos-resumen-herramientas.js';
+import { ventaCalcular } from './venta-calcular.js';
 
 export const HERRAMIENTAS_DE_REGISTRO = [
   comprobanteRegistrar,
@@ -69,9 +87,33 @@ export const HERRAMIENTAS_DE_REGISTRO = [
   cajaDelDia,
   registroResumen,
   registroCoberturaDelMes,
+  ventaCalcular,
   semanaRevisar,
   semanaCerrar,
   deudasCopiarFijos,
+  // Pagos a proveedores (0051). Las que cifran o descifran números de cuenta se arman con el cifrador, abajo.
+  cuentasProveedorListar,
+  pagosListar,
+  pagoVer,
+  pagoProgramar,
+  pagoEditar,
+  pagoAnular,
+  pagosAprobar,
+  pagosRechazar,
+  pagosConfigVer,
+  pagosConfigCambiar,
+  // Lotes, pagado, comprobantes, resumen e historial (P3). `lote_exportar` descifra números de cuenta: se arma con el cifrador, abajo.
+  loteArmar,
+  lotesListar,
+  loteVer,
+  loteSacarPago,
+  loteAnular,
+  pagoMarcarPagado,
+  pagoMarcarFallido,
+  pagoComprobanteSubir,
+  pagoComprobantesVer,
+  pagosResumen,
+  pagosHistorial,
 ] as const;
 
 /** Todo lo que el módulo `registro` aporta al servidor: herramientas, consumidores de eventos y fuentes de tiempo. */
@@ -83,10 +125,17 @@ export class HerramientasDeRegistro implements OnModuleInit {
     @Inject(RegistroDeFuentesDeTiempo) private readonly fuentes: RegistroDeFuentesDeTiempo,
     @Inject(RegistroDeInterpretes) private readonly interpretes: RegistroDeInterpretes,
     @Inject(RegistroDeTrabajos) private readonly trabajos: RegistroDeTrabajos,
+    @Optional() @Inject(CIFRADOR) private readonly cifrador: Cifrador | null,
   ) {}
 
   onModuleInit(): void {
-    this.herramientas.agregar([...HERRAMIENTAS_DE_REGISTRO, crearConstanciaEmitir(this.trabajos), crearConstanciasListar(this.trabajos)]);
+    this.herramientas.agregar([
+      ...HERRAMIENTAS_DE_REGISTRO,
+      crearConstanciaEmitir(this.trabajos),
+      crearConstanciasListar(this.trabajos),
+      ...crearHerramientasDeCuentasDeProveedor(this.cifrador ?? null),
+      crearLoteExportar(this.cifrador ?? null),
+    ]);
     this.consumidores.agregar(CONSUMIDORES_DE_REGISTRO);
     this.fuentes.agregar(FUENTES_DE_REGISTRO);
     this.interpretes.agregar([interpreteDeRegistro]);

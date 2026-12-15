@@ -65,7 +65,7 @@ describe('recortar', () => {
 
   it('nunca pasa del máximo, con cualquier tamaño de entrada', () => {
     for (const n of [0, 1, 10, 100, 1000, 5000]) {
-      for (const maximo of [200, 500, 2000, 6000]) {
+      for (const maximo of [200, 500, 2000, 6000, 10_000]) {
         const salida = recortar(exito({ items: lista(n) }), maximo);
         expect(salida.length, `n=${n} máximo=${maximo}`).toBeLessThanOrEqual(maximo);
         expect(() => JSON.parse(salida)).not.toThrow();
@@ -73,8 +73,8 @@ describe('recortar', () => {
     }
   });
 
-  it('el tope por defecto es 6.000 caracteres', () => {
-    expect(recortar(exito({ items: lista(2000) })).length).toBeLessThanOrEqual(6000);
+  it('el tope por defecto es 10.000 caracteres', () => {
+    expect(recortar(exito({ items: lista(2000) })).length).toBeLessThanOrEqual(10_000);
   });
 
   it('una confirmación que llegara por error no filtra el token ni el resumen', () => {

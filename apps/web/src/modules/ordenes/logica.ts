@@ -16,7 +16,6 @@ import {
   type PedidoDto,
   type TotalesDePedido,
 } from '@capaz/shared';
-import { formatearSoles } from '../../shared/formato/soles.ts';
 import type { TonoDeInsignia } from '../../shared/ui/insignia.tsx';
 
 // Lógica pura de las pantallas de pedidos: sin React ni red. Los totales y los pasos permitidos salen
@@ -311,9 +310,7 @@ export function argumentosDeEdicion(p: PedidoCompletoDto, f: FormularioDePedido)
   return Object.keys(args).length > 1 ? args : null;
 }
 
-// --- Tablero y entregas ---
-
-export type ColumnaDePedidos<T extends PedidoDto = PedidoDto> = { id: EstadoDePedido; titulo: string; resumen: string; filas: T[] };
+// --- Tablero (por etapa: `logica-produccion.ts`) y entregas ---
 
 /** «Mil volantes» o «Mil volantes (+2 más)»; `null` si el pedido todavía no tiene líneas. */
 export function textoDelTrabajo(p: Pick<PedidoDeListaDto, 'trabajo' | 'lineas'>): string | null {
@@ -325,14 +322,6 @@ export function textoDelTrabajo(p: Pick<PedidoDeListaDto, 'trabajo' | 'lineas'>)
 export function pasoDeUnToque(estado: EstadoDePedido): Paso | null {
   const paso = siguientePaso(estado);
   return paso?.tipo === 'estado' && (paso.estado === 'en_proceso' || paso.estado === 'listo') ? paso : null;
-}
-
-/** Una columna por estado abierto, con el total de sus pedidos como resumen. */
-export function columnasDeTablero<T extends PedidoDto>(pedidos: readonly T[]): ColumnaDePedidos<T>[] {
-  return ESTADOS_ABIERTOS_DE_PEDIDO.map((estado) => {
-    const filas = pedidos.filter((p) => p.estado === estado);
-    return { id: estado, titulo: ETIQUETA_DE_ESTADO[estado], resumen: formatearSoles(filas.reduce((s, p) => s + p.totalCentimos, 0)), filas };
-  });
 }
 
 export type GrupoDeEntregas<P extends PedidoDto = PedidoDto> = { id: 'atrasados' | 'hoy' | 'proximos'; titulo: string; pedidos: P[] };
@@ -360,6 +349,8 @@ export function textoDeEvento(e: Pick<EventoDePedidoDto, 'tipo' | 'estadoAnterio
     case 'editado': return 'Se editó el borrador';
     case 'confirmado': return 'Se confirmó y recibió su número';
     case 'estado': return `Pasó de ${estado(e.estadoAnterior)} a ${estado(e.estadoNuevo)}`;
+    // La nota ya trae el «de → a» con los nombres de las etapas (`«Diseño» → «Impresión»`).
+    case 'etapa': return e.nota ? `Cambió de etapa: ${e.nota}` : 'Cambió de etapa';
     case 'cancelado': return `Se canceló (estaba ${estado(e.estadoAnterior)})`;
     case 'nota': return e.nota ?? 'Nota';
     case 'datos_editados': return 'Se corrigieron los datos del pedido';

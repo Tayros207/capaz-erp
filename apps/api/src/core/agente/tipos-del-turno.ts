@@ -90,6 +90,9 @@ export type DependenciasDelBucle = {
   reloj: () => number;
 };
 
+/** Cómo se llama cada área para la persona: su nombre en el menú («Dinero») y su familia («Finanzas»). Sale de los manifiestos, no se escribe a mano. */
+export type NombresDeArea = Readonly<Record<string, { nombre: string; familia: string | null }>>;
+
 export type EntradaDelBucle = {
   turnoId: string;
   /**
@@ -104,6 +107,8 @@ export type EntradaDelBucle = {
   pantalla: PantallaDelAgente | null;
   origen: 'texto' | 'voz';
   prompt: { fijo: string; variable: string };
+  /** Para que `software_mapa` entienda «dinero» o «finanzas» como el área «registro». Sin esto solo vale el código. */
+  nombresDeArea?: NombresDeArea;
   /** Mensajes anteriores de la conversación, solo texto. */
   historial: readonly { role: 'user' | 'assistant'; content: string }[];
   /**

@@ -100,7 +100,7 @@ function pasadaDeVueltas(c: ContextoDeLlamada, h: HerramientaRegistrada, politic
 function resolver(c: ContextoDeLlamada, nombre: string, args: unknown): Promise<Respuesta<unknown>> | Respuesta<unknown> {
   const { registro } = c.dep;
   const { ctx, modo } = c.entrada;
-  if (nombre === META_SOFTWARE_MAPA) return mapaDelSoftware(registro.todas(), ctx, modo, args);
+  if (nombre === META_SOFTWARE_MAPA) return mapaDelSoftware(registro.todas(), ctx, modo, args, c.entrada.nombresDeArea);
   if (nombre === META_HERRAMIENTA_DESCRIBIR) return describirHerramienta(registro.todas(), ctx, modo, args);
   if (nombre === META_WEB_BUSCAR || nombre === META_WEB_LEER) return atenderWeb(c, nombre, args);
   return ejecutarNegocio(c, nombre, args);

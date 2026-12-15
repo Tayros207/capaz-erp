@@ -41,6 +41,7 @@ export const emitirGuiaSchema = z
     clienteId: z.uuid(),
     fechaTraslado: z.iso.date(),
     destinatarioDocumento: opcional(40),
+    destinatarioTelefono: opcional(40),
     puntoPartida: texto(300).min(1, { error: 'Indica el punto de partida.' }),
     puntoLlegada: texto(300).min(1, { error: 'Indica el punto de llegada.' }),
     motivo: z.enum(MOTIVOS_DE_TRASLADO),
@@ -88,6 +89,7 @@ export const guiaSchema = z.strictObject({
   clienteId: z.string(),
   destinatarioNombre: z.string(),
   destinatarioDocumento: z.string().nullable(),
+  destinatarioTelefono: z.string().nullable(),
   fechaEmision: z.iso.date(),
   fechaTraslado: z.iso.date(),
   puntoPartida: z.string(),
@@ -165,7 +167,7 @@ export const candidatoParaGuiaSchema = z.strictObject({
 export type CandidatoParaGuiaDto = z.infer<typeof candidatoParaGuiaSchema>;
 
 export const preparacionDeGuiaSchema = z.strictObject({
-  cliente: z.strictObject({ id: z.string(), nombre: z.string(), documento: z.string().nullable(), direccion: z.string().nullable() }),
+  cliente: z.strictObject({ id: z.string(), nombre: z.string(), documento: z.string().nullable(), telefono: z.string().nullable(), direccion: z.string().nullable() }),
   pedidos: z.array(pedidoParaGuiaSchema),
   candidatos: z.array(candidatoParaGuiaSchema),
 });

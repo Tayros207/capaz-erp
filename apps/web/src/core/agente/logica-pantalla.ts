@@ -52,6 +52,12 @@ function entidadDelModulo(codigo: string, resto: readonly string[]): PantallaDel
 }
 
 /**
+ * Pantallas que no cuelgan de `/m/<módulo>/…` pero usan las herramientas de un módulo (las mismas condiciones de acceso que el menú).
+ * Con el módulo, el asistente trae a mano esas herramientas en vez de tener que buscarlas. «Agenda» no está: junta varios módulos.
+ */
+const MODULO_DE_PANTALLA_DEL_NUCLEO: ReadonlyMap<string, string> = new Map([['comprobantes', 'registro'], ['contador', 'registro'], ['mostrador', 'registro']]);
+
+/**
  * Convierte el camino de la barra de direcciones en lo que se le cuenta al asistente. Solo se reconoce una entidad
  * si su id tiene forma de UUID; una ruta con caracteres raros (consulta, espacios) se descarta entera.
  */
@@ -65,5 +71,5 @@ export function pantallaDesdeRuta(pathname: string): PantallaDelAgente {
     if (codigo === undefined || !CODIGO_DE_MODULO.test(codigo)) return { ruta, modulo: null, entidad: null };
     return { ruta, modulo: codigo, entidad: entidadDelModulo(codigo, segmentos.slice(2)) };
   }
-  return { ruta, modulo: null, entidad: entidadDelNucleo(segmentos) };
+  return { ruta, modulo: MODULO_DE_PANTALLA_DEL_NUCLEO.get(segmentos[0] ?? '') ?? null, entidad: entidadDelNucleo(segmentos) };
 }

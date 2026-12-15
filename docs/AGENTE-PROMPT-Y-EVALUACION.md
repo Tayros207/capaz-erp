@@ -14,8 +14,8 @@ Lo arma `core/agente/prompt.ts` (función pura `armarPrompt(datos): { fijo: stri
 |---|---|
 | `{{empresa}}` | `core.empresa_config.razon_social`; si está vacío, el nombre de la organización |
 | `{{moneda}}`, `{{zona}}` | `core.empresa_config.moneda` y `.zona_horaria` (por defecto `PEN` y `America/Lima`) |
-| `{{modulos}}` | `ctx.modulos` de la sesión: una línea por módulo con `puedeEntrar`, con el nombre del manifiesto y «puedes cambiar» o «solo consulta» según `puedeEscribir` |
-| `{{pantallas}}` | `core/agente/pantallas-del-erp.ts`: las pantallas que no son un módulo (Mostrador, Agenda, Para tu contador, Máquinas, seguimiento del pedido), solo si la persona puede abrirlas. Su texto está escrito a mano: si cambia una pantalla, se cambia aquí |
+| `{{modulos}}` | `ctx.modulos` de la sesión: una línea por módulo con `puedeEntrar`, con el nombre del manifiesto y «puedes cambiar» o «solo consulta» según `puedeEscribir`. Si el nombre del menú no es el código del área, la línea lo trae entre «» (`- Dinero («registro»): …`): la persona dice «dinero» y `software_mapa` pide «registro». `software_mapa` también acepta el nombre («Dinero») o el del menú («Finanzas», si nombra una sola área) y responde con el nombre de cada área (`core/agente/nombres-de-area.ts`, 2026-12-15) |
+| `{{pantallas}}` | `core/agente/pantallas-del-erp.ts`: las pantallas que no son un módulo (Mostrador, Agenda, Comprobantes, Para tu contador, Máquinas, seguimiento del pedido), solo si la persona puede abrirlas. Su texto está escrito a mano: si cambia una pantalla, se cambia aquí. Cuando el asistente puede hacer lo mismo con herramientas, el texto dice «tú puedes» y nombra cuáles (Mostrador: `productos_buscar` + `venta_calcular` + `movimiento_registrar` / `deuda_crear[_con_adelanto]`; Agenda: `pedidos_listar`, `deudas_listar`, `actividades_listar`; Seguimiento: lee y desactiva enlaces, no los crea). Lo que no puede (crear el enlace, descargar el archivo del contador, calcular el IGV) también lo dice |
 | `{{modo}}` | `ninguna`, `borradores` o `directa` (política, diseño §7) |
 | `{{fecha}}` | `hoyDeLaEmpresa(tx)` + la hora **redondeada hacia abajo a la hora en punto** en la zona de la empresa |
 | `{{rol}}` | `ctx.rol` traducido: `owner` → propietario, `admin` → administrador, `member` → miembro |
@@ -117,7 +117,7 @@ Te habla una persona con el rol de {{rol}}.
 5. El bloque **fijo** es idéntico entre dos llamadas con distinta pantalla y distinta hora (protege la caché).
 6. Una `pantalla` con una entidad escribe el id tal cual y ninguna otra cadena del cliente.
 7. El prompt no contiene el nombre ni el correo de la persona.
-8. El bloque fijo mide menos de 6.000 caracteres (presupuesto de ~1.500 tokens).
+8. El bloque fijo mide menos de 9.500 caracteres (presupuesto de ~2.400 tokens; lo comprueba `prompt.spec.ts`).
 
 ### 1.6 Freno por contenido externo (bloque C del módulo MCP, 2026-12-02)
 

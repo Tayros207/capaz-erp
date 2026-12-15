@@ -55,3 +55,32 @@ export function calcularLineasDeMovimiento(entradas: readonly LineaDeMovimientoE
   }));
   return { lineas, totalCentimos: lineas.reduce((suma, l) => suma + l.subtotalCentimos, 0) };
 }
+
+/**
+ * «Cuánto suma esta venta»: la cuenta del carrito del Mostrador (subtotales, total y vuelto) con la misma `importe` del servidor.
+ * Existe para quien no debe sumar a mano, como el asistente: el total que usa sale del sistema y no de su cabeza.
+ */
+export const calcularVentaSchema = z.strictObject({
+  lineas: lineasDeMovimientoEntradaSchema.min(1, { error: 'Indica al menos un producto.' }),
+  /** Con cuánto paga el cliente (céntimos). Sin él, solo se calcula el total. */
+  recibidoCentimos: z.number().int().safe().min(0).optional(),
+});
+export const ventaCalculadaSchema = z.strictObject({
+  lineas: z.array(
+    z.strictObject({
+      productoId: z.string().nullable(),
+      descripcion: z.string(),
+      unidad: z.string(),
+      cantidadMilesimas: z.number().int(),
+      precioUnitarioMilesimas: z.number().int(),
+      subtotalCentimos: z.number().int(),
+    }),
+  ),
+  totalCentimos: z.number().int(),
+  recibidoCentimos: z.number().int().nullable(),
+  /** Lo que se devuelve; `null` si no se indicó con cuánto paga. */
+  vueltoCentimos: z.number().int().nullable(),
+  /** Lo que todavía falta si pagó de menos; `null` si no se indicó con cuánto paga. */
+  faltaCentimos: z.number().int().nullable(),
+});
+export type VentaCalculadaDto = z.infer<typeof ventaCalculadaSchema>;

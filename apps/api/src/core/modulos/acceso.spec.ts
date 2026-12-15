@@ -74,9 +74,9 @@ describe('permisosEfectivos', () => {
     expect(permisosEfectivos(manifiestos, accesos)).toEqual(['clientes:ver', 'registro:ver']);
   });
 
-  it('en baja solo quedan los de lectura; con escritura en un módulo se puede editar clientes', () => {
+  it('en baja solo quedan los de lectura; con escritura en un módulo se puede editar clientes y anotar en la agenda', () => {
     expect(permisosEfectivos(manifiestos, [acceso('owner', contrato('baja'))])).toEqual(['registro:ver']);
     expect(permisosEfectivos(manifiestos, [acceso('member', contrato('baja'), { nivel: 'completo', alcance: 'todos' })])).toEqual([]);
-    expect(permisosEfectivos(manifiestos, [acceso('owner', contrato('activo'))])).toEqual(['clientes:editar', 'registro:editar', 'registro:ver']);
+    expect(permisosEfectivos(manifiestos, [acceso('owner', contrato('activo'))])).toEqual(['agenda:editar', 'clientes:editar', 'registro:editar', 'registro:ver']);
   });
 });

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { ContextoDeHerramienta, HerramientaRegistrada } from '../herramientas/tipos.js';
 import { catalogoDelTurno, PRESUPUESTO_DE_TOKENS, puedeUsar, SIEMPRE } from './catalogo-del-turno.js';
 import { esquemaLimpio, esquemaParaElModelo, tokensEstimados } from './esquema-limpio.js';
+import { describirHerramienta } from './atender-meta.js';
 import { DEFINICIONES_DE_META } from './meta-herramientas.js';
 
 const acceso = (codigo: string, o: Partial<AccesoDeModulo> = {}): AccesoDeModulo => ({ codigo, motivo: 'activo', visible: true, puedeEntrar: true, puedeEscribir: true, nivel: 'completo', alcance: 'todos', diasDePrueba: null, ...o });
@@ -152,5 +153,25 @@ describe('esquemaParaElModelo · origen', () => {
   });
   it('en cualquier otra herramienta lo deja', () => {
     expect((esquemaParaElModelo('otra', entrada) as { properties: Record<string, unknown> }).properties).toHaveProperty('origen');
+  });
+});
+
+describe('herramienta_describir · ayuda de los campos', () => {
+  const conCampos = (campos: HerramientaRegistrada['ayuda']['campos']): HerramientaRegistrada => {
+    const h = herr('comprobante_de_prueba', { modulo: 'registro', criticidad: 'lectura' });
+    return { ...h, ayuda: { ...h.ayuda, campos } };
+  };
+  const describir = (h: HerramientaRegistrada) => describirHerramienta([h], ctx(), 'directa', { nombre: h.nombre });
+
+  it('le da al modelo qué se anota en cada campo y un ejemplo, no solo el tipo del esquema', () => {
+    const r = describir(conCampos([{ nombre: 'tipo', queSeAnota: 'Código SUNAT: 01 factura, 03 boleta.', ejemplo: '01' }]));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect((r.datos as { campos: unknown }).campos).toEqual([{ nombre: 'tipo', queSeAnota: 'Código SUNAT: 01 factura, 03 boleta.', ejemplo: '01' }]);
+  });
+
+  it('una herramienta sin campos documentados no lleva la clave (no gasta tokens en un arreglo vacío)', () => {
+    const r = describir(conCampos([]));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.datos as object).not.toHaveProperty('campos');
   });
 });

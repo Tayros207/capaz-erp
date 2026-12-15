@@ -8,7 +8,9 @@ import { ServicioDeAcceso } from '../modulos/acceso.service.js';
 import { catalogoDelTurno, PRESUPUESTO_DE_TOKENS, SIEMPRE } from './catalogo-del-turno.js';
 import { esquemaParaElModelo } from './esquema-limpio.js';
 import { FLUJOS_DEL_ERP } from './guia-del-erp.js';
+import { pantallasPara } from './pantallas-del-erp.js';
 import { DINERO, DIRECTAS, LECTURAS_EXCLUIDAS, PROHIBIDAS, SIEMPRE_PERSONA } from './politica.js';
+import { armarPrompt } from './prompt.js';
 
 // El catálogo y la política del asistente contra el registro REAL de herramientas (las que existen hoy en la aplicación).
 // Si alguien renombra o borra una herramienta que una lista nombra, o añade una crítica a la lista de directas, falla aquí.
@@ -43,6 +45,17 @@ describe('el catálogo y la política contra el registro real', () => {
     expect(faltan(DINERO)).toEqual([]);
     expect(faltan(SIEMPRE_PERSONA)).toEqual([]);
     expect(SIEMPRE.filter((n) => !nombres.has(n))).toEqual([]);
+  });
+
+  it('las herramientas que el texto del asistente nombra existen (un nombre viejo en una frase lo llevaría a inventar)', () => {
+    const modulos = ['ordenes', 'registro', 'crm', 'produccion'].map((codigo) => ({ codigo, puedeEscribir: true }));
+    const { fijo } = armarPrompt({ empresa: 'Prueba', moneda: 'PEN', zona: 'America/Lima', modulos: [], modo: 'directa', ahora: new Date(), rol: null, pantalla: null, internet: true, pantallas: pantallasPara(modulos) });
+    const nombres = new Set(registro.todas().map((h) => h.nombre));
+    // Las meta-herramientas y las de internet no están en el registro de negocio: las pone el catálogo del turno.
+    const DEL_CATALOGO = new Set(['software_mapa', 'herramienta_describir', 'herramienta_llamar', 'web_buscar', 'web_leer_pagina']);
+    const citadas = [...fijo.matchAll(/«([a-z]+(?:_[a-z]+)+)»/g)].map((m) => m[1]!);
+    expect(citadas.length).toBeGreaterThan(0);
+    expect(citadas.filter((n) => !nombres.has(n) && !DEL_CATALOGO.has(n))).toEqual([]);
   });
 
   it('ninguna herramienta «directa» es crítica o mueve dinero, y las lecturas excluidas son lecturas', () => {

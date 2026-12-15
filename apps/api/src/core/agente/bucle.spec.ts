@@ -171,7 +171,7 @@ describe('correrTurno · herramientas', () => {
     t.modelo.programar([llamar('c1', 'pedidos_listar', {}), guion.respuesta('ok')]);
     await correrTurno(t.dep, entrada());
     const contenido = (mensajesDeLaRonda(t.modelo, 1).at(-1) as { content: string }).content;
-    expect(contenido.length).toBeLessThanOrEqual(6000);
+    expect(contenido.length).toBeLessThanOrEqual(10_000);
     expect(JSON.parse(contenido).datos._recortado.total).toBe(500);
   });
 

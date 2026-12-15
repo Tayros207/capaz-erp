@@ -1,0 +1,1 @@
+ALTER TABLE "ordenes"."guias" ADD COLUMN "destinatario_telefono" text;

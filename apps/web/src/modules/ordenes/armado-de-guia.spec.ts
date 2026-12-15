@@ -9,7 +9,7 @@ const C = '0198a000-0000-7000-8000-000000000003';
 
 const linea = (id: string, pendiente: number, extra = {}) => ({ pedidoLineaId: id, posicion: 0, productoId: null, descripcion: `Línea ${id}`, unidad: 'unidad', pedidaMilesimas: 5000, enviadaMilesimas: 5000 - pendiente, pendienteMilesimas: pendiente, ...extra });
 const prep = (extra: Partial<PreparacionDeGuiaDto> = {}): PreparacionDeGuiaDto => ({
-  cliente: { id: 'c1', nombre: 'Imprenta Sol', documento: 'RUC 20123456789', direccion: 'Jr. Cusco 2' },
+  cliente: { id: 'c1', nombre: 'Imprenta Sol', documento: 'RUC 20123456789', telefono: '987654321', direccion: 'Jr. Cusco 2' },
   pedidos: [{ id: 'p1', codigo: 'PED-1', estado: 'listo', fecha: '2026-11-01', entregaEl: null, lineas: [linea('l1', 5000), linea('l2', 0)] }],
   candidatos: [],
   ...extra,
@@ -74,7 +74,7 @@ describe('argumentosDeEmision', () => {
     }));
     expect(a.clienteId).toBe('c1');
     expect(a.lineas).toEqual([{ tipo: 'pedido', pedidoLineaId: 'l1', cantidadMilesimas: 5000 }, { tipo: 'libre', descripcion: 'Flete', cantidadMilesimas: 1000 }]);
-    expect(a).toMatchObject({ puntoLlegada: 'Jr. Cusco 2', bultos: null, destinatarioDocumento: null, transportista: null, motivoDetalle: null });
+    expect(a).toMatchObject({ puntoLlegada: 'Jr. Cusco 2', bultos: null, destinatarioDocumento: null, destinatarioTelefono: null, transportista: null, motivoDetalle: null });
   });
   it('con transporte público manda el transportista, y con «Otro», el detalle', () => {
     const p = prep();

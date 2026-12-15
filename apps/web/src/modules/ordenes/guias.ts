@@ -1,4 +1,4 @@
-import { formatoDeHoja, type FormatoDeHoja } from '../../shared/impresion/logica-impresion.ts';
+import type { FormatoDeHoja } from '../../shared/impresion/logica-impresion.ts';
 import type { GuiaCompletaDto, EstadoDeGuia, MotivoDeTraslado, ModalidadDeTraslado } from '@capaz/shared';
 import { formatearCantidad } from '../../shared/formato/milesimas.ts';
 import type { TonoDeInsignia } from '../../shared/ui/insignia.tsx';
@@ -23,10 +23,14 @@ export const TONO_DE_ESTADO_DE_GUIA: Readonly<Record<EstadoDeGuia, TonoDeInsigni
 
 export const AVISO_DE_GUIA = 'Guía de entrega interna, sin valor tributario';
 
+/** Lo que firma quien recibe: así la guía firmada deja constancia de que llegó completa y bien. */
+export const TEXTO_DE_CONFORMIDAD = 'Recibí conforme los bienes detallados, completos y en buen estado.';
+
 /** Los datos del traslado como se escriben en el formulario: todo texto, salvo motivo y modalidad. */
 export type DatosDeTraslado = {
   fechaTraslado: string;
   destinatarioDocumento: string;
+  destinatarioTelefono: string;
   puntoPartida: string;
   puntoLlegada: string;
   motivo: MotivoDeTraslado;
@@ -44,11 +48,12 @@ export type DatosDeTraslado = {
 export function trasladoInicial(
   hoy: string,
   empresa: { direccionFiscal?: string | null } | null | undefined,
-  cliente: { documento?: string | null; direccion?: string | null } | null | undefined,
+  cliente: { documento?: string | null; telefono?: string | null; direccion?: string | null } | null | undefined,
 ): DatosDeTraslado {
   return {
     fechaTraslado: hoy,
     destinatarioDocumento: cliente?.documento ?? '',
+    destinatarioTelefono: cliente?.telefono ?? '',
     puntoPartida: empresa?.direccionFiscal ?? '',
     puntoLlegada: cliente?.direccion ?? '',
     motivo: 'venta',
@@ -87,6 +92,7 @@ export function guiaParaImprimirDesde(g: GuiaCompletaDto): GuiaParaImprimir {
     traslado: {
       fechaTraslado: g.fechaTraslado,
       destinatarioDocumento: g.destinatarioDocumento ?? '',
+      destinatarioTelefono: g.destinatarioTelefono ?? '',
       puntoPartida: g.puntoPartida,
       puntoLlegada: g.puntoLlegada,
       motivo: g.motivo,
@@ -116,6 +122,8 @@ export function paresDeDestinatario(g: GuiaParaImprimir): Array<{ etiqueta: stri
   return [
     { etiqueta: 'Cliente', valor: g.destinatarioNombre },
     { etiqueta: 'Documento', valor: g.traslado.destinatarioDocumento },
+    // El teléfono sale solo si se escribió: sin él no queda una fila de rayas.
+    ...(g.traslado.destinatarioTelefono.trim() !== '' ? [{ etiqueta: 'Teléfono', valor: g.traslado.destinatarioTelefono }] : []),
     { etiqueta: 'Pedidos', valor: g.pedidos.join(', ') },
     { etiqueta: 'Fecha de emisión', valor: formatearDia(g.fechaEmision) },
   ];
@@ -141,5 +149,21 @@ export type FilaDeGuia = { n: number; pedido: string; descripcion: string; canti
 export const filasDeGuia = (lineas: readonly LineaParaImprimir[]): FilaDeGuia[] =>
   lineas.map((l, i) => ({ n: i + 1, pedido: l.pedido ?? '—', descripcion: l.descripcion, cantidad: formatearCantidad(l.cantidadMilesimas, l.unidad) }));
 
-/** Una guía de pocas líneas sale en un cuarto de hoja (A6), una mediana en media hoja (A5) y una larga en A4. */
-export const formatoDeGuia = (lineas: number): FormatoDeHoja => formatoDeHoja('sin-precios', lineas);
+// La guía lleva mucho fuera de la tabla (destinatario, traslado, paquetes, conformidad y dos firmas): en un cuarto de hoja (A6) no
+// cabe ni con una línea. Se midió imprimiendo con datos reales: en media hoja (A5) caben unos 10 renglones de tabla con todo lo demás
+// escrito; en A4, unos 18. Por eso el formato sale de lo que de verdad ocupa la guía, no solo de cuántas líneas tiene.
+const CARACTERES_POR_RENGLON_EN_A5 = 38;
+const RENGLONES_QUE_CABEN_EN_A5 = 8;
+
+/** Cuánto ocupa la guía en renglones de tabla de media hoja: las líneas (que se parten si son largas), más lo que suman paquetes, observaciones y datos largos. */
+export function renglonesDeGuia(g: Pick<GuiaParaImprimir, 'lineas' | 'traslado' | 'destinatarioNombre'>): number {
+  const t = g.traslado;
+  const deLineas = g.lineas.reduce((s, l) => s + Math.max(1, Math.ceil(l.descripcion.trim().length / CARACTERES_POR_RENGLON_EN_A5)), 0);
+  const hayExtras = t.bultos.trim() !== '' || t.observaciones.trim() !== '';
+  const extras = hayExtras ? 3 + Math.floor(t.observaciones.trim().length / 100) : 0;
+  const largos = (g.destinatarioNombre.length > 40 ? 1 : 0) + (t.puntoLlegada.length > 45 ? 1 : 0) + (t.puntoPartida.length > 45 ? 1 : 0);
+  return deLineas + extras + largos + (t.modalidad === 'publico' ? 1 : 0);
+}
+
+/** Una guía corta sale en media hoja (A5) y el resto en A4, para que quede en UNA sola hoja. Si ni A4 alcanza, sigue en una segunda. */
+export const formatoDeGuia = (g: Pick<GuiaParaImprimir, 'lineas' | 'traslado' | 'destinatarioNombre'>): FormatoDeHoja => (renglonesDeGuia(g) <= RENGLONES_QUE_CABEN_EN_A5 ? 'a5' : 'a4');

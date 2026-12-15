@@ -2,7 +2,7 @@
 // Los días son `AAAA-MM-DD` de calendario (sin horas ni zonas).
 
 export type ClaseDeEvento = 'entrega' | 'cobro' | 'pago' | 'llamada';
-export type Evento = { id: string; dia: string; clase: ClaseDeEvento; titulo: string; detalle: string; ruta: string; montoCentimos: number | null };
+export type Evento = { id: string; dia: string; clase: ClaseDeEvento; titulo: string; detalle: string; ruta: string; montoCentimos: number | null; /** Quién lleva la entrega (solo se sabe en las entregas); sirve para «mis cosas». */ responsableId?: string | null };
 
 export const CLASES: ReadonlyArray<{ clase: ClaseDeEvento; texto: string; punto: string }> = [
   { clase: 'entrega', texto: 'Entregas', punto: 'bg-acento-cian' },
@@ -13,7 +13,7 @@ export const CLASES: ReadonlyArray<{ clase: ClaseDeEvento; texto: string; punto:
 
 const aFecha = (dia: string) => new Date(`${dia}T00:00:00Z`);
 const aDia = (f: Date) => f.toISOString().slice(0, 10);
-const masDias = (dia: string, n: number) => { const f = aFecha(dia); f.setUTCDate(f.getUTCDate() + n); return aDia(f); };
+export const masDias = (dia: string, n: number) => { const f = aFecha(dia); f.setUTCDate(f.getUTCDate() + n); return aDia(f); };
 
 /** `AAAA-MM` más `n` meses. */
 export function moverMes(mes: string, n: number): string {

@@ -35,6 +35,16 @@ describe('pantallaDesdeRuta', () => {
     expect(pantallaDesdeRuta('/clientes')).toEqual({ ruta: '/clientes', modulo: null, entidad: null });
   });
 
+  it('Comprobantes, Para tu contador y Mostrador usan las herramientas de Finanzas, y la Agenda (que junta varios módulos) ninguna', () => {
+    for (const ruta of ['/comprobantes', '/contador', '/mostrador']) {
+      expect(pantallaDesdeRuta(ruta)).toEqual({ ruta, modulo: 'registro', entidad: null });
+    }
+    expect(pantallaDesdeRuta('/agenda').modulo).toBeNull();
+    // Un nombre de propiedad de objeto no es una pantalla: el módulo que se envía tiene que ser un texto o nada.
+    expect(pantallaDesdeRuta('/constructor').modulo).toBeNull();
+    expect(pantallaDesdeRuta('/__proto__').modulo).toBeNull();
+  });
+
   it('un segmento que no es UUID no cuenta como id', () => {
     expect(pantallaDesdeRuta('/clientes/nuevo').entidad).toBeNull();
     expect(pantallaDesdeRuta('/m/produccion/123').entidad).toBeNull();

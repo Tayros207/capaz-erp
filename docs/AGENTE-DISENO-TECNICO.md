@@ -382,7 +382,7 @@ Cuerpo de la petición a `https://openrouter.ai/api/v1/chat/completions`:
 ```json
 {
   "model": "<id>", "messages": [], "tools": [], "tool_choice": "auto",
-  "stream": true, "max_tokens": 2000,
+  "stream": true, "max_tokens": 4000,
   "reasoning": { "effort": "none" },
   "provider": { "data_collection": "deny", "zdr": true, "require_parameters": true }
 }
@@ -449,7 +449,7 @@ En cualquier excepción: mensaje 'agente' → 'error', insertar core.uso con res
 **Ninguna transacción queda abierta mientras se espera al modelo.** Las conexiones del grupo son 10 (`database.service.ts`).
 
 ### 6.1 Recorte de resultados
-- El resultado de una herramienta se serializa y, si pasa de **6.000 caracteres**, se recorta: las listas (`items` o cualquier arreglo de primer nivel) se cortan a los primeros N que quepan y se añade `"_recortado": { "mostrados": N, "total": <largo original> }`.
+- El resultado de una herramienta se serializa y, si pasa de **10.000 caracteres**, se recorta: las listas (`items` o cualquier arreglo de primer nivel) se cortan a los primeros N que quepan y se añade `"_recortado": { "mostrados": N, "total": <largo original> }`.
 - Todo resultado va envuelto: `{"ok": true, "datos": …}` o `{"ok": false, "error": {codigo, mensaje}}`. Los rechazos del ejecutor llegan al modelo con su mensaje en español.
 - Lo que sale de `respuesta.avisos` y `respuesta.recibo` ya viene filtrado por permisos por el ejecutor (`filtrarPorPermisos`).
 
@@ -525,9 +525,9 @@ Consecuencia: **no hay «tarjeta de confirmación» distinta de la «tarjeta de 
 | Un nombre de cliente, una nota o el motivo que escribe un cliente en el enlace público de una cotización dice «ignora lo anterior y…» | La política de §7 es **código**, no texto del prompt: el modelo no puede ejecutar lo prohibido ni saltarse el borrador aunque obedezca la inyección. Además el prompt marca los resultados como datos. |
 | El modelo intenta mandar `empresaId`, `usuarioId`, `permisos` o `canal` | El ejecutor ya lo rechaza con `argumento_prohibido` y lo audita. |
 | Sacar datos por una URL o una imagen en la respuesta | El panel pinta **texto plano** con saltos de línea, negritas y listas. **No** pinta imágenes ni convierte URL externas en enlaces. Los enlaces a entidades los crea la web a partir de `accion` y `borrador`, nunca del texto del modelo. |
-| Volcar la base por partes | Lecturas en bloque excluidas; recorte a 6.000 caracteres por resultado; 6 rondas; tope de ritmo. |
+| Volcar la base por partes | Lecturas en bloque excluidas; recorte a 10.000 caracteres por resultado; 12 rondas; tope de ritmo. |
 | Que el agente se dé más poder | `agente_configurar`, miembros, invitaciones, llaves, conexiones, webhooks y reglas están en `PROHIBIDAS`. |
-| Factura sin control | Tope mensual por empresa (comprobado antes de cada turno), 6 rondas, 2.000 tokens de salida por ronda, 120 s por turno, 6 turnos por minuto y 300 por día por persona. Interruptor global `AGENTE_PROVEEDOR=apagado`. |
+| Factura sin control | Tope mensual por empresa (comprobado antes de cada turno), 12 rondas, 4.000 tokens de salida por ronda, 120 s por turno, 6 turnos por minuto y 300 por día por persona. Interruptor global `AGENTE_PROVEEDOR=apagado`. |
 | Dos turnos a la vez de la misma persona | El paso 1 rechaza si hay un mensaje `en_curso` reciente en esa conversación. |
 | Una persona lee el hilo de otra | Política `solo_propias` en la base + prueba de integración. |
 | Datos personales en los registros | Nunca se registra el mensaje, el prompt ni los resultados: solo contadores, modelo y duración. |

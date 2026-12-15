@@ -11,7 +11,9 @@ const URL_DE_CHAT = 'https://openrouter.ai/api/v1/chat/completions';
 export const MS_PARA_CONECTAR = 30_000;
 /** Silencio máximo entre dos trozos del flujo. Reinicia con cada trozo, así un turno largo y sano no tiene techo. */
 export const MS_DE_SILENCIO = 60_000;
-const MAXIMO_DE_SALIDA_POR_RONDA = 2000;
+// Lo que el modelo puede escribir en UNA ronda: el texto y los argumentos de todas sus llamadas. Si se pasa, el bucle descarta las llamadas
+// a medias y termina el turno con «La respuesta se cortó por largo», así que un tope corto pierde trabajo. Solo se paga lo que escribe. Antes era 2.000.
+const MAXIMO_DE_SALIDA_POR_RONDA = 4000;
 
 export type OpcionesDeOpenRouter = {
   apiKey: string;

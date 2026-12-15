@@ -80,7 +80,7 @@ function pantallasExtra(yo: Yo) {
   const acceso = (codigo: string) => yo.modulos.find((m) => m.codigo === codigo)?.acceso;
   const entra = (codigo: string) => acceso(codigo)?.puedeEntrar === true;
   return {
-    agenda: entra('ordenes') || entra('registro') || entra('crm') ? [fijo('agenda', 'Agenda', '/agenda', 'agenda', 'Entregas, cobros y llamadas por día', 'cian')] : [],
+    agenda: entra('ordenes') || entra('registro') || entra('crm') || yo.permisos.includes('agenda:ver') ? [fijo('agenda', 'Agenda', '/agenda', 'agenda', 'Tu día y tu semana: entregas, cobros y apuntes', 'cian')] : [],
     ventas: acceso('registro')?.puedeEscribir ? [fijo('mostrador', 'Mostrador', '/mostrador', 'mostrador', 'Vender al momento', 'esmeralda', 'Vender al momento')] : [],
     finanzas: entra('registro')
       ? [fijo('comprobantes', 'Comprobantes', '/comprobantes', 'comprobantes', 'Facturas y boletas del mes', 'gris'), fijo('contador', 'Para tu contador', '/contador', 'contador', 'El mes en Excel', 'gris')]

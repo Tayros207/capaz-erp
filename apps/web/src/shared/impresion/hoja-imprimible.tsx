@@ -40,6 +40,8 @@ type PropsHoja = {
   nombre?: string;
   /** Hasta cuándo vale lo que dice el documento (o a qué fecha está sacado); va en el recuadro del encabezado. */
   vigencia?: string | null;
+  /** Menos aire entre bloques y filas, para que un documento con mucho contenido (la guía) quepa en una sola hoja. */
+  compacta?: boolean;
 };
 
 /** Mientras la hoja está en pantalla, la página se llama como el documento: de ahí sale el nombre al guardar como PDF. */
@@ -54,12 +56,12 @@ function useNombreDelDocumento(nombre: string) {
 }
 
 /** Hoja A4 con encabezado de la empresa, título, contenido y pie. En pantalla es la vista previa. */
-export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre, vigencia }: PropsHoja) {
+export function HojaImprimible({ titulo, empresa, children, pie, aviso = AVISO_DOCUMENTO_INTERNO, formato = 'a4', para, nombre, vigencia, compacta }: PropsHoja) {
   useNombreDelDocumento(nombreDelDocumento(nombre ?? titulo, para));
   const datos = normalizarEmpresa(empresa);
   const lineasPie = lineasDelPie(pie ?? datos.pieDeDocumento, aviso);
   return (
-    <article className={unir('hoja-imprimible', formato !== 'a4' && `hoja-${formato}`)} aria-label={`Vista previa: ${titulo}`}>
+    <article className={unir('hoja-imprimible', formato !== 'a4' && `hoja-${formato}`, compacta && 'hoja-compacta')} aria-label={`Vista previa: ${titulo}`}>
       <EncabezadoDeDocumento titulo={titulo} empresa={datos} vigencia={vigencia} />
       <div className="doc-cuerpo flex flex-col gap-4">{children}</div>
       {lineasPie.length > 0 && (

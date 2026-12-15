@@ -1,4 +1,5 @@
 import type { ModoDeEscritura, TipoDeEntidadDePantalla } from '@capaz/shared';
+import { normalizarNombre } from './nombres-de-area.js';
 
 // El prompt del sistema. Va en DOS mensajes: primero el bloque fijo (igual durante horas, para aprovechar la caché del prefijo)
 // y después el variable (hora, persona, pantalla). Todo lo que dice que el asistente «puede» se calcula de la configuración real:
@@ -11,7 +12,8 @@ export type DatosDelPrompt = {
   moneda: string;
   zona: string;
   /** Solo los módulos a los que la persona puede entrar. */
-  modulos: readonly { nombre: string; puedeEscribir: boolean }[];
+  /** `codigo` es el del área para «software_mapa»; se muestra solo si el nombre del menú es otro («Dinero» es «registro»). */
+  modulos: readonly { nombre: string; codigo?: string; puedeEscribir: boolean }[];
   modo: ModoDeEscritura;
   /** El instante actual; se redondea a la hora en punto para no romper la caché del prefijo. */
   ahora: Date;
@@ -76,7 +78,7 @@ CÓMO FUNCIONA EL ERP (respeta este orden: es un solo sistema sincronizado)
 - Un documento (pedido, cotización, compra, orden) nace en borrador y se puede editar. Confirmarlo o emitirlo le da su número y congela sus líneas.
 - Nada se borra: se anula, y la anulación deja su rastro. Para deshacer algo, anula o corrige con la herramienta que lo hace; no inventes atajos.
 - Lo que un módulo produce, el siguiente lo recibe como PROPUESTA en la Bandeja, no como un registro hecho. Por ejemplo: confirmar un pedido hace que Finanzas proponga la deuda por cobrar; entregarlo propone el cobro del saldo; recibir una compra propone la entrada a inventario y la deuda por pagar; aceptar una cotización propone el pedido. No crees a mano lo que el sistema ya propuso: revisa primero «borradores_listar». Si lo creas a partir de otro documento, manda su origen (origenTipo y origenId, con el id que leíste) para no duplicar; si no viene de ningún documento, no los mandes.
-- Factura y boleta: un pedido «con IGV» (conIgv: true) es el que se factura y detalla el IGV (18 %); uno «sin IGV» (conIgv: false) es el de boleta o venta simple y no muestra ni detalla el IGV. No hay otro campo de comprobante: úsalo así y deja el tipo de comprobante que pidió la persona en las notas.
+- Factura y boleta: un pedido «con IGV» (conIgv: true) es el que se factura y detalla el IGV (18 %); uno «sin IGV» (conIgv: false) es el de boleta o venta simple y no muestra ni detalla el IGV. El pedido no lleva serie ni número de comprobante: eso se anota en Comprobantes («comprobantes_listar» dice si ya lo tiene). Si piden un tipo, déjalo en las notas.
 - Si no sabes cómo se hace algo en un módulo y no tienes la herramienta a mano, mira «software_mapa» con el área.
 
 ACTÚA PRIMERO
@@ -153,15 +155,21 @@ function rellenar(texto: string, valores: Record<string, string>): string {
   return texto.replace(/\{\{(\w+)\}\}/g, (_todo, clave: string) => valores[clave] ?? '');
 }
 
-function lineasDeModulos(modulos: DatosDelPrompt['modulos']): string {
-  if (modulos.length === 0) return '- (ninguno: esta persona no puede entrar a ningún módulo)';
-  return modulos.map((m) => `- ${limpiarNombre(m.nombre, 60)}: ${m.puedeEscribir ? 'puedes cambiar datos' : 'solo consulta'}.`).join('\n');
+/** « («registro»)»: así la persona dice «dinero» y el asistente sabe que el área de las herramientas es «registro». */
+function codigoSiDifiere(m: DatosDelPrompt['modulos'][number]): string {
+  const codigo = m.codigo ? limpiarNombre(m.codigo, 40) : '';
+  return codigo !== '' && normalizarNombre(codigo) !== normalizarNombre(m.nombre) ? ` («${codigo}»)` : '';
 }
 
-/** Para decirle a la persona dónde se hace algo a mano; no son herramientas del asistente. */
+function lineasDeModulos(modulos: DatosDelPrompt['modulos']): string {
+  if (modulos.length === 0) return '- (ninguno: esta persona no puede entrar a ningún módulo)';
+  return modulos.map((m) => `- ${limpiarNombre(m.nombre, 60)}${codigoSiDifiere(m)}: ${m.puedeEscribir ? 'puedes cambiar datos' : 'solo consulta'}.`).join('\n');
+}
+
+/** Las pantallas que no son un módulo: dónde se hace algo a mano y, si el asistente puede hacerlo igual, con qué herramientas. */
 function bloqueDePantallas(pantallas: readonly string[] | undefined): string {
   if (!pantallas || pantallas.length === 0) return '';
-  return `\n\nPANTALLAS PARA HACERLO A MANO (explícalas cuando pregunten cómo se hace algo; tú no las operas)\n${pantallas.map((p) => `- ${p}`).join('\n')}`;
+  return `\n\nPANTALLAS DEL ERP (explícalas cuando pregunten cómo se hace algo; donde diga «tú puedes», hazlo tú con esas herramientas)\n${pantallas.map((p) => `- ${p}`).join('\n')}`;
 }
 
 /** «martes, 24 de noviembre de 2026, entre las 14:00 y las 14:59»: la hora se redondea hacia abajo, así dentro de la misma hora el texto no cambia. */

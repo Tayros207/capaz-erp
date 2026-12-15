@@ -1,6 +1,6 @@
 # Precios de compra de insumos y servicios · evaluación y propuesta
 
-Fecha: 2026-12-14 · Estado: **fase 1 aprobada y construida (sin commit, sin Neon)**; las fases 2 y 3, sin aprobar.
+Fecha: 2026-12-14 · Estado: **fase 1 construida y en producción (migración `0050` en Neon)**; las fases 2 y 3, sin aprobar.
 
 ## Lo que se pide
 

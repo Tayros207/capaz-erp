@@ -91,7 +91,10 @@ export function permisosEfectivos(manifiestos: readonly ManifiestoDeModulo[], ac
     const lista = a.nivel === 'completo' && a.puedeEscribir ? m.permisosPorNivel.completo : m.permisosPorNivel.lectura;
     for (const p of lista) permisos.add(p);
   }
-  // Un `member` con escritura en algún módulo puede crear y editar clientes (núcleo compartido).
-  if (accesos.some((a) => a.codigo !== 'core' && a.puedeEscribir)) permisos.add('clientes:editar');
+  // Un `member` con escritura en algún módulo puede crear y editar clientes y anotar en la agenda (núcleo compartido).
+  if (accesos.some((a) => a.codigo !== 'core' && a.puedeEscribir)) {
+    permisos.add('clientes:editar');
+    permisos.add('agenda:editar');
+  }
   return [...permisos].sort();
 }

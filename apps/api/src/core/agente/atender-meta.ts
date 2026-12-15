@@ -4,7 +4,9 @@ import { disponibles } from './catalogo-del-turno.js';
 import { esquemaParaElModelo } from './esquema-limpio.js';
 import type { ModoDeEscritura } from '@capaz/shared';
 import { flujosDeLaHerramienta, flujosDelModulo } from './guia-del-erp.js';
+import { etiquetaDeArea, resolverArea } from './nombres-de-area.js';
 import { politicaDe, type Politica } from './politica.js';
+import type { NombresDeArea } from './tipos-del-turno.js';
 
 // Lo que responden `software_mapa` y `herramienta_describir`. Solo hablan de lo que ESTA persona puede usar con la política
 // de este turno: lo demás no existe para el modelo (y tampoco se le confirma que exista).
@@ -12,21 +14,23 @@ import { politicaDe, type Politica } from './politica.js';
 const comoTexto = (x: unknown): string | undefined => (typeof x === 'string' && x.trim() !== '' ? x.trim() : undefined);
 const objeto = (x: unknown): Record<string, unknown> => (x !== null && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
 
-export function mapaDelSoftware(herramientas: readonly HerramientaRegistrada[], ctx: ContextoDeHerramienta, modo: ModoDeEscritura, argumentos: unknown): Respuesta<unknown> {
+export function mapaDelSoftware(herramientas: readonly HerramientaRegistrada[], ctx: ContextoDeHerramienta, modo: ModoDeEscritura, argumentos: unknown, nombres?: NombresDeArea): Respuesta<unknown> {
   const lista = disponibles(herramientas, ctx, modo);
-  const modulo = comoTexto(objeto(argumentos).modulo);
-  if (!modulo) {
+  const pedido = comoTexto(objeto(argumentos).modulo);
+  if (!pedido) {
     const areas = new Map<string, string[]>();
     for (const h of lista) areas.set(h.modulo, [...(areas.get(h.modulo) ?? []), h.nombre]);
-    return exito({ areas: [...areas.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([m, nombres]) => ({ modulo: m, herramientas: nombres })) });
+    return exito({ areas: [...areas.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([m, nombresDeHerramientas]) => ({ modulo: m, ...(nombres?.[m] && { nombre: nombres[m].nombre }), herramientas: nombresDeHerramientas })) });
   }
+  const codigos = [...new Set(lista.map((h) => h.modulo))].sort();
+  const resuelta = resolverArea(pedido, codigos, nombres);
+  const todas = codigos.map((c) => etiquetaDeArea(c, nombres)).join(', ');
+  if (resuelta && 'varias' in resuelta) return rechazo('argumentos_invalidos', `«${pedido}» reúne varias áreas: ${resuelta.varias.map((c) => etiquetaDeArea(c, nombres)).join(', ')}. Pide una de ellas por su código.`);
+  const modulo = resuelta?.codigo ?? pedido;
   const deEsa = lista.filter((h) => h.modulo === modulo);
-  if (deEsa.length === 0) {
-    const areas = [...new Set(lista.map((h) => h.modulo))].sort().join(', ');
-    return rechazo('no_encontrado', `No hay herramientas disponibles en «${modulo}» para esta persona. Las áreas disponibles son: ${areas}.`);
-  }
+  if (deEsa.length === 0) return rechazo('no_encontrado', `No hay herramientas disponibles en «${pedido}» para esta persona. Las áreas disponibles son: ${todas}.`);
   const flujos = flujosDelModulo(modulo).map((f) => ({ cuando: f.cuando, efecto: f.efecto }));
-  return exito({ modulo, herramientas: deEsa.map((h) => ({ nombre: h.nombre, paraQueSirve: h.ayuda.paraQueSirve, cambiaDatos: h.criticidad !== 'lectura' })), ...(flujos.length > 0 && { flujosEntreAreas: flujos }) });
+  return exito({ modulo, ...(nombres?.[modulo] && { nombre: nombres[modulo].nombre }), herramientas: deEsa.map((h) => ({ nombre: h.nombre, paraQueSirve: h.ayuda.paraQueSirve, cambiaDatos: h.criticidad !== 'lectura' })), ...(flujos.length > 0 && { flujosEntreAreas: flujos }) });
 }
 
 export function describirHerramienta(herramientas: readonly HerramientaRegistrada[], ctx: ContextoDeHerramienta, modo: ModoDeEscritura, argumentos: unknown): Respuesta<unknown> {
@@ -41,6 +45,8 @@ export function describirHerramienta(herramientas: readonly HerramientaRegistrad
     paraQueSirve: h.ayuda.paraQueSirve,
     cuandoUsarla: h.ayuda.cuandoUsarla,
     ejemploTecleado: h.ayuda.ejemploTecleado,
+    // Qué se anota en cada campo, en qué unidad y con un ejemplo: el esquema solo dice el tipo, y sin esto el modelo adivina (céntimos o soles, el código del tipo de comprobante…).
+    ...(h.ayuda.campos.length > 0 && { campos: h.ayuda.campos }),
     erroresComunes: h.ayuda.erroresComunes,
     cambiaDatos: h.criticidad !== 'lectura',
     queHaceElAsistente: queHaceElAsistente(politicaDe(h, {}, modo)),

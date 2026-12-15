@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { GuiaCompletaDto } from '@capaz/shared';
-import { filasDeGuia, guiaParaImprimirDesde, paresDeDestinatario, paresDeTraslado, tituloDeGuia, trasladoInicial, formatoDeGuia } from './guias.ts';
+import { TEXTO_DE_CONFORMIDAD, filasDeGuia, guiaParaImprimirDesde, paresDeDestinatario, paresDeTraslado, renglonesDeGuia, tituloDeGuia, trasladoInicial, formatoDeGuia, type DatosDeTraslado } from './guias.ts';
 
 const guia = (extra: Partial<GuiaCompletaDto> = {}): GuiaCompletaDto => ({
-  id: 'g1', codigo: 'G001-000007', serie: 'G001', numero: 7, estado: 'emitida', clienteId: 'c1', destinatarioNombre: 'Imprenta Sol', destinatarioDocumento: 'RUC 20123456789',
+  id: 'g1', codigo: 'G001-000007', serie: 'G001', numero: 7, estado: 'emitida', clienteId: 'c1', destinatarioNombre: 'Imprenta Sol', destinatarioDocumento: 'RUC 20123456789', destinatarioTelefono: '987654321',
   fechaEmision: '2026-11-19', fechaTraslado: '2026-11-20', puntoPartida: 'Av. Lima 1', puntoLlegada: 'Jr. Cusco 2', motivo: 'venta', motivoDetalle: null, modalidad: 'privado',
   transportista: null, conductor: 'Luis', licencia: 'Q123', placa: 'ABC-123', bultos: '2 cajas', observaciones: null, pedidos: [{ id: 'p1', codigo: 'PED-1' }], lineas: 2,
   anuladoEn: null, motivoAnulacion: null, creadoPor: 'u1', creadoEn: '2026-11-19T10:00:00.000Z', anuladoPor: null, anuladoPorNombre: null, creadoPorNombre: 'Dueña',
@@ -16,11 +16,11 @@ const guia = (extra: Partial<GuiaCompletaDto> = {}): GuiaCompletaDto => ({
 
 describe('traslado inicial', () => {
   it('parte de la empresa y del cliente, con venta y transporte privado', () => {
-    const t = trasladoInicial('2026-11-19', { direccionFiscal: 'Av. Lima 1' }, { documento: 'RUC 20123456789', direccion: 'Jr. Cusco 2' });
-    expect(t).toMatchObject({ fechaTraslado: '2026-11-19', puntoPartida: 'Av. Lima 1', puntoLlegada: 'Jr. Cusco 2', destinatarioDocumento: 'RUC 20123456789', motivo: 'venta', modalidad: 'privado' });
+    const t = trasladoInicial('2026-11-19', { direccionFiscal: 'Av. Lima 1' }, { documento: 'RUC 20123456789', telefono: '987654321', direccion: 'Jr. Cusco 2' });
+    expect(t).toMatchObject({ fechaTraslado: '2026-11-19', puntoPartida: 'Av. Lima 1', puntoLlegada: 'Jr. Cusco 2', destinatarioDocumento: 'RUC 20123456789', destinatarioTelefono: '987654321', motivo: 'venta', modalidad: 'privado' });
   });
   it('sin empresa ni cliente deja los textos vacíos', () => {
-    expect(trasladoInicial('2026-11-19', null, null)).toMatchObject({ puntoPartida: '', puntoLlegada: '', destinatarioDocumento: '' });
+    expect(trasladoInicial('2026-11-19', null, null)).toMatchObject({ puntoPartida: '', puntoLlegada: '', destinatarioDocumento: '', destinatarioTelefono: '' });
   });
 });
 
@@ -59,8 +59,13 @@ describe('guía guardada para imprimir', () => {
       { n: 2, pedido: '—', descripcion: 'Flete', cantidad: '1 unidad' },
     ]);
   });
-  it('el destinatario lleva cliente, documento, pedidos y fecha', () => {
-    expect(paresDeDestinatario(guiaParaImprimirDesde(guia())).map((p) => p.valor)).toEqual(['Imprenta Sol', 'RUC 20123456789', 'PED-1', '19/11/2026']);
+  it('el destinatario lleva cliente, documento, teléfono, pedidos y fecha', () => {
+    expect(paresDeDestinatario(guiaParaImprimirDesde(guia())).map((p) => p.valor)).toEqual(['Imprenta Sol', 'RUC 20123456789', '987654321', 'PED-1', '19/11/2026']);
+  });
+  it('el documento se queda (otras empresas lo usan) y el teléfono solo sale si se escribió', () => {
+    const sin = paresDeDestinatario(guiaParaImprimirDesde(guia({ destinatarioTelefono: null })));
+    expect(sin.map((p) => p.etiqueta)).toEqual(['Cliente', 'Documento', 'Pedidos', 'Fecha de emisión']);
+    expect(paresDeDestinatario(guiaParaImprimirDesde(guia())).map((p) => p.etiqueta)).toEqual(['Cliente', 'Documento', 'Teléfono', 'Pedidos', 'Fecha de emisión']);
   });
 });
 
@@ -73,11 +78,39 @@ describe('título', () => {
 });
 
 describe('formatoDeGuia', () => {
-  it('cuarto de hoja con 1 o 2 líneas, media hoja hasta 8 y A4 con más', () => {
-    expect(formatoDeGuia(1)).toBe('a6');
-    expect(formatoDeGuia(2)).toBe('a6');
-    expect(formatoDeGuia(3)).toBe('a5');
-    expect(formatoDeGuia(8)).toBe('a5');
-    expect(formatoDeGuia(9)).toBe('a4');
+  const con = (lineas: number, descripcion = 'Volantes', traslado: Partial<DatosDeTraslado> = {}) => {
+    const g = guiaParaImprimirDesde(guia());
+    return { destinatarioNombre: 'Imprenta Sol', traslado: { ...g.traslado, bultos: '', observaciones: '', modalidad: 'privado' as const, ...traslado }, lineas: Array.from({ length: lineas }, () => ({ pedido: null, descripcion, unidad: 'unidad', cantidadMilesimas: 1000 })) };
+  };
+
+  it('nunca sale en cuarto de hoja: con todo lo que lleva la guía ni una línea cabe', () => {
+    expect(formatoDeGuia(con(1))).toBe('a5');
+    expect(formatoDeGuia(con(1))).not.toBe('a6');
+  });
+
+  it('una guía corta sale en media hoja y la que no cabe en media hoja, en A4', () => {
+    expect(formatoDeGuia(con(8))).toBe('a5');
+    expect(formatoDeGuia(con(9))).toBe('a4');
+  });
+
+  it('las líneas largas se parten y ocupan más: la misma cantidad de líneas pasa a A4', () => {
+    const larga = 'Tarjetas de presentación couché 300 g, full color, acabado mate con laminado';
+    expect(formatoDeGuia(con(2, larga))).toBe('a5');
+    expect(formatoDeGuia(con(5, larga))).toBe('a4');
+  });
+
+  it('paquetes u observaciones escritos le quitan lugar a las líneas', () => {
+    expect(formatoDeGuia(con(6))).toBe('a5');
+    expect(formatoDeGuia(con(6, 'Volantes', { bultos: '3 cajas' }))).toBe('a4');
+  });
+
+  it('una guía por empresa transportista ocupa una fila más', () => {
+    expect(renglonesDeGuia(con(2, 'Volantes', { modalidad: 'publico' }))).toBe(renglonesDeGuia(con(2)) + 1);
+  });
+});
+
+describe('lo que firma quien recibe', () => {
+  it('la guía deja dicho que se recibió completa y en buen estado', () => {
+    expect(TEXTO_DE_CONFORMIDAD).toBe('Recibí conforme los bienes detallados, completos y en buen estado.');
   });
 });

@@ -33,7 +33,7 @@ import {
   abrirTurno, anotarEnLista, cerrarTurno, historialParaElModelo, retomarTurno, type ListaDeAnotaciones, type TurnoAbierto,
 } from './repositorio.js';
 import { gastoDelMes, leerConfiguracion, turnosRecientes, zonaDeLaEmpresa, type ConfiguracionGuardada, type UsoParaGuardar } from './repositorio-de-uso.js';
-import type { DependenciasDelBucle, ResultadoDeTurno } from './tipos-del-turno.js';
+import type { DependenciasDelBucle, NombresDeArea, ResultadoDeTurno } from './tipos-del-turno.js';
 
 const finito = (n: number): number => (Number.isFinite(n) ? n : 0);
 
@@ -265,11 +265,11 @@ export class ServicioDeTurnos {
       empresa, moneda, zona, modo, ahora: new Date(), rol: c.rol, lecciones, internet: this.hayInternet(limites.fila),
       frenado: contenidoExterno.length === 0 ? null : soloDeInternet(contenidoExterno) ? 'internet' : 'otro',
       pantallas: pantallasPara(c.modulos.filter((m) => m.puedeEntrar)),
-      modulos: c.modulos.filter((m) => m.puedeEntrar && m.codigo !== 'core').map((m) => ({ nombre: this.catalogo.porCodigo(m.codigo)?.nombre ?? m.codigo, puedeEscribir: m.puedeEscribir })),
+      modulos: c.modulos.filter((m) => m.puedeEntrar && m.codigo !== 'core').map((m) => ({ nombre: this.catalogo.porCodigo(m.codigo)?.nombre ?? m.codigo, codigo: m.codigo, puedeEscribir: m.puedeEscribir })),
       pantalla: cuerpo.pantalla ? { nombreDeModulo: (cuerpo.pantalla.modulo && this.catalogo.porCodigo(cuerpo.pantalla.modulo)?.nombre) || null, entidad: cuerpo.pantalla.entidad } : null,
     });
     const resultado = await correrTurno(this.dependencias(c, marcha, cuerpo.turnoId, modelo, emitir, limites), {
-      turnoId: cuerpo.turnoId, conversacionId: marcha.conversacionId, ctx: c, modelo, modo, pantalla: cuerpo.pantalla ?? null, origen: cuerpo.origen, prompt, historial, contenidoExternoPrevio: contenidoExterno, mensaje: cuerpo.mensaje,
+      turnoId: cuerpo.turnoId, conversacionId: marcha.conversacionId, ctx: c, modelo, modo, pantalla: cuerpo.pantalla ?? null, origen: cuerpo.origen, prompt, nombresDeArea: this.nombresDeArea(), historial, contenidoExternoPrevio: contenidoExterno, mensaje: cuerpo.mensaje,
       maxRondas: this.config.AGENTE_MAX_RONDAS, senal: AbortSignal.timeout(MILISEGUNDOS_POR_TURNO), sesion: marcha.conversacionId,
     });
     try {
@@ -281,6 +281,11 @@ export class ServicioDeTurnos {
       throw e;
     }
     this.anunciarFin(resultado, marcha, modelo, emitir);
+  }
+
+  /** Los nombres con que la persona conoce cada área, sacados de los manifiestos (para que «dinero» llegue a «registro»). */
+  private nombresDeArea(): NombresDeArea {
+    return Object.fromEntries(this.catalogo.contratables().map((m) => [m.codigo, { nombre: m.nombre, familia: m.familia ?? null }]));
   }
 
   private dependencias(c: ContextoDeHerramienta, marcha: Marcha, turnoId: string, modelo: string, emitir: Emitir, limites: Limites): DependenciasDelBucle {

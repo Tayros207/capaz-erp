@@ -3,7 +3,9 @@ import type { Respuesta } from '@capaz/shared';
 // Lo que una herramienta devuelve al modelo. Siempre es un JSON válido y nunca pasa del máximo, y cuando falta algo lo dice:
 // un corte mudo haría que el modelo afirme «ese pedido no existe» solo porque no cabía en la lista.
 
-export const MAXIMO_DE_RESULTADO = 6000;
+// 10.000 caracteres (unos 3.000 tokens) por resultado. Lo que no cabe se recorta y se avisa (`_recortado`), así que el tope solo cambia cuánto
+// ve el asistente de una vez y cuántos tokens se pagan en cada ronda: nunca lo engaña. Antes era 6.000.
+export const MAXIMO_DE_RESULTADO = 10_000;
 /** Por debajo de esto ni el envoltorio mínimo cabe: se sube a este valor en vez de devolver un JSON roto. */
 const MINIMO_POSIBLE = 120;
 

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { ReconocedorDeVoz } from '../captura/reconocedor.ts';
 import { CajaDeMensaje } from './caja-de-mensaje.tsx';
-import { puedeEnviar, teclaDeEnvio } from './logica-caja.ts';
+import { puedeEnviar, teclaDeEnvio, topeDeLaCaja } from './logica-caja.ts';
 
 const voz = (o: Partial<ReconocedorDeVoz> = {}): ReconocedorDeVoz => ({ estado: 'listo', texto: '', aviso: null, iniciar: () => {}, detener: () => {}, limpiar: () => {}, ...o });
 const html = (valor: string, o: { voz?: ReconocedorDeVoz; ocupado?: boolean } = {}) =>
@@ -31,6 +31,13 @@ describe('puedeEnviar', () => {
     expect(puedeEnviar('hola', false)).toBe(true);
     expect(puedeEnviar('   ', false)).toBe(false);
     expect(puedeEnviar('hola', true)).toBe(false);
+  });
+});
+
+describe('topeDeLaCaja', () => {
+  it('con el asistente activo cabe un mensaje de chat (lo que acepta el servidor); sin él, un dictado', () => {
+    expect(topeDeLaCaja(true)).toBe(4000);
+    expect(topeDeLaCaja(false)).toBe(500);
   });
 });
 

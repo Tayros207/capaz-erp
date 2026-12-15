@@ -98,6 +98,23 @@
 .hoja-a5 .caja-a-mano { height: 34mm; }
 .hoja-a6 .caja-a-mano { height: 26mm; }
 
+/* Hoja compacta en espacio (la guía de entrega): menos aire entre bloques y filas para que todo quede en una sola hoja. No cambia el tamaño del papel. */
+.hoja-imprimible.hoja-compacta .doc-encabezado { padding-bottom: 2mm; }
+.hoja-imprimible.hoja-compacta .doc-cuerpo { margin-top: 3mm; gap: 2.5mm; }
+.hoja-imprimible.hoja-compacta .doc-cuerpo:has(+ .doc-pie) { margin-bottom: 3mm; }
+.hoja-imprimible.hoja-compacta .doc-bloque { padding: 1.5mm 3mm 2mm; }
+.hoja-imprimible.hoja-compacta .doc-bloque h2 { margin-bottom: 1mm; padding-bottom: 0.5mm; }
+.hoja-imprimible.hoja-compacta .doc-bloque dl { row-gap: 0.5mm; }
+.hoja-imprimible.hoja-compacta th, .hoja-imprimible.hoja-compacta td { padding-block: 0.8mm; }
+.hoja-imprimible.hoja-compacta [role='group'] { margin-top: 9mm; }
+.hoja-imprimible.hoja-compacta .doc-pie { padding-top: 1.5mm; }
+.hoja-imprimible.hoja-compacta .credito-erp { padding-top: 1.5mm; }
+
+@media print {
+  /* La A4 compacta (la guía) usa márgenes más angostos: cada milímetro suma para que todo quede en una sola hoja. */
+  .hoja-imprimible.hoja-compacta:not(.hoja-a5):not(.hoja-a6) { padding: 8mm 10mm; }
+}
+
 @media print {
   /* La hoja compacta mide lo que su papel y va centrada: si el navegador imprime en A4, no queda tirada en una esquina. */
   .hoja-a5 { page: a5; width: 148mm; padding: 8mm; min-height: 0; margin-inline: auto; }

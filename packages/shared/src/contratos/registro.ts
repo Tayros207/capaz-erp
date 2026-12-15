@@ -5,7 +5,7 @@ import { MOTIVOS_DE_CORRECCION } from './ordenes.js';
 import { contratosDeRegistroCierre } from './registro-cierre.js';
 import { contratosDeRegistroComprobantes } from './registro-comprobantes.js';
 import { contratosDeRegistroPolitica } from './registro-politica.js';
-import { lineaDeMovimientoSchema, lineasDeMovimientoEntradaSchema } from './registro-lineas.js';
+import { calcularVentaSchema, lineaDeMovimientoSchema, lineasDeMovimientoEntradaSchema, ventaCalculadaSchema } from './registro-lineas.js';
 
 export * from './registro-cierre.js';
 export * from './registro-comprobantes.js';
@@ -457,6 +457,7 @@ export const contratosDeRegistro = {
   deudas_copiar_fijos: contrato(copiarFijosSchema, fijosCopiadosSchema),
   caja_del_dia: contrato(z.strictObject({ fecha: dia.optional(), cuentaId: z.uuid().optional() }), cajaDelDiaSchema),
   registro_resumen: contrato(pedirResumenSchema, resumenDeRegistroSchema),
+  venta_calcular: contrato(calcularVentaSchema, ventaCalculadaSchema),
   registro_cobertura_del_mes: contrato(pedirCoberturaDelMesSchema, coberturaDelMesSchema),
 } as const;
 

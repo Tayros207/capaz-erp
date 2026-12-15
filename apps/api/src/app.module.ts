@@ -10,6 +10,7 @@ import { EventosModule } from './core/eventos/eventos.module.js';
 import { CorrelativosModule } from './core/correlativos/correlativos.module.js';
 import { ClientesModule } from './core/clientes/clientes.module.js';
 import { ProductosModule } from './core/productos/productos.module.js';
+import { ApuntesModule } from './core/apuntes/apuntes.module.js';
 import { SucursalesModule } from './core/sucursales/sucursales.module.js';
 import { MiembrosModule } from './core/miembros/miembros.module.js';
 import { BorradoresModule } from './core/borradores/borradores.module.js';
@@ -73,6 +74,7 @@ import { McpModule } from './modules/mcp/mcp.module.js';
     CorrelativosModule,
     ClientesModule,
     ProductosModule,
+    ApuntesModule,
     SucursalesModule,
     MiembrosModule,
     BorradoresModule,

@@ -35,7 +35,7 @@ beforeAll(async () => {
   await Promise.all([activarModulo(empresaA, 'ordenes'), activarModulo(empresaB, 'ordenes')]);
   await agregarMiembro(app, empresaA, lector, { modulo: 'ordenes', nivel: 'lectura', alcance: 'todos' });
   await agregarMiembro(app, empresaA, propio, { modulo: 'ordenes', nivel: 'completo', alcance: 'propios' });
-  cliente = datos(await dueno.herramienta('clientes_crear', { nombre: 'Imprenta Sol', documentoTipo: 'dni', documentoNumero: '12345678', direccion: 'Av. Sol 123' })).id;
+  cliente = datos(await dueno.herramienta('clientes_crear', { nombre: 'Imprenta Sol', documentoTipo: 'dni', documentoNumero: '12345678', telefono: '987654321', direccion: 'Av. Sol 123' })).id;
   otroCliente = await crearCliente(dueno, 'Otra Imprenta');
 });
 afterAll(async () => {
@@ -47,7 +47,7 @@ describe('guia_preparar', () => {
   it('muestra lo pedido, lo enviado y lo pendiente, con los datos del cliente', async () => {
     const p = await pedidoListo(dueno, cliente);
     const r = datos(await preparar({ pedidoIds: [p.id] }));
-    expect(r.cliente).toEqual({ id: cliente, nombre: 'Imprenta Sol', documento: 'DNI 12345678', direccion: 'Av. Sol 123' });
+    expect(r.cliente).toEqual({ id: cliente, nombre: 'Imprenta Sol', documento: 'DNI 12345678', telefono: '987654321', direccion: 'Av. Sol 123' });
     expect(r.pedidos).toHaveLength(1);
     expect(r.pedidos[0]).toMatchObject({ id: p.id, codigo: p.codigo, estado: 'listo' });
     expect(r.pedidos[0].lineas).toEqual([
@@ -227,5 +227,19 @@ describe('permisos y reimpresión', () => {
     const despues = datos(await dueno.herramienta('guia_ver', { id: g.id }));
     expect(despues).toEqual(g);
     expect(despues.destinatarioNombre).toBe('Imprenta Sol');
+  });
+
+  it('el teléfono del destinatario se guarda con la guía, sale al verla y no cambia si luego cambia la ficha', async () => {
+    const c = datos(await dueno.herramienta('clientes_crear', { nombre: 'Cliente con teléfono', telefono: '999111222' })).id;
+    const g = datos(await emitirGuia(dueno, c, [libre('x')], { destinatarioTelefono: '  999111222 ' }));
+    expect(g.destinatarioTelefono).toBe('999111222');
+    datos(await dueno.herramienta('clientes_editar', { id: c, telefono: '911000000' }));
+    expect(datos(await dueno.herramienta('guia_ver', { id: g.id })).destinatarioTelefono).toBe('999111222');
+    expect(datos(await dueno.herramienta('guias_listar', {})).items.find((x: any) => x.id === g.id)?.destinatarioTelefono).toBe('999111222');
+  });
+
+  it('sin teléfono la guía no lo inventa: queda vacío aunque el cliente tenga uno', async () => {
+    const g = datos(await emitirGuia(dueno, cliente, [libre('sin teléfono')]));
+    expect(g.destinatarioTelefono).toBeNull();
   });
 });

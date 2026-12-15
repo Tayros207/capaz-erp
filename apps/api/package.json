@@ -22,7 +22,8 @@
     "db:migrar:test": "node scripts/migrar.ts --base capaz_test",
     "db:generar": "drizzle-kit generate",
     "plataforma": "node scripts/plataforma.ts",
-    "db:sembrar-demo": "node scripts/sembrar-demo.ts"
+    "db:sembrar-demo": "node scripts/sembrar-demo.ts",
+    "db:sembrar-ferreteria": "node scripts/sembrar-ferreteria.ts"
   },
   "dependencies": {
     "@capaz/shared": "workspace:*",

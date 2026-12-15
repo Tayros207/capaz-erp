@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { OrigenDeCaptura } from '@capaz/shared';
+import { MAXIMO_DE_TEXTO_DE_CAPTURA, type OrigenDeCaptura } from '@capaz/shared';
 import { decidirOrigen, instanteDeInicio, transcurridoMs } from '../captura/logica.ts';
 import { recortarTexto, unirConBase } from '../captura/logica-reconocedor.ts';
 import type { ReconocedorDeVoz } from '../captura/reconocedor.ts';
@@ -8,8 +8,13 @@ import type { ReconocedorDeVoz } from '../captura/reconocedor.ts';
  * Lo que la persona escribe o dicta en la caja. Guarda también lo que `captura_proponer` necesita medir: cuánto tardó
  * y si el texto vino de la voz (igual que la pantalla de dictado).
  */
-export function useEntradaDeTexto(voz: ReconocedorDeVoz) {
+export function useEntradaDeTexto(voz: ReconocedorDeVoz, maximo: number = MAXIMO_DE_TEXTO_DE_CAPTURA) {
   const [texto, setTexto] = useState('');
+  // El tope cambia con el modo del asistente: se lee al usarlo, así cambiarlo no vuelve a correr el efecto de la voz ni pisa lo que se escribió.
+  const tope = useRef(maximo);
+  useEffect(() => {
+    tope.current = maximo;
+  }, [maximo]);
   const inicio = useRef<number | null>(null);
   const vinoDeVoz = useRef(false);
   const base = useRef('');
@@ -18,7 +23,7 @@ export function useEntradaDeTexto(voz: ReconocedorDeVoz) {
   useEffect(() => {
     if (!voz.texto) return;
     vinoDeVoz.current = true;
-    setTexto(unirConBase(base.current, voz.texto));
+    setTexto(unirConBase(base.current, voz.texto, tope.current));
   }, [voz.texto]);
 
   const olvidar = useCallback(() => {
@@ -31,7 +36,7 @@ export function useEntradaDeTexto(voz: ReconocedorDeVoz) {
 
   const alEscribir = useCallback((valor: string) => {
     inicio.current = instanteDeInicio(inicio.current, performance.now());
-    setTexto(recortarTexto(valor));
+    setTexto(recortarTexto(valor, tope.current));
   }, []);
 
   const alAlternarVoz = useCallback(() => {

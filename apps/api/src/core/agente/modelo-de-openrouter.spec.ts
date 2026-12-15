@@ -116,7 +116,7 @@ describe('ModeloDeOpenRouter · la petición', () => {
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${LLAVE}`);
     expect(cuerpo.provider).toEqual({ data_collection: 'deny', zdr: true, require_parameters: true });
     expect(cuerpo.stream).toBe(true);
-    expect(cuerpo.max_tokens).toBe(2000);
+    expect(cuerpo.max_tokens).toBe(4000);
     expect(cuerpo.model).toBe('deepseek/x');
   });
 
