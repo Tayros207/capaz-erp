@@ -1,6 +1,6 @@
 # Plan · Tablero de trabajo (producción y apuntes)
 
-Fecha: 2026-12-15 · Estado: **construido (2026-12-15), sin commit; falta la suite completa en la Asus, la revisión visual y Neon** · Reemplaza, adaptado a este repo, el «Plan: tablero de trabajos y pendientes» del 2026-12-14.
+Fecha: 2026-12-15 · Estado: **construido, mezclado en main (PR 1) y aplicado en Neon (2026-12-15); falta la suite completa en la Asus y la revisión visual** · Reemplaza, adaptado a este repo, el «Plan: tablero de trabajos y pendientes» del 2026-12-14.
 
 ## 1. Qué se construye (en sencillo)
 
