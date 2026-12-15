@@ -36,9 +36,9 @@
     "semantic_hash": "9fc8aee8c3c801aae684c46fd76a41e2"
   },
   "apps/api/drizzle/meta/_journal.json": {
-    "mtime": 1797355332.9978948,
-    "seen": 1797355959.5921664,
-    "ast_hash": "453d92258dc82accb6dd53430c585eb0",
+    "mtime": 1797356829.64006,
+    "seen": 1797357580.6966295,
+    "ast_hash": "2137c68f621d2fe293d98ba48a5c2f4b",
     "semantic_hash": ""
   },
   "apps/api/nest-cli.json": {
@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "docs/NEON-MIGRACION.md": {
-    "mtime": 1797278046.517519,
-    "seen": 1797278073.9052675,
-    "ast_hash": "4daf35aefad22551d578a2efca305fee",
+    "mtime": 1797357759.7592921,
+    "seen": 1797357991.3040988,
+    "ast_hash": "f661f30d11db70c346fde749a4623fc6",
     "semantic_hash": ""
   },
   "docs/PLAN-PARALELO.md": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "docs/RELEVO.md": {
-    "mtime": 1797354708.8113751,
-    "seen": 1797354753.959714,
-    "ast_hash": "68fcec573e449ec8163840d4ea5fa9a1",
+    "mtime": 1797356694.1581287,
+    "seen": 1797357580.7054253,
+    "ast_hash": "c53cf3ca2e7fcd8b5a0a1ccc27a9eaf5",
     "semantic_hash": ""
   },
   "docs/adr/ADR-013-extensibilidad-y-escalabilidad.md": {
@@ -5526,9 +5526,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/hoja-imprimible.tsx": {
-    "mtime": 1797354717.5853984,
-    "seen": 1797354753.9585674,
-    "ast_hash": "f699fd4ef9a6a628e68621dea95d3440",
+    "mtime": 1797357277.8987458,
+    "seen": 1797357580.7045333,
+    "ast_hash": "c3ad3fc1af9e50d5b2386892ab075c49",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/imprimir.ts": {
@@ -5538,15 +5538,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/logica-impresion.spec.ts": {
-    "mtime": 1796316856.4230742,
-    "seen": 1796317518.7984967,
-    "ast_hash": "e5c3bef10cf46d677ba7d744dcc95f1f",
+    "mtime": 1797357364.3143911,
+    "seen": 1797357580.7045546,
+    "ast_hash": "412357b63e971d8e7146bb91718bb566",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/logica-impresion.ts": {
-    "mtime": 1796316909.5643556,
-    "seen": 1796317518.7985008,
-    "ast_hash": "2ac8cda887357170c8433b222fb706f6",
+    "mtime": 1797357277.8984325,
+    "seen": 1797357580.7045588,
+    "ast_hash": "0c48f3b481bd6245d6556355cf959083",
     "semantic_hash": ""
   },
   "docs/FICHA-ESTADO-DE-CUENTA.md": {
@@ -9900,15 +9900,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-guia-nueva.tsx": {
-    "mtime": 1797354975.2324362,
-    "seen": 1797355081.9277909,
-    "ast_hash": "5ec9e4a59ecf607eedba3727fc7af6e0",
+    "mtime": 1797357298.7338367,
+    "seen": 1797357580.7031453,
+    "ast_hash": "364330ccbd0f53fabf4590256801c294",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-guia.tsx": {
-    "mtime": 1797354975.2322233,
-    "seen": 1797355081.9277942,
-    "ast_hash": "8caac3a943051b7d6b7bc1e09883b8fc",
+    "mtime": 1797357292.1445978,
+    "seen": 1797357580.7031488,
+    "ast_hash": "081d6d2255886675a893263bfe8dbcae",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/pantalla-guias.tsx": {
@@ -13932,9 +13932,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/impresion.css": {
-    "mtime": 1797354938.8341794,
-    "seen": 1797355081.9290411,
-    "ast_hash": "e43232dd3b8de9bd313e8980c3408202",
+    "mtime": 1797357292.1327715,
+    "seen": 1797357580.704538,
+    "ast_hash": "6345a5c45bce0155a58b16e85260f8dd",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0044_comprobantes.sql": {
@@ -15840,15 +15840,15 @@
     "semantic_hash": ""
   },
   "docs/PLAN-PAGOS-EN-DINERO.md": {
-    "mtime": 1797354709.0085435,
-    "seen": 1797354753.9596732,
-    "ast_hash": "3653dca7253f95bb5d5b75fa7f26f882",
+    "mtime": 1797356694.1684055,
+    "seen": 1797357580.705394,
+    "ast_hash": "b8735de9d355e81eb5ecd3d146a5e0e7",
     "semantic_hash": ""
   },
   "docs/PLAN-TABLERO-DE-TRABAJO.md": {
-    "mtime": 1797354709.009072,
-    "seen": 1797354753.9596877,
-    "ast_hash": "f039755e21a2316bb4ea24ec3aa0a223",
+    "mtime": 1797356694.1686757,
+    "seen": 1797357580.705405,
+    "ast_hash": "9f977e50e132030ca965c3e54bd12018",
     "semantic_hash": ""
   },
   "apps/web/src/modules/ordenes/cuerpo-de-guia.spec.tsx": {
