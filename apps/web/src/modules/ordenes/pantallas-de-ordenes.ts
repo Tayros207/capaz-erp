@@ -5,6 +5,7 @@ export { PantallaGuias } from './pantalla-guias.tsx';
 export { PantallaNuevaGuia, RedirigirAGuiaNueva } from './pantalla-guia-nueva.tsx';
 export { PantallaCorrecciones } from './pantalla-correcciones.tsx';
 export { PantallaEntregas } from './pantalla-entregas.tsx';
+export { PantallaEtapas } from './pantalla-etapas.tsx';
 export { PantallaImportarHistorial } from './pantalla-importar-historial.tsx';
 export { PantallaFichaPedido } from './pantalla-ficha.tsx';
 export { PantallaPedidos } from './pantalla-lista.tsx';

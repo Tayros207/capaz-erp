@@ -24,6 +24,10 @@ export const PROHIBIDAS: ReadonlySet<string> = new Set([
   // Servicios externos (MCP): conectar o quitar una cuenta y administrar servidores y operaciones es de la persona.
   'mcp_cuenta_completar', 'mcp_cuenta_conectar', 'mcp_cuenta_quitar', 'mcp_operacion_revisar', 'mcp_servidor_activar',
   'mcp_servidor_agregar', 'mcp_servidor_editar',
+  // Pagos a proveedores: ni el número de una cuenta, ni anotar, verificar o aprobar, ni cambiar los límites es del asistente (un texto dentro de una factura no debe poder mover un pago).
+  'cuenta_proveedor_guardar', 'cuenta_proveedor_verificar', 'cuenta_proveedor_ver_numero', 'pagos_aprobar', 'pagos_config_cambiar',
+  // Lotes: exportar entrega números de cuenta completos, marcar pagado mueve dinero y un archivo de comprobante es contenido que el asistente no sube.
+  'lote_exportar', 'pago_marcar_pagado', 'pago_comprobante_subir',
 ]);
 
 /** Crear o editar lo que nace o sigue en borrador, datos maestros reversibles y cambios de estado que se pueden deshacer. */
@@ -73,6 +77,11 @@ export const DIRECTAS: ReadonlySet<string> = new Set([...DIRECTAS_DE_LA_AUDITORI
 export const SIEMPRE_PERSONA: ReadonlySet<string> = new Set([
   'clientes_fusionar', 'comprobante_anular', 'comprobante_registrar', 'constancia_emitir', 'deuda_anular_con_pagos', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
   'modulo_solicitar', 'semana_cerrar', 'sucursal_marcar_principal', 'taller_sembrar',
+  // Tablero de trabajo: el asistente propone y una persona confirma (mover una tarjeta cambia el estado del pedido; las etapas y los apuntes los ve toda la empresa).
+  'apunte_archivar', 'apunte_crear', 'apunte_editar', 'apunte_hecho', 'apunte_mover', 'apuntes_pasar_a_manana', 'pedido_cambiar_etapa', 'pedido_etapa_archivar', 'pedido_etapa_guardar',
+  // Pagos a proveedores: el asistente propone y una persona confirma en la bandeja.
+  'cuenta_proveedor_desactivar', 'pago_anular', 'pago_editar', 'pago_programar', 'pagos_rechazar',
+  'lote_anular', 'lote_armar', 'lote_sacar_pago', 'pago_marcar_fallido',
 ]);
 
 /**

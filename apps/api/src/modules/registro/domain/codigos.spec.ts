@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAVE_DE_MOVIMIENTO, claveDeDeuda, codigoDeDeuda, codigoDeMovimiento } from './codigos.js';
+import { CLAVE_DE_MOVIMIENTO, CLAVE_DE_LOTE_DE_PAGO, CLAVE_DE_PAGO, claveDeDeuda, codigoDeDeuda, codigoDeLote, codigoDeMovimiento, codigoDePago } from './codigos.js';
 
 describe('códigos visibles (regla 1)', () => {
   it('el movimiento lleva seis cifras', () => {
@@ -19,6 +19,18 @@ describe('códigos visibles (regla 1)', () => {
     expect(() => codigoDeMovimiento(2026, 1.5)).toThrow(RangeError);
     expect(() => codigoDeMovimiento(26, 1)).toThrow(RangeError);
     expect(() => codigoDeDeuda('por_pagar', 2026, -3)).toThrow(RangeError);
+  });
+
+  it('el pago a proveedor lleva cuatro cifras', () => {
+    expect(codigoDePago(2026, 1)).toBe('PAG-2026-0001');
+    expect(codigoDePago(2026, 12345)).toBe('PAG-2026-12345');
+    expect(CLAVE_DE_PAGO).toBe('registro.pago');
+  });
+
+  it('el lote de pagos lleva cuatro cifras y su propia clave', () => {
+    expect(codigoDeLote(2026, 3)).toBe('LOT-2026-0003');
+    expect(CLAVE_DE_LOTE_DE_PAGO).toBe('registro.lote_de_pago');
+    expect(() => codigoDeLote(2026, 0)).toThrow(RangeError);
   });
 
   it('cada documento tiene su clave de correlativo', () => {

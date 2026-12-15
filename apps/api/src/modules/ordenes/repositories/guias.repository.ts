@@ -225,7 +225,7 @@ export async function guiasEmitidasDePedido(tx: Transaccion, ctx: ContextoDeEmpr
   return filas.map((f) => codigoDeGuia(f.serie, f.numero));
 }
 
-export type ClienteParaGuia = { id: string; nombre: string; documentoTipo: string | null; documentoNumero: string | null; direccion: string | null; vigente: boolean };
+export type ClienteParaGuia = { id: string; nombre: string; documentoTipo: string | null; documentoNumero: string | null; telefono: string | null; direccion: string | null; vigente: boolean };
 
 export async function clienteParaGuia(tx: Transaccion, ctx: ContextoDeEmpresa, clienteId: string): Promise<ClienteParaGuia | null> {
   const [fila] = await tx
@@ -234,6 +234,7 @@ export async function clienteParaGuia(tx: Transaccion, ctx: ContextoDeEmpresa, c
       nombre: clientes.nombre,
       documentoTipo: clientes.documentoTipo,
       documentoNumero: clientes.documentoNumero,
+      telefono: clientes.telefono,
       direccion: clientes.direccion,
       archivadoEn: clientes.archivadoEn,
       fusionadoEn: clientes.fusionadoEn,

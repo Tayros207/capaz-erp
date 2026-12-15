@@ -17,7 +17,7 @@ async function entregas(filtro: { entregaDesde?: string; entregaHasta: string },
   const r = datosOError(await llamar('pedidos_listar', { estado: 'abiertos', ...filtro, limite: TOPE }));
   return {
     hayMas: r.siguiente !== null,
-    eventos: r.items.flatMap((p) => (p.entregaEl && (conBorradores || p.estado !== 'borrador') ? [{ id: p.id, dia: p.entregaEl, clase: 'entrega' as const, titulo: `Entregar a ${p.clienteNombre}`, detalle: p.codigo, ruta: `/m/ordenes/${p.id}`, montoCentimos: p.totalCentimos }] : [])),
+    eventos: r.items.flatMap((p) => (p.entregaEl && (conBorradores || p.estado !== 'borrador') ? [{ id: p.id, dia: p.entregaEl, clase: 'entrega' as const, titulo: `Entregar a ${p.clienteNombre}`, detalle: p.codigo, ruta: `/m/ordenes/${p.id}`, montoCentimos: p.totalCentimos, responsableId: p.responsableId }] : [])),
   };
 }
 

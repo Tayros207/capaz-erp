@@ -4,11 +4,12 @@ import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
 import { emitir } from '../../../core/eventos/emisor.js';
 import { hashCanonico } from '../../../core/herramientas/confirmacion.js';
 import { definirHerramienta } from '../../../core/herramientas/tipos.js';
-import { NOMBRE_DE_ESTADO, comprobarAvance, comprobarCancelacion, comprobarConfirmacion } from '../domain/estados.js';
+import { NOMBRE_DE_ESTADO, comprobarCancelacion, comprobarConfirmacion } from '../domain/estados.js';
 import { motivoDeGuiasEmitidas } from '../domain/guia.js';
 import { CLAVE_DE_CORRELATIVO, codigoDePedido, comprobarLineasParaConfirmar } from '../domain/pedido.js';
 import { guiasEmitidasDePedido } from '../repositories/guias.repository.js';
 import { actualizarPedido, registrarEvento, serieDe, verPedido } from '../repositories/pedidos.repository.js';
+import { avanzarEstado } from './pedidos-avance.js';
 import { ID, MODULO, NO_EXISTE, alcanceDePedidos, auditarPedido, estadoDe, responderPedido } from './comunes.js';
 
 // Los pasos de un pedido: confirmar (le da número), avanzar o retroceder de estado, y cancelar (crítica).
@@ -73,15 +74,8 @@ export const pedidoCambiarEstado = definirHerramienta('pedido_cambiar_estado', {
   async ejecutar(args, ctx, tx) {
     const actual = await verPedido(tx, ctx, args.id, { alcance: alcanceDePedidos(ctx), bloquear: true });
     if (!actual) return rechazo('no_encontrado', NO_EXISTE);
-    const de = estadoDe(actual);
-    const paso = comprobarAvance(de, args.estado);
+    const paso = await avanzarEstado(tx, ctx, actual, args.estado);
     if (!paso.ok) return rechazo('conflicto', paso.motivo);
-    const entregado = args.estado === 'entregado';
-    await actualizarPedido(tx, ctx, actual.id, { estado: args.estado, entregadoAhora: entregado });
-    await registrarEvento(tx, ctx, actual.id, { tipo: 'estado', estadoAnterior: de, estadoNuevo: args.estado });
-    if (entregado) {
-      await emitir(tx, 'pedido.entregado', { id: actual.id, codigo: codigoDePedido(actual.serie, actual.anio, actual.numero), clienteId: actual.clienteId });
-    }
     return responderPedido(tx, ctx, actual.id);
   },
 });

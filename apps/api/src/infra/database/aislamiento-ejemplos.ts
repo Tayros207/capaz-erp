@@ -109,6 +109,19 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     sql: `insert into crm.actividades (tenant_id, oportunidad_id, tipo, asunto, creado_por) values ($1, md5($1::text || 'c2')::uuid, 'nota', 'Llamar', 'u1')`,
     modo: 'completo',
   },
+  // Tablero de trabajo (0052): las etapas antes que los pedidos; el apunte antes que su historial.
+  'ordenes.pedido_etapas': {
+    sql: `insert into ordenes.pedido_etapas (id, tenant_id, nombre, nombre_normalizado, estado, creado_por) values (md5($1::text || 'pe')::uuid, $1, 'Diseño', 'diseno', 'en_proceso', 'u1')`,
+    modo: 'completo',
+  },
+  'core.apuntes': {
+    sql: `insert into core.apuntes (id, tenant_id, titulo, dia, creado_por) values (md5($1::text || 'ap')::uuid, $1, 'Comprar cartulina', date '2026-01-02', 'u1')`,
+    modo: 'completo',
+  },
+  'core.apunte_eventos': {
+    sql: `insert into core.apunte_eventos (tenant_id, apunte_id, accion, dia_nuevo, usuario_id) values ($1, md5($1::text || 'ap')::uuid, 'creado', date '2026-01-02', 'u1')`,
+    modo: 'insercion',
+  },
   'ordenes.pedidos': {
     sql: `insert into ordenes.pedidos (id, tenant_id, cliente_id, fecha, creado_por) values (md5($1::text || 'o1')::uuid, $1, md5($1::text || 'cl')::uuid, date '2026-01-01', 'u1')`,
     modo: 'completo',
@@ -146,6 +159,31 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     modo: 'completo',
   },
   'registro.politica_fiscal': { sql: `insert into registro.politica_fiscal (tenant_id) values ($1)`, modo: 'completo' },
+  // Pagos a proveedores (0051): la cuenta y el lote antes que el pago que los usa.
+  'registro.cuentas_de_proveedor': {
+    sql: `insert into registro.cuentas_de_proveedor (id, tenant_id, proveedor_id, banco, tipo_numero, numero_cifrado, clave_version, ultimos4, titular, creada_por) values (md5($1::text || 'cp')::uuid, $1, md5($1::text || 'cl')::uuid, 'bcp', 'cuenta', 'v1.cifrado', 1, '1234', 'Titular', 'u1')`,
+    modo: 'completo',
+  },
+  'registro.lotes_de_pago': {
+    sql: `insert into registro.lotes_de_pago (id, tenant_id, numero, anio, fecha, moneda, creado_por) values (md5($1::text || 'lp')::uuid, $1, 1, 2026, date '2026-01-01', 'PEN', 'u1')`,
+    modo: 'completo',
+  },
+  'registro.pagos': {
+    sql: `insert into registro.pagos (id, tenant_id, numero, anio, deuda_id, monto_centimos, concepto, vence_en, creado_por) values (md5($1::text || 'pg')::uuid, $1, 1, 2026, md5($1::text || 'r3')::uuid, 500, 'Pago', date '2026-01-10', 'u1')`,
+    modo: 'completo',
+  },
+  'registro.pago_eventos': {
+    sql: `insert into registro.pago_eventos (tenant_id, entidad, pago_id, accion, estado_nuevo, usuario_id) values ($1, 'pago', md5($1::text || 'pg')::uuid, 'programado', 'pendiente', 'u1')`,
+    modo: 'insercion',
+  },
+  'registro.pago_comprobantes': {
+    sql: `insert into registro.pago_comprobantes (tenant_id, pago_id, tipo, numero_de_operacion, subido_por) values ($1, md5($1::text || 'pg')::uuid, 'comprobante', 'OP-1', 'u1')`,
+    modo: 'insercion',
+  },
+  'registro.config_de_pagos': {
+    sql: `insert into registro.config_de_pagos (tenant_id, moneda, max_por_pago_centimos, max_por_dia_centimos, segunda_aprobacion_desde_centimos) values ($1, 'PEN', 100000, 300000, 50000)`,
+    modo: 'insercion',
+  },
   'ordenes.guias': {
     sql: `insert into ordenes.guias (id, tenant_id, serie, numero, cliente_id, destinatario_nombre, fecha_emision, fecha_traslado, punto_partida, punto_llegada, motivo, modalidad, creado_por) values (md5($1::text || 'g1')::uuid, $1, 'G001', 1, md5($1::text || 'cl')::uuid, 'Cliente', date '2026-01-01', date '2026-01-01', 'Av. A 1', 'Jr. B 2', 'venta', 'privado', 'u1')`,
     modo: 'insercion',

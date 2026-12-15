@@ -7,9 +7,9 @@ export const manifiestoOrdenes: ManifiestoDeEntrada = {
   descripcion: 'Pedidos de clientes, de la aceptación a la entrega.',
   version: '0.1.0',
   dependeDe: [],
-  permisos: ['ordenes:ver', 'ordenes:editar', 'ordenes:cancelar'],
+  permisos: ['ordenes:ver', 'ordenes:editar', 'ordenes:cancelar', 'ordenes:configurar'],
   permisosPorNivel: {
-    completo: ['ordenes:ver', 'ordenes:editar', 'ordenes:cancelar'],
+    completo: ['ordenes:ver', 'ordenes:editar', 'ordenes:cancelar', 'ordenes:configurar'],
     lectura: ['ordenes:ver'],
   },
   secciones: [

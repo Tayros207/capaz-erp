@@ -10,11 +10,11 @@ import { CLAVE_PEDIDOS } from './claves.ts';
 import { saldoTrasCorregir, type SaldoDelPedido } from './deuda-del-pedido.ts';
 import { ETIQUETA_DE_ESTADO, mensajeDeRechazo, type Paso } from './logica.ts';
 
-/** Qué puede hacer esta persona en Pedidos: escribir exige acceso completo al módulo y el permiso. */
-export function usePermisosDePedidos(): { editar: boolean; cancelar: boolean } {
+/** Qué puede hacer esta persona en Pedidos: escribir exige acceso completo al módulo y el permiso. `configurar` es ajustar las etapas de producción. */
+export function usePermisosDePedidos(): { editar: boolean; cancelar: boolean; configurar: boolean } {
   const yo = useYo();
   const escribe = !!yo && puedeEscribirEn(yo, 'ordenes');
-  return { editar: escribe && puede(yo, 'ordenes:editar'), cancelar: escribe && puede(yo, 'ordenes:cancelar') };
+  return { editar: escribe && puede(yo, 'ordenes:editar'), cancelar: escribe && puede(yo, 'ordenes:cancelar'), configurar: escribe && puede(yo, 'ordenes:configurar') };
 }
 
 export const refrescarPedidos = () => clienteDeConsultas.invalidateQueries({ queryKey: CLAVE_PEDIDOS });

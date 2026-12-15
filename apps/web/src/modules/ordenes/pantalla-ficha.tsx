@@ -180,7 +180,7 @@ function Contenido({ pedido, corregido, alCorregir }: PropsDeContenido) {
         migas={[{ texto: 'Pedidos', a: '/m/ordenes' }, { texto: pedido.codigo }]}
         accionesSecundarias={
           <>
-            <InsigniasDePedido pedido={pedido} />
+            <InsigniasDePedido pedido={pedido} conEtapa />
             {editable ? <Boton cargando={ocupado} disabled={!borrador.hayCambios} onClick={() => void guardarCambios()}>Guardar cambios</Boton> : null}
             {puedeCorregirPedido ? <Boton onClick={() => setHoja('corregir')}>Corregir pedido</Boton> : null}
             {documentoPrincipal ? <Boton onClick={() => void navegar(`/m/ordenes/${pedido.id}/${documentoPrincipal}`)}>{`Imprimir ${TITULO_DE_DOCUMENTO[documentoPrincipal].toLowerCase()}`}</Boton> : null}

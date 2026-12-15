@@ -16,6 +16,7 @@ export const aGuiaDto = (g: GuiaConConteo, pedidos: readonly Referencia[]): Guia
   clienteId: g.clienteId,
   destinatarioNombre: g.destinatarioNombre,
   destinatarioDocumento: g.destinatarioDocumento,
+  destinatarioTelefono: g.destinatarioTelefono,
   fechaEmision: g.fechaEmision,
   fechaTraslado: g.fechaTraslado,
   puntoPartida: g.puntoPartida,
@@ -81,7 +82,7 @@ export function aPreparacionDeGuia(
   candidatos: readonly Candidato[],
 ): PreparacionDeGuiaDto {
   return {
-    cliente: { id: cliente.id, nombre: cliente.nombre, documento: documentoDeCliente(cliente.documentoTipo, cliente.documentoNumero), direccion: cliente.direccion },
+    cliente: { id: cliente.id, nombre: cliente.nombre, documento: documentoDeCliente(cliente.documentoTipo, cliente.documentoNumero), telefono: cliente.telefono, direccion: cliente.direccion },
     pedidos: pedidos.map((p) => ({
       id: p.id,
       codigo: codigoDePedido(p.serie, p.anio, p.numero),

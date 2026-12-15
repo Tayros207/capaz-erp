@@ -8,12 +8,16 @@ type Props = {
   abierto: boolean;
   titulo: string;
   textoEnviar: string;
+  /** Lo que dice sobre el campo; por defecto el de una anulación. */
+  etiqueta?: string;
+  /** El color del botón de envío: rojo para anular y rechazar; normal para lo que no destruye nada. */
+  variante?: 'peligro' | 'primario';
   /** Devuelve si se aplicó: solo entonces se cierra la hoja (la confirmación de dos pasos va dentro). */
   alEnviar: (motivo: string) => Promise<boolean>;
   alCerrar: () => void;
 };
 
-function Contenido({ textoEnviar, alEnviar, alCerrar }: Omit<Props, 'abierto' | 'titulo'>) {
+function Contenido({ textoEnviar, etiqueta = 'Motivo de la anulación', variante = 'peligro', alEnviar, alCerrar }: Omit<Props, 'abierto' | 'titulo'>) {
   const [texto, setTexto] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [enviando, setEnviando] = useState(false);
@@ -30,10 +34,10 @@ function Contenido({ textoEnviar, alEnviar, alCerrar }: Omit<Props, 'abierto' | 
 
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={(ev) => { ev.preventDefault(); void enviar(); }}>
-      <CampoTextarea etiqueta="Motivo de la anulación" filas={3} maxLength={300} autoFocus value={texto} error={error} onChange={(e) => setTexto(e.target.value)} />
+      <CampoTextarea etiqueta={etiqueta} filas={3} maxLength={300} autoFocus value={texto} error={error} onChange={(e) => setTexto(e.target.value)} />
       <div className="flex justify-end gap-2">
         <Boton variante="fantasma" onClick={alCerrar}>Volver</Boton>
-        <Boton type="submit" variante="peligro" cargando={enviando}>{textoEnviar}</Boton>
+        <Boton type="submit" variante={variante} cargando={enviando}>{textoEnviar}</Boton>
       </div>
     </form>
   );
