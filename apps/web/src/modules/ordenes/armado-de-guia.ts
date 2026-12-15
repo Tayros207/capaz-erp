@@ -95,7 +95,6 @@ export function argumentosDeEmision(prep: PreparacionDeGuiaDto, armado: Armado):
     clienteId: prep.cliente.id,
     fechaTraslado: t.fechaTraslado,
     destinatarioDocumento: vacioANulo(t.destinatarioDocumento),
-    destinatarioTelefono: vacioANulo(t.destinatarioTelefono),
     puntoPartida: t.puntoPartida.trim(),
     puntoLlegada: t.puntoLlegada.trim(),
     motivo: t.motivo,

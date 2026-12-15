@@ -92,7 +92,6 @@ export const guiaEmitir = definirHerramienta('guia_emitir', {
     cuandoUsarla: 'Cuando el trabajo sale hacia el cliente y quieres dejar constancia de lo que se envía.',
     campos: [
       { nombre: 'clienteId', queSeAnota: 'El cliente destinatario: todos los pedidos citados son suyos.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000001' },
-      { nombre: 'destinatarioTelefono', queSeAnota: 'Teléfono de quien recibe, para llamar al entregar (opcional; sale en la guía). «guia_preparar» trae el de la ficha del cliente.', ejemplo: '987654321' },
       { nombre: 'fechaTraslado', queSeAnota: 'Día del traslado.', ejemplo: '2026-03-10' },
       { nombre: 'puntoPartida', queSeAnota: 'Dirección de salida.', ejemplo: 'Av. Lima 100' },
       { nombre: 'puntoLlegada', queSeAnota: 'Dirección de llegada.', ejemplo: 'Jr. Cusco 200' },

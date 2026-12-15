@@ -109,7 +109,6 @@ export function comprobarAnulacion(estado: EstadoDeGuia): Comprobacion {
 export type DatosDeTraslado = {
   fechaTraslado: string;
   destinatarioDocumento: string | null;
-  destinatarioTelefono: string | null;
   puntoPartida: string;
   puntoLlegada: string;
   motivo: MotivoDeTraslado;
@@ -130,7 +129,6 @@ export function normalizarTraslado(a: ArgsDe<'guia_emitir'>): DatosDeTraslado {
   return {
     fechaTraslado: a.fechaTraslado,
     destinatarioDocumento: limpio(a.destinatarioDocumento),
-    destinatarioTelefono: limpio(a.destinatarioTelefono),
     puntoPartida: a.puntoPartida.trim(),
     puntoLlegada: a.puntoLlegada.trim(),
     motivo: a.motivo,
