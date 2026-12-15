@@ -119,11 +119,12 @@ export function tituloDeGuia(g: Pick<GuiaParaImprimir, 'codigo' | 'estado'>): st
 }
 
 export function paresDeDestinatario(g: GuiaParaImprimir): Array<{ etiqueta: string; valor: string }> {
+  // Documento y teléfono salen cada uno solo si la guía lo trae: sin dato no queda un recuadro con una raya.
+  const siTiene = (etiqueta: string, valor: string) => (valor.trim() === '' ? [] : [{ etiqueta, valor }]);
   return [
     { etiqueta: 'Cliente', valor: g.destinatarioNombre },
-    { etiqueta: 'Documento', valor: g.traslado.destinatarioDocumento },
-    // El teléfono sale solo si se escribió: sin él no queda una fila de rayas.
-    ...(g.traslado.destinatarioTelefono.trim() !== '' ? [{ etiqueta: 'Teléfono', valor: g.traslado.destinatarioTelefono }] : []),
+    ...siTiene('Documento', g.traslado.destinatarioDocumento),
+    ...siTiene('Teléfono', g.traslado.destinatarioTelefono),
     { etiqueta: 'Pedidos', valor: g.pedidos.join(', ') },
     { etiqueta: 'Fecha de emisión', valor: formatearDia(g.fechaEmision) },
   ];

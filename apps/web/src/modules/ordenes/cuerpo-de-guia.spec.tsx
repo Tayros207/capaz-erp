@@ -40,11 +40,12 @@ describe('CuerpoDeGuia · lo que sale impreso', () => {
     expect(h).toContain('Nombre, DNI, fecha y hora');
   });
 
-  it('el teléfono sale junto al documento, y sin teléfono no queda una fila de rayas', () => {
+  it('documento y teléfono salen cada uno solo si la guía lo trae', () => {
     const con = html(guia({ destinatarioTelefono: '987654321' }));
+    expect(con).toContain('Documento');
     expect(con).toContain('Teléfono');
     expect(con).toContain('987654321');
-    expect(con).toContain('Documento');
     expect(html(guia())).not.toContain('Teléfono');
+    expect(html(guia({ destinatarioDocumento: '' }))).not.toContain('Documento');
   });
 });

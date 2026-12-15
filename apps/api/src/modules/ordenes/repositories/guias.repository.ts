@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, getTableColumns, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { DIAS_DE_CANDIDATOS_ENTREGADOS, MAXIMO_DE_CANDIDATOS_PARA_GUIA } from '@capaz/shared';
+import { clienteContactos } from '../../../db/esquema/core-maestros-ampliados.js';
 import { clientes } from '../../../db/esquema/core-maestros.js';
 import { ordenesGuiaLineas, ordenesGuias, ordenesPedidoLineas, ordenesPedidos } from '../../../db/esquema/ordenes.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
@@ -227,6 +228,20 @@ export async function guiasEmitidasDePedido(tx: Transaccion, ctx: ContextoDeEmpr
 
 export type ClienteParaGuia = { id: string; nombre: string; documentoTipo: string | null; documentoNumero: string | null; telefono: string | null; direccion: string | null; vigente: boolean };
 
+/** Teléfono del contacto principal; si ninguno está marcado como principal, el del único contacto que tenga uno. */
+async function telefonoDeContacto(tx: Transaccion, ctx: ContextoDeEmpresa, clienteId: string): Promise<string | null> {
+  const conTelefono = await tx
+    .select({ telefono: clienteContactos.telefono, esPrincipal: clienteContactos.esPrincipal })
+    .from(clienteContactos)
+    .where(and(eq(clienteContactos.tenantId, ctx.empresaId), eq(clienteContactos.clienteId, clienteId), ne(sql`btrim(coalesce(${clienteContactos.telefono}, ''))`, '')))
+    .orderBy(desc(clienteContactos.esPrincipal))
+    .limit(2);
+  const [primero] = conTelefono;
+  if (!primero) return null;
+  return primero.esPrincipal || conTelefono.length === 1 ? primero.telefono : null;
+}
+
+/** El cliente con lo que la guía propone de él. Si la ficha no tiene teléfono, se propone el de su contacto. */
 export async function clienteParaGuia(tx: Transaccion, ctx: ContextoDeEmpresa, clienteId: string): Promise<ClienteParaGuia | null> {
   const [fila] = await tx
     .select({
@@ -243,5 +258,6 @@ export async function clienteParaGuia(tx: Transaccion, ctx: ContextoDeEmpresa, c
     .where(and(eq(clientes.tenantId, ctx.empresaId), eq(clientes.id, clienteId)));
   if (!fila) return null;
   const { archivadoEn, fusionadoEn, ...c } = fila;
-  return { ...c, vigente: archivadoEn === null && fusionadoEn === null };
+  const telefono = c.telefono?.trim() ? c.telefono : await telefonoDeContacto(tx, ctx, clienteId);
+  return { ...c, telefono, vigente: archivadoEn === null && fusionadoEn === null };
 }

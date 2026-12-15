@@ -62,10 +62,13 @@ describe('guía guardada para imprimir', () => {
   it('el destinatario lleva cliente, documento, teléfono, pedidos y fecha', () => {
     expect(paresDeDestinatario(guiaParaImprimirDesde(guia())).map((p) => p.valor)).toEqual(['Imprenta Sol', 'RUC 20123456789', '987654321', 'PED-1', '19/11/2026']);
   });
-  it('el documento se queda (otras empresas lo usan) y el teléfono solo sale si se escribió', () => {
-    const sin = paresDeDestinatario(guiaParaImprimirDesde(guia({ destinatarioTelefono: null })));
-    expect(sin.map((p) => p.etiqueta)).toEqual(['Cliente', 'Documento', 'Pedidos', 'Fecha de emisión']);
-    expect(paresDeDestinatario(guiaParaImprimirDesde(guia())).map((p) => p.etiqueta)).toEqual(['Cliente', 'Documento', 'Teléfono', 'Pedidos', 'Fecha de emisión']);
+  it.each([
+    ['con los dos', 'RUC 20123456789', '987654321', ['Cliente', 'Documento', 'Teléfono', 'Pedidos', 'Fecha de emisión']],
+    ['solo con documento', 'RUC 20123456789', null, ['Cliente', 'Documento', 'Pedidos', 'Fecha de emisión']],
+    ['solo con teléfono', null, '987654321', ['Cliente', 'Teléfono', 'Pedidos', 'Fecha de emisión']],
+    ['sin ninguno', null, null, ['Cliente', 'Pedidos', 'Fecha de emisión']],
+  ])('%s, cada uno sale solo si la guía lo trae', (_caso, destinatarioDocumento, destinatarioTelefono, etiquetas) => {
+    expect(paresDeDestinatario(guiaParaImprimirDesde(guia({ destinatarioDocumento, destinatarioTelefono }))).map((p) => p.etiqueta)).toEqual(etiquetas);
   });
 });
 

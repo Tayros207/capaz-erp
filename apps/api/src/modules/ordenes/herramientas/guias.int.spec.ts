@@ -95,6 +95,23 @@ describe('guia_preparar', () => {
   });
 });
 
+describe('teléfono que propone guia_preparar', () => {
+  type Contacto = { nombre: string; telefono?: string; esPrincipal?: boolean };
+  const casos: Array<[string, string | undefined, Contacto[], string | null]> = [
+    ['el de la ficha gana al del contacto principal', '911111111', [{ nombre: 'Juan', telefono: '922222222', esPrincipal: true }], '911111111'],
+    ['sin teléfono en la ficha, el del contacto principal', undefined, [{ nombre: 'Ana', telefono: '933333333' }, { nombre: 'Juan', telefono: '922222222', esPrincipal: true }], '922222222'],
+    ['sin principal, el del único contacto que tiene uno', undefined, [{ nombre: 'Ana', telefono: '933333333' }, { nombre: 'Luis' }], '933333333'],
+    ['sin principal y con varios teléfonos, ninguno', undefined, [{ nombre: 'Ana', telefono: '933333333' }, { nombre: 'Juan', telefono: '922222222' }], null],
+    ['sin contactos, ninguno', undefined, [], null],
+  ];
+
+  it.each(casos)('%s', async (caso, telefono, contactos, esperado) => {
+    const id = datos(await dueno.herramienta('clientes_crear', { nombre: `Teléfono: ${caso}`, ...(telefono && { telefono }) })).id;
+    for (const c of contactos) datos(await dueno.herramienta('clientes_contacto_guardar', { clienteId: id, ...c }));
+    expect(datos(await preparar({ clienteId: id })).cliente.telefono).toBe(esperado);
+  });
+});
+
 describe('guia_emitir', () => {
   it('dos pedidos del mismo cliente y una línea libre: código, orden, copia del destinatario, historial y evento', async () => {
     const a = await pedidoListo(dueno, cliente, [['Tarjetas', 10, 5], ['Volantes', 5, 3]]);
