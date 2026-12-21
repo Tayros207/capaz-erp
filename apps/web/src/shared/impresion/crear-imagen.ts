@@ -10,6 +10,11 @@ async function dibujar(hoja: HTMLElement): Promise<ImagenDeLaHoja> {
   // El alto mínimo es el del papel: en una imagen dejaría media hoja en blanco. Se quita solo mientras se dibuja.
   hoja.style.minHeight = '0';
   hoja.style.boxShadow = 'none';
+  // Sin el achique de «una sola hoja»: con `zoom`, el ancho medido no es el que se dibuja y la letra saldría diminuta en un lienzo con blanco. La imagen no tiene papel que respetar.
+  const ajusteAnterior = hoja.style.getPropertyValue('--ajuste');
+  hoja.style.setProperty('--ajuste', '1');
+  // Los grises finos se pasan a tinta, como en el papel: así la letra chica no se ve pálida en el celular.
+  hoja.classList.add('hoja-para-imagen');
   try {
     const ancho = hoja.offsetWidth;
     const alto = hoja.offsetHeight;
@@ -19,6 +24,9 @@ async function dibujar(hoja: HTMLElement): Promise<ImagenDeLaHoja> {
   } finally {
     hoja.style.removeProperty('min-height');
     hoja.style.removeProperty('box-shadow');
+    hoja.classList.remove('hoja-para-imagen');
+    if (ajusteAnterior) hoja.style.setProperty('--ajuste', ajusteAnterior);
+    else hoja.style.removeProperty('--ajuste');
   }
 }
 

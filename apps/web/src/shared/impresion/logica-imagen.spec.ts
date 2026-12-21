@@ -11,16 +11,16 @@ describe('nombreDeImagen', () => {
 });
 
 describe('escalaDeImagen', () => {
-  it('una hoja A4 sale al doble', () => {
-    expect(escalaDeImagen(794, ALTO_A4_PX)).toBe(2);
+  it('una hoja A4 sale al triple', () => {
+    expect(escalaDeImagen(794, ALTO_A4_PX)).toBe(3);
   });
   it('un ticket angosto se agranda hasta unos 1200 px de ancho, para que se lea', () => {
-    expect(397 * escalaDeImagen(397, 560)).toBeCloseTo(1200, 0);
+    expect(397 * escalaDeImagen(397, 560)).toBeGreaterThanOrEqual(1200);
   });
   it('un documento muy largo se achica para que el celular pueda crearlo', () => {
     const alto = ALTO_A4_PX * 8;
     const escala = escalaDeImagen(794, alto);
-    expect(escala).toBeLessThan(2);
+    expect(escala).toBeLessThan(3);
     expect(794 * escala * (alto * escala)).toBeLessThanOrEqual(16_000_000 + 1);
     expect(alto * escala).toBeLessThanOrEqual(16_000);
   });

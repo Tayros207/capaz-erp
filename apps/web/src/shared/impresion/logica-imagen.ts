@@ -2,6 +2,8 @@
 export const ALTO_A4_PX = 1123;
 
 const ANCHO_MINIMO_DE_SALIDA_PX = 1200;
+// Al triple como mínimo: WhatsApp y otras apps recomprimen la imagen y la letra chica (7-8 pt) pierde filo con menos.
+const ESCALA_MINIMA = 3;
 // Los celulares no crean imágenes más grandes que esto (área o lado del lienzo).
 const AREA_MAXIMA_PX = 16_000_000;
 const LADO_MAXIMO_PX = 16_000;
@@ -10,9 +12,9 @@ export function nombreDeImagen(titulo: string): string {
   return `${titulo.trim() || 'Documento'}.png`;
 }
 
-/** Cuánto agrandar la hoja al dibujarla: al doble como mínimo, y menos si el documento es tan largo que no se podría crear. */
+/** Cuánto agrandar la hoja al dibujarla: al triple como mínimo, y menos si el documento es tan largo que no se podría crear. */
 export function escalaDeImagen(anchoPx: number, altoPx: number): number {
-  const deseada = Math.max(2, ANCHO_MINIMO_DE_SALIDA_PX / anchoPx);
+  const deseada = Math.max(ESCALA_MINIMA, ANCHO_MINIMO_DE_SALIDA_PX / anchoPx);
   return Math.min(deseada, Math.sqrt(AREA_MAXIMA_PX / (anchoPx * altoPx)), LADO_MAXIMO_PX / altoPx);
 }
 

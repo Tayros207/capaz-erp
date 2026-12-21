@@ -52,3 +52,6 @@
   .hoja-imprimible .doc-dato, .hoja-imprimible .doc-bloque dt { color: var(--doc-suave) !important; }
   .hoja-imprimible .doc-vigencia, .hoja-imprimible thead th, .hoja-imprimible .doc-total th, .hoja-imprimible .doc-total td { background: var(--doc-fondo) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* La imagen (no el papel ni la pantalla): los grises finos pasan a tinta para que la letra chica no se vea pálida. */
+.hoja-imprimible.hoja-para-imagen .doc-dato, .hoja-imprimible.hoja-para-imagen .doc-bloque dt, .hoja-imprimible.hoja-para-imagen .credito-erp { color: #000; }
