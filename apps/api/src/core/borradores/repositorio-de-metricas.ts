@@ -11,6 +11,8 @@ export type FiltrosDeMetricas = {
   zona: string;
   origenes: readonly string[];
   modulos: readonly string[];
+  /** Solo las herramientas que la persona puede usar. */
+  herramientas: readonly string[];
 };
 
 const lista = (valores: readonly string[]) => sql`array[${sql.join(valores.map((v) => sql`${v}`), sql`, `)}]::text[]`;
@@ -20,6 +22,7 @@ const universo = (f: FiltrosDeMetricas) => sql`
   from core.borradores b
   where b.origen = any(${lista(f.origenes)})
     and b.modulo = any(${lista(f.modulos)})
+    and b.herramienta = any(${lista(f.herramientas)})
     and (b.propuesto_en at time zone ${f.zona})::date between ${f.desde}::date and ${f.hasta}::date`;
 
 export async function metricasDeBorradores(tx: Transaccion, f: FiltrosDeMetricas): Promise<MetricasDeBorradores> {
@@ -27,7 +30,7 @@ export async function metricasDeBorradores(tx: Transaccion, f: FiltrosDeMetricas
     desde: f.desde, hasta: f.hasta, propuestos: 0, aprobadosSinCorregir: 0, aprobadosCorregidos: 0, descartados: 0, pendientes: 0,
     pctSinCorregir: null, enLaMismaSesion: 0, medianaSegundos: null, camposCorregidos: [],
   };
-  if (f.modulos.length === 0 || f.origenes.length === 0) return vacio;
+  if (f.modulos.length === 0 || f.origenes.length === 0 || f.herramientas.length === 0) return vacio;
 
   const tiempo = sql`b.estado = 'aprobado' and b.captura_iniciada_en is not null and b.resuelto_en - b.captura_iniciada_en <= make_interval(secs => ${SEGUNDOS_DE_MISMA_SESION})`;
   const conteos = await tx.execute<Record<'propuestos' | 'sin_corregir' | 'corregidos' | 'descartados' | 'pendientes' | 'en_sesion' | 'mediana', number | null>>(sql`

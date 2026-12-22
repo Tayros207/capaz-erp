@@ -112,6 +112,11 @@ describe('filtros de «Mi día»', () => {
     expect(gruposFiltrados(dia, 'todo')).toHaveLength(2);
   });
 
+  it('«toca pagar al personal» entra en el filtro de cobros y pagos', () => {
+    const conPago = { grupos: [{ clave: 'hoy', tarjetas: [tarjeta('p', 'pago_personal'), tarjeta('e', 'entrega')] }] } as unknown as Parameters<typeof gruposFiltrados>[0];
+    expect(gruposFiltrados(conPago, 'dinero').map((g) => g.tarjetas.map((t) => t.clave))).toEqual([['p']]);
+  });
+
   it('ofrece solo los filtros con algo, con su cuenta', () => {
     expect(filtrosDisponibles(dia).map((f) => [f.clave, f.cuantas])).toEqual([['todo', 3], ['entregas', 1], ['dinero', 1], ['aprobar', 1]]);
   });

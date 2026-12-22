@@ -24,7 +24,9 @@ beforeAll(() => {
 });
 afterAll(() => pool.end());
 
-const CATALOGO: Record<string, { modulo: string; permiso: string | null }> = {
+const CATALOGO: Record<string, { modulo: string; permiso: string | null; soloAdministracion?: boolean }> = {
+  // Reservada al dueño y a los administradores (como las de pagos al personal): no hace falta registrarla para proponerla.
+  de_sueldos: { modulo: 'core', permiso: null, soloAdministracion: true },
   editar: { modulo: 'core', permiso: 'cotizacion:editar' },
   emitir: { modulo: 'core', permiso: 'cotizacion:emitir' },
   de_registro: { modulo: 'registro', permiso: 'cotizacion:editar' },
@@ -218,6 +220,48 @@ describe('lectura y aislamiento', () => {
     expect(vistos).not.toContain(del_registro.id);
     expect(codigoDe(await llamar('borrador_ver', { id: del_registro.id }, sinRegistro))).toBe('no_encontrado');
     expect(codigoDe(await llamar('borrador_aprobar', { id: del_registro.id }, sinRegistro))).toBe('no_encontrado');
+  });
+
+  it('quien no puede usar la herramienta propuesta no ve el borrador ni sus datos: ni en la lista, ni al abrirlo, ni en el resumen', async () => {
+    const editable = await proponer({ args: { valor: 'sueldo-secreto-a' } });
+    const emitible = await proponer({ herramienta: 'emitir' as NombreDeHerramienta, args: { valor: 'sueldo-secreto-b' } });
+    const soloEdita = { permisos: ['borradores:ver', 'cotizacion:editar'] };
+    const soloLee = { permisos: ['borradores:ver'] };
+    const items = async (cambios: object) => datos<{ items: { id: string }[] }>(await llamar('borradores_listar', {}, cambios)).items;
+    expect((await items(soloEdita)).map((i) => i.id)).toEqual([editable.id]);
+    expect(JSON.stringify(await llamar('borradores_listar', {}, soloEdita))).not.toContain('sueldo-secreto-b');
+    expect(await items(soloLee)).toEqual([]);
+    for (const id of [editable.id, emitible.id]) {
+      const r = await llamar('borrador_ver', { id }, soloLee);
+      expect(codigoDe(r)).toBe('no_encontrado');
+      expect(JSON.stringify(r)).not.toContain('sueldo-secreto');
+    }
+    expect(codigoDe(await llamar('borrador_ver', { id: emitible.id }, soloEdita))).toBe('no_encontrado');
+    expect(datos(await llamar('borrador_ver', { id: editable.id }, soloEdita))).toMatchObject({ id: editable.id });
+    expect(datos(await llamar('borradores_resumen', {}, soloEdita))).toEqual({ pendientes: 1, deAltaPrioridad: 0 });
+    expect(datos(await llamar('borradores_resumen', {}, soloLee))).toEqual({ pendientes: 0, deAltaPrioridad: 0 });
+    expect(datos(await llamar('borradores_resumen', {}))).toEqual({ pendientes: 2, deAltaPrioridad: 0 });
+  });
+
+  it('una herramienta solo de administración: un member no ve su borrador ni lo resuelve, aunque tenga el módulo y los permisos', async () => {
+    const { id } = await proponer({ herramienta: 'de_sueldos' as NombreDeHerramienta, args: { valor: 'sueldo-secreto' }, prioridad: 'alta' });
+    const miembro = { rol: 'member' as const };
+    expect(datos<{ items: unknown[] }>(await llamar('borradores_listar', {}, miembro)).items).toEqual([]);
+    expect(datos(await llamar('borradores_resumen', {}, miembro))).toEqual({ pendientes: 0, deAltaPrioridad: 0 });
+    expect(codigoDe(await llamar('borrador_ver', { id }, miembro))).toBe('no_encontrado');
+    for (const [nombre, args] of [['borrador_aprobar', { id }], ['borrador_corregir', { id, args: { valor: 'z' } }], ['borrador_descartar', { id, motivo: 'x' }]] as const) {
+      const r = await llamar(nombre, args, miembro);
+      expect(codigoDe(r), nombre).toBe('sin_permiso');
+      expect(JSON.stringify(r), nombre).not.toContain('sueldo-secreto');
+    }
+    expect(await estadoDe(id)).toMatchObject({ estado: 'pendiente', args: { valor: 'sueldo-secreto' } });
+    // El dueño y un administrador sí.
+    for (const rol of ['owner', 'admin'] as const) {
+      expect(datos<{ items: { id: string }[] }>(await llamar('borradores_listar', {}, { rol })).items.map((i) => i.id)).toEqual([id]);
+      expect(datos(await llamar('borradores_resumen', {}, { rol }))).toEqual({ pendientes: 1, deAltaPrioridad: 1 });
+      expect(datos(await llamar('borrador_ver', { id }, { rol }))).toMatchObject({ id, args: { valor: 'sueldo-secreto' } });
+    }
+    datos(await llamar('borrador_descartar', { id, motivo: 'no va' }, { rol: 'admin' }));
   });
 
   it('filtra por estado y origen y pagina con cursor', async () => {

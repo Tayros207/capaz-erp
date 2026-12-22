@@ -41,16 +41,25 @@ export function decodificarCursor(cursor: string): { instante: string; id: strin
 
 export type PaginaDeBorradores = { filas: Fila[]; siguiente: string | null };
 
-/** `modulos`: solo los de módulos a los que la persona puede entrar. */
+/** Las herramientas que tienen algún borrador en esos módulos (para decidir, fuera de la base, cuáles ve la persona). */
+export async function herramientasConBorradores(tx: Transaccion, modulos: readonly string[]): Promise<string[]> {
+  if (modulos.length === 0) return [];
+  const filas = await tx.selectDistinct({ herramienta: borradores.herramienta }).from(borradores).where(inArray(borradores.modulo, [...modulos]));
+  return filas.map((f) => f.herramienta);
+}
+
+/** `modulos`: solo los de módulos a los que la persona puede entrar. `herramientas`: solo las que la persona puede usar. */
 export async function listar(
   tx: Transaccion,
   filtros: ListarBorradores,
   modulos: readonly string[],
+  herramientas: readonly string[],
   cursor: { instante: string; id: string } | null,
 ): Promise<PaginaDeBorradores> {
-  if (modulos.length === 0) return { filas: [], siguiente: null };
+  if (modulos.length === 0 || herramientas.length === 0) return { filas: [], siguiente: null };
   const donde: (SQL | undefined)[] = [
     inArray(borradores.modulo, [...modulos]),
+    inArray(borradores.herramienta, [...herramientas]),
     filtros.estado ? eq(borradores.estado, filtros.estado) : undefined,
     filtros.modulo ? eq(borradores.modulo, filtros.modulo) : undefined,
     filtros.origen ? eq(borradores.origen, filtros.origen) : undefined,
@@ -107,15 +116,21 @@ export async function marcarDescartado(tx: Transaccion, id: string, usuarioId: s
   return fila;
 }
 
-/** Cuenta los pendientes de esos módulos (y cuántos son de prioridad alta). Sin módulos, ceros. */
-export async function contarPendientes(tx: Transaccion, modulos: readonly string[]): Promise<{ pendientes: number; deAltaPrioridad: number }> {
+/**
+ * Cuenta los pendientes de esos módulos (y cuántos son de prioridad alta), solo de las herramientas que `visible` acepta.
+ * Una sola consulta, agrupada por herramienta: la regla de quién ve qué se aplica fuera de la base. Sin módulos, ceros.
+ */
+export async function contarPendientes(tx: Transaccion, modulos: readonly string[], visible: (herramienta: string) => boolean): Promise<{ pendientes: number; deAltaPrioridad: number }> {
   if (modulos.length === 0) return { pendientes: 0, deAltaPrioridad: 0 };
-  const [fila] = await tx
+  const filas = await tx
     .select({
+      herramienta: borradores.herramienta,
       pendientes: sql<number>`count(*)::int`,
       deAltaPrioridad: sql<number>`(count(*) filter (where ${borradores.prioridad} = 'alta'))::int`,
     })
     .from(borradores)
-    .where(and(eq(borradores.estado, 'pendiente'), inArray(borradores.modulo, [...modulos])));
-  return { pendientes: fila?.pendientes ?? 0, deAltaPrioridad: fila?.deAltaPrioridad ?? 0 };
+    .where(and(eq(borradores.estado, 'pendiente'), inArray(borradores.modulo, [...modulos])))
+    .groupBy(borradores.herramienta);
+  const suyas = filas.filter((f) => visible(f.herramienta));
+  return { pendientes: suyas.reduce((s, f) => s + f.pendientes, 0), deAltaPrioridad: suyas.reduce((s, f) => s + f.deAltaPrioridad, 0) };
 }

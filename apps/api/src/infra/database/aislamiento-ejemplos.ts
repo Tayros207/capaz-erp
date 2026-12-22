@@ -285,7 +285,27 @@ export const EJEMPLOS: Record<string, { sql: string; modo: Modo }> = {
     modo: 'completo',
   },
   'personal.adelantos': {
-    sql: `insert into personal.adelantos (tenant_id, numero, anio, colaborador_id, monto_centimos, fecha, creado_por) values ($1, 1, 2026, md5($1::text || 'p1')::uuid, 5000, date '2026-01-01', 'u1')`,
+    sql: `insert into personal.adelantos (id, tenant_id, numero, anio, colaborador_id, monto_centimos, fecha, creado_por) values (md5($1::text || 'ad')::uuid, $1, 1, 2026, md5($1::text || 'p1')::uuid, 5000, date '2026-01-01', 'u1')`,
+    modo: 'insercion',
+  },
+  'personal.acuerdos_de_pago': {
+    sql: `insert into personal.acuerdos_de_pago (tenant_id, colaborador_id, periodo, monto_centimos, vigente_desde, creado_por) values ($1, md5($1::text || 'p1')::uuid, 'semanal', 35000, date '2026-01-01', 'u1')`,
+    modo: 'insercion',
+  },
+  'personal.pagos': {
+    sql: `insert into personal.pagos (id, tenant_id, colaborador_id, periodo_desde, periodo_hasta, base_centimos, extras_centimos, a_pagar_centimos, creado_por) values (md5($1::text || 'pg')::uuid, $1, md5($1::text || 'p1')::uuid, date '2026-01-05', date '2026-01-11', 35000, 1000, 36000, 'u1')`,
+    modo: 'insercion',
+  },
+  'personal.pago_conceptos': {
+    sql: `insert into personal.pago_conceptos (tenant_id, pago_id, orden, tipo, clase, monto_centimos) values ($1, md5($1::text || 'pg')::uuid, 0, 'extra', 'bono', 1000)`,
+    modo: 'insercion',
+  },
+  'personal.adelanto_devoluciones': {
+    sql: `insert into personal.adelanto_devoluciones (tenant_id, adelanto_id, monto_centimos, fecha, creado_por) values ($1, md5($1::text || 'ad')::uuid, 1000, date '2026-01-10', 'u1')`,
+    modo: 'insercion',
+  },
+  'personal.pago_comprobantes': {
+    sql: `insert into personal.pago_comprobantes (tenant_id, pago_id, archivo_data_url, archivo_nombre, subido_por) values ($1, md5($1::text || 'pg')::uuid, 'data:image/png;base64,AAAA', 'yape.png', 'u1')`,
     modo: 'insercion',
   },
   'core.reglas_disparos': { sql: `insert into core.reglas_disparos (tenant_id, regla_id, clave) values ($1, md5($1::text || 'd1')::uuid, 'k1')`, modo: 'insercion' },

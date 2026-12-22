@@ -50,7 +50,8 @@ describe('adelanto_registrar', () => {
       fecha: hoy, motivo: 'Pasajes de la semana', estado: 'registrado', anuladoEn: null, creadoPor: dueno.usuarioId,
     });
     const eventos = await eventosDe(appPool, empresaA, 'adelanto.registrado');
-    expect(eventos).toEqual([{ tipo: 'adelanto.registrado', carga: { adelantoId: a.id, colaboradorId: rosa.id, montoCentimos: 15_000, fecha: hoy } }]);
+    expect(eventos).toEqual([{ tipo: 'adelanto.registrado', carga: { adelantoId: a.id, colaboradorId: rosa.id, montoCentimos: 15_000, fecha: hoy, medioDePago: 'efectivo' } }]);
+    expect(a).toMatchObject({ medioDePago: 'efectivo', cuotaCentimos: null, descontadoCentimos: 0, saldoCentimos: 15_000, situacion: 'por_descontar', saldadoEn: null });
     const todo = JSON.stringify([eventos, await auditoriaDe(appPool, empresaA)]);
     for (const secreto of ['Rosa', 'Mamani', '45871236', 'Pasajes']) expect(todo).not.toContain(secreto);
   });

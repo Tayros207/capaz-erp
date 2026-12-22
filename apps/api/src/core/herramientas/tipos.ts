@@ -54,6 +54,11 @@ export type Herramienta<N extends NombreDeHerramienta> = {
   /** Una regla automática nunca la ejecuta en modo `automatico`. */
   mueveDinero?: boolean;
   /**
+   * Además del permiso, solo la usan el dueño y los administradores (la herramienta lo comprueba al ejecutarse). La
+   * bandeja se apoya en esta marca: un borrador de una herramienta así no lo ve ni lo resuelve nadie más.
+   */
+  soloAdministracion?: boolean;
+  /**
    * Lo que devuelve trae texto de un servicio externo (no confiable, puede llevar instrucciones escritas para engañar
    * al asistente). Es la marca en la que se apoya el freno por contenido externo. `'definiciones'`: solo lo que el
    * servidor publicó sobre sus operaciones; frena igual, pero deja seguir consultando ESE servidor.
@@ -90,6 +95,7 @@ export type HerramientaRegistrada = {
   criticidad: Criticidad;
   idempotente: boolean;
   mueveDinero: boolean;
+  soloAdministracion?: boolean;
   contenidoExterno?: ContenidoExterno;
   maximoPorTurno?: number;
   siFallaInesperadamente?: string;

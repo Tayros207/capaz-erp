@@ -1,4 +1,4 @@
-import { ESTADOS_CON_HORA_DE_ASISTENCIA, NOMBRE_DE_ESTADO_DE_ASISTENCIA, type AdelantoDto, type AsistenciaDto, type Centimos, type ColaboradorDto, type EntradaDe, type EstadoDeAsistencia } from '@capaz/shared';
+import { ESTADOS_CON_HORA_DE_ASISTENCIA, NOMBRE_DE_ESTADO_DE_ASISTENCIA, type AdelantoDto, type AsistenciaDto, type Centimos, type ColaboradorDto, type EntradaDe, type EstadoDeAsistencia, type MedioDePagoAlPersonal } from '@capaz/shared';
 import type { TonoDeInsignia } from '../../shared/ui/insignia.tsx';
 
 // Lógica pura de las pantallas de personal: formularios, validaciones, argumentos de las herramientas y el parte del día.
@@ -165,10 +165,10 @@ export function moverDia(dia: string, dias: number): string {
 
 // --- Adelantos ---
 
-export type FormularioDeAdelanto = { colaboradorId: string; monto: Centimos | null; fecha: string; motivo: string };
+export type FormularioDeAdelanto = { colaboradorId: string; monto: Centimos | null; fecha: string; motivo: string; medio: MedioDePagoAlPersonal; enCuotas: boolean; cuota: Centimos | null };
 export type ErroresDeAdelanto = Partial<Record<keyof FormularioDeAdelanto, string>>;
 
-export const adelantoInicial = (hoy: string, colaboradorId = ''): FormularioDeAdelanto => ({ colaboradorId, monto: null, fecha: hoy, motivo: '' });
+export const adelantoInicial = (hoy: string, colaboradorId = ''): FormularioDeAdelanto => ({ colaboradorId, monto: null, fecha: hoy, motivo: '', medio: 'efectivo', enCuotas: false, cuota: null });
 
 export function validarAdelanto(f: FormularioDeAdelanto, hoy: string): ErroresDeAdelanto {
   const e: ErroresDeAdelanto = {};
@@ -177,12 +177,21 @@ export function validarAdelanto(f: FormularioDeAdelanto, hoy: string): ErroresDe
   if (!f.fecha) e.fecha = 'Indica la fecha.';
   else if (f.fecha > hoy) e.fecha = 'La fecha no puede ser futura.';
   if (f.motivo.length > 300) e.motivo = 'El motivo admite hasta 300 caracteres.';
+  if (f.enCuotas && (f.cuota === null || f.cuota <= 0)) e.cuota = 'Escribe cuánto se descuenta en cada pago.';
+  else if (f.enCuotas && f.monto !== null && (f.cuota as number) > f.monto) e.cuota = 'No puede ser más que el adelanto.';
   return e;
 }
 
-/** Solo se llama con el formulario ya validado. */
+/** Solo se llama con el formulario ya validado. Sin cuotas, se descuenta todo en el siguiente pago. */
 export function argumentosDeAdelanto(f: FormularioDeAdelanto): EntradaDe<'adelanto_registrar'> {
-  return { colaboradorId: f.colaboradorId, montoCentimos: f.monto as number, fecha: f.fecha, ...(f.motivo.trim() && { motivo: f.motivo.trim() }) };
+  return {
+    colaboradorId: f.colaboradorId,
+    montoCentimos: f.monto as number,
+    fecha: f.fecha,
+    medioDePago: f.medio,
+    ...(f.motivo.trim() && { motivo: f.motivo.trim() }),
+    ...(f.enCuotas && f.cuota && { cuotaCentimos: f.cuota }),
+  };
 }
 
 /** Suma de lo adelantado sin contar los anulados. */

@@ -73,6 +73,11 @@ export async function listarColaboradores(tx: Transaccion, ctx: ContextoDeEmpres
   return { items: pagina, siguiente: filas.length > f.limite && ultima ? codificarCursorPorNombre({ nombre: ultima.nombreNormalizado, id: ultima.id }) : null };
 }
 
+/** Todos los activos (hasta 1000), por nombre: la pantalla de pagar los necesita de una vez. */
+export async function colaboradoresActivos(tx: Transaccion, ctx: ContextoDeEmpresa): Promise<Colaborador[]> {
+  return tx.select().from(c).where(and(deEmpresa(ctx), isNull(c.archivadoEn))).orderBy(asc(c.nombreNormalizado), asc(c.id)).limit(1000);
+}
+
 /** Aplica los datos ya validados a un colaborador ya comprobado (y bloqueado) por la herramienta. */
 export async function actualizarColaborador(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, datos: DatosDeColaborador): Promise<void> {
   const r = await tx

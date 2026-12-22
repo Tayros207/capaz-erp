@@ -1,6 +1,6 @@
 import type { TonoDeInsignia } from './insignia.tsx';
 
-export type TipoDeEntidad = 'cliente' | 'pedido' | 'deuda' | 'movimiento' | 'producto' | 'cotizacion' | 'orden_trabajo' | 'articulo' | 'oportunidad' | 'borrador' | 'maquina';
+export type TipoDeEntidad = 'cliente' | 'pedido' | 'deuda' | 'movimiento' | 'producto' | 'cotizacion' | 'orden_trabajo' | 'articulo' | 'oportunidad' | 'borrador' | 'maquina' | 'pagos_personal';
 
 // Rutas verificadas en `core/clientes/rutas.tsx`, `modules/ordenes/rutas.tsx` y `modules/registro/rutas.tsx`, `core/productos/rutas.tsx` y `modules/cotizador/rutas.tsx`.
 // Un solo lugar: si una ficha cambia de dirección, cambia aquí y todos los enlaces del sistema la siguen.
@@ -16,6 +16,8 @@ const RUTAS: Record<TipoDeEntidad, (id: string) => string> = {
   oportunidad: (id) => `/m/crm/oportunidades/${id}`,
   borrador: (id) => `/bandeja/${id}`,
   maquina: (id) => `/m/produccion/maquinas?ver=${id}`,
+  // No es una ficha: la tarjeta «toca pagar al personal» de Mi día lleva a la lista de a quién pagar.
+  pagos_personal: () => '/m/personal/pagos',
 };
 
 export const rutaDeEntidad = (tipo: TipoDeEntidad, id: string): string => RUTAS[tipo](id);

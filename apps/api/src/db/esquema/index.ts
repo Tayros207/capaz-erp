@@ -24,5 +24,6 @@ export * from './compras.js';
 export * from './compras-operaciones.js';
 export * from './personal.js';
 export * from './personal-contratos.js';
+export * from './personal-pagos.js';
 export * from './cotizador.js';
 export * from './produccion.js';

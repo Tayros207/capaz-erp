@@ -15,7 +15,8 @@ import { usePermisosDePersonal } from './acciones.ts';
 import { listarAdelantos, type FiltroDeAdelantos } from './api.ts';
 import { CLAVE_PERSONAL } from './claves.ts';
 import { HojaDeAdelanto } from './hoja-adelanto.tsx';
-import { ETIQUETA_DE_ADELANTO, formatearDia, TONO_DE_ADELANTO } from './logica.ts';
+import { formatearDia } from './logica.ts';
+import { insigniaDeAdelanto } from './logica-pagos-control.ts';
 import { Cargando } from './marco.tsx';
 
 const monto = (a: AdelantoDto) => <span className={a.estado === 'anulado' ? 'tabular-nums text-texto-suave line-through' : 'font-medium tabular-nums'}>{formatearSoles(a.montoCentimos)}</span>;
@@ -25,7 +26,8 @@ const COLUMNAS: Array<Columna<AdelantoDto>> = [
   { id: 'colaborador', titulo: 'Colaborador', celda: (a) => a.colaboradorNombre },
   { id: 'fecha', titulo: 'Fecha', celda: (a) => formatearDia(a.fecha), valorDeOrden: (a) => a.fecha },
   { id: 'monto', titulo: 'Monto', alinear: 'derecha', celda: monto, valorDeOrden: (a) => a.montoCentimos },
-  { id: 'estado', titulo: 'Estado', celda: (a) => <Insignia tono={TONO_DE_ADELANTO[a.estado]}>{ETIQUETA_DE_ADELANTO[a.estado]}</Insignia> },
+  { id: 'saldo', titulo: 'Por descontar', alinear: 'derecha', celda: (a) => <span className="tabular-nums">{a.saldoCentimos > 0 ? formatearSoles(a.saldoCentimos) : '—'}</span>, valorDeOrden: (a) => a.saldoCentimos },
+  { id: 'estado', titulo: 'Estado', celda: (a) => <Insignia tono={insigniaDeAdelanto(a).tono}>{insigniaDeAdelanto(a).texto}</Insignia> },
 ];
 
 const FILTROS: Array<[FiltroDeAdelantos, string]> = [['vigentes', 'Vigentes'], ['anulados', 'Anulados'], ['todos', 'Todos']];
@@ -33,7 +35,7 @@ const FILTROS: Array<[FiltroDeAdelantos, string]> = [['vigentes', 'Vigentes'], [
 /** Adelantos: lista con filtro de estado; al abrir uno se ve su detalle y, con permiso, se anula. */
 export function PantallaAdelantos() {
   const navegar = useNavigate();
-  const { adelantos, anular } = usePermisosDePersonal();
+  const { adelantos, anular, pagos } = usePermisosDePersonal();
   const [estado, setEstado] = useState<FiltroDeAdelantos>('vigentes');
   const [abierto, setAbierto] = useState<AdelantoDto | null>(null);
   const lista = useInfiniteQuery({
@@ -70,7 +72,7 @@ export function PantallaAdelantos() {
           <CargarMas cursor={lista.hasNextPage ? (lista.data?.pages.at(-1)?.siguiente ?? null) : null} cargando={lista.isFetchingNextPage} onCargar={() => void lista.fetchNextPage()} resumen={`Mostrando ${filas.length}`} />
         </>
       )}
-      <HojaDeAdelanto adelanto={abierto} puedeAnular={anular} alCerrar={() => setAbierto(null)} />
+      <HojaDeAdelanto adelanto={abierto} puedeAnular={anular} puedeCerrar={anular && pagos} puedeAjustar={pagos} alCerrar={() => setAbierto(null)} />
     </div>
   );
 }

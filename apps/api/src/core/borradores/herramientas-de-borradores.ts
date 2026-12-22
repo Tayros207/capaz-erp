@@ -1,10 +1,11 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { exito, rechazo, type Respuesta } from '@capaz/shared';
 import type { Transaccion } from '../../infra/database/con-empresa.js';
+import { MENSAJES } from '../../infra/http/error-de-negocio.js';
 import { EjecutorDeHerramientas } from '../herramientas/ejecutor.js';
 import { RegistroDeHerramientas } from '../herramientas/registro.js';
 import { definirHerramienta, type ContextoDeHerramienta, type HerramientaRegistrada } from '../herramientas/tipos.js';
-import { conectarCatalogo, datosDeHerramienta } from './catalogo.js';
+import { conectarCatalogo, puedeUsarHerramienta } from './catalogo.js';
 import { AYUDAS } from './ayudas.js';
 import { hoyDeLaEmpresa } from '../empresas/hoy.js';
 import * as repo from './repositorio.js';
@@ -17,17 +18,27 @@ const noExiste = () => rechazo('no_encontrado', 'No existe ese borrador.');
 
 const puedeEntrar = (ctx: ContextoDeHerramienta, modulo: string) =>
   ctx.modulos.some((m) => m.codigo === modulo && m.puedeEntrar);
+const modulosDe = (ctx: ContextoDeHerramienta): string[] => ctx.modulos.filter((m) => m.puedeEntrar).map((m) => m.codigo);
+
+/** Las herramientas con borradores en esos módulos que la persona puede usar: las únicas cuyos borradores ve o cuenta. */
+async function herramientasVisibles(tx: Transaccion, ctx: ContextoDeHerramienta, modulos: readonly string[]): Promise<string[]> {
+  return (await repo.herramientasConBorradores(tx, modulos)).filter((h) => puedeUsarHerramienta(ctx, h));
+}
 
 /**
- * Lo que protege un borrador es el permiso de la herramienta que propone: quien no puede ejecutarla
- * tampoco lo ve, ni lo corrige, ni lo descarta, ni lo aprueba. Para quien no puede entrar al módulo
- * el borrador no existe.
+ * Lo que protege un borrador es la herramienta que propone: quien no puede usarla (no tiene su permiso, o es solo de
+ * administración y no es dueño ni administrador) no lo ve en la lista ni en los conteos, no lo abre, no lo corrige, no
+ * lo descarta y no lo aprueba. Para quien no puede entrar al módulo el borrador no existe. `modo`: al leer, lo que no
+ * se puede usar tampoco existe; al resolver se responde `sin_permiso` (o `modulo_solo_lectura`), siempre sin devolver el borrador.
  */
-async function cargar(tx: Transaccion, ctx: ContextoDeHerramienta, id: string, opciones: { bloquear?: boolean; exigirPermiso?: boolean; pendiente?: boolean }): Promise<Previo> {
+async function cargar(tx: Transaccion, ctx: ContextoDeHerramienta, id: string, opciones: { bloquear?: boolean; modo: 'leer' | 'resolver'; pendiente?: boolean }): Promise<Previo> {
   const fila = await repo.buscar(tx, id, opciones.bloquear);
   if (!fila || !puedeEntrar(ctx, fila.modulo)) return { ok: false, respuesta: noExiste() };
-  const permiso = datosDeHerramienta(fila.herramienta)?.permiso ?? null;
-  if (opciones.exigirPermiso && permiso !== null && !ctx.permisos.includes(permiso)) {
+  if (!puedeUsarHerramienta(ctx, fila.herramienta)) {
+    if (opciones.modo === 'leer') return { ok: false, respuesta: noExiste() };
+    // El mismo código que daría la herramienta propuesta: a quien solo lee su módulo, `modulo_solo_lectura` (como el ejecutor).
+    const soloLee = fila.modulo !== 'core' && !ctx.modulos.some((m) => m.codigo === fila.modulo && m.puedeEscribir);
+    if (soloLee) return { ok: false, respuesta: rechazo('modulo_solo_lectura', MENSAJES.modulo_solo_lectura) };
     return { ok: false, respuesta: rechazo('sin_permiso', `No tienes permiso para resolver este borrador («${fila.herramienta}»).`) };
   }
   if (opciones.pendiente && fila.estado !== 'pendiente') {
@@ -45,8 +56,8 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     async ejecutar(args, ctx, tx) {
       const cursor = args.cursor ? repo.decodificarCursor(args.cursor) : null;
       if (args.cursor && !cursor) return rechazo('argumentos_invalidos', 'El cursor no es válido.');
-      const modulos = ctx.modulos.filter((m) => m.puedeEntrar).map((m) => m.codigo);
-      const { filas, siguiente } = await repo.listar(tx, args, modulos, cursor);
+      const modulos = modulosDe(ctx);
+      const { filas, siguiente } = await repo.listar(tx, args, modulos, await herramientasVisibles(tx, ctx, modulos), cursor);
       return exito({ items: filas.map(repo.comoBorrador), siguiente });
     },
   });
@@ -57,8 +68,7 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     criticidad: 'lectura',
     ayuda: AYUDAS.resumen,
     async ejecutar(_args, ctx, tx) {
-      const modulos = ctx.modulos.filter((m) => m.puedeEntrar).map((m) => m.codigo);
-      return exito(await repo.contarPendientes(tx, modulos));
+      return exito(await repo.contarPendientes(tx, modulosDe(ctx), (h) => puedeUsarHerramienta(ctx, h)));
     },
   });
 
@@ -68,7 +78,7 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     criticidad: 'lectura',
     ayuda: AYUDAS.ver,
     async ejecutar(args, ctx, tx) {
-      const p = await cargar(tx, ctx, args.id, {});
+      const p = await cargar(tx, ctx, args.id, { modo: 'leer' });
       return p.ok ? exito(repo.comoBorrador(p.fila)) : p.respuesta;
     },
   });
@@ -80,7 +90,7 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     ayuda: AYUDAS.corregir,
     auditar: (a) => ({ entidadTipo: 'borrador', entidadId: a.id }),
     async ejecutar(args, ctx, tx) {
-      const p = await cargar(tx, ctx, args.id, { bloquear: true, exigirPermiso: true, pendiente: true });
+      const p = await cargar(tx, ctx, args.id, { bloquear: true, modo: 'resolver', pendiente: true });
       if (!p.ok) return p.respuesta;
       return exito(repo.comoBorrador(await repo.guardarCorreccion(tx, args.id, args.args)));
     },
@@ -97,7 +107,7 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
         return rechazo('confirmacion_solo_ui', 'Un borrador solo se aprueba desde la pantalla.');
       }
       // `for update`: una segunda aprobación espera a la primera y después ve el borrador ya resuelto.
-      const p = await cargar(tx, ctx, args.id, { bloquear: true, pendiente: true });
+      const p = await cargar(tx, ctx, args.id, { bloquear: true, modo: 'resolver', pendiente: true });
       if (!p.ok) return p.respuesta;
       // Mismas comprobaciones, permisos de quien aprueba y auditoría, dentro de esta transacción.
       const r = await ejecutor.ejecutarDentro(tx, p.fila.herramienta, p.fila.args, { ctx, confirmacion: args.confirmacion });
@@ -115,7 +125,7 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     ayuda: AYUDAS.descartar,
     auditar: (a) => ({ entidadTipo: 'borrador', entidadId: a.id }),
     async ejecutar(args, ctx, tx) {
-      const p = await cargar(tx, ctx, args.id, { bloquear: true, exigirPermiso: true, pendiente: true });
+      const p = await cargar(tx, ctx, args.id, { bloquear: true, modo: 'resolver', pendiente: true });
       if (!p.ok) return p.respuesta;
       return exito(repo.comoBorrador(await repo.marcarDescartado(tx, args.id, ctx.usuarioId, args.motivo)));
     },
@@ -127,10 +137,11 @@ export function crearHerramientasDeBorradores(ejecutor: EjecutorDeHerramientas):
     criticidad: 'lectura',
     ayuda: AYUDAS.metricas,
     async ejecutar(args, ctx, tx) {
-      const accesibles = ctx.modulos.filter((m) => m.puedeEntrar).map((m) => m.codigo);
+      const accesibles = modulosDe(ctx);
       const modulos = args.modulo ? accesibles.filter((m) => m === args.modulo) : accesibles;
       const { zona } = await hoyDeLaEmpresa(tx);
-      return exito(await metricasDeBorradores(tx, { desde: args.desde, hasta: args.hasta, zona, origenes: args.origen ? [args.origen] : ['voz', 'texto'], modulos }));
+      const herramientas = await herramientasVisibles(tx, ctx, modulos);
+      return exito(await metricasDeBorradores(tx, { desde: args.desde, hasta: args.hasta, zona, origenes: args.origen ? [args.origen] : ['voz', 'texto'], modulos, herramientas }));
     },
   });
 

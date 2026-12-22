@@ -3,6 +3,7 @@ import { definirHerramienta } from '../../../core/herramientas/tipos.js';
 import { aplicarCambios, prepararColaborador, type DatosDeColaborador } from '../domain/colaborador.js';
 import type { Colaborador } from '../repositories/colaboradores.repository.js';
 import { actualizarColaborador, cambiarArchivado, colaboradorActivoPorNombre, crearColaborador, verColaborador } from '../repositories/colaboradores.repository.js';
+import { pagosPorPagarDe } from '../repositories/pagos.repository.js';
 import { ID, MODULO, NO_EXISTE_COLABORADOR, auditarColaborador, comprobarReferencias, responderColaborador } from './comunes.js';
 
 // Escrituras de colaboradores: crear, editar, archivar y restaurar. Un colaborador nunca se borra.
@@ -105,7 +106,7 @@ export const colaboradorArchivar = definirHerramienta('colaborador_archivar', {
     campos: [ID],
     ejemploTecleado: 'archivar a Rosa Mamani',
     ejemploHablado: 'Rosa ya no trabaja con nosotros',
-    erroresComunes: ['El colaborador ya está archivado.'],
+    erroresComunes: ['El colaborador ya está archivado.', 'Tiene un pago por pagar: págalo o descártalo en Pagos antes de archivarlo.'],
     relacionadas: ['colaborador_restaurar', 'colaboradores_listar'],
   },
   auditar: auditarColaborador,
@@ -113,6 +114,8 @@ export const colaboradorArchivar = definirHerramienta('colaborador_archivar', {
     const actual = await verColaborador(tx, ctx, args.id, { bloquear: true });
     if (!actual) return rechazo('no_encontrado', NO_EXISTE_COLABORADOR);
     if (actual.archivadoEn) return rechazo('conflicto', 'El colaborador ya está archivado.');
+    // Archivado ya no sale en «A pagar»: un pago preparado se quedaría sin que nadie lo vea.
+    if ((await pagosPorPagarDe(tx, ctx, actual.id)) > 0) return rechazo('conflicto', 'Tiene un pago por pagar: págalo o descártalo en Pagos antes de archivarlo.');
     await cambiarArchivado(tx, ctx, args.id, true);
     return responderColaborador(tx, ctx, args.id);
   },

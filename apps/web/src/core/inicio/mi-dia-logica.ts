@@ -112,7 +112,7 @@ export const hayMensajesDeCobro = (m: MiDiaDto): boolean => m.grupos.some((g) =>
 export const FILTROS_DE_MI_DIA = [
   { clave: 'todo', texto: 'Todo', grupos: null },
   { clave: 'entregas', texto: 'Entregas', grupos: ['entrega'] },
-  { clave: 'dinero', texto: 'Cobros y pagos', grupos: ['cobro', 'adelanto'] },
+  { clave: 'dinero', texto: 'Cobros y pagos', grupos: ['cobro', 'adelanto', 'pago_personal'] },
   { clave: 'clientes', texto: 'Llamadas y clientes', grupos: ['seguimiento', 'recompra'] },
   { clave: 'inventario', texto: 'Inventario', grupos: ['inventario'] },
   { clave: 'maquinas', texto: 'Máquinas', grupos: ['mantenimiento'] },

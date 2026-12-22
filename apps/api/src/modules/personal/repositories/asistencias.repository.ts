@@ -72,3 +72,8 @@ export async function ultimasAsistencias(tx: Transaccion, ctx: ContextoDeEmpresa
     .limit(cuantas);
   return filas.map(aplanar);
 }
+
+/** Las marcas de toda la empresa entre dos días (solo persona, día y estado): la pantalla de pagar cuenta las de cada período. */
+export async function marcasEntre(tx: Transaccion, ctx: ContextoDeEmpresa, desde: string, hasta: string): Promise<Array<{ colaboradorId: string; fecha: string; estado: string }>> {
+  return tx.select({ colaboradorId: a.colaboradorId, fecha: a.fecha, estado: a.estado }).from(a).where(and(deEmpresa(ctx), gte(a.fecha, desde), lte(a.fecha, hasta))).limit(20_000);
+}

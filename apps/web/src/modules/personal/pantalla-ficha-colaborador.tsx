@@ -14,8 +14,11 @@ import { resolverAccion, usePermisosDePersonal } from './acciones.ts';
 import { archivarColaborador, restaurarColaborador, verColaborador } from './api.ts';
 import { CLAVE_PERSONAL } from './claves.ts';
 import { HojaDeColaborador } from './hoja-colaborador.tsx';
-import { ETIQUETA_DE_ADELANTO, ETIQUETA_DE_ESTADO, formatearDia, TONO_DE_ADELANTO, TONO_DE_ESTADO, totalVigente } from './logica.ts';
+import { ETIQUETA_DE_ESTADO, formatearDia, TONO_DE_ESTADO } from './logica.ts';
+import { totalPorDescontar } from './logica-pagos.ts';
+import { insigniaDeAdelanto } from './logica-pagos-control.ts';
 import { Cargando } from './marco.tsx';
+import { SeccionDePagos } from './seccion-de-pagos.tsx';
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null }) {
   return (
@@ -62,6 +65,7 @@ function Asistencias({ c }: { c: ColaboradorCompletoDto }) {
 }
 
 function Adelantos({ c }: { c: ColaboradorCompletoDto }) {
+  const debe = totalPorDescontar(c.adelantos);
   return (
     <section aria-label="Adelantos" className="flex flex-col gap-2">
       <h2 className="font-titulo font-semibold text-texto">Adelantos recientes</h2>
@@ -69,14 +73,14 @@ function Adelantos({ c }: { c: ColaboradorCompletoDto }) {
         <p className="text-texto-suave">No tiene adelantos.</p>
       ) : (
         <>
-          <p className="text-sm text-texto-suave">Vigentes en esta lista: <span className="font-semibold tabular-nums text-texto">{formatearSoles(totalVigente(c.adelantos))}</span></p>
+          <p className="text-sm text-texto-suave">{debe > 0 ? <>Debe <span className="font-semibold tabular-nums text-texto">{formatearSoles(debe)}</span> de adelantos en esta lista.</> : 'No debe nada de los adelantos de esta lista.'}</p>
           <ul className="flex flex-col divide-y divide-borde rounded-tarjeta border border-borde bg-superficie">
             {c.adelantos.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-                <span className="flex flex-col"><span className="font-medium text-texto">{a.codigo}</span><span className="text-sm text-texto-suave">{formatearDia(a.fecha)}</span></span>
+                <span className="flex flex-col"><span className="font-medium text-texto">{a.codigo}</span><span className="text-sm text-texto-suave">{formatearDia(a.fecha)}{a.saldoCentimos > 0 && a.saldoCentimos < a.montoCentimos ? ` · falta ${formatearSoles(a.saldoCentimos)}` : ''}</span></span>
                 <span className="flex items-center gap-2">
                   <span className={a.estado === 'anulado' ? 'tabular-nums text-texto-suave line-through' : 'font-medium tabular-nums text-texto'}>{formatearSoles(a.montoCentimos)}</span>
-                  <Insignia tono={TONO_DE_ADELANTO[a.estado]}>{ETIQUETA_DE_ADELANTO[a.estado]}</Insignia>
+                  <Insignia tono={insigniaDeAdelanto(a).tono}>{insigniaDeAdelanto(a).texto}</Insignia>
                 </span>
               </li>
             ))}
@@ -124,6 +128,7 @@ function Contenido({ c }: { c: ColaboradorCompletoDto }) {
         }
       />
       <Datos c={c} />
+      {permisos.pagos ? <SeccionDePagos colaboradorId={c.id} nombre={c.nombre} archivado={c.archivado} /> : null}
       <Asistencias c={c} />
       <Adelantos c={c} />
       <HojaDeColaborador abierto={editando} colaborador={c} alCerrar={() => setEditando(false)} />

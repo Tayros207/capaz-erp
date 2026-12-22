@@ -10,7 +10,7 @@ describe('politicaDe', () => {
 
   it('1. las lecturas excluidas quedan prohibidas', () => {
     for (const nombre of LECTURAS_EXCLUIDAS) expect(politicaDe(h(nombre, 'lectura'), {}, 'directa')).toBe('prohibido');
-    expect(LECTURAS_EXCLUIDAS.size).toBe(12);
+    expect(LECTURAS_EXCLUIDAS.size).toBe(21); // 12 + las 9 lecturas de pagos al personal (sueldos: no viajan al modelo)
   });
 
   it('2. lo prohibido lo es en todos los modos, también si fuera crítica o directa', () => {

@@ -17,6 +17,13 @@ export const NOMBRE_DE_ESTADO_DE_ASISTENCIA: Readonly<Record<EstadoDeAsistencia,
 };
 export const ESTADOS_DE_ADELANTO = ['registrado', 'anulado'] as const;
 export type EstadoDeAdelanto = (typeof ESTADOS_DE_ADELANTO)[number];
+/** Cómo va un adelanto respecto de los pagos. `por_confirmar`: existía antes de Pagos y nadie dijo aún si se debe. */
+export const SITUACIONES_DE_ADELANTO = ['por_confirmar', 'por_descontar', 'descontando', 'descontado', 'saldado', 'anulado'] as const;
+export type SituacionDeAdelanto = (typeof SITUACIONES_DE_ADELANTO)[number];
+/** Medios con los que se le entrega dinero a una persona (los de Dinero, sin tarjeta). */
+export const MEDIOS_DE_PAGO_AL_PERSONAL = ['efectivo', 'yape', 'plin', 'transferencia', 'otro'] as const;
+export type MedioDePagoAlPersonal = (typeof MEDIOS_DE_PAGO_AL_PERSONAL)[number];
+export const NOMBRE_DE_MEDIO_AL_PERSONAL: Readonly<Record<MedioDePagoAlPersonal, string>> = { efectivo: 'Efectivo', yape: 'Yape', plin: 'Plin', transferencia: 'Transferencia', otro: 'Otro' };
 export const FILTROS_DE_COLABORADOR = ['activos', 'archivados', 'todos'] as const;
 export const FILTROS_DE_ADELANTO = ['vigentes', 'anulados', 'todos'] as const;
 export const TIPOS_DE_DOCUMENTO_DE_COLABORADOR = ['dni', 'ce', 'pasaporte', 'otro'] as const;
@@ -85,6 +92,20 @@ export const adelantoSchema = z.strictObject({
   anuladoEn: z.iso.datetime().nullable(),
   anuladoPor: z.string().nullable(),
   motivoAnulacion: z.string().nullable(),
+  medioDePago: z.enum(MEDIOS_DE_PAGO_AL_PERSONAL),
+  /** Cuánto se descuenta por pago; nulo = todo en el siguiente pago. */
+  cuotaCentimos: z.number().int().nullable(),
+  /** Lo ya puesto como descuento en pagos no anulados (pagados o por pagar). */
+  descontadoCentimos: z.number().int(),
+  /** Lo que la persona devolvió en dinero, fuera de un pago (devoluciones no anuladas). */
+  devueltoCentimos: z.number().int(),
+  /** En pausa: se sigue debiendo, pero no se propone en los pagos hasta reanudarlo. */
+  pausado: z.boolean(),
+  /** Lo que falta por descontar (0 si está anulado o saldado). */
+  saldoCentimos: z.number().int(),
+  situacion: z.enum(SITUACIONES_DE_ADELANTO),
+  saldadoEn: z.iso.datetime().nullable(),
+  motivoSaldado: z.string().nullable(),
   creadoPor: z.string(),
   creadoEn: z.iso.datetime(),
 });
@@ -165,12 +186,17 @@ export const listarAsistenciasSchema = z
 
 // --- Adelantos ---
 
-export const registrarAdelantoSchema = z.strictObject({
-  colaboradorId: z.uuid(),
-  montoCentimos: centimos.min(1, { error: 'El monto debe ser mayor que cero.' }),
-  fecha: dia.optional(),
-  motivo: texto(300).nullish(),
-});
+export const registrarAdelantoSchema = z
+  .strictObject({
+    colaboradorId: z.uuid(),
+    montoCentimos: centimos.min(1, { error: 'El monto debe ser mayor que cero.' }),
+    fecha: dia.optional(),
+    motivo: texto(300).nullish(),
+    medioDePago: z.enum(MEDIOS_DE_PAGO_AL_PERSONAL).default('efectivo'),
+    /** Para descontarlo en partes: cuánto por pago. Sin indicarla, se descuenta todo en el siguiente pago. */
+    cuotaCentimos: centimos.min(1, { error: 'La cuota debe ser mayor que cero.' }).nullish(),
+  })
+  .refine((v) => v.cuotaCentimos == null || v.cuotaCentimos <= v.montoCentimos, { error: 'La cuota no puede ser mayor que el adelanto.', path: ['cuotaCentimos'] });
 
 export const anularAdelantoSchema = z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }) });
 
@@ -220,6 +246,7 @@ export const contratosDePersonal = {
 
 // Sin nombres ni documentos: solo ids y montos.
 export const eventosDePersonal = {
-  'adelanto.registrado': z.strictObject({ adelantoId: z.string(), colaboradorId: z.string(), montoCentimos: z.number().int(), fecha: z.iso.date() }),
+  // `medioDePago` es opcional: los eventos anteriores a 0055 no lo llevan.
+  'adelanto.registrado': z.strictObject({ adelantoId: z.string(), colaboradorId: z.string(), montoCentimos: z.number().int(), fecha: z.iso.date(), medioDePago: z.enum(MEDIOS_DE_PAGO_AL_PERSONAL).optional() }),
   'adelanto.anulado': z.strictObject({ adelantoId: z.string(), colaboradorId: z.string(), montoCentimos: z.number().int() }),
 } as const;

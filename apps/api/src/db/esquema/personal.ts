@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   date,
   foreignKey,
@@ -89,6 +90,17 @@ export const personalAdelantos = personal.table(
     anuladoEn: timestamp('anulado_en', { withTimezone: true }),
     anuladoPor: text('anulado_por'),
     motivoAnulacion: text('motivo_anulacion'),
+    // Pagos al personal (0055). `cuota`: cuánto se descuenta por pago (nulo = todo en el siguiente). `saldado`: lo que
+    // faltaba se cerró a mano, sin descontarlo. `anterior_sin_confirmar`: existía antes de Pagos y nadie ha dicho aún si
+    // se debe; mientras sea verdadero, el servidor no lo descuenta de ningún pago.
+    cuotaCentimos: bigint('cuota_centimos', { mode: 'number' }),
+    medioDePago: text('medio_de_pago').notNull().default('efectivo'),
+    saldadoEn: timestamp('saldado_en', { withTimezone: true }),
+    saldadoPor: text('saldado_por'),
+    motivoSaldado: text('motivo_saldado'),
+    anteriorSinConfirmar: boolean('anterior_sin_confirmar').notNull().default(false),
+    /** En pausa (0056): sigue debiéndose, pero el sistema no lo propone en los pagos hasta que se reanude. */
+    pausado: boolean('pausado').notNull().default(false),
     creadoPor: text('creado_por').notNull(),
     creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -99,6 +111,9 @@ export const personalAdelantos = personal.table(
     check('adelanto_monto', sql`${t.montoCentimos} > 0`),
     check('adelanto_estado', sql`${t.estado} IN ('registrado', 'anulado')`),
     check('adelanto_anulacion', sql`(${t.estado} = 'anulado') = (${t.anuladoEn} is not null)`),
+    check('adelanto_cuota', sql`${t.cuotaCentimos} is null or (${t.cuotaCentimos} > 0 and ${t.cuotaCentimos} <= ${t.montoCentimos})`),
+    check('adelanto_medio', sql`${t.medioDePago} IN ('efectivo', 'transferencia', 'yape', 'plin', 'otro')`),
+    check('adelanto_saldado', sql`(${t.saldadoEn} is null) = (${t.saldadoPor} is null) and (${t.saldadoEn} is null) = (${t.motivoSaldado} is null)`),
     index('idx_personal_adelantos_colaborador').on(t.tenantId, t.colaboradorId, t.fecha.desc()),
     index('idx_personal_adelantos_fecha').on(t.tenantId, t.fecha.desc(), t.id.desc()),
   ],

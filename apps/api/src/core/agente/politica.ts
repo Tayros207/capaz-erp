@@ -82,6 +82,11 @@ export const SIEMPRE_PERSONA: ReadonlySet<string> = new Set([
   // Pagos a proveedores: el asistente propone y una persona confirma en la bandeja.
   'cuenta_proveedor_desactivar', 'pago_anular', 'pago_editar', 'pago_programar', 'pagos_rechazar',
   'lote_anular', 'lote_armar', 'lote_sacar_pago', 'pago_marcar_fallido',
+  // Pagos al personal (decisión del dueño: solo dueño y administradores): el asistente nunca paga, prepara, anula ni cambia lo que
+  // gana alguien por su cuenta; lo propone y una persona lo confirma en la bandeja.
+  'acuerdo_pago_fijar', 'adelantos_anteriores_confirmar', 'adelantos_saldar', 'pago_personal_anular', 'pago_personal_descartar',
+  'pago_personal_pagar', 'pago_personal_preparar',
+  'adelanto_ajustar', 'adelanto_devolucion_anular', 'adelanto_devolucion_registrar', 'pago_personal_comprobante_guardar', 'pagos_personal_pagar_varios',
 ]);
 
 /**
@@ -103,6 +108,9 @@ export const LECTURAS_EXCLUIDAS: ReadonlySet<string> = new Set([
   'agente_acciones_listar', 'auditoria_listar', 'claves_api_listar', 'conectores_listar', 'conexion_ver', 'exportar_csv',
   'importar_csv_previsualizar', 'invitaciones_listar', 'pedidos_importar_historial_previsualizar',
   'reportes_exportar_csv', 'webhook_envios_listar', 'webhooks_salientes_listar',
+  // Lo que gana y lo que se le paga a cada persona no viaja al modelo de IA en la primera versión (PLAN-PAGOS-DE-PERSONAL, C10).
+  'acuerdo_pago_ver', 'adelantos_anteriores_ver', 'pago_personal_ver', 'pagos_personal_listar', 'pagos_personal_periodo',
+  'adelanto_devoluciones_listar', 'pago_personal_comprobante_ver', 'pagos_personal_resumen', 'personal_pendientes',
 ]);
 
 /** Solo propone borradores con las reglas de dictado: no cambia nada por sí sola. */

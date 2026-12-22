@@ -140,15 +140,17 @@ describe('recorrido de la ola 2: del pedido al cobro', () => {
 });
 
 describe('recorrido de la ola 2: quien solo lee no aprueba', () => {
-  it('un member con registro en lectura ve el borrador pero recibe modulo_solo_lectura al aprobarlo', async () => {
+  // Quien no puede usar la herramienta propuesta (aquí, quien solo lee Dinero) tampoco ve el borrador: sus argumentos
+  // pueden traer lo que esa persona no debe ver (un sueldo, en las propuestas de pagos al personal).
+  it('un member con registro en lectura no ve el borrador y recibe modulo_solo_lectura al aprobarlo', async () => {
     const pedido = await pedidoConfirmado('Pedido para el lector');
     await drenar();
     const propuesto = (await pendientesDeRegistro(dueno)).find((b) => b.args.origenId === pedido.id);
     expect(propuesto).toBeDefined();
 
-    const visto = (await pendientesDeRegistro(lector)).find((b) => b.id === propuesto.id);
-    expect(visto).toBeDefined();
-    expect((await datosDe(lector, 'borradores_resumen', {})).pendientes).toBeGreaterThanOrEqual(1);
+    expect(await pendientesDeRegistro(lector)).toEqual([]);
+    expect((await datosDe(lector, 'borradores_resumen', {})).pendientes).toBe(0);
+    expect((await datosDe(dueno, 'borradores_resumen', {})).pendientes).toBeGreaterThanOrEqual(1);
 
     const { respuesta } = await confirmando(lector, 'borrador_aprobar', { id: propuesto.id });
     expect(respuesta.estado).toBe(403);

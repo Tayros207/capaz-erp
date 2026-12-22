@@ -334,6 +334,19 @@ export async function vigenteDeFamilia(tx: Transaccion, ctx: ContextoDeEmpresa, 
   return fila ?? null;
 }
 
+/**
+ * El movimiento ACTIVO que nació de esa referencia de otro módulo (`adelanto:<id>`, `pago_personal:<id>`), aunque después
+ * se haya corregido (la corrección anula el original y deja otro en su cadena). `null` si no hay ninguno vivo.
+ */
+export async function movimientoVivoDeOrigen(tx: Transaccion, ctx: ContextoDeEmpresa, origenRef: string): Promise<VersionVigente | null> {
+  const raices = await tx.select({ id: m.id }).from(m).where(and(deEmpresa(ctx), eq(m.origenRef, origenRef))).orderBy(asc(m.id));
+  for (const raiz of raices) {
+    const vivo = await vigenteDeFamilia(tx, ctx, raiz.id);
+    if (vivo) return vivo;
+  }
+  return null;
+}
+
 /** La versión vigente de cada cadena (clave: id de la raíz), para marcar los anulados de una página. */
 export async function vigentesDeFamilias(tx: Transaccion, ctx: ContextoDeEmpresa, raices: readonly string[]): Promise<Map<string, VersionVigente>> {
   const vigentes = new Map<string, VersionVigente>();

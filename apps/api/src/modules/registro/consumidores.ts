@@ -6,6 +6,7 @@ import type { Consumidor } from '../../core/eventos/tipos.js';
 import type { Transaccion } from '../../infra/database/con-empresa.js';
 import { hoyDeLaEmpresa } from '../../core/empresas/hoy.js';
 import { propuestasAlCancelar } from './domain/cancelacion-de-pedido.js';
+import { CONSUMIDORES_DE_PERSONAL } from './consumidores-de-personal.js';
 import { CONSUMIDORES_DE_PRODUCCION } from './consumidores-de-produccion.js';
 import { diaParaResumen, vencimientoDeCompra } from './domain/compra-a-credito.js';
 import { normalizarNombre } from './domain/catalogos.js';
@@ -160,6 +161,8 @@ export const registroAdelantoRegistrado: Consumidor = {
         montoCentimos: carga.montoCentimos,
         fecha: carga.fecha,
         categoriaId: sueldos?.id,
+        // El medio con que se entregó (0055). Los eventos anteriores no lo traen: la herramienta pone efectivo.
+        ...(carga.medioDePago && { medioDePago: carga.medioDePago }),
         descripcion: 'Adelanto de sueldo',
         origen: 'modulo',
         origenRef: `adelanto:${carga.adelantoId}`,
@@ -272,4 +275,4 @@ async function ponerAlDiaLosAjustesViejos(tx: Transaccion, carga: CargaDe<'pedid
   });
 }
 
-export const CONSUMIDORES_DE_REGISTRO: readonly Consumidor[] = [registroPedidoCorregido, registroPedidoConfirmado, registroPedidoCancelado, registroPedidoEntregado, registroCompraRecibida, registroAdelantoRegistrado, ...CONSUMIDORES_DE_PRODUCCION, registroPedidoDatosEditados];
+export const CONSUMIDORES_DE_REGISTRO: readonly Consumidor[] = [registroPedidoCorregido, registroPedidoConfirmado, registroPedidoCancelado, registroPedidoEntregado, registroCompraRecibida, registroAdelantoRegistrado, ...CONSUMIDORES_DE_PERSONAL, ...CONSUMIDORES_DE_PRODUCCION, registroPedidoDatosEditados];

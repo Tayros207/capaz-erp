@@ -105,9 +105,18 @@ describe('formulario de adelanto', () => {
     expect(validarAdelanto({ ...base, colaboradorId: 'c', monto: 5000 as Centimos, fecha: '' }, '2026-03-10').fecha).toBeTruthy();
     expect(validarAdelanto({ ...base, colaboradorId: 'c', monto: 5000 as Centimos }, '2026-03-10')).toEqual({});
   });
-  it('los argumentos llevan céntimos enteros y omiten el motivo vacío', () => {
-    expect(argumentosDeAdelanto({ colaboradorId: 'c', monto: 15050 as Centimos, fecha: '2026-03-10', motivo: ' ' })).toEqual({ colaboradorId: 'c', montoCentimos: 15050, fecha: '2026-03-10' });
-    expect(argumentosDeAdelanto({ colaboradorId: 'c', monto: 100 as Centimos, fecha: '2026-03-10', motivo: ' Pasajes ' })).toMatchObject({ motivo: 'Pasajes' });
+  it('los argumentos llevan céntimos enteros, el medio, y omiten el motivo vacío', () => {
+    const base = { ...adelantoInicial('2026-03-10', 'c'), monto: 15050 as Centimos };
+    expect(argumentosDeAdelanto({ ...base, motivo: ' ' })).toEqual({ colaboradorId: 'c', montoCentimos: 15050, fecha: '2026-03-10', medioDePago: 'efectivo' });
+    expect(argumentosDeAdelanto({ ...base, motivo: ' Pasajes ', medio: 'yape' })).toMatchObject({ motivo: 'Pasajes', medioDePago: 'yape' });
+  });
+  it('en cuotas: exige la cuota, que no pase del adelanto, y solo viaja si está activado', () => {
+    const base = { ...adelantoInicial('2026-03-10', 'c'), monto: 60000 as Centimos, enCuotas: true };
+    expect(validarAdelanto(base, '2026-03-10').cuota).toMatch(/cada pago/);
+    expect(validarAdelanto({ ...base, cuota: 60001 as Centimos }, '2026-03-10').cuota).toMatch(/más que el adelanto/);
+    expect(validarAdelanto({ ...base, cuota: 15000 as Centimos }, '2026-03-10')).toEqual({});
+    expect(argumentosDeAdelanto({ ...base, cuota: 15000 as Centimos })).toMatchObject({ cuotaCentimos: 15000 });
+    expect(argumentosDeAdelanto({ ...base, enCuotas: false, cuota: 15000 as Centimos })).not.toHaveProperty('cuotaCentimos');
   });
   it('el total no cuenta los anulados', () => {
     const a = (estado: AdelantoDto['estado'], montoCentimos: number) => ({ estado, montoCentimos });

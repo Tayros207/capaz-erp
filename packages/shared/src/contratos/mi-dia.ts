@@ -9,10 +9,10 @@ export const URGENCIAS_DE_MI_DIA = ['atrasado', 'hoy', 'manana', 'pronto', 'info
 export type UrgenciaDeMiDia = (typeof URGENCIAS_DE_MI_DIA)[number];
 
 /** De qué se trata la tarjeta (para el icono y para que el núcleo decida dónde cae). */
-export const GRUPOS_DE_TARJETA = ['entrega', 'adelanto', 'cobro', 'seguimiento', 'inventario', 'aprobacion', 'recompra', 'mantenimiento'] as const;
+export const GRUPOS_DE_TARJETA = ['entrega', 'adelanto', 'cobro', 'seguimiento', 'inventario', 'aprobacion', 'recompra', 'mantenimiento', 'pago_personal'] as const;
 export type GrupoDeTarjeta = (typeof GRUPOS_DE_TARJETA)[number];
 
-export const TIPOS_DE_ENTIDAD_DE_MI_DIA = ['pedido', 'orden_trabajo', 'cotizacion', 'cliente', 'articulo', 'oportunidad', 'deuda', 'borrador', 'maquina'] as const;
+export const TIPOS_DE_ENTIDAD_DE_MI_DIA = ['pedido', 'orden_trabajo', 'cotizacion', 'cliente', 'articulo', 'oportunidad', 'deuda', 'borrador', 'maquina', 'pagos_personal'] as const;
 export type TipoDeEntidadDeMiDia = (typeof TIPOS_DE_ENTIDAD_DE_MI_DIA)[number];
 
 export const TONOS_DE_NOTA = ['neutro', 'exito', 'aviso', 'peligro', 'info'] as const;
@@ -127,6 +127,7 @@ export const contratosDeMiDia = {
   cotizador_pendientes: contrato(entradaDePendientesSchema, salidaDePendientesSchema),
   insumos_pendientes: contrato(entradaDePendientesSchema, salidaDePendientesSchema),
   crm_pendientes: contrato(entradaDePendientesSchema, salidaDePendientesSchema),
+  personal_pendientes: contrato(entradaDePendientesSchema, salidaDePendientesSchema),
 } as const;
 
 // --- ayudas puras para quien arma tarjetas ---

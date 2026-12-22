@@ -13,6 +13,8 @@ describe('entidades compartidas', () => {
     expect(rutaDeEntidad('movimiento', 'm1')).toBe('/m/registro/movimientos/m1');
     expect(rutaDeEntidad('producto', 'r1')).toBe('/productos/r1');
     expect(rutaDeEntidad('cotizacion', 'c1')).toBe('/m/cotizador/cotizaciones/c1');
+    // No es una ficha: la tarjeta «toca pagar al personal» lleva a la lista de pagos.
+    expect(rutaDeEntidad('pagos_personal', 'por-pagar')).toBe('/m/personal/pagos');
   });
   it('saca iniciales', () => {
     expect(inicialesDe('Ana María Pérez')).toBe('AM');

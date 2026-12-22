@@ -1,5 +1,6 @@
-import type { AdelantoDto, AsistenciaDto, ColaboradorCompletoDto, ColaboradorDto, EstadoDeAdelanto, EstadoDeAsistencia } from '@capaz/shared';
+import type { AdelantoDto, AsistenciaDto, ColaboradorCompletoDto, ColaboradorDto, EstadoDeAdelanto, EstadoDeAsistencia, MedioDePagoAlPersonal } from '@capaz/shared';
 import { codigoDeAdelanto } from '../domain/adelanto.js';
+import { saldoDeAdelanto, situacionDeAdelanto, type DatosDeSaldo } from '../domain/pago.js';
 import type { Adelanto } from '../repositories/adelantos.repository.js';
 import type { Asistencia } from '../repositories/asistencias.repository.js';
 import type { Colaborador } from '../repositories/colaboradores.repository.js';
@@ -37,6 +38,15 @@ export const aAsistenciaDto = (f: Asistencia): AsistenciaDto => ({
   actualizadoEn: f.actualizadoEn.toISOString(),
 });
 
+/** Lo que las reglas de saldo necesitan de un adelanto leído de la base. Lo devuelto en dinero cuenta como ya cobrado. */
+export const datosDeSaldo = (f: Adelanto): DatosDeSaldo => ({
+  estado: f.estado as EstadoDeAdelanto,
+  montoCentimos: f.montoCentimos,
+  descontadoCentimos: f.descontadoCentimos + f.devueltoCentimos,
+  saldado: f.saldadoEn !== null,
+  anteriorSinConfirmar: f.anteriorSinConfirmar,
+});
+
 export const aAdelantoDto = (f: Adelanto): AdelantoDto => ({
   id: f.id,
   codigo: codigoDeAdelanto(f.anio, f.numero),
@@ -51,6 +61,15 @@ export const aAdelantoDto = (f: Adelanto): AdelantoDto => ({
   anuladoEn: iso(f.anuladoEn),
   anuladoPor: f.anuladoPor,
   motivoAnulacion: f.motivoAnulacion,
+  medioDePago: f.medioDePago as MedioDePagoAlPersonal,
+  cuotaCentimos: f.cuotaCentimos,
+  descontadoCentimos: f.descontadoCentimos,
+  devueltoCentimos: f.devueltoCentimos,
+  pausado: f.pausado,
+  saldoCentimos: saldoDeAdelanto(datosDeSaldo(f)),
+  situacion: situacionDeAdelanto(datosDeSaldo(f)),
+  saldadoEn: iso(f.saldadoEn),
+  motivoSaldado: f.motivoSaldado,
   creadoPor: f.creadoPor,
   creadoEn: f.creadoEn.toISOString(),
 });

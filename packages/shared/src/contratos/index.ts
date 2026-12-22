@@ -9,6 +9,8 @@ import { contratosDeProductos, eventosDeProductos } from './productos.js';
 import { contratosDeMaestrosAmpliados, eventosDeMaestrosAmpliados } from './maestros-ampliados.js';
 import { contratosDeProduccion, eventosDeProduccion } from './produccion.js';
 import { contratosDePersonalContratos, eventosDePersonalContratos } from './personal-contratos.js';
+import { contratosDePersonalPagos, eventosDePersonalPagos } from './personal-pagos.js';
+import { contratosDePersonalPagosControl, eventosDePersonalPagosControl } from './personal-pagos-control.js';
 import { contratosDeRegistroAntiguedad } from './registro-antiguedad.js';
 import { contratosDeClientesFusion, eventosDeClientesFusion } from './clientes-fusion.js';
 import { contratosDeInsumosOperaciones, eventosDeInsumosOperaciones } from './insumos-operaciones.js';
@@ -63,6 +65,8 @@ export * from './pagos-lotes.js';
 export * from './clientes-fusion.js';
 export * from './produccion.js';
 export * from './personal-contratos.js';
+export * from './personal-pagos.js';
+export * from './personal-pagos-control.js';
 export * from './registro-antiguedad.js';
 export * from './insumos-operaciones.js';
 export * from './compras-operaciones.js';
@@ -113,6 +117,8 @@ export const CONTRATOS = {
   ...contratosDeClientesFusion,
   ...contratosDeProduccion,
   ...contratosDePersonalContratos,
+  ...contratosDePersonalPagos,
+  ...contratosDePersonalPagosControl,
   ...contratosDeRegistroAntiguedad,
   ...contratosDeInsumosOperaciones,
   ...contratosDeComprasOperaciones,
@@ -163,6 +169,8 @@ export const EVENTOS = {
   ...eventosDeClientesFusion,
   ...eventosDeProduccion,
   ...eventosDePersonalContratos,
+  ...eventosDePersonalPagos,
+  ...eventosDePersonalPagosControl,
   ...eventosDeInsumosOperaciones,
   ...eventosDeComprasOperaciones,
   ...eventosDeSucursales,
