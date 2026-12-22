@@ -15887,6 +15887,12 @@
     "ast_hash": "b47fa8aebd734bd7dea76c3048eab8d1",
     "semantic_hash": ""
   },
+  "apps/api/drizzle/0054_solicitante_de_modulo.sql": {
+    "mtime": 1797951817.1005816,
+    "seen": 1797961893.8806262,
+    "ast_hash": "9abd0bd66303dfe2cda213b87b900bbf",
+    "semantic_hash": ""
+  },
   "pnpm-lock.yaml": {
     "mtime": 1796314661.718927,
     "seen": 1796657764.1264124,

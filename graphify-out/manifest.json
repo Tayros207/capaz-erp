@@ -14142,15 +14142,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/lista-del-periodo.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5409913,
-    "ast_hash": "c60a84ee1ca92b121e4d249ef6d73eb1",
+    "mtime": 1797963108.0361161,
+    "seen": 1797963643.4627223,
+    "ast_hash": "1aa2499556891a9c697963bd9b573d28",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/logica.ts": {
-    "mtime": 1797005911.4160814,
-    "seen": 1797006349.8788257,
-    "ast_hash": "dc8164265bd79f938c817002bd5bc24c",
+    "mtime": 1797963108.037176,
+    "seen": 1797963643.4627292,
+    "ast_hash": "8c35ef11054ec2ac39be20b3480a0eea",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pantalla-comprobantes.tsx": {
@@ -14166,27 +14166,27 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pestana-de-compras.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5415456,
-    "ast_hash": "1bdb7e12d4728356aa4d7b62137340c2",
+    "mtime": 1797963107.9830022,
+    "seen": 1797963643.4627466,
+    "ast_hash": "f49193ea75df7b312370a0635da10020",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pestana-de-ventas.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5415502,
-    "ast_hash": "bc920bedb975a1c5d8ac6f03c1adc4bd",
+    "mtime": 1797963107.9841056,
+    "seen": 1797963643.46275,
+    "ast_hash": "5aca76f7a7c854de8f32977ddf8eac07",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/tabla-de-comprobantes.spec.tsx": {
-    "mtime": 1797011940.71371,
-    "seen": 1797012042.5597048,
-    "ast_hash": "f151c949f89e1b4393ecf22655cd8986",
+    "mtime": 1797963189.200254,
+    "seen": 1797963643.4627597,
+    "ast_hash": "d2a1e34b17e746972e3b2109b9a9ba0c",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/tabla-de-comprobantes.tsx": {
-    "mtime": 1797011940.713566,
-    "seen": 1797012042.5597079,
-    "ast_hash": "462f673a121182779308fca5da1a27e0",
+    "mtime": 1797963107.9789808,
+    "seen": 1797963643.4627633,
+    "ast_hash": "d53f37fb0abeb78273f3f8e06591f4c0",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/politica-fiscal/logica.spec.ts": {
@@ -14226,15 +14226,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/lista-del-periodo.spec.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5409877,
-    "ast_hash": "ff966f8d8ff8f374982a9fd811c6ad9c",
+    "mtime": 1797963108.0373847,
+    "seen": 1797963643.462719,
+    "ast_hash": "dfa565ad52380e2669f62da37adfedfb",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/logica.spec.ts": {
-    "mtime": 1797006139.9958405,
-    "seen": 1797006349.8788216,
-    "ast_hash": "bf37b732581b234d0f864ae237e45b99",
+    "mtime": 1797963108.0380025,
+    "seen": 1797963643.4627259,
+    "ast_hash": "2015e84e05a4438deb780f941bb04dc5",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0047_comprobantes_factura_de_proveedor.sql": {
@@ -14250,9 +14250,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/fila-de-la-lista.tsx": {
-    "mtime": 1797961446.957489,
-    "seen": 1797961857.5404296,
-    "ast_hash": "d140131ab2bbd4e2cdf16ccaf21632b6",
+    "mtime": 1797963108.0344431,
+    "seen": 1797963643.4626837,
+    "ast_hash": "0ef0e9e521b63dd75a4ee7ed1ae761e1",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/formulario-de-factura.spec.ts": {
@@ -15891,6 +15891,24 @@
     "mtime": 1797951817.1005816,
     "seen": 1797961893.8806262,
     "ast_hash": "9abd0bd66303dfe2cda213b87b900bbf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/anotar-del-mes.tsx": {
+    "mtime": 1797963107.9580023,
+    "seen": 1797963643.4626622,
+    "ast_hash": "89e606aecb845edcbc8a7dc1d5b143ee",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/resumen-del-mes.spec.tsx": {
+    "mtime": 1797963107.9520023,
+    "seen": 1797963643.462753,
+    "ast_hash": "c50749b94aa6c65cab7691478cd37815",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/resumen-del-mes.tsx": {
+    "mtime": 1797963336.09354,
+    "seen": 1797963643.4627564,
+    "ast_hash": "1f05c5945b4b910795622d7be7fcfad4",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
