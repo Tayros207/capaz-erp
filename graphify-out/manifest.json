@@ -36,9 +36,9 @@
     "semantic_hash": "9fc8aee8c3c801aae684c46fd76a41e2"
   },
   "apps/api/drizzle/meta/_journal.json": {
-    "mtime": 1797356829.64006,
-    "seen": 1797357580.6966295,
-    "ast_hash": "2137c68f621d2fe293d98ba48a5c2f4b",
+    "mtime": 1797951252.8557258,
+    "seen": 1797951572.6332264,
+    "ast_hash": "738da0c98ea5dda93c813233ebbd3d61",
     "semantic_hash": ""
   },
   "apps/api/nest-cli.json": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/infra/database/contratacion.int.spec.ts": {
-    "mtime": 1796149498.6858332,
-    "seen": 1796149592.7615685,
-    "ast_hash": "3830835d4c7f7ddf508a9fa0b05fb96c",
+    "mtime": 1797951252.9567463,
+    "seen": 1797951572.6693463,
+    "ast_hash": "36fa176185a60ff64680d61718b6a2cd",
     "semantic_hash": ""
   },
   "apps/api/src/infra/http/decoradores.ts": {
@@ -1860,9 +1860,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/plataforma.ts": {
-    "mtime": 1795540552.8846982,
-    "seen": 1795540873.6573,
-    "ast_hash": "267dd099d5a46f433939d8907a16284f",
+    "mtime": 1797951252.9554403,
+    "seen": 1797951572.841237,
+    "ast_hash": "10ddf6b813b2f914d1688e1ffd35131c",
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/productos.ts": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/core/plataforma/herramientas-de-planes.ts": {
-    "mtime": 1794784183.9981241,
-    "seen": 1794784406.1182048,
-    "ast_hash": "1f59a5a5e580e57ab2f36bde856e26fe",
+    "mtime": 1797951252.9559133,
+    "seen": 1797951572.663241,
+    "ast_hash": "f9354ac9305e6ea463e4d4b673dd61f7",
     "semantic_hash": ""
   },
   "apps/api/src/core/plataforma/herramientas-de-plataforma.ts": {
@@ -2994,9 +2994,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/core/plataforma/plataforma.int.spec.ts": {
-    "mtime": 1794851350.3951054,
-    "seen": 1794851857.5554643,
-    "ast_hash": "9b4040c08927b4b1b9062b3fd749826b",
+    "mtime": 1797951252.9573448,
+    "seen": 1797951572.6634896,
+    "ast_hash": "255d03eb6e6784373daad20408a4acbe",
     "semantic_hash": ""
   },
   "apps/api/src/core/plataforma/registro-de-plataforma.spec.ts": {
@@ -3162,9 +3162,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/plataforma/pantalla-solicitudes.tsx": {
-    "mtime": 1794851677.2702763,
-    "seen": 1794851857.5595858,
-    "ast_hash": "85d9f7bb4708acaf954d3e8564a463f4",
+    "mtime": 1797951252.959062,
+    "seen": 1797951572.8239894,
+    "ast_hash": "1a7703e7b01c73c3309538fd9235f589",
     "semantic_hash": ""
   },
   "apps/api/src/core/conectores/ayudas.ts": {
@@ -13152,9 +13152,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/crear-imagen.ts": {
-    "mtime": 1796314729.5287278,
-    "seen": 1796316600.0501988,
-    "ast_hash": "df737595913fea0303384a2a89330980",
+    "mtime": 1797864378.8155801,
+    "seen": 1797864493.1160915,
+    "ast_hash": "f18ca49ec23c99b3995bce809ca83274",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/hoja-de-imagen.tsx": {
@@ -13164,15 +13164,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/logica-imagen.spec.ts": {
-    "mtime": 1796314671.1715856,
-    "seen": 1796316600.050214,
-    "ast_hash": "d890b487a363a35430e4e53630860e05",
+    "mtime": 1797864378.8166306,
+    "seen": 1797864493.1161158,
+    "ast_hash": "4772960b596ab565da4b77b78f4a8b89",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/logica-imagen.ts": {
-    "mtime": 1796314729.4674172,
-    "seen": 1796316600.0502172,
-    "ast_hash": "6eb437b86d5a51ad2d76be8c4a6ff8c9",
+    "mtime": 1797864378.8164709,
+    "seen": 1797864493.1161191,
+    "ast_hash": "4072179f94c303afeedb183df6152039",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/encabezado-de-documento.tsx": {
@@ -13926,9 +13926,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/documento.css": {
-    "mtime": 1796317319.3467667,
-    "seen": 1796657764.1255376,
-    "ast_hash": "c05e958c4cf188a9c9d651ecfd2ae36a",
+    "mtime": 1797864378.8170512,
+    "seen": 1797864493.1160963,
+    "ast_hash": "9a19855790f0d800b49c4c2f6f081789",
     "semantic_hash": ""
   },
   "apps/web/src/shared/impresion/impresion.css": {
@@ -15867,6 +15867,18 @@
     "mtime": 1797355332.99532,
     "seen": 1797355959.5921626,
     "ast_hash": "e96fa8474a1ddcdf284f0c2534ddd3e2",
+    "semantic_hash": ""
+  },
+  "apps/api/drizzle/meta/0054_snapshot.json": {
+    "mtime": 1797951252.8547258,
+    "seen": 1797951572.633219,
+    "ast_hash": "47afbeacf20d8cbde90bb34a3d7c9d90",
+    "semantic_hash": ""
+  },
+  "apps/web/src/plataforma/solicitante.tsx": {
+    "mtime": 1797951252.968726,
+    "seen": 1797951572.8242242,
+    "ast_hash": "f88753fdbc43822dbf459a42394787e8",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
