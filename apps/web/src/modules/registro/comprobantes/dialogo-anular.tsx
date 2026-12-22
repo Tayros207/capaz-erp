@@ -22,7 +22,7 @@ function Formulario({ c, alAnular, alCerrar }: { c: ComprobanteDto; alAnular: ()
     const r = await llamar('comprobante_anular', { id: c.id, motivo: motivo.trim(), clase });
     setAnulando(false);
     if (r.ok && 'datos' in r) {
-      notificar('Comprobante anulado.', 'exito');
+      notificar('Comprobante eliminado.', 'exito');
       alAnular();
       alCerrar();
     } else if ('error' in r) setError(mensajeDeRechazo(r.error.codigo, r.error.mensaje));
@@ -38,7 +38,7 @@ function Formulario({ c, alAnular, alCerrar }: { c: ComprobanteDto; alAnular: ()
       <Campo etiqueta="Motivo" value={motivo} error={error} maxLength={300} onChange={(e) => { setMotivo(e.target.value); setError(undefined); }} />
       <div className="flex justify-end gap-2">
         <Boton variante="fantasma" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" variante="peligro" cargando={anulando}>Anular</Boton>
+        <Boton type="submit" variante="peligro" cargando={anulando}>Eliminar</Boton>
       </div>
     </form>
   );
@@ -47,7 +47,7 @@ function Formulario({ c, alAnular, alCerrar }: { c: ComprobanteDto; alAnular: ()
 /** Pregunta qué pasó y por qué antes de anular: «lo anoté mal» sale del registro, «se dio de baja» queda en cero. */
 export function DialogoDeAnulacion({ comprobante, alAnular, alCerrar }: { comprobante: ComprobanteDto | null; alAnular: () => void; alCerrar: () => void }) {
   return (
-    <Dialogo abierto={comprobante !== null} alCerrar={alCerrar} titulo="Anular el comprobante">
+    <Dialogo abierto={comprobante !== null} alCerrar={alCerrar} titulo="Eliminar el comprobante">
       {comprobante ? <Formulario c={comprobante} alAnular={alAnular} alCerrar={alCerrar} /> : null}
     </Dialogo>
   );

@@ -3,10 +3,11 @@ import { NOMBRES_DE_COMPROBANTE, type ComprobanteDto, type FacturaDto } from '@c
 import { Boton } from '../../../shared/ui/boton.tsx';
 import { Insignia } from '../../../shared/ui/insignia.tsx';
 import { comprobanteDe, type FilaDeRegistro } from '../contador/declaracion/registros.ts';
+import { DetalleDeFila } from './detalle-de-fila.tsx';
 import type { AccionDeFactura } from './formulario-de-factura.ts';
 import { enlaceDeFactura, importeEnMoneda } from './logica.ts';
 
-// Una fila de «En el registro del mes»: un comprobante (se puede anular) o una factura que viene de Compras (solo se lee, y desde
+// Una fila de «En el registro del mes»: un comprobante (se abre para verlo y ahí se edita o se elimina) o una factura que viene de Compras (solo se lee, y desde
 // aquí se puede declarar en otro mes o anotar con su tipo de cambio).
 
 const ENLACE = 'font-medium text-accion underline';
@@ -22,6 +23,8 @@ export type PropsDeFila = {
   /** Si tiene acceso al módulo Compras: sin él, no se le manda a una pantalla que no puede abrir. */
   veCompras: boolean;
   alAnular: (c: ComprobanteDto) => void;
+  /** Solo si además puede anotar: corregir anula el anterior y guarda el nuevo. */
+  alCorregir?: ((c: ComprobanteDto) => void) | undefined;
   alAnotarFactura: (f: FacturaDto, accion: AccionDeFactura) => void;
 };
 
@@ -37,8 +40,16 @@ function Insignias({ f, mes, repetida }: Pick<PropsDeFila, 'f' | 'mes' | 'repeti
   );
 }
 
-function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras, alAnular, alAnotarFactura }: Omit<PropsDeFila, 'mes' | 'repetida'>) {
-  if (f.fuente !== 'compras') return puedeAnular && comprobante ? <Boton variante="fantasma" onClick={() => alAnular(comprobante)}>Anular</Boton> : null;
+function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras, alAnular, alCorregir, alAnotarFactura }: Omit<PropsDeFila, 'mes' | 'repetida'>) {
+  if (f.fuente !== 'compras') {
+    if (!puedeAnular || !comprobante) return null;
+    return (
+      <>
+        {alCorregir ? <Boton variante="fantasma" onClick={() => alCorregir(comprobante)}>Editar</Boton> : null}
+        <Boton variante="fantasma" onClick={() => alAnular(comprobante)}>Eliminar</Boton>
+      </>
+    );
+  }
   if (!factura) return null;
   return (
     <>
@@ -51,12 +62,15 @@ function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras
 export function FilaDeLaLista(p: PropsDeFila) {
   const { f } = p;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
-      <span className="min-w-0 break-words">
-        {NOMBRES_DE_COMPROBANTE[f.tipo]} {comprobanteDe(f)}{f.contacto ? ` · ${f.contacto}` : ''} · <span className="whitespace-nowrap tabular-nums">{importeEnMoneda(f.totalCentimos, f.moneda)}</span>{' '}
-        <Insignias f={f} mes={p.mes} repetida={p.repetida} />
-      </span>
-      <span className="inline-flex flex-wrap items-center gap-2"><Acciones {...p} /></span>
+    <li className="py-1.5 text-sm">
+      <details className="min-w-0">
+        <summary className="cursor-pointer break-words py-1">
+          {NOMBRES_DE_COMPROBANTE[f.tipo]} {comprobanteDe(f)}{f.contacto ? ` · ${f.contacto}` : ''} · <span className="whitespace-nowrap tabular-nums">{importeEnMoneda(f.totalCentimos, f.moneda)}</span>{' '}
+          <Insignias f={f} mes={p.mes} repetida={p.repetida} />
+        </summary>
+        <DetalleDeFila f={f} comprobante={p.comprobante} factura={p.factura} />
+        <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><Acciones {...p} /></div>
+      </details>
     </li>
   );
 }

@@ -114,6 +114,7 @@ export type ComprobantesListadosDto = z.infer<typeof comprobantesListadosSchema>
 
 export const contratosDeRegistroComprobantes = {
   comprobante_registrar: contrato(registrarComprobanteSchema, comprobanteSchema),
+  comprobante_corregir: contrato(z.strictObject({ id: z.uuid(), comprobante: registrarComprobanteSchema }), comprobanteSchema),
   comprobante_anular: contrato(z.strictObject({ id: z.uuid(), motivo: texto(300).min(1, { error: 'Indica el motivo.' }), clase: z.enum(CLASES_DE_ANULACION).default('error') }), comprobanteSchema),
   comprobantes_listar: contrato(listarComprobantesSchema, comprobantesListadosSchema),
 } as const;

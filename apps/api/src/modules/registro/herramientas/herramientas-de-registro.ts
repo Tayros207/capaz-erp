@@ -28,7 +28,7 @@ import { cajaDelDia, registroResumen } from './reportes-herramientas.js';
 import { registroCoberturaDelMes } from './cobertura-herramientas.js';
 import { semanaRevisar } from './cierre-revisar.js';
 import { semanaCerrar } from './cierre-cerrar.js';
-import { comprobanteAnular, comprobanteRegistrar, comprobantesListar } from './comprobantes-herramientas.js';
+import { comprobanteAnular, comprobanteCorregir, comprobanteRegistrar, comprobantesListar } from './comprobantes-herramientas.js';
 import { crearConstanciaEmitir, crearConstanciasListar } from './constancias-herramientas.js';
 import { deudasCopiarFijos } from './pagos-fijos-herramientas.js';
 import { politicaFiscalGuardar, politicaFiscalVer } from './politica-fiscal-herramientas.js';
@@ -52,6 +52,7 @@ import { ventaCalcular } from './venta-calcular.js';
 export const HERRAMIENTAS_DE_REGISTRO = [
   comprobanteRegistrar,
   comprobanteAnular,
+  comprobanteCorregir,
   comprobantesListar,
   politicaFiscalVer,
   politicaFiscalGuardar,

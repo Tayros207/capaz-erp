@@ -10,7 +10,7 @@ const fila = (c: Partial<FilaDeRegistro>): FilaDeRegistro => ({
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, suma: true, anulado: false,
   fuente: 'comprobante', origenTipo: null, origenId: null, modifica: '', ...c,
 });
-const comprobante = (id: string) => ({ id }) as ComprobanteDto;
+const comprobante = (id: string) => ({ id, fechaEmision: '2026-11-10', moneda: 'PEN', baseCentimos: 0, igvCentimos: 0, noGravadoCentimos: 0, totalCentimos: 0, tipoCambioMilesimas: null }) as ComprobanteDto;
 const factura = (id: string, extra: Partial<FacturaDto> = {}) => ({ id, ordenId: null, ordenCodigo: null, ...extra }) as FacturaDto;
 
 type Entrada = { registro: FilaDeRegistro[]; comprobantes?: ComprobanteDto[]; facturas?: FacturaDto[]; repetidas?: string[]; puedeAnular?: boolean; puedeAnotar?: boolean; veCompras?: boolean };
@@ -27,24 +27,24 @@ describe('ListaDelPeriodo', () => {
     expect(pintar({ registro: [fila({ anulado: true })] })).toBe('');
   });
 
-  it('un comprobante anotado se puede anular y no dice que viene de Compras', () => {
+  it('un comprobante anotado se puede eliminar y no dice que viene de Compras', () => {
     const h = pintar({ registro: [fila({})], comprobantes: [comprobante('c1')] });
     expect(h).toContain('En el registro del mes');
     expect(h).toContain('F008-100');
     expect(h).toContain('Papelera Sur');
     expect(h).toContain('S/ 118.00');
-    expect(h).toContain('Anular');
+    expect(h).toContain('Eliminar');
     expect(h).not.toContain('Viene de Compras');
   });
 
-  it('sin permiso para anular no ofrece «Anular»', () => {
-    expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')], puedeAnular: false })).not.toContain('Anular');
+  it('sin permiso para anular no ofrece «Eliminar»', () => {
+    expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')], puedeAnular: false })).not.toContain('Eliminar');
   });
 
-  it('una factura de Compras se ve como de solo lectura: insignia, sin «Anular» y con el enlace a su orden', () => {
+  it('una factura de Compras se ve como de solo lectura: insignia, sin «Eliminar» y con el enlace a su orden', () => {
     const h = pintar({ registro: [fila({ id: 'f1', fuente: 'compras' })], facturas: [factura('f1', { ordenId: 'o1', ordenCodigo: 'OC-2026-007' })] });
     expect(h).toContain('Viene de Compras');
-    expect(h).not.toContain('Anular');
+    expect(h).not.toContain('Eliminar');
     expect(h).toContain('href="/m/compras/o1"');
     expect(h).toContain('Ver la orden OC-2026-007');
   });
@@ -98,11 +98,22 @@ describe('ListaDelPeriodo', () => {
     expect(pintar({ registro: [fila({})], comprobantes: [comprobante('c1')] })).not.toContain('Emitido el');
   });
 
+  it('cada fila trae lo que se anotó, plegado, con la descripción', () => {
+    const c = { id: 'c1', fechaEmision: '2026-11-10', fechaVencimiento: null, moneda: 'PEN', baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, tipoCambioMilesimas: null, notas: '260 pliegos de papel bond', creadoEn: '2026-11-11T15:00:00.000Z' } as ComprobanteDto;
+    const h = pintar({ registro: [fila({})], comprobantes: [c] });
+    expect(h).toContain('<details');
+    expect(h).not.toContain('<details open');
+    expect(h).toContain('260 pliegos de papel bond');
+    expect(h).toContain('S/ 100.00');
+    expect(h).toContain('10/11/2026');
+    expect(h).toContain('11/2026');
+  });
+
   it('muestra las 15 más recientes y cuenta las demás', () => {
     const muchas = Array.from({ length: 18 }, (_, i) => fila({ id: `c${i}`, numero: String(i + 1) }));
     const h = pintar({ registro: muchas, comprobantes: muchas.map((f) => comprobante(f.id)) });
     expect(h).toContain('F008-18');
     expect(h).not.toContain('F008-1<');
-    expect(h).toContain('y 3 más.');
+    expect(h).toContain('Ver los 3 más');
   });
 });

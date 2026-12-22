@@ -50,6 +50,48 @@ async function facturaYaAnotada(tx: Transaccion, ctx: ContextoDeEmpresa, args: R
   return previo ? rechazo('conflicto', `Esa factura de Compras ya está anotada como ${previo.serie}-${previo.numero}: anula ese comprobante si la quieres anotar de nuevo.`) : null;
 }
 
+/** Las comprobaciones y el alta: las usan «anotar» y «corregir». */
+async function anotar(args: RegistrarComprobante, ctx: ContextoDeEmpresa, tx: Transaccion) {
+  if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
+  const mesDeEmision = args.fechaEmision.slice(0, 7);
+  const periodo = args.periodo && args.periodo !== mesDeEmision ? args.periodo : null;
+  if (periodo) {
+    const { mesesParaUsarCredito } = await leerPoliticaFiscal(tx, ctx);
+    if (mesesEntre(mesDeEmision, periodo) > mesesParaUsarCredito) return rechazo('argumentos_invalidos', `La política de la empresa permite declarar hasta ${mesesParaUsarCredito} ${mesesParaUsarCredito === 1 ? 'mes' : 'meses'} después de la emisión: ${periodo} ya pasó ese plazo.`);
+  }
+  const yaAnotada = await facturaYaAnotada(tx, ctx, args);
+  if (yaAnotada) return yaAnotada;
+  const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
+  if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
+  const clave = { sentido: args.sentido, tipo: args.tipo, serie: args.serie, numero: args.numero, contactoId: args.contactoId ?? null };
+  if (await existeBaja(tx, ctx, clave)) return rechazo('conflicto', `${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante]} ${args.serie}-${args.numero} ya está en el registro como dado de baja: no se anota de nuevo.`);
+  const fila = await insertarComprobante(tx, ctx, {
+    sentido: args.sentido,
+    tipo: args.tipo,
+    serie: args.serie,
+    numero: args.numero,
+    fechaEmision: args.fechaEmision,
+    fechaVencimiento: args.fechaVencimiento ?? null,
+    periodo,
+    contactoId: args.contactoId ?? null,
+    baseCentimos: args.baseCentimos,
+    igvCentimos: args.igvCentimos,
+    noGravadoCentimos: args.noGravadoCentimos,
+    totalCentimos: total,
+    moneda: args.moneda,
+    tipoCambioMilesimas: args.tipoCambioMilesimas ?? null,
+    modificaTipo: args.modificaTipo ?? null,
+    modificaSerie: args.modificaSerie ?? null,
+    modificaNumero: args.modificaNumero ?? null,
+    origenTipo: args.origenTipo ?? null,
+    origenId: args.origenId ?? null,
+    notas: args.notas || null,
+  });
+  if (!fila) return rechazo('conflicto', `Ya anotaste ${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante].toLowerCase()} ${args.serie}-${args.numero}${args.sentido === 'compra' ? ' de ese proveedor' : ''} por ${formatearSoles(total)}: anúlalo primero si lo quieres anotar de nuevo.`);
+  const completo = await verComprobante(tx, ctx, fila.id);
+  return exito(aComprobanteDto(completo ?? { comprobante: fila, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null }));
+}
+
 export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', {
   modulo: MODULO,
   permiso: 'registro:editar',
@@ -77,45 +119,39 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
     relacionadas: ['comprobantes_listar', 'comprobante_anular'],
   },
   auditar: AUDITAR,
-  async ejecutar(args, ctx, tx) {
-    if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
-    const mesDeEmision = args.fechaEmision.slice(0, 7);
-    const periodo = args.periodo && args.periodo !== mesDeEmision ? args.periodo : null;
-    if (periodo) {
-      const { mesesParaUsarCredito } = await leerPoliticaFiscal(tx, ctx);
-      if (mesesEntre(mesDeEmision, periodo) > mesesParaUsarCredito) return rechazo('argumentos_invalidos', `La política de la empresa permite declarar hasta ${mesesParaUsarCredito} ${mesesParaUsarCredito === 1 ? 'mes' : 'meses'} después de la emisión: ${periodo} ya pasó ese plazo.`);
-    }
-    const yaAnotada = await facturaYaAnotada(tx, ctx, args);
-    if (yaAnotada) return yaAnotada;
-    const total = args.baseCentimos + args.igvCentimos + args.noGravadoCentimos;
-    if (!Number.isSafeInteger(total)) return rechazo('argumentos_invalidos', 'Los importes son demasiado grandes.');
-    const clave = { sentido: args.sentido, tipo: args.tipo, serie: args.serie, numero: args.numero, contactoId: args.contactoId ?? null };
-    if (await existeBaja(tx, ctx, clave)) return rechazo('conflicto', `${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante]} ${args.serie}-${args.numero} ya está en el registro como dado de baja: no se anota de nuevo.`);
-    const fila = await insertarComprobante(tx, ctx, {
-      sentido: args.sentido,
-      tipo: args.tipo,
-      serie: args.serie,
-      numero: args.numero,
-      fechaEmision: args.fechaEmision,
-      fechaVencimiento: args.fechaVencimiento ?? null,
-      periodo,
-      contactoId: args.contactoId ?? null,
-      baseCentimos: args.baseCentimos,
-      igvCentimos: args.igvCentimos,
-      noGravadoCentimos: args.noGravadoCentimos,
-      totalCentimos: total,
-      moneda: args.moneda,
-      tipoCambioMilesimas: args.tipoCambioMilesimas ?? null,
-      modificaTipo: args.modificaTipo ?? null,
-      modificaSerie: args.modificaSerie ?? null,
-      modificaNumero: args.modificaNumero ?? null,
-      origenTipo: args.origenTipo ?? null,
-      origenId: args.origenId ?? null,
-      notas: args.notas || null,
-    });
-    if (!fila) return rechazo('conflicto', `Ya anotaste ${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante].toLowerCase()} ${args.serie}-${args.numero}${args.sentido === 'compra' ? ' de ese proveedor' : ''} por ${formatearSoles(total)}: anúlalo primero si lo quieres anotar de nuevo.`);
-    const completo = await verComprobante(tx, ctx, fila.id);
-    return exito(aComprobanteDto(completo ?? { comprobante: fila, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null }));
+  ejecutar: anotar,
+});
+
+export const comprobanteCorregir = definirHerramienta('comprobante_corregir', {
+  modulo: MODULO,
+  permiso: 'registro:anular',
+  criticidad: 'normal',
+  ayuda: {
+    titulo: 'Corregir un comprobante anotado',
+    paraQueSirve: 'Cambia lo que se anotó mal: el anterior queda anulado como anotado por error y se guarda el corregido, todo en un solo paso. Si el corregido no se puede guardar, no cambia nada.',
+    cuandoUsarla: 'Cuando anotaste mal la serie, el número, la fecha, el proveedor o cliente, o los importes.',
+    campos: [
+      { nombre: 'id', queSeAnota: 'Identificador del comprobante que se corrige.', ejemplo: ID_DE_EJEMPLO },
+      { nombre: 'comprobante', queSeAnota: 'El comprobante completo como debe quedar, con los mismos campos que al anotarlo.', ejemplo: 'serie F001, número 126' },
+    ],
+    ejemploTecleado: 'corregir la factura F001-125: el número es 126',
+    ejemploHablado: 'corrige esa factura, el total era ciento dieciocho',
+    erroresComunes: ['Ese comprobante ya está anulado.', 'Ya anotaste otro comprobante con ese tipo, serie y número.', 'Una venta no se convierte en compra ni al revés.', 'Tu acceso solo alcanza a los comprobantes que anotaste tú.'],
+    relacionadas: ['comprobante_registrar', 'comprobante_anular'],
+  },
+  auditar: AUDITAR,
+  async ejecutar({ id, comprobante }, ctx, tx) {
+    const fila = await bloquearComprobante(tx, ctx, id);
+    if (!fila) return rechazo('no_encontrado', NO_EXISTE);
+    const propietario = propietarioDe(ctx);
+    if (propietario !== null && fila.creadoPor !== propietario) return rechazo('no_encontrado', NO_EXISTE);
+    if (fila.estado === 'anulado') return rechazo('conflicto', 'Ese comprobante ya está anulado.');
+    if (fila.sentido !== comprobante.sentido) return rechazo('argumentos_invalidos', 'Una venta no se convierte en compra ni al revés: anúlalo y anótalo donde corresponde.');
+    // Se anula primero para que su número quede libre; un rechazo del alta deshace toda la transacción.
+    if (!(await anularComprobante(tx, ctx, id, 'Corregido: se anotó de nuevo.', 'error'))) return rechazo('conflicto', 'El comprobante cambió mientras se corregía: vuelve a intentarlo.');
+    // De dónde salió (pedido, factura de Compras) no se corrige: se conserva.
+    const origen = fila.origenTipo && fila.origenId ? { origenTipo: fila.origenTipo as RegistrarComprobante['origenTipo'], origenId: fila.origenId } : {};
+    return anotar({ ...comprobante, ...origen }, ctx, tx);
   },
 });
 

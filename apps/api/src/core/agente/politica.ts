@@ -75,7 +75,7 @@ export const DIRECTAS: ReadonlySet<string> = new Set([...DIRECTAS_DE_LA_AUDITORI
  * Todas son críticas o están pendientes de serlo: mientras no haya confirmación propia del asistente (T3/T6) quedan como borrador.
  */
 export const SIEMPRE_PERSONA: ReadonlySet<string> = new Set([
-  'clientes_fusionar', 'comprobante_anular', 'comprobante_registrar', 'constancia_emitir', 'deuda_anular_con_pagos', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
+  'clientes_fusionar', 'comprobante_anular', 'comprobante_corregir', 'comprobante_registrar', 'constancia_emitir', 'deuda_anular_con_pagos', 'deudas_copiar_fijos', 'enlace_generar', 'listas_precio_ajustar_en_bloque', 'mcp_ejecutar',
   'modulo_solicitar', 'semana_cerrar', 'sucursal_marcar_principal', 'taller_sembrar',
   // Tablero de trabajo: el asistente propone y una persona confirma (mover una tarjeta cambia el estado del pedido; las etapas y los apuntes los ve toda la empresa).
   'apunte_archivar', 'apunte_crear', 'apunte_editar', 'apunte_hecho', 'apunte_mover', 'apuntes_pasar_a_manana', 'pedido_cambiar_etapa', 'pedido_etapa_archivar', 'pedido_etapa_guardar',

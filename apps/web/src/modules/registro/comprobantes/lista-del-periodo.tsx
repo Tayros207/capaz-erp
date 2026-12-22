@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { ComprobanteDto, FacturaDto } from '@capaz/shared';
+import { Boton } from '../../../shared/ui/boton.tsx';
 import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { FilaDeLaLista, type PropsDeFila } from './fila-de-la-lista.tsx';
 
@@ -7,7 +9,7 @@ import { FilaDeLaLista, type PropsDeFila } from './fila-de-la-lista.tsx';
 
 const MAXIMO = 15;
 
-type Props = Pick<PropsDeFila, 'mes' | 'puedeAnular' | 'puedeAnotar' | 'veCompras' | 'alAnular' | 'alAnotarFactura'> & {
+type Props = Pick<PropsDeFila, 'mes' | 'puedeAnular' | 'puedeAnotar' | 'veCompras' | 'alAnular' | 'alCorregir' | 'alAnotarFactura'> & {
   /** El registro del mes (compras o ventas), tal como lo calcula la declaración. */
   registro: readonly FilaDeRegistro[];
   comprobantes: ReadonlyMap<string, ComprobanteDto>;
@@ -17,15 +19,16 @@ type Props = Pick<PropsDeFila, 'mes' | 'puedeAnular' | 'puedeAnotar' | 'veCompra
 };
 
 export function ListaDelPeriodo({ registro, comprobantes, facturas, repetidas, ...resto }: Props) {
+  const [todas, setTodas] = useState(false);
   const vivas = registro.filter((f) => !f.anulado).reverse();
   if (vivas.length === 0) return null;
   return (
     <section aria-label="En el registro del mes" className="flex flex-col gap-1">
       <h3 className="text-sm font-semibold text-texto">En el registro del mes</h3>
       <ul className="m-0 flex list-none flex-col divide-y divide-borde p-0">
-        {vivas.slice(0, MAXIMO).map((f) => <FilaDeLaLista key={`${f.fuente}-${f.id}`} f={f} comprobante={comprobantes.get(f.id)} factura={facturas.get(f.id)} repetida={repetidas.has(f.id)} {...resto} />)}
+        {vivas.slice(0, todas ? vivas.length : MAXIMO).map((f) => <FilaDeLaLista key={`${f.fuente}-${f.id}`} f={f} comprobante={comprobantes.get(f.id)} factura={facturas.get(f.id)} repetida={repetidas.has(f.id)} {...resto} />)}
       </ul>
-      {vivas.length > MAXIMO ? <p className="text-sm text-texto-suave">y {vivas.length - MAXIMO} más.</p> : null}
+      {vivas.length > MAXIMO ? <div><Boton variante="fantasma" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? 'Ver menos' : `Ver los ${vivas.length - MAXIMO} más`}</Boton></div> : null}
     </section>
   );
 }

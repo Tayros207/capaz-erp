@@ -3,7 +3,7 @@ import { Boton } from '../../../shared/ui/boton.tsx';
 import type { Extras } from '../contador/extras.ts';
 import { idsDePosiblesRepetidas, registroDeComprasDe } from '../contador/declaracion/registros.ts';
 import { rangoDelMes } from '../contador/logica.ts';
-import { formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { formularioDeCorreccion, formularioVacio, type FormularioDeComprobante } from './formulario-comprobante.ts';
 import { formularioDeFactura, type AccionDeFactura } from './formulario-de-factura.ts';
 import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 import { diaDeAnotar, type EstadoDeFacturas } from './logica.ts';
@@ -48,7 +48,7 @@ export function PestanaDeCompras({ mes, extras, politica, puedeEditar, puedeAnul
       {facturas === 'sin_acceso' || facturas === 'error' ? <p role="status" className="text-sm text-aviso">{AVISOS[facturas]}</p> : null}
       <ListaDelPeriodo
         registro={registro} comprobantes={porId.comprobantes} facturas={porId.facturas} repetidas={idsDePosiblesRepetidas(registro)} mes={mes}
-        puedeAnular={puedeAnular} puedeAnotar={puedeEditar} veCompras={facturas === 'leidas'} alAnular={alAnular} alAnotarFactura={anotarFactura}
+        puedeAnular={puedeAnular} puedeAnotar={puedeEditar} veCompras={facturas === 'leidas'} alAnular={alAnular} alCorregir={puedeEditar ? (c) => alAbrirHoja(formularioDeCorreccion(c)) : undefined} alAnotarFactura={anotarFactura}
       />
     </div>
   );

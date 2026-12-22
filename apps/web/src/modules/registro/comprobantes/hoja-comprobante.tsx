@@ -38,10 +38,11 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
     if (Object.keys(e).length > 0) return;
     setGuardando(true);
     setFallo(undefined);
-    const r = await llamar('comprobante_registrar', argumentosDeComprobante(form));
+    const datos = argumentosDeComprobante(form);
+    const r = form.corrige ? await llamar('comprobante_corregir', { id: form.corrige, comprobante: datos }) : await llamar('comprobante_registrar', datos);
     setGuardando(false);
     if (r.ok && 'datos' in r) {
-      notificar(`${NOMBRES_DE_COMPROBANTE[r.datos.tipo]} ${r.datos.serie}-${r.datos.numero} anotada.`, 'exito');
+      notificar(`${NOMBRES_DE_COMPROBANTE[r.datos.tipo]} ${r.datos.serie}-${r.datos.numero} ${form.corrige ? 'corregida' : 'anotada'}.`, 'exito');
       alGuardar(r.datos);
     } else if ('error' in r) setFallo(mensajeDeRechazo(r.error.codigo, r.error.mensaje));
   }
@@ -50,6 +51,7 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
     <form noValidate className="flex flex-col gap-4" onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
       {form.aviso ? <p role="status" className="rounded-control border border-aviso/25 bg-aviso/10 p-2 text-sm text-aviso">{form.aviso}</p> : null}
       <TextoDeOrigen form={form} />
+      {form.corrige ? <p className="text-sm text-texto-suave">Cambia lo que esté mal y guarda. El registro anterior queda anulado como anotado por error.</p> : null}
       <SelectorDeRegistro etiqueta={venta ? 'Cliente (opcional en boletas pequeñas)' : 'Proveedor'} valor={form.contacto} alCambiar={(contacto) => cambiar({ contacto })} buscar={buscarContactos} error={errores.contacto} textoSinResultados="Ningún contacto se parece: créalo en Clientes." />
       <div className="grid gap-3 sm:grid-cols-2">
         <CampoSelect etiqueta="Tipo de comprobante" ayuda={ayudaDelTipo(form.tipo, form.sentido)} value={form.tipo} onChange={(e) => cambiar({ tipo: e.target.value as FormularioDeComprobante['tipo'] })}>
@@ -91,7 +93,7 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
       {fallo ? <p role="alert" className="text-sm font-medium text-peligro">{fallo}</p> : null}
       <div className="flex justify-end gap-2">
         <Boton variante="fantasma" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" variante="primario" cargando={guardando}>Anotar comprobante</Boton>
+        <Boton type="submit" variante="primario" cargando={guardando}>{form.corrige ? 'Guardar corrección' : 'Anotar comprobante'}</Boton>
       </div>
     </form>
   );
@@ -99,7 +101,7 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
 
 /** Hoja «Anotar comprobante»: el formulario se monta al abrir, así empieza limpio cada vez. */
 export function HojaDeComprobante({ inicial, mesesParaUsarCredito = MAXIMO_DE_MESES_PARA_CREDITO, alCerrar, alGuardar }: Props) {
-  const titulo = inicial?.origen?.tipo === ORIGEN_FACTURA_DE_PROVEEDOR ? 'Anotar una factura de Compras' : inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta';
+  const titulo = inicial?.corrige ? 'Corregir comprobante' : inicial?.origen?.tipo === ORIGEN_FACTURA_DE_PROVEEDOR ? 'Anotar una factura de Compras' : inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta';
   return (
     <HojaInferior abierto={inicial !== null} alCerrar={alCerrar} titulo={titulo}>
       {inicial ? <Formulario inicial={inicial} mesesParaUsarCredito={mesesParaUsarCredito} alCerrar={alCerrar} alGuardar={alGuardar} /> : null}

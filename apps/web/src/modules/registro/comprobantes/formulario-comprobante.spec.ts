@@ -1,7 +1,8 @@
+import type { ComprobanteDto } from '@capaz/shared';
 import { describe, expect, it } from 'vitest';
 import { centimosSchema, formatearSoles, type PedidoDeListaDto } from '@capaz/shared';
 import { liquidar } from '../contador/declaracion/liquidacion.ts';
-import { argumentosDeComprobante, formularioDePedido, formularioVacio, igvConTasa, importesDeTotal, repartoDePedido, revisionDeImportes, validarComprobante } from './formulario-comprobante.ts';
+import { argumentosDeComprobante, formularioDePedido, formularioVacio, igvConTasa, importesDeTotal, repartoDePedido, revisionDeImportes, validarComprobante, formularioDeCorreccion } from './formulario-comprobante.ts';
 
 const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p1', codigo: 'PED-1', clienteId: 'k1', clienteNombre: 'Cliente SAC', subtotalCentimos: 10_000, igvCentimos: 1_800, ...c }) as PedidoDeListaDto;
 
@@ -78,5 +79,19 @@ describe('tasa de IGV y análisis en vivo', () => {
   it('tolera hasta S/ 0.10 de redondeo', () => {
     expect(revisionDeImportes({ base: c(10_000), igv: c(1_808), noGravado: null, tasaIgv: 18_000 })?.cuadra).toBe(true);
     expect(revisionDeImportes({ base: c(10_000), igv: c(1_812), noGravado: null, tasaIgv: 18_000 })?.cuadra).toBe(false);
+  });
+});
+
+describe('formularioDeCorreccion', () => {
+  const anotado = { id: 'c1', sentido: 'compra', tipo: '01', serie: 'F001', numero: '7', fechaEmision: '2026-11-28', periodo: '2026-12', contactoId: 'p1', contactoNombre: 'Papelera Sur', baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null, notas: 'papel' } as ComprobanteDto;
+
+  it('devuelve al guardar lo mismo que estaba anotado, sin perder el mes de declaración', () => {
+    expect(argumentosDeComprobante(formularioDeCorreccion(anotado))).toEqual({ sentido: 'compra', tipo: '01', serie: 'F001', numero: '7', fechaEmision: '2026-11-28', periodo: '2026-12', baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, moneda: 'PEN', contactoId: 'p1', notas: 'papel' });
+  });
+
+  it('propone la tasa solo si el IGV anotado cuadra con ella', () => {
+    expect(formularioDeCorreccion(anotado).tasaIgv).toBe(18_000);
+    expect(formularioDeCorreccion({ ...anotado, igvCentimos: 1_050 }).tasaIgv).toBe(10_500);
+    expect(formularioDeCorreccion({ ...anotado, igvCentimos: 500 }).tasaIgv).toBeNull();
   });
 });

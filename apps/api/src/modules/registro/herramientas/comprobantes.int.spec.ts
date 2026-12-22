@@ -82,6 +82,19 @@ describe('comprobantes', () => {
     expect(codigoDe(await dueno.herramienta('comprobante_registrar', factura({ serie: 'F051', numero: '1' })))).toBe('conflicto');
   });
 
+  it('corregir cambia el comprobante en un paso y, si el nuevo se rechaza, el original sigue vigente', async () => {
+    const original = await datosDe(dueno, 'comprobante_registrar', factura({ serie: 'F170', numero: '1', origenTipo: 'pedido', origenId: 'p-7' }));
+    await datosDe(dueno, 'comprobante_registrar', factura({ serie: 'F170', numero: '2' }));
+    expect(codigoDe(await dueno.herramienta('comprobante_corregir', { id: original.id, comprobante: factura({ serie: 'F170', numero: '2' }) }))).toBe('conflicto');
+    const vigentes = async () => (await datosDe(dueno, 'comprobantes_listar', { sentido: 'venta' })).items.filter((x: any) => x.serie === 'F170');
+    expect((await vigentes()).map((x: any) => x.numero).sort()).toEqual(['1', '2']);
+    // El mismo número con otro importe: el anterior deja libre su número.
+    const corregido = await datosDe(dueno, 'comprobante_corregir', { id: original.id, comprobante: factura({ serie: 'F170', numero: '1', baseCentimos: 20_000, igvCentimos: 3_600 }) });
+    expect(corregido).toMatchObject({ totalCentimos: 23_600, origenTipo: 'pedido', origenId: 'p-7', estado: 'vigente' });
+    expect((await vigentes()).map((x: any) => x.totalCentimos).sort()).toEqual([11_800, 23_600]);
+    expect(codigoDe(await dueno.herramienta('comprobante_corregir', { id: original.id, comprobante: factura({ serie: 'F170', numero: '3' }) }))).toBe('conflicto');
+  });
+
   it('con alcance «propios» no se entrega la lista de la empresa ni se anula lo ajeno', async () => {
     const ajeno = await datosDe(dueno, 'comprobante_registrar', factura({ serie: 'F060', numero: '1' }));
     expect(codigoDe(await vendedor.herramienta('comprobantes_listar', {}))).toBe('sin_permiso');

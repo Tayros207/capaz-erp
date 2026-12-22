@@ -1,4 +1,4 @@
-import { centimosSchema, formatearSoles, igvEsperado, MAXIMO_DE_MESES_PARA_CREDITO, mesesEntre, ORIGEN_FACTURA_DE_PROVEEDOR, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, formatearSoles, igvEsperado, MAXIMO_DE_MESES_PARA_CREDITO, mesesEntre, ORIGEN_FACTURA_DE_PROVEEDOR, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type ComprobanteDto, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
 import { TOLERANCIA_DE_IGV_CENTIMOS } from '../contador/declaracion/alertas.ts';
 
@@ -24,6 +24,8 @@ export type FormularioDeComprobante = {
   modificaNumero: string;
   /** De dónde se anota: un pedido o una factura de Compras (vienen con importes y proveedor o cliente). */
   origen: { tipo: 'pedido' | typeof ORIGEN_FACTURA_DE_PROVEEDOR; id: string; codigo: string } | null;
+  /** El comprobante que se está corrigiendo; sin él, se anota uno nuevo. */
+  corrige?: string;
   /** Mes en que se declara (`AAAA-MM`), solo en compras; vacío = el mes de la emisión. */
   periodo: string;
   notas: string;
@@ -96,6 +98,30 @@ export function revisionDeImportes(f: Pick<FormularioDeComprobante, 'base' | 'ig
   const esperado = igvConTasa(f.base, f.tasaIgv);
   if (Math.abs(f.igv - esperado) <= TOLERANCIA_DE_IGV_CENTIMOS) return { cuadra: true, texto: `${suma} El IGV cuadra con ${textoDeTasa(f.tasaIgv)} de la base.` };
   return { cuadra: false, texto: `${suma} El IGV no cuadra: con ${textoDeTasa(f.tasaIgv)} de ${formatearSoles(f.base)} sería ${formatearSoles(esperado)} y escribiste ${formatearSoles(f.igv)}. Revísalo con el comprobante.` };
+}
+
+/** El formulario lleno con lo anotado. La tasa solo se propone si cuadra con su IGV: así no se recalcula por sorpresa. */
+export function formularioDeCorreccion(c: ComprobanteDto): FormularioDeComprobante {
+  const tasaIgv = [TASA_IGV_POR_DEFECTO, 10_500].find((t) => Math.abs(igvConTasa(c.baseCentimos, t) - c.igvCentimos) <= TOLERANCIA_DE_IGV_CENTIMOS) ?? null;
+  return {
+    ...formularioVacio(c.sentido, c.fechaEmision),
+    corrige: c.id,
+    tipo: c.tipo,
+    serie: c.serie,
+    numero: c.numero,
+    contacto: c.contactoId ? { id: c.contactoId, nombre: c.contactoNombre ?? '' } : null,
+    base: centimosSchema.parse(c.baseCentimos),
+    igv: centimosSchema.parse(c.igvCentimos),
+    tasaIgv,
+    noGravado: c.noGravadoCentimos > 0 ? centimosSchema.parse(c.noGravadoCentimos) : null,
+    moneda: c.moneda,
+    tipoCambio: c.tipoCambioMilesimas === null ? '' : String(c.tipoCambioMilesimas / 1000),
+    ...(c.modificaTipo && { modificaTipo: c.modificaTipo as TipoDeComprobante }),
+    modificaSerie: c.modificaSerie ?? '',
+    modificaNumero: c.modificaNumero ?? '',
+    periodo: c.periodo > c.fechaEmision.slice(0, 7) ? c.periodo : '',
+    notas: c.notas ?? '',
+  };
 }
 
 /** «3.715» → 3715 milésimas; `null` si no es un número positivo de hasta tres decimales. */
