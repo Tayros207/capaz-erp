@@ -1,5 +1,4 @@
 import type { ComprobanteDto, FacturaDto, PoliticaFiscal } from '@capaz/shared';
-import { Boton } from '../../../shared/ui/boton.tsx';
 import type { Extras } from '../contador/extras.ts';
 import { registroDeVentas } from '../contador/declaracion/registros.ts';
 import { rangoDelMes } from '../contador/logica.ts';
@@ -7,7 +6,8 @@ import { formularioDeCorreccion, formularioVacio, type FormularioDeComprobante }
 import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 import { diaDeAnotar } from './logica.ts';
 import { PedidosSinComprobante } from './pedidos-sin-comprobante.tsx';
-import { TablaDeComprobantes } from './tabla-de-comprobantes.tsx';
+import { AnotarDelMes } from './anotar-del-mes.tsx';
+import { ResumenDelMes } from './resumen-del-mes.tsx';
 
 // Ventas: las facturas y boletas que emitiste. Las que nacen de un pedido se completan desde el pedido; el resto se anota
 // aquí con el número que sigue. Nada se emite desde Capaz: el comprobante ya existe en tu facturador.
@@ -36,11 +36,9 @@ export function PestanaDeVentas({ mes, extras, politica, puedeEditar, puedeAnula
   return (
     <div className="flex flex-col gap-4 pt-3">
       <PedidosSinComprobante extras={extras} dia={dia} puedeAnotar={puedeEditar} alAnotar={alAbrirHoja} />
+      <ResumenDelMes registro={registro} sentido="venta" />
       {puedeEditar ? (
-        <>
-          <TablaDeComprobantes key={`venta-${mes}`} sentido="venta" mes={mes} registro={registro} anotados={comprobantes} politica={politica} fechaInicial={dia} alAnotar={alAnotar} />
-          <div><Boton variante="fantasma" onClick={() => alAbrirHoja(formularioVacio('venta', dia))}>Anotar una venta con más detalle (nota de crédito, otra moneda…)</Boton></div>
-        </>
+          <AnotarDelMes key={`venta-${mes}`} sentido="venta" mes={mes} registro={registro} anotados={comprobantes} politica={politica} fechaInicial={dia} alAnotar={alAnotar} alAbrirDetallada={() => alAbrirHoja(formularioVacio('venta', dia))} />
       ) : null}
       <ListaDelPeriodo registro={registro} comprobantes={porId} facturas={SIN_FACTURAS} repetidas={SIN_REPETIDAS} mes={mes} puedeAnular={puedeAnular} puedeAnotar={false} veCompras={false} alAnular={alAnular} alCorregir={puedeEditar ? (c) => alAbrirHoja(formularioDeCorreccion(c)) : undefined} alAnotarFactura={SIN_ACCION} />
     </div>

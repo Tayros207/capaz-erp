@@ -33,3 +33,11 @@ export function estadoDeFacturasDeCompras(yo: Yo | null | undefined, facturas: r
   if (!accesoA(yo, 'compras')) return 'sin_acceso';
   return facturas === null ? 'error' : 'leidas';
 }
+
+const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/** ¿Alguno de los textos de la fila contiene lo buscado? Sin distinguir tildes ni mayúsculas; vacío coincide con todo. */
+export function coincide(buscado: string, textos: readonly string[]): boolean {
+  const q = sinTildes(buscado.trim()).replaceAll(',', '');
+  return q === '' || textos.some((t) => sinTildes(t).replaceAll(',', '').includes(q));
+}

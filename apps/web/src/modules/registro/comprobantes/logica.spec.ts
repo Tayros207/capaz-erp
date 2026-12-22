@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Yo } from '@capaz/shared';
-import { enlaceDeFactura, estadoDeFacturasDeCompras, importeEnMoneda } from './logica.ts';
+import { enlaceDeFactura, estadoDeFacturasDeCompras, importeEnMoneda, coincide } from './logica.ts';
 
 const yo = (...modulos: Array<{ codigo: string; motivo: string; puedeEntrar: boolean }>) =>
   ({ modulos: modulos.map((m) => ({ codigo: m.codigo, acceso: { motivo: m.motivo, puedeEntrar: m.puedeEntrar, alcance: 'todos' } })) }) as unknown as Yo;
@@ -34,5 +34,14 @@ describe('estadoDeFacturasDeCompras', () => {
     const conAcceso = yo({ codigo: 'compras', motivo: 'activo', puedeEntrar: true });
     expect(estadoDeFacturasDeCompras(conAcceso, [])).toBe('leidas');
     expect(estadoDeFacturasDeCompras(conAcceso, null)).toBe('error');
+  });
+});
+
+describe('coincide', () => {
+  it('busca sin distinguir tildes, mayúsculas ni comas de millares', () => {
+    expect(coincide('electricos', ['Eléctricos Indeco'])).toBe(true);
+    expect(coincide('3,871', ['F102-1065', '3871.58'])).toBe(true);
+    expect(coincide('  ', ['x'])).toBe(true);
+    expect(coincide('pavco', ['Indeco'])).toBe(false);
   });
 });

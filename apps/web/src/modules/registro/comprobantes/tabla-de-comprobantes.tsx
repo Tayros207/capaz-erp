@@ -13,7 +13,7 @@ import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { mensajeDeRechazo } from '../logica.ts';
 import { avisoDeParecida, avisoDeReemplazo, facturaParecida, type FacturaParecida } from './parecidas.ts';
 import {
-  agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposConFilasIguales, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, totalesDelRegistro, validarFila,
+  agruparPorComprobante, argumentosDeGrupo, erroresDeGrupos, estaVacia, filaNueva, gruposConFilasIguales, gruposParaAnotar, pideTercero, repartoDeTotal, siguienteDe, siguienteDeVentas, tipoSugerido, TIPOS_EN_TABLA, validarFila,
   type ErroresDeFila, type FilaRapida, type Grupo, type SentidoDeFila,
 } from './filas.ts';
 
@@ -112,18 +112,6 @@ function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar
   );
 }
 
-function ResumenDelMes({ registro, sentido }: { registro: readonly FilaDeRegistro[]; sentido: SentidoDeFila }) {
-  const t = totalesDelRegistro(registro);
-  return (
-    <p role="status" className="rounded-control border border-borde p-2 text-sm text-texto-suave">
-      En el registro del mes: <strong className="font-semibold text-texto">{t.cantidad} {t.cantidad === 1 ? 'comprobante' : 'comprobantes'}</strong> · total <span className="tabular-nums">{formatearSoles(t.total)}</span> · base <span className="tabular-nums">{formatearSoles(t.base)}</span> · IGV <span className="tabular-nums">{formatearSoles(t.igv)}</span>.
-      {t.deCompras > 0 ? ` ${t.deCompras === 1 ? '1 viene' : `${t.deCompras} vienen`} de Compras.` : ''}
-      {t.sinSumar > 0 ? ` ${t.sinSumar === 1 ? '1 en otra moneda no suma' : `${t.sinSumar} en otra moneda no suman`}: anótala con su tipo de cambio.` : ''}
-      {' '}Compáralo con el total de tu hoja de {TEXTOS[sentido].unidades}.
-    </p>
-  );
-}
-
 /** Las filas que son un mismo comprobante, dichas en voz alta para que se vea qué se va a anotar. */
 function AvisoDeAgrupadas({ grupos }: { grupos: readonly Grupo[] }) {
   const varias = grupos.filter((g) => g.filas.length > 1);
@@ -202,10 +190,13 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
   return (
     <section aria-labelledby={`rapidas-${sentido}-${mes}`} className="flex flex-col gap-3">
       <h3 id={`rapidas-${sentido}-${mes}`} className="text-sm font-semibold text-texto">{t.titulo}</h3>
-      <p className="text-sm text-texto-suave">
-        Una tarjeta por línea de tu hoja. Escribe la serie y el número como salen en el papel y el total con IGV: Capaz separa la base y el IGV al {tasaIgv / 1000} % (la tasa de tu empresa) y deduce el tipo por la serie.
-        {' '}Si una factura tiene varias líneas, repite su serie y número en cada una: se anota como un solo comprobante. Con Enter en el total se abre otra fila.
-      </p>
+      <details className="text-sm text-texto-suave">
+        <summary className="cursor-pointer font-medium text-accion">¿Cómo se llena?</summary>
+        <p className="mt-1">
+          Una tarjeta por línea de tu hoja. Escribe la serie y el número como salen en el papel y el total con IGV: Capaz separa la base y el IGV al {tasaIgv / 1000} % (la tasa de tu empresa) y deduce el tipo por la serie.
+          {' '}Si una factura tiene varias líneas, repite su serie y número en cada una: se anota como un solo comprobante. Con Enter en el total se abre otra fila.
+        </p>
+      </details>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {filas.map((f, i) => (
           <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} parecida={facturaParecida(f, registro)} />
@@ -217,7 +208,6 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
         <Boton onClick={agregar}>Agregar fila</Boton>
         <Boton variante="primario" cargando={guardando} disabled={cuantas === 0 && llenas.length === 0} onClick={() => void anotarTodas()}>{cuantas > 1 ? `Anotar ${cuantas} ${t.unidades}` : `Anotar ${t.unidad}`}</Boton>
       </div>
-      <ResumenDelMes registro={registro} sentido={sentido} />
     </section>
   );
 }

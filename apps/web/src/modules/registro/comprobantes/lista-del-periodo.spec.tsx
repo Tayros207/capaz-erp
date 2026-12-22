@@ -22,9 +22,15 @@ const pintar = ({ registro, comprobantes = [], facturas = [], repetidas = [], pu
   );
 
 describe('ListaDelPeriodo', () => {
-  it('sin nada en el registro no pinta nada', () => {
-    expect(pintar({ registro: [] })).toBe('');
-    expect(pintar({ registro: [fila({ anulado: true })] })).toBe('');
+  it('sin nada en el registro lo dice', () => {
+    expect(pintar({ registro: [] })).toContain('Todavía no hay nada anotado');
+    expect(pintar({ registro: [fila({ anulado: true })] })).toContain('Todavía no hay nada anotado');
+  });
+
+  it('ofrece buscar solo cuando hay varias filas', () => {
+    const filas = (n: number) => Array.from({ length: n }, (_, i) => fila({ id: `c${i}`, numero: String(i + 1) }));
+    expect(pintar({ registro: filas(5) })).not.toContain('type="search"');
+    expect(pintar({ registro: filas(6) })).toContain('type="search"');
   });
 
   it('un comprobante anotado se puede eliminar y no dice que viene de Compras', () => {

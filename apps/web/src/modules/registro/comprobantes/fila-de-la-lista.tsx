@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { NOMBRES_DE_COMPROBANTE, type ComprobanteDto, type FacturaDto } from '@capaz/shared';
 import { Boton } from '../../../shared/ui/boton.tsx';
+import { Icono } from '../../../shared/ui/icono.tsx';
 import { Insignia } from '../../../shared/ui/insignia.tsx';
 import { comprobanteDe, type FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { DetalleDeFila } from './detalle-de-fila.tsx';
@@ -33,9 +34,9 @@ function Insignias({ f, mes, repetida }: Pick<PropsDeFila, 'f' | 'mes' | 'repeti
   return (
     <>
       {deCompras ? <Insignia tono="info">Viene de Compras</Insignia> : null}
-      {!f.suma ? <> <Insignia tono="aviso">No suma: falta el tipo de cambio</Insignia></> : null}
-      {repetida ? <> <Insignia tono="peligro">¿Repetida?</Insignia></> : null}
-      {!deCompras && f.fecha.slice(0, 7) !== mes ? <> <Insignia tono="info">Emitido el {f.fecha.split('-').reverse().join('/')}</Insignia></> : null}
+      {!f.suma ? <Insignia tono="aviso">No suma: falta el tipo de cambio</Insignia> : null}
+      {repetida ? <Insignia tono="peligro">¿Repetida?</Insignia> : null}
+      {!deCompras && f.fecha.slice(0, 7) !== mes ? <Insignia tono="info">Emitido el {f.fecha.split('-').reverse().join('/')}</Insignia> : null}
     </>
   );
 }
@@ -45,8 +46,8 @@ function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras
     if (!puedeAnular || !comprobante) return null;
     return (
       <>
-        {alCorregir ? <Boton variante="fantasma" onClick={() => alCorregir(comprobante)}>Editar</Boton> : null}
-        <Boton variante="fantasma" onClick={() => alAnular(comprobante)}>Eliminar</Boton>
+        {alCorregir ? <Boton variante="secundario" icono="editar" onClick={() => alCorregir(comprobante)}>Editar</Boton> : null}
+        <Boton variante="fantasma" icono="borrar" onClick={() => alAnular(comprobante)}>Eliminar</Boton>
       </>
     );
   }
@@ -62,14 +63,23 @@ function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras
 export function FilaDeLaLista(p: PropsDeFila) {
   const { f } = p;
   return (
-    <li className="py-1.5 text-sm">
-      <details className="min-w-0">
-        <summary className="cursor-pointer break-words py-1">
-          {NOMBRES_DE_COMPROBANTE[f.tipo]} {comprobanteDe(f)}{f.contacto ? ` · ${f.contacto}` : ''} · <span className="whitespace-nowrap tabular-nums">{importeEnMoneda(f.totalCentimos, f.moneda)}</span>{' '}
-          <Insignias f={f} mes={p.mes} repetida={p.repetida} />
+    <li className="text-sm">
+      <details className="group min-w-0">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-superficie-alta group-open:bg-superficie-alta [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="font-medium break-words text-texto">{f.contacto || NOMBRES_DE_COMPROBANTE[f.tipo]}</span>
+            <span className="text-texto-suave">
+              <span>{NOMBRES_DE_COMPROBANTE[f.tipo]} {comprobanteDe(f)}</span> · <span className="whitespace-nowrap tabular-nums">{f.fecha.split('-').reverse().join('/')}</span>
+            </span>
+            <span className="flex flex-wrap gap-1 empty:hidden"><Insignias f={f} mes={p.mes} repetida={p.repetida} /></span>
+          </span>
+          <span className="font-semibold whitespace-nowrap text-texto tabular-nums">{importeEnMoneda(f.totalCentimos, f.moneda)}</span>
+          <Icono nombre="flecha-abajo" className="text-texto-suave transition-transform group-open:rotate-180" />
         </summary>
-        <DetalleDeFila f={f} comprobante={p.comprobante} factura={p.factura} />
-        <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><Acciones {...p} /></div>
+        <div className="px-3 pb-3">
+          <DetalleDeFila f={f} comprobante={p.comprobante} factura={p.factura} />
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><Acciones {...p} /></div>
+        </div>
       </details>
     </li>
   );

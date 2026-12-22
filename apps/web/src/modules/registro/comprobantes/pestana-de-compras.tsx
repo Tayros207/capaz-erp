@@ -1,5 +1,4 @@
 import type { ComprobanteDto, FacturaDto, PoliticaFiscal } from '@capaz/shared';
-import { Boton } from '../../../shared/ui/boton.tsx';
 import type { Extras } from '../contador/extras.ts';
 import { idsDePosiblesRepetidas, registroDeComprasDe } from '../contador/declaracion/registros.ts';
 import { rangoDelMes } from '../contador/logica.ts';
@@ -7,7 +6,8 @@ import { formularioDeCorreccion, formularioVacio, type FormularioDeComprobante }
 import { formularioDeFactura, type AccionDeFactura } from './formulario-de-factura.ts';
 import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 import { diaDeAnotar, type EstadoDeFacturas } from './logica.ts';
-import { TablaDeComprobantes } from './tabla-de-comprobantes.tsx';
+import { AnotarDelMes } from './anotar-del-mes.tsx';
+import { ResumenDelMes } from './resumen-del-mes.tsx';
 
 // Compras: las facturas, boletas y recibos que recibiste. Aquí se anotan; lo que se paga de IGV lo calcula la declaración.
 
@@ -39,11 +39,9 @@ export function PestanaDeCompras({ mes, extras, politica, puedeEditar, puedeAnul
   const anotarFactura = (f: FacturaDto, accion: AccionDeFactura) => alAbrirHoja(formularioDeFactura(f, { documento: extras.documentos?.get(f.proveedorId), accion, politica }));
   return (
     <div className="flex flex-col gap-4 pt-3">
+      <ResumenDelMes registro={registro} sentido="compra" />
       {puedeEditar ? (
-        <>
-          <TablaDeComprobantes key={`compra-${mes}`} sentido="compra" mes={mes} registro={registro} anotados={comprobantes} politica={politica} fechaInicial={diaDeAnotar(mes)} alAnotar={alAnotar} />
-          <div><Boton variante="fantasma" onClick={() => alAbrirHoja(formularioVacio('compra', diaDeAnotar(mes)))}>Anotar una compra con más detalle (nota de crédito, otra moneda…)</Boton></div>
-        </>
+          <AnotarDelMes key={`compra-${mes}`} sentido="compra" mes={mes} registro={registro} anotados={comprobantes} politica={politica} fechaInicial={diaDeAnotar(mes)} alAnotar={alAnotar} alAbrirDetallada={() => alAbrirHoja(formularioVacio('compra', diaDeAnotar(mes)))} />
       ) : null}
       {facturas === 'sin_acceso' || facturas === 'error' ? <p role="status" className="text-sm text-aviso">{AVISOS[facturas]}</p> : null}
       <ListaDelPeriodo
