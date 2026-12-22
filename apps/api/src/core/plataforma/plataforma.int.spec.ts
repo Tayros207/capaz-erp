@@ -175,6 +175,7 @@ describe('solicitudes, empresas y cuentas', () => {
     const lista = await plat(operador, 'plataforma_solicitudes_listar', {});
     const s = lista.cuerpo.datos.items.find((x: any) => x.empresa === empresa);
     expect(s).toMatchObject({ modulo: 'compras', estado: 'pendiente', empresaNombre: 'Imprenta Plataforma' });
+    expect(s.solicitante).toMatchObject({ correo: normal.correo, rol: 'owner', modulos: [] });
     const r = await critica(operador, 'plataforma_solicitud_atender', { id: s.id, resultado: 'atendida' });
     expect(r.cuerpo.datos).toMatchObject({ estado: 'atendida', atendidoEn: expect.any(String) });
     expect(codigo(await critica(operador, 'plataforma_solicitud_atender', { id: s.id, resultado: 'descartada' }))).toBe('conflicto');

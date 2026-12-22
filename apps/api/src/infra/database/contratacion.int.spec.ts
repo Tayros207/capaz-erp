@@ -182,6 +182,7 @@ describe('lista de plataforma: capaz_sistema tiene exactamente lo previsto', () 
     'core.eventos_procesados': ['delete'],
     'core.auditoria_plataforma': ['select', 'insert'],
     'core.v_empresas_plataforma': ['select'],
+    'core.v_personas_plataforma': ['select'],
     'core.conectores': ['select', 'insert', 'update', 'delete'],
   };
 
@@ -211,6 +212,7 @@ describe('lista de plataforma: capaz_sistema tiene exactamente lo previsto', () 
     },
     'core.eventos_procesados': { select: ['procesado_en', 'tenant_id'] },
     'core.auditoria': { select: ['creado_en', 'tenant_id'] },
+    'core.usuario_modulos': { select: ['modulo', 'nivel', 'tenant_id', 'usuario_id'] },
     'core.conexiones': { select: ['conector', 'creado_en', 'estado', 'id', 'tenant_id', 'ultimo_uso_en'] },
     'core.claves_api': { select: ['alcance', 'hash', 'id', 'revocada_en', 'tenant_id'], update: ['ultimo_uso_en'] },
     'cotizador.enlaces': { select: ['cotizacion_id', 'revocado_en', 'tenant_id', 'token_hash', 'vence_en', 'version'] },

@@ -159,12 +159,22 @@ export const planSchema = z.strictObject({
   modulos: z.array(z.string()),
 });
 
+/** Quién pidió el módulo y cuáles tiene asignados hoy. El propietario y los administradores entran a todos sin asignación. */
+export const solicitanteSchema = z.strictObject({
+  nombre: z.string(),
+  correo: z.string(),
+  rol: z.string(),
+  modulos: z.array(z.strictObject({ modulo: z.string(), nivel: z.enum(['completo', 'lectura']) })),
+});
+
 export const solicitudSchema = z.strictObject({
   id: z.string(),
   empresa: z.string(),
   empresaNombre: z.string().nullable(),
   modulo: z.string(),
   usuarioId: z.string(),
+  /** Nulo si esa persona ya no pertenece a la empresa. */
+  solicitante: solicitanteSchema.nullable(),
   nota: z.string().nullable(),
   estado: z.enum(ESTADOS_DE_SOLICITUD),
   creadoEn: fecha,

@@ -12,6 +12,7 @@ import { atenderSolicitud, datosOError, listarSolicitudes, type EntradaDePlatafo
 import { AvatarDeEmpresa } from './avatar-de-empresa.tsx';
 import { ChipDeModulo } from './chip-modulo.tsx';
 import { mensajeDeRechazo } from './logica.ts';
+import { Solicitante } from './solicitante.tsx';
 import { CLAVE_SOLICITUDES } from './claves.ts';
 import { Cargando, ErrorDeConsulta } from './marco.tsx';
 
@@ -79,6 +80,7 @@ export function PantallaSolicitudes() {
                     <ChipDeModulo codigo={s.modulo} />
                   </div>
                   <p className="text-sm text-texto-suave">{s.nota ?? 'Sin nota.'}</p>
+                  <Solicitante persona={s.solicitante} />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3 md:justify-end">

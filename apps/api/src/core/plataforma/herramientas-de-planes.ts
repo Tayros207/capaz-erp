@@ -67,12 +67,21 @@ export function herramientasDePlanes(): HerramientaDePlataformaRegistrada[] {
 type SolicitudFila = {
   id: string; tenant_id: string; nombre: string | null; modulo: string; usuario_id: string; nota: string | null;
   estado: 'pendiente' | 'atendida' | 'descartada'; creado_en: Date; atendido_en: Date | null;
+  persona_nombre: string | null; persona_correo: string | null; persona_rol: string | null;
+  persona_modulos: { modulo: string; nivel: 'completo' | 'lectura' }[];
 };
 
 async function solicitudes(db: Cliente, estado: string, id: string | null): Promise<SolicitudFila[]> {
   const { rows } = await db.query<SolicitudFila>(
-    `select s.id, s.tenant_id, v.nombre, s.modulo, s.usuario_id, s.nota, s.estado, s.creado_en, s.atendido_en
-       from core.solicitudes_modulo s left join core.v_empresas_plataforma v on v.empresa_id = s.tenant_id
+    `select s.id, s.tenant_id, v.nombre, s.modulo, s.usuario_id, s.nota, s.estado, s.creado_en, s.atendido_en,
+            p.nombre as persona_nombre, p.correo as persona_correo, p.rol as persona_rol,
+            coalesce((select json_agg(json_build_object('modulo', u.modulo, 'nivel', u.nivel) order by u.modulo)
+                        from core.usuario_modulos u
+                        join core.empresa_modulos e on e.tenant_id = u.tenant_id and e.modulo = u.modulo
+                       where u.tenant_id = s.tenant_id and u.usuario_id = s.usuario_id and e.estado in ('activo', 'prueba')), '[]') as persona_modulos
+       from core.solicitudes_modulo s
+       left join core.v_empresas_plataforma v on v.empresa_id = s.tenant_id
+       left join core.v_personas_plataforma p on p.empresa_id = s.tenant_id and p.usuario_id = s.usuario_id
       where ($1 = 'todas' or s.estado = $1) and ($2::uuid is null or s.id = $2)
       order by s.creado_en desc limit 200`,
     [estado, id],
@@ -82,6 +91,7 @@ async function solicitudes(db: Cliente, estado: string, id: string | null): Prom
 
 const comoSolicitud = (s: SolicitudFila) => ({
   id: s.id, empresa: s.tenant_id, empresaNombre: s.nombre, modulo: s.modulo, usuarioId: s.usuario_id, nota: s.nota,
+  solicitante: s.persona_nombre === null ? null : { nombre: s.persona_nombre, correo: s.persona_correo!, rol: s.persona_rol!, modulos: s.persona_modulos },
   estado: s.estado, creadoEn: isoObligatoria(s.creado_en), atendidoEn: iso(s.atendido_en),
 });
 
