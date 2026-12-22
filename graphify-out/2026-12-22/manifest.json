@@ -36,9 +36,9 @@
     "semantic_hash": "9fc8aee8c3c801aae684c46fd76a41e2"
   },
   "apps/api/drizzle/meta/_journal.json": {
-    "mtime": 1797951817.1045818,
-    "seen": 1797960044.245142,
-    "ast_hash": "738da0c98ea5dda93c813233ebbd3d61",
+    "mtime": 1797967449.423235,
+    "seen": 1797970966.991352,
+    "ast_hash": "ae2f2d30b60d987ed31a85b2bae53cfb",
     "semantic_hash": ""
   },
   "apps/api/nest-cli.json": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/db/esquema/index.ts": {
-    "mtime": 1797349468.5453994,
-    "seen": 1797354459.3768332,
-    "ast_hash": "77c90a9c8fa663a417420953bdbafcdc",
+    "mtime": 1797964499.8746126,
+    "seen": 1797970967.0243428,
+    "ast_hash": "9c6e86416b49ffdfa771cb2adf136345",
     "semantic_hash": ""
   },
   "apps/api/src/infra/config/config.module.ts": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/personal.manifest.ts": {
-    "mtime": 1794935209.3196583,
-    "seen": 1794935565.881176,
-    "ast_hash": "f82e2668fbdb6ea543393f5c93be8d10",
+    "mtime": 1797965085.5935087,
+    "seen": 1797970967.0672193,
+    "ast_hash": "8dcbc514e4db15f92064835384e0d58b",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/personal.module.ts": {
@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/rutas.tsx": {
-    "mtime": 1795275271.451511,
-    "seen": 1795279166.1772578,
-    "ast_hash": "18d4fa87e6cce34ca35a321ce1e6ebca",
+    "mtime": 1797966702.8266952,
+    "seen": 1797970967.1499755,
+    "ast_hash": "7889deb61a6c67a26d9231bf02849033",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/rutas.tsx": {
@@ -1818,9 +1818,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/index.ts": {
-    "mtime": 1797349420.5619829,
-    "seen": 1797354459.3921993,
-    "ast_hash": "5ec8c8dfbf14f53f0afed6126f4cf025",
+    "mtime": 1797967776.7116816,
+    "seen": 1797970967.1880782,
+    "ast_hash": "977ceabb5bc6bb681e6fd0d9dbddf01c",
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/insumos.ts": {
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/personal.ts": {
-    "mtime": 1794799861.3710024,
-    "seen": 1794800138.88858,
-    "ast_hash": "46ce97866d7fc448db4da1ded66610f9",
+    "mtime": 1797967776.7100806,
+    "seen": 1797970967.1895926,
+    "ast_hash": "9e407eab5443492ef2f1437626f9be5a",
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/plataforma.ts": {
@@ -3690,9 +3690,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/consumidores.ts": {
-    "mtime": 1797266875.211894,
-    "seen": 1797269035.1774602,
-    "ast_hash": "613f3715d1a3cb50c93db2a986547f9f",
+    "mtime": 1797965184.500746,
+    "seen": 1797970967.0701835,
+    "ast_hash": "339c875c8dfada9892e734f211a4cd35",
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/domain/casos-de-referencia.spec.ts": {
@@ -3864,9 +3864,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/herramientas/reportes-y-eventos.int.spec.ts": {
-    "mtime": 1795106178.9346359,
-    "seen": 1795106868.4222898,
-    "ast_hash": "6c8186819acb212d53634e7f49dce187",
+    "mtime": 1797968226.9024386,
+    "seen": 1797970967.0865366,
+    "ast_hash": "29eed5cbc39344da01f6e093f0189802",
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/registro.module.ts": {
@@ -3900,9 +3900,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/repositories/movimientos.repository.ts": {
-    "mtime": 1796319420.3216941,
-    "seen": 1796482634.2663445,
-    "ast_hash": "8aa3b28890c6d3ad0b29bad7688abc70",
+    "mtime": 1797965184.5001867,
+    "seen": 1797970967.0881474,
+    "ast_hash": "324fe282f7f6fe0d6c52a638735929ae",
     "semantic_hash": ""
   },
   "apps/api/src/modules/registro/repositories/registro.repository.int.spec.ts": {
@@ -4578,15 +4578,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/db/esquema/personal.ts": {
-    "mtime": 1794798241.1131604,
-    "seen": 1794800138.8873305,
-    "ast_hash": "7b00978ffae33549b3383e1cd69cbecb",
+    "mtime": 1797967445.5191073,
+    "seen": 1797970967.0246687,
+    "ast_hash": "15b208eed40cb7c26c6d6a10a8fd2af1",
     "semantic_hash": ""
   },
   "apps/api/src/infra/database/aislamiento-ejemplos.ts": {
-    "mtime": 1797349498.8307624,
-    "seen": 1797354459.3768866,
-    "ast_hash": "f6e840d0439b2abc56a338542c56702f",
+    "mtime": 1797967607.3441126,
+    "seen": 1797970967.0252347,
+    "ast_hash": "676afe3d9469f2d6196276e86a06c7c2",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/domain/adelanto.spec.ts": {
@@ -4632,15 +4632,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/adelantos-herramientas.ts": {
-    "mtime": 1794799861.3560023,
-    "seen": 1794800138.8875508,
-    "ast_hash": "c74ea127a313f6d3a9233a483131693a",
+    "mtime": 1797968226.9028358,
+    "seen": 1797970967.0663133,
+    "ast_hash": "df5d62e3b88bda1c4f4b5c8656f47019",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/adelantos.int.spec.ts": {
-    "mtime": 1794799861.3565683,
-    "seen": 1794800138.8875525,
-    "ast_hash": "16116878c83a5ca3b6cc1d7dd05ecf7b",
+    "mtime": 1797965685.6297402,
+    "seen": 1797970967.0663207,
+    "ast_hash": "b2bd85115ac00130dea3a0d6bf804343",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/asistencias-herramientas.ts": {
@@ -4668,15 +4668,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/herramientas-de-personal.ts": {
-    "mtime": 1794935209.3193028,
-    "seen": 1794935565.8811557,
-    "ast_hash": "60fd296faa6e1f86128e9cf8f6a3d25c",
+    "mtime": 1797968133.0543623,
+    "seen": 1797970967.0668418,
+    "ast_hash": "a31a6ce735a95b92ff7d186e706ff9e4",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/mapeo.ts": {
-    "mtime": 1794799861.3590024,
-    "seen": 1794800138.8875632,
-    "ast_hash": "208ee708dade9ca6d7762ea51be17e2a",
+    "mtime": 1797967955.125474,
+    "seen": 1797970967.0668461,
+    "ast_hash": "93c85fcfc4b81295c32b4403edb963d5",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/herramientas/personal-base.int.spec.ts": {
@@ -4698,21 +4698,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/repositories/adelantos.repository.ts": {
-    "mtime": 1794799861.3600023,
-    "seen": 1794800138.8875759,
-    "ast_hash": "a1925bea075355e945ac7ff5835db0b8",
+    "mtime": 1797967955.1224396,
+    "seen": 1797970967.0673058,
+    "ast_hash": "2a4f782bc09484b7f2c76cdc7b019fe4",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/repositories/asistencias.repository.ts": {
-    "mtime": 1794799861.3607478,
-    "seen": 1794800138.8875778,
-    "ast_hash": "480fd329e528a78015d3e1c2fc64f512",
+    "mtime": 1797964795.8760235,
+    "seen": 1797970967.0673094,
+    "ast_hash": "57c5f127f1b9b1f57c62dd21731af205",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/repositories/colaboradores.repository.ts": {
-    "mtime": 1794799861.3607478,
-    "seen": 1794800138.88758,
-    "ast_hash": "ac60c4c712c55dd1a96bf71d68cdb818",
+    "mtime": 1797964973.4527354,
+    "seen": 1797970967.067313,
+    "ast_hash": "d4897475ab64839c30e675318e2a10ba",
     "semantic_hash": ""
   },
   "apps/api/src/modules/personal/repositories/personal.repository.int.spec.ts": {
@@ -4740,9 +4740,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/acciones.ts": {
-    "mtime": 1794799861.3607478,
-    "seen": 1794800138.8881667,
-    "ast_hash": "e93e836824757555776cccdaf64fae00",
+    "mtime": 1797969196.5893512,
+    "seen": 1797970967.1485112,
+    "ast_hash": "0c89151f25e07e628db23f6894864c25",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/api.ts": {
@@ -4764,9 +4764,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/hoja-adelanto.tsx": {
-    "mtime": 1794799861.3640022,
-    "seen": 1794800138.8881738,
-    "ast_hash": "36978f599b4a6f1ca24a91ae982ac773",
+    "mtime": 1797969203.9353402,
+    "seen": 1797970967.148866,
+    "ast_hash": "74e85e90f78eb9ee9228caa21e5310eb",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/hoja-colaborador.tsx": {
@@ -4782,27 +4782,27 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/logica.spec.ts": {
-    "mtime": 1794799861.3640022,
-    "seen": 1794800138.8881795,
-    "ast_hash": "57b0de75be756bc5b1aaf84ef531b828",
+    "mtime": 1797966326.4906945,
+    "seen": 1797970967.1496015,
+    "ast_hash": "8c9ce2bef47a4ecd8aa7177a741e4ae9",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/logica.ts": {
-    "mtime": 1794799861.3640022,
-    "seen": 1794800138.8881812,
-    "ast_hash": "e67a6e2c4bd660c0b8b87feb57788e78",
+    "mtime": 1797966317.195385,
+    "seen": 1797970967.1496048,
+    "ast_hash": "1be9b92409937c6c036f8b8423f579d6",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/marco.tsx": {
-    "mtime": 1794799861.3670022,
-    "seen": 1794800138.8881834,
-    "ast_hash": "5a388cd7500431ebb9ffc4a24a2912db",
+    "mtime": 1797966702.8261533,
+    "seen": 1797970967.1496081,
+    "ast_hash": "b907499582c94aef9feadc43b4a6d3c2",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/pantalla-adelantos.tsx": {
-    "mtime": 1794799861.3670022,
-    "seen": 1794800138.888185,
-    "ast_hash": "0592bf878493fe5d87b849aa0d6141ed",
+    "mtime": 1797969812.8197286,
+    "seen": 1797970967.1496148,
+    "ast_hash": "a466fcd83904b6abbe61c315755bd3f5",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/pantalla-asistencia.tsx": {
@@ -4818,15 +4818,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/pantalla-ficha-colaborador.tsx": {
-    "mtime": 1794799861.3670022,
-    "seen": 1794800138.8881905,
-    "ast_hash": "4db38590bfdcca98633c2dc63dca4c84",
+    "mtime": 1797969812.8200057,
+    "seen": 1797970967.1498744,
+    "ast_hash": "d6ef6a8012fc320ea1049554ed90baa5",
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/pantalla-nuevo-adelanto.tsx": {
-    "mtime": 1794799861.3670022,
-    "seen": 1794800138.8881922,
-    "ast_hash": "a2005eb500ebaa48917bb200a8285653",
+    "mtime": 1797966866.2149353,
+    "seen": 1797970967.1498783,
+    "ast_hash": "2fc4c8561acf0a8e5862daf10a7d16e2",
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/grafico-comun.tsx": {
@@ -5814,15 +5814,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/entidades-logica.spec.ts": {
-    "mtime": 1795047364.119419,
-    "seen": 1795048239.933493,
-    "ast_hash": "9b04c21e67404bed59236cd015436df9",
+    "mtime": 1797968812.8735728,
+    "seen": 1797970967.182345,
+    "ast_hash": "50f5e62bf3a5c77608704d752f443dbe",
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/entidades-logica.ts": {
-    "mtime": 1796147904.5033348,
-    "seen": 1796148442.4387832,
-    "ast_hash": "ea80a7c70dd6389e7d0a81f68d6c4140",
+    "mtime": 1797968803.4038754,
+    "seen": 1797970967.182349,
+    "ast_hash": "821d67760cc20c6d87120f3d649f8094",
     "semantic_hash": ""
   },
   "apps/web/src/shared/ui/entidades.tsx": {
@@ -9636,15 +9636,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/mi-dia-logica.spec.ts": {
-    "mtime": 1797282335.7813606,
-    "seen": 1797284217.5258095,
-    "ast_hash": "e3cfbfba5b75d3b6a1de482510635127",
+    "mtime": 1797969868.2025216,
+    "seen": 1797970967.117326,
+    "ast_hash": "80f661efd49108eb3beb3b7548272110",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/mi-dia-logica.ts": {
-    "mtime": 1797282318.5546355,
-    "seen": 1797284217.5258126,
-    "ast_hash": "19dd773a689f9e7a3e22e19c5b660f13",
+    "mtime": 1797968803.4063852,
+    "seen": 1797970967.1173308,
+    "ast_hash": "b7e5eb5083db7dea74edf8f3a7754597",
     "semantic_hash": ""
   },
   "apps/web/src/core/inicio/pantalla-mi-dia.tsx": {
@@ -9666,9 +9666,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/mi-dia.ts": {
-    "mtime": 1797273094.2242332,
-    "seen": 1797274042.7781768,
-    "ast_hash": "b72d203e835f264b3ba6ebd7b7e8b380",
+    "mtime": 1797967790.2793186,
+    "seen": 1797970967.1885436,
+    "ast_hash": "759d6d0c4dbd37839f779b2f37ceaaff",
     "semantic_hash": ""
   },
   "packages/shared/src/contratos/mi-dia.spec.ts": {
@@ -10914,9 +10914,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/personal/pantallas-de-personal.ts": {
-    "mtime": 1795275271.4425108,
-    "seen": 1795279166.1772547,
-    "ast_hash": "56a98148a94f78eea26eff8ab153ed9c",
+    "mtime": 1797966702.8272371,
+    "seen": 1797970967.1499658,
+    "ast_hash": "44fe3d1a55200f4bf9f3a64612051374",
     "semantic_hash": ""
   },
   "apps/web/src/modules/produccion/pantallas-de-produccion.ts": {
@@ -11460,15 +11460,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/core/agente/politica.spec.ts": {
-    "mtime": 1797349771.2107983,
-    "seen": 1797354459.3753092,
-    "ast_hash": "144791bed8e74a4048af0965c9f432fb",
+    "mtime": 1797968226.9020703,
+    "seen": 1797970966.9986615,
+    "ast_hash": "422aa81f485ee9ccc1889d1410cdf2ff",
     "semantic_hash": ""
   },
   "apps/api/src/core/agente/politica.ts": {
-    "mtime": 1797961446.956489,
-    "seen": 1797961857.3556473,
-    "ast_hash": "64c5f1047eecdd9e4c904f6506ee37a5",
+    "mtime": 1797968226.9017537,
+    "seen": 1797970966.9986658,
+    "ast_hash": "efff2c91878d02e7757a38e0b7f2614b",
     "semantic_hash": ""
   },
   "apps/api/src/core/agente/precios-de-modelos.ts": {
@@ -11760,9 +11760,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/core/agente/guia-del-erp.ts": {
-    "mtime": 1796486197.4221752,
-    "seen": 1796486242.3655705,
-    "ast_hash": "3c403241961fe465acadada212a706ef",
+    "mtime": 1797968226.901417,
+    "seen": 1797970966.9971611,
+    "ast_hash": "42319b28d12b2fdc9d5bd94c41da738e",
     "semantic_hash": ""
   },
   "apps/api/src/core/agente/herramientas-de-memoria.ts": {
@@ -14142,15 +14142,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/lista-del-periodo.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5409913,
-    "ast_hash": "c60a84ee1ca92b121e4d249ef6d73eb1",
+    "mtime": 1797963108.0361161,
+    "seen": 1797963643.4627223,
+    "ast_hash": "1aa2499556891a9c697963bd9b573d28",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/logica.ts": {
-    "mtime": 1797005911.4160814,
-    "seen": 1797006349.8788257,
-    "ast_hash": "dc8164265bd79f938c817002bd5bc24c",
+    "mtime": 1797963108.037176,
+    "seen": 1797963643.4627292,
+    "ast_hash": "8c35ef11054ec2ac39be20b3480a0eea",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pantalla-comprobantes.tsx": {
@@ -14166,27 +14166,27 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pestana-de-compras.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5415456,
-    "ast_hash": "1bdb7e12d4728356aa4d7b62137340c2",
+    "mtime": 1797963107.9830022,
+    "seen": 1797963643.4627466,
+    "ast_hash": "f49193ea75df7b312370a0635da10020",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/pestana-de-ventas.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5415502,
-    "ast_hash": "bc920bedb975a1c5d8ac6f03c1adc4bd",
+    "mtime": 1797963107.9841056,
+    "seen": 1797963643.46275,
+    "ast_hash": "5aca76f7a7c854de8f32977ddf8eac07",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/tabla-de-comprobantes.spec.tsx": {
-    "mtime": 1797011940.71371,
-    "seen": 1797012042.5597048,
-    "ast_hash": "f151c949f89e1b4393ecf22655cd8986",
+    "mtime": 1797963189.200254,
+    "seen": 1797963643.4627597,
+    "ast_hash": "d2a1e34b17e746972e3b2109b9a9ba0c",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/tabla-de-comprobantes.tsx": {
-    "mtime": 1797011940.713566,
-    "seen": 1797012042.5597079,
-    "ast_hash": "462f673a121182779308fca5da1a27e0",
+    "mtime": 1797963107.9789808,
+    "seen": 1797963643.4627633,
+    "ast_hash": "d53f37fb0abeb78273f3f8e06591f4c0",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/politica-fiscal/logica.spec.ts": {
@@ -14226,15 +14226,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/lista-del-periodo.spec.tsx": {
-    "mtime": 1797961446.958489,
-    "seen": 1797961857.5409877,
-    "ast_hash": "ff966f8d8ff8f374982a9fd811c6ad9c",
+    "mtime": 1797963108.0373847,
+    "seen": 1797963643.462719,
+    "ast_hash": "dfa565ad52380e2669f62da37adfedfb",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/logica.spec.ts": {
-    "mtime": 1797006139.9958405,
-    "seen": 1797006349.8788216,
-    "ast_hash": "bf37b732581b234d0f864ae237e45b99",
+    "mtime": 1797963108.0380025,
+    "seen": 1797963643.4627259,
+    "ast_hash": "2015e84e05a4438deb780f941bb04dc5",
     "semantic_hash": ""
   },
   "apps/api/drizzle/0047_comprobantes_factura_de_proveedor.sql": {
@@ -14250,9 +14250,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/fila-de-la-lista.tsx": {
-    "mtime": 1797961446.957489,
-    "seen": 1797961857.5404296,
-    "ast_hash": "d140131ab2bbd4e2cdf16ccaf21632b6",
+    "mtime": 1797963108.0344431,
+    "seen": 1797963643.4626837,
+    "ast_hash": "0ef0e9e521b63dd75a4ee7ed1ae761e1",
     "semantic_hash": ""
   },
   "apps/web/src/modules/registro/comprobantes/formulario-de-factura.spec.ts": {
@@ -15891,6 +15891,402 @@
     "mtime": 1797951817.1005816,
     "seen": 1797961893.8806262,
     "ast_hash": "9abd0bd66303dfe2cda213b87b900bbf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/anotar-del-mes.tsx": {
+    "mtime": 1797963107.9580023,
+    "seen": 1797963643.4626622,
+    "ast_hash": "89e606aecb845edcbc8a7dc1d5b143ee",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/resumen-del-mes.spec.tsx": {
+    "mtime": 1797963107.9520023,
+    "seen": 1797963643.462753,
+    "ast_hash": "c50749b94aa6c65cab7691478cd37815",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/registro/comprobantes/resumen-del-mes.tsx": {
+    "mtime": 1797963336.09354,
+    "seen": 1797963643.4627564,
+    "ast_hash": "1f05c5945b4b910795622d7be7fcfad4",
+    "semantic_hash": ""
+  },
+  "apps/api/drizzle/meta/0055_snapshot.json": {
+    "mtime": 1797964504.0316231,
+    "seen": 1797970966.991343,
+    "ast_hash": "4241802bd0c84f7a031727c1c5155684",
+    "semantic_hash": ""
+  },
+  "apps/api/drizzle/meta/0056_snapshot.json": {
+    "mtime": 1797967449.4222348,
+    "seen": 1797970966.991348,
+    "ast_hash": "e87f8e2946dc26acfc026ce8172ef062",
+    "semantic_hash": ""
+  },
+  "apps/api/src/db/esquema/personal-pagos.ts": {
+    "mtime": 1797967445.51888,
+    "seen": 1797970967.0246646,
+    "ast_hash": "2ab39ac501a306307ca4339ba7aa9580",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/filas-de-pago.spec.ts": {
+    "mtime": 1797970175.107281,
+    "seen": 1797970967.0660992,
+    "ast_hash": "7af426a99d101bcb076929882700a00a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/filas-de-pago.ts": {
+    "mtime": 1797967955.125115,
+    "seen": 1797970967.0661032,
+    "ast_hash": "1c66f91f88c4637eaa9ce7ea0ceb94d4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/pago.spec.ts": {
+    "mtime": 1797970175.1063526,
+    "seen": 1797970967.0661063,
+    "ast_hash": "54790de7fb5ecd783eb736c6ac93f0aa",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/pago.ts": {
+    "mtime": 1797967955.1247566,
+    "seen": 1797970967.0661094,
+    "ast_hash": "e498d7d7d28ff7e698c28890280a2210",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/pendientes-de-pago.spec.ts": {
+    "mtime": 1797970183.9324431,
+    "seen": 1797970967.0661128,
+    "ast_hash": "a47a86ba2aef5683e7d0531d5b840d6c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/pendientes-de-pago.ts": {
+    "mtime": 1797968133.0029926,
+    "seen": 1797970967.066116,
+    "ast_hash": "2de7a8d18aa22238158b2c19f7de482f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/periodo-de-pago.spec.ts": {
+    "mtime": 1797965397.874933,
+    "seen": 1797970967.0661194,
+    "ast_hash": "e18ab7112e741f7a10db546633231cf5",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/periodo-de-pago.ts": {
+    "mtime": 1797964729.5171053,
+    "seen": 1797970967.0661225,
+    "ast_hash": "1aac2ec9a8b209c257257e62a38baba0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/resumen-de-pagos.spec.ts": {
+    "mtime": 1797970175.0663524,
+    "seen": 1797970967.0661254,
+    "ast_hash": "6b998587c417cdc78d60c129fb4b435f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/domain/resumen-de-pagos.ts": {
+    "mtime": 1797968132.9919925,
+    "seen": 1797970967.0661285,
+    "ast_hash": "a842fb5a23c283cf971d5ed6ef5db658",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/acuerdos-herramientas.ts": {
+    "mtime": 1797968133.054768,
+    "seen": 1797970967.0663023,
+    "ast_hash": "c9b91a4db6859e6cdee85e22a1e2dc92",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/adelantos-control-herramientas.ts": {
+    "mtime": 1797968133.0279927,
+    "seen": 1797970967.066306,
+    "ast_hash": "2450d930e02b3c3a993095d8b8cff8ff",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/adelantos-control.int.spec.ts": {
+    "mtime": 1797970328.0256703,
+    "seen": 1797970967.0663097,
+    "ast_hash": "300724ce4f905871c63c1331d334c0ef",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/adelantos-saldo-herramientas.ts": {
+    "mtime": 1797965332.2915604,
+    "seen": 1797970967.0663166,
+    "ast_hash": "94eb24457c91967aed2788c0b31b7ae4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-adelantos.int.spec.ts": {
+    "mtime": 1797966163.0662532,
+    "seen": 1797970967.0668497,
+    "ast_hash": "be9616645893c6137b65ec8454cdc389",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-comunes.ts": {
+    "mtime": 1797967955.1257157,
+    "seen": 1797970967.066854,
+    "ast_hash": "c49590a7344a87def6b34323967b38da",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-control-herramientas.ts": {
+    "mtime": 1797968133.0219927,
+    "seen": 1797970967.0668576,
+    "ast_hash": "6a7b4eae21cbe508f2e2a74dd1b8e454",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-control.int.spec.ts": {
+    "mtime": 1797970328.0126703,
+    "seen": 1797970967.0668602,
+    "ast_hash": "d3e8a239384ccaa8ac568f99860fbfed",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-escritura.ts": {
+    "mtime": 1797967988.2718613,
+    "seen": 1797970967.0668633,
+    "ast_hash": "8bdb7c27efa37e058f6aa1bb07ead45a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-lectura.ts": {
+    "mtime": 1797967997.8812244,
+    "seen": 1797970967.0668662,
+    "ast_hash": "8044885bff755582c6af861c4375076f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-reglas.ts": {
+    "mtime": 1797967988.2714689,
+    "seen": 1797970967.0668695,
+    "ast_hash": "f849a9c3562309322b833d9fd1fb20ae",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos-varios.ts": {
+    "mtime": 1797968133.0159926,
+    "seen": 1797970967.0668726,
+    "ast_hash": "0481bc0fc225e16f94254212d67bb848",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/pagos.int.spec.ts": {
+    "mtime": 1797966163.065733,
+    "seen": 1797970967.0668755,
+    "ast_hash": "67305676489efe048de7ab9d79bd3901",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/herramientas/personal-pendientes.ts": {
+    "mtime": 1797968133.0089927,
+    "seen": 1797970967.0669653,
+    "ast_hash": "c5d7063d44fe41eb4fd7c5a161ec5507",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/repositories/acuerdos.repository.ts": {
+    "mtime": 1797967955.1241298,
+    "seen": 1797970967.067302,
+    "ast_hash": "d32cf4d4fa1f8095f2195ef00e41090e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/repositories/devoluciones.repository.ts": {
+    "mtime": 1797967955.122687,
+    "seen": 1797970967.0674016,
+    "ast_hash": "ed67504efee0cb0fdec4276c582372e4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/repositories/pagos-control.repository.ts": {
+    "mtime": 1797967955.1233528,
+    "seen": 1797970967.0674052,
+    "ast_hash": "b1be9e1d646ed8731fe5b04223ccd596",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/personal/repositories/pagos.repository.ts": {
+    "mtime": 1797967955.123691,
+    "seen": 1797970967.0674086,
+    "ast_hash": "5cf90651115ba43444e5a73802f2c460",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/registro/consumidores-de-personal.ts": {
+    "mtime": 1797968226.9010513,
+    "seen": 1797970967.0700986,
+    "ast_hash": "831fb6360c4fe028d6d35377ab3baefe",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/registro/herramientas/consumidores-de-personal.int.spec.ts": {
+    "mtime": 1797970373.4179897,
+    "seen": 1797970967.0814042,
+    "ast_hash": "7807e66549406c4f9a4137eb70c30a2f",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/acciones-pagos.ts": {
+    "mtime": 1797966415.0265617,
+    "seen": 1797970967.1485064,
+    "ast_hash": "521c0ccad23ad24d9fe1386260c7ffb3",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/adelanto-ajustes.tsx": {
+    "mtime": 1797969196.589568,
+    "seen": 1797970967.148515,
+    "ast_hash": "1643c719565114a879268b36980b4606",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/api-pagos.ts": {
+    "mtime": 1797968518.0919082,
+    "seen": 1797970967.1486003,
+    "ast_hash": "629e6383940b035f9daa8c06c2aa7be9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/comprobante-del-pago.tsx": {
+    "mtime": 1797968803.3785012,
+    "seen": 1797970967.148766,
+    "ast_hash": "abb68df7c12a46ccd0e921367b6d8884",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/cuenta-del-pago.tsx": {
+    "mtime": 1797968691.2197707,
+    "seen": 1797970967.1487694,
+    "ast_hash": "1b14ade56c3d4767041b8635dd3d09a1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/formulario-de-acuerdo.tsx": {
+    "mtime": 1797968691.2201848,
+    "seen": 1797970967.148859,
+    "ast_hash": "da57a68161d0d7176e21db47e999ce3e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/historial-de-pagos.tsx": {
+    "mtime": 1797968803.4032996,
+    "seen": 1797970967.1488624,
+    "ast_hash": "19157aa4795fdfc78f1abe1017be8651",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/hoja-de-constancia-de-pago.tsx": {
+    "mtime": 1797968803.4034956,
+    "seen": 1797970967.1493247,
+    "ast_hash": "73bf613930f73326ce33a5d3076181cf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/hoja-de-pago-hecho.tsx": {
+    "mtime": 1797969611.6846187,
+    "seen": 1797970967.1493285,
+    "ast_hash": "edf1b265919e8a558c5f615c3bf538d4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/hoja-de-pago-suelto.tsx": {
+    "mtime": 1797968606.3320916,
+    "seen": 1797970967.1493316,
+    "ast_hash": "eb0aed766132da06934314cf9c1c1728",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/hoja-de-pago.tsx": {
+    "mtime": 1797968691.2200289,
+    "seen": 1797970967.1493344,
+    "ast_hash": "a353d3209f99b33fee72d0de65718b3c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/leer-comprobante.ts": {
+    "mtime": 1797968518.084908,
+    "seen": 1797970967.1494195,
+    "ast_hash": "26d78987ef8f48f4a6bcebe51e9a750a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-comprobante.spec.ts": {
+    "mtime": 1797969113.6571462,
+    "seen": 1797970967.1494226,
+    "ast_hash": "487865baa8d1448937f416e9cb79116c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-comprobante.ts": {
+    "mtime": 1797968518.074908,
+    "seen": 1797970967.1494257,
+    "ast_hash": "db5b22148931ac761648778b759be876",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-pagos-control.spec.ts": {
+    "mtime": 1797969812.8205197,
+    "seen": 1797970967.1495879,
+    "ast_hash": "9534bab2a3384052cd605712278a7db4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-pagos-control.ts": {
+    "mtime": 1797969812.820331,
+    "seen": 1797970967.1495914,
+    "ast_hash": "5a0d138fddc1b8c8eb491b29cbfc2eeb",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-pagos.spec.ts": {
+    "mtime": 1797968991.9613032,
+    "seen": 1797970967.1495943,
+    "ast_hash": "8638472336c3694f0b8b8395c1498700",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/logica-pagos.ts": {
+    "mtime": 1797968518.050252,
+    "seen": 1797970967.1495976,
+    "ast_hash": "cbaff80ae3fe6740213a0a518f8c5f05",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/pagar-a-varios.tsx": {
+    "mtime": 1797969812.8201642,
+    "seen": 1797970967.1496112,
+    "ast_hash": "442f429e186e035f752e451ea8b1c665",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/pantalla-constancia-de-pago.tsx": {
+    "mtime": 1797966626.5371082,
+    "seen": 1797970967.1497884,
+    "ast_hash": "ed14db635092e8f7dae8193bc66bfadb",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/pantalla-pagos.tsx": {
+    "mtime": 1797969203.9357224,
+    "seen": 1797970967.1498814,
+    "ast_hash": "8d379b20b28f72006bba9aeeaa09d9c1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/paso-adelantos-anteriores.tsx": {
+    "mtime": 1797966570.9339645,
+    "seen": 1797970967.1499693,
+    "ast_hash": "2ebe086b0198b27be0c5faf46e04e0f5",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/resumen-de-pagos.tsx": {
+    "mtime": 1797969611.6843357,
+    "seen": 1797970967.1499722,
+    "ast_hash": "b37743c42e003cbdc089d5cac4024652",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/seccion-de-pagos.tsx": {
+    "mtime": 1797968803.403684,
+    "seen": 1797970967.1499794,
+    "ast_hash": "39c3fe30476b507305d97b8c42e9e3a0",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/sueltos-por-pagar.tsx": {
+    "mtime": 1797968606.3400915,
+    "seen": 1797970967.1499825,
+    "ast_hash": "86a8efe2a431f04f850e72c7342b7a33",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/tarjeta-de-pago.tsx": {
+    "mtime": 1797968606.3210914,
+    "seen": 1797970967.1499853,
+    "ast_hash": "67e2f48c3c7275e5c01de77099d5ec4e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/personal/use-pagar-a-varios.ts": {
+    "mtime": 1797969196.5883186,
+    "seen": 1797970967.1499882,
+    "ast_hash": "033853fadd2d8818dbddec5ca3ea9c87",
+    "semantic_hash": ""
+  },
+  "packages/shared/src/contratos/personal-pagos-control.ts": {
+    "mtime": 1797967776.7114546,
+    "seen": 1797970967.1895833,
+    "ast_hash": "2b2ea32860932ca1ea87dc20d209b137",
+    "semantic_hash": ""
+  },
+  "packages/shared/src/contratos/personal-pagos.ts": {
+    "mtime": 1797967776.7112474,
+    "seen": 1797970967.1895883,
+    "ast_hash": "d694dd301a9a67c97657270f0abaf73a",
+    "semantic_hash": ""
+  },
+  "docs/PLAN-PAGOS-DE-PERSONAL.md": {
+    "mtime": 1797970890.1567152,
+    "seen": 1797970967.1952472,
+    "ast_hash": "c5079f1c697712764d4f239aeaab1a9b",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
