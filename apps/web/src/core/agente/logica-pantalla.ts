@@ -55,7 +55,7 @@ function entidadDelModulo(codigo: string, resto: readonly string[]): PantallaDel
  * Pantallas que no cuelgan de `/m/<módulo>/…` pero usan las herramientas de un módulo (las mismas condiciones de acceso que el menú).
  * Con el módulo, el asistente trae a mano esas herramientas en vez de tener que buscarlas. «Agenda» no está: junta varios módulos.
  */
-const MODULO_DE_PANTALLA_DEL_NUCLEO: ReadonlyMap<string, string> = new Map([['comprobantes', 'registro'], ['contador', 'registro'], ['mostrador', 'registro']]);
+const MODULO_DE_PANTALLA_DEL_NUCLEO: ReadonlyMap<string, string> = new Map([['comprobantes', 'registro'], ['contador', 'registro'], ['tributos', 'registro'], ['mostrador', 'registro']]);
 
 /**
  * Convierte el camino de la barra de direcciones en lo que se le cuenta al asistente. Solo se reconoce una entidad

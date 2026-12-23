@@ -1,6 +1,7 @@
 import { formatearSoles, type LineaCalculada } from '@capaz/shared';
 import { aplicarAbono, type DespuesDeAbonar, type SaldoDeDeuda } from './deuda.js';
 import { PREFIJO_DE_CIERRE } from './cierre.js';
+import { esPagoDeCompra } from './enlace-de-compra.js';
 import { PREFIJO_DE_TRANSFERENCIA } from './transferencia.js';
 import { rechazada, type Regla } from './regla.js';
 
@@ -31,12 +32,12 @@ export const correccionDeReferencia = (origenRef: string | null): string | null 
 
 type Corregible = { estado: string; deudaId: string | null; origenRef: string | null };
 
-/** ¿Se puede corregir? Activo, suelto (no es abono) y sin referencia ajena (transferencias, otros módulos). */
+/** ¿Se puede corregir? Activo, suelto (no es abono) y sin referencia ajena (transferencias, otros módulos). El pago de una compra sí: su enlace sigue la cadena. */
 export function puedeCorregirse(mov: Corregible): Regla {
   if (mov.estado !== 'activo') return rechazada('conflicto', 'Solo se corrige un movimiento activo.');
   if (mov.origenRef?.startsWith(PREFIJO_DE_TRANSFERENCIA)) return rechazada('conflicto', 'Una transferencia no se corrige: anúlala y vuelve a transferir.');
   if (mov.deudaId) return rechazada('conflicto', 'Es el abono de una deuda: anúlalo y vuelve a abonar desde la deuda.');
-  if (mov.origenRef && !mov.origenRef.startsWith(PREFIJO_DE_CORRECCION)) {
+  if (mov.origenRef && !mov.origenRef.startsWith(PREFIJO_DE_CORRECCION) && !esPagoDeCompra(mov.origenRef)) {
     return rechazada('conflicto', 'Este movimiento nació en otro módulo: corrígelo allí o anúlalo.');
   }
   return { ok: true };

@@ -46,6 +46,7 @@ export const existenciasMovimientosListar = definirHerramienta('existencias_movi
       { ...CAMPO_ARTICULO, queSeAnota: 'Solo los de ese artículo (opcional).' },
       { nombre: 'sucursalId', queSeAnota: 'Solo los de esa sucursal (opcional).', ejemplo: '0192f0c4-7b1e-7000-8000-000000000030' },
       { nombre: 'tipo', queSeAnota: 'entrada, salida o ajuste (opcional).', ejemplo: 'salida' },
+      { nombre: 'origenTipo y origenId', queSeAnota: 'Solo lo que entró por ese documento, por ejemplo comprobante y el primeroId de la compra (opcional).', ejemplo: 'comprobante' },
     ],
     ejemploTecleado: 'movimientos del papel bond A4',
     ejemploHablado: 'qué movimientos tuvo el papel bond',

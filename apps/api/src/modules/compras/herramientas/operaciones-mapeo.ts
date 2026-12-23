@@ -1,4 +1,4 @@
-import { conciliarFactura, importeDeRecepcion, type ConciliacionDto, type EstadoDeSolicitudDeCompra, type FacturaDto, type SolicitudDeCompraDto } from '@capaz/shared';
+import { conciliarFactura, importeDeRecepcion, type ConciliacionDto, type DocumentoDeCompras, type EstadoDeSolicitudDeCompra, type FacturaDto, type SolicitudDeCompraDto } from '@capaz/shared';
 import { codigoDeOrden } from '../domain/orden.js';
 import type { Factura, LineaDeSolicitud, Solicitud } from '../repositories/operaciones.repository.js';
 
@@ -38,23 +38,30 @@ export function conciliacionDe(f: Pick<Factura, 'totalCentimos' | 'moneda'>, ord
   });
 }
 
-export const aFacturaDto = (f: Factura, orden: DeLaOrden): FacturaDto => ({
+export const aDocumentoDeCompras = (f: Factura): DocumentoDeCompras => ({
   id: f.id,
   proveedorId: f.proveedorId,
   proveedorNombre: f.proveedorNombre,
-  ordenId: f.ordenId,
-  ordenCodigo: f.ordenId ? codigoDeOrden(f.ordenSerie, f.ordenAnio, f.ordenNumero) : null,
+  proveedorEsNuevoRus: f.proveedorEsNuevoRus,
+  tipo: f.tipo as FacturaDto['tipo'],
+  conRucDelComprador: f.conRucDelComprador,
   serie: f.serie,
   numero: f.numero,
   comprobante: `${f.serie}-${f.numero}`,
   fecha: f.fecha,
-  venceEl: f.venceEl,
   moneda: f.moneda as FacturaDto['moneda'],
   subtotalCentimos: f.subtotalCentimos,
   igvCentimos: f.igvCentimos,
   totalCentimos: f.totalCentimos,
-  notas: f.notas,
   anuladoEn: iso(f.anuladoEn),
+});
+
+export const aFacturaDto = (f: Factura, orden: DeLaOrden): FacturaDto => ({
+  ...aDocumentoDeCompras(f),
+  ordenId: f.ordenId,
+  ordenCodigo: f.ordenId ? codigoDeOrden(f.ordenSerie, f.ordenAnio, f.ordenNumero) : null,
+  venceEl: f.venceEl,
+  notas: f.notas,
   motivoAnulacion: f.motivoAnulacion,
   conciliacion: conciliacionDe(f, orden),
   creadoEn: f.creadoEn.toISOString(),

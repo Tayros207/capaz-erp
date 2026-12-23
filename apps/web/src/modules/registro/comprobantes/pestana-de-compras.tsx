@@ -19,7 +19,7 @@ type Props = {
   puedeAnular: boolean;
   alAbrirHoja: (f: FormularioDeComprobante) => void;
   alAnular: (c: ComprobanteDto) => void;
-  alAnotar: () => void;
+  alAnotar: (anotados: readonly ComprobanteDto[]) => void;
   /** Qué pasó con las facturas del módulo Compras al armar el registro: de eso depende lo que se avisa y si se ofrece el enlace. */
   facturas: EstadoDeFacturas;
 };

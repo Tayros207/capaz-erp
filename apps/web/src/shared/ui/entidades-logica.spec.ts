@@ -16,6 +16,12 @@ describe('entidades compartidas', () => {
     // No es una ficha: la tarjeta «toca pagar al personal» lleva a la lista de pagos.
     expect(rutaDeEntidad('pagos_personal', 'por-pagar')).toBe('/m/personal/pagos');
   });
+  it('un aviso de tributos lleva a donde se resuelve', () => {
+    expect(rutaDeEntidad('tributo', 'mes:2026-11')).toBe('/tributos?mes=2026-11');
+    expect(rutaDeEntidad('tributo', 'ventas:2026-12')).toBe('/comprobantes?ver=ventas&mes=2026-12');
+    expect(rutaDeEntidad('tributo', 'compras:2026-12')).toBe('/comprobantes?mes=2026-12');
+    expect(rutaDeEntidad('tributo', 'empresa')).toBe('/ajustes/empresa');
+  });
   it('saca iniciales', () => {
     expect(inicialesDe('Ana María Pérez')).toBe('AM');
     expect(inicialesDe('  ')).toBe('?');

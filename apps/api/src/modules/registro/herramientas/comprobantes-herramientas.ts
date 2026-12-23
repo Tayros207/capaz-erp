@@ -5,6 +5,7 @@ import { anularComprobante, bloquearComprobante, existeBaja, insertarComprobante
 import { existeContacto } from '../repositories/movimientos.repository.js';
 import { leerPoliticaFiscal } from '../repositories/politica-fiscal.repository.js';
 import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comun.js';
+import { avisosDeEnlacesVivos } from './enlaces-de-compra.js';
 
 // Comprobantes de venta y de compra anotados a mano para el borrador de declaración del contador.
 // No se emite nada: el comprobante ya existe (portal de SUNAT, facturador, talonario). Aquí solo se anota.
@@ -12,7 +13,7 @@ import { exigirAlcanceTotal, ID_DE_EJEMPLO, MODULO, propietarioDe } from './comu
 const NO_EXISTE = 'No existe ese comprobante.';
 const AUDITAR = (_a: unknown, d: { id: string } | null) => ({ entidadTipo: 'comprobante', entidadId: d?.id });
 
-export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocumentoTipo, contactoDocumentoNumero }: ComprobanteConContacto): ComprobanteDto => ({
+export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocumentoTipo, contactoDocumentoNumero, contactoEsNuevoRus }: ComprobanteConContacto): ComprobanteDto => ({
   id: f.id,
   sentido: f.sentido as ComprobanteDto['sentido'],
   tipo: f.tipo as ComprobanteDto['tipo'],
@@ -36,6 +37,9 @@ export const aComprobanteDto = ({ comprobante: f, contactoNombre, contactoDocume
   modificaNumero: f.modificaNumero,
   origenTipo: f.origenTipo,
   origenId: f.origenId,
+  conRucDelComprador: f.conRucDelComprador,
+  contactoEsNuevoRus,
+  primeroId: f.primeroId ?? f.id,
   notas: f.notas,
   estado: f.estado as ComprobanteDto['estado'],
   motivoAnulacion: f.motivoAnulacion,
@@ -50,8 +54,8 @@ async function facturaYaAnotada(tx: Transaccion, ctx: ContextoDeEmpresa, args: R
   return previo ? rechazo('conflicto', `Esa factura de Compras ya está anotada como ${previo.serie}-${previo.numero}: anula ese comprobante si la quieres anotar de nuevo.`) : null;
 }
 
-/** Las comprobaciones y el alta: las usan «anotar» y «corregir». */
-async function anotar(args: RegistrarComprobante, ctx: ContextoDeEmpresa, tx: Transaccion) {
+/** Las comprobaciones y el alta: las usan «anotar» y «corregir». `primeroId`: el primero de la cadena, solo al corregir. */
+async function anotar(args: RegistrarComprobante, ctx: ContextoDeEmpresa, tx: Transaccion, primeroId: string | null = null) {
   if (args.contactoId && !(await existeContacto(tx, ctx, args.contactoId))) return rechazo('no_encontrado', 'No existe ese cliente o proveedor.');
   const mesDeEmision = args.fechaEmision.slice(0, 7);
   const periodo = args.periodo && args.periodo !== mesDeEmision ? args.periodo : null;
@@ -85,11 +89,13 @@ async function anotar(args: RegistrarComprobante, ctx: ContextoDeEmpresa, tx: Tr
     modificaNumero: args.modificaNumero ?? null,
     origenTipo: args.origenTipo ?? null,
     origenId: args.origenId ?? null,
+    conRucDelComprador: args.conRucDelComprador ?? null,
+    primeroId,
     notas: args.notas || null,
   });
-  if (!fila) return rechazo('conflicto', `Ya anotaste ${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante].toLowerCase()} ${args.serie}-${args.numero}${args.sentido === 'compra' ? ' de ese proveedor' : ''} por ${formatearSoles(total)}: anúlalo primero si lo quieres anotar de nuevo.`);
+  if (!fila) return rechazo('conflicto', `Ya anotaste ${NOMBRES_DE_COMPROBANTE[args.tipo as TipoDeComprobante].toLowerCase()} ${args.serie}-${args.numero}${args.sentido === 'compra' ? (args.contactoId ? ' de ese proveedor' : ' sin proveedor') : ''} por ${formatearSoles(total)}: ${args.sentido === 'compra' && !args.contactoId ? 'si es de otro vendedor, elige el proveedor para distinguirlos' : 'anúlalo primero si lo quieres anotar de nuevo'}.`);
   const completo = await verComprobante(tx, ctx, fila.id);
-  return exito(aComprobanteDto(completo ?? { comprobante: fila, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null }));
+  return exito(aComprobanteDto(completo ?? { comprobante: fila, contactoNombre: null, contactoDocumentoTipo: null, contactoDocumentoNumero: null, contactoEsNuevoRus: false }));
 }
 
 export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', {
@@ -112,6 +118,7 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
       { nombre: 'noGravadoCentimos', queSeAnota: 'Exonerado, inafecto o no gravado, en céntimos (opcional).', ejemplo: '0' },
       { nombre: 'contactoId', queSeAnota: 'Cliente o proveedor (opcional: una boleta pequeña puede ir sin él).', ejemplo: ID_DE_EJEMPLO },
       { nombre: 'origenTipo y origenId', queSeAnota: 'De dónde sale: pedido, movimiento o mostrador, con su identificador (opcional). Una compra puede venir de una factura de proveedor del módulo Compras (factura_de_proveedor, con el código de esa factura): así cuenta una sola vez y en el mes que elijas.', ejemplo: 'pedido' },
+      { nombre: 'conRucDelComprador', queSeAnota: 'Solo en compras: true si salió con el RUC de tu empresa, false si no. Una boleta sin él no sirve como gasto. No lo supongas: si no se sabe, no lo mandes.', ejemplo: 'true' },
     ],
     ejemploTecleado: 'anotar la factura F001-125 del pedido PED-2026-0042 por S/ 118.00',
     ejemploHablado: 'anota la factura efe cero cero uno ciento veinticinco de ciento dieciocho soles',
@@ -119,7 +126,7 @@ export const comprobanteRegistrar = definirHerramienta('comprobante_registrar', 
     relacionadas: ['comprobantes_listar', 'comprobante_anular'],
   },
   auditar: AUDITAR,
-  ejecutar: anotar,
+  ejecutar: (args, ctx, tx) => anotar(args, ctx, tx),
 });
 
 export const comprobanteCorregir = definirHerramienta('comprobante_corregir', {
@@ -151,7 +158,7 @@ export const comprobanteCorregir = definirHerramienta('comprobante_corregir', {
     if (!(await anularComprobante(tx, ctx, id, 'Corregido: se anotó de nuevo.', 'error'))) return rechazo('conflicto', 'El comprobante cambió mientras se corregía: vuelve a intentarlo.');
     // De dónde salió (pedido, factura de Compras) no se corrige: se conserva.
     const origen = fila.origenTipo && fila.origenId ? { origenTipo: fila.origenTipo as RegistrarComprobante['origenTipo'], origenId: fila.origenId } : {};
-    return anotar({ ...comprobante, ...origen }, ctx, tx);
+    return anotar({ ...comprobante, ...origen }, ctx, tx, fila.primeroId ?? fila.id);
   },
 });
 
@@ -182,7 +189,7 @@ export const comprobanteAnular = definirHerramienta('comprobante_anular', {
     if (fila.estado === 'anulado') return rechazo('conflicto', 'Ese comprobante ya está anulado.');
     if (!(await anularComprobante(tx, ctx, args.id, args.motivo, args.clase))) return rechazo('conflicto', 'El comprobante cambió mientras se anulaba: vuelve a intentarlo.');
     const completo = await verComprobante(tx, ctx, args.id);
-    return completo ? exito(aComprobanteDto(completo)) : rechazo('no_encontrado', NO_EXISTE);
+    return completo ? exito(aComprobanteDto(completo), { avisos: await avisosDeEnlacesVivos(tx, ctx, fila) }) : rechazo('no_encontrado', NO_EXISTE);
   },
 });
 

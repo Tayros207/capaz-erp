@@ -5,4 +5,4 @@ import { clienteDeConsultas } from '../../../shared/api/cliente-de-consultas.ts'
 export const claveDeComprobantes = (mes: string) => ['registro', 'comprobantes', mes] as const;
 
 export const refrescarComprobantes = () =>
-  Promise.all([clienteDeConsultas.invalidateQueries({ queryKey: ['registro', 'comprobantes'] }), clienteDeConsultas.invalidateQueries({ queryKey: ['registro', 'contador', 'declaracion'] })]);
+  Promise.all([clienteDeConsultas.invalidateQueries({ queryKey: ['registro', 'comprobantes'] }), clienteDeConsultas.invalidateQueries({ queryKey: ['registro', 'contador', 'declaracion'] }), clienteDeConsultas.invalidateQueries({ queryKey: ['registro', 'tributos'] })]);

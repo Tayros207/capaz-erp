@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { NOMBRES_DE_COMPROBANTE, type ComprobanteDto, type FacturaDto } from '@capaz/shared';
 import { Boton } from '../../../shared/ui/boton.tsx';
 import { Icono } from '../../../shared/ui/icono.tsx';
 import { Insignia } from '../../../shared/ui/insignia.tsx';
 import { comprobanteDe, type FilaDeRegistro } from '../contador/declaracion/registros.ts';
+import { FichaDeLaCompra } from './compra/ficha-de-la-compra.tsx';
+import { admiteEnlaces } from './compra/logica-de-la-compra.ts';
 import { DetalleDeFila } from './detalle-de-fila.tsx';
 import type { AccionDeFactura } from './formulario-de-factura.ts';
 import { enlaceDeFactura, importeEnMoneda } from './logica.ts';
@@ -62,9 +65,11 @@ function Acciones({ f, comprobante, factura, puedeAnular, puedeAnotar, veCompras
 
 export function FilaDeLaLista(p: PropsDeFila) {
   const { f } = p;
+  // El almacén y el pago se leen al abrir la fila, no todos de golpe.
+  const [abierta, setAbierta] = useState(false);
   return (
     <li className="text-sm">
-      <details className="group min-w-0">
+      <details className="group min-w-0" onToggle={(e) => e.target === e.currentTarget && setAbierta(e.currentTarget.open)}>
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-superficie-alta group-open:bg-superficie-alta [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="font-medium break-words text-texto">{f.contacto || NOMBRES_DE_COMPROBANTE[f.tipo]}</span>
@@ -78,6 +83,7 @@ export function FilaDeLaLista(p: PropsDeFila) {
         </summary>
         <div className="px-3 pb-3">
           <DetalleDeFila f={f} comprobante={p.comprobante} factura={p.factura} />
+          {abierta && p.comprobante && admiteEnlaces(p.comprobante) ? <FichaDeLaCompra comprobante={p.comprobante} /> : null}
           <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><Acciones {...p} /></div>
         </div>
       </details>

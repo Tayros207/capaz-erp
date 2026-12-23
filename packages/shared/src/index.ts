@@ -35,6 +35,7 @@ export {
 export { esDeLectura } from './lectura.js';
 export type { ManifiestoDeConector } from './conectores.js';
 export * from './contratos/index.js';
+export * from './tributos/index.js';
 export * from './agente.js';
 export {
   crearEmpresaSchema,

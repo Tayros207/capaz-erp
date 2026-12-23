@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { contrato } from '../herramientas.js';
 import { listadoSchema, paginaSchema } from '../listado.js';
+import type { TipoDeComprobante } from './fiscal.js';
 
 // Compras · operaciones de empresa grande (0026): solicitudes de compra con aprobación y facturas del proveedor
 // conciliadas contra la orden y lo recibido. Dinero en céntimos enteros; cantidades en milésimas.
@@ -12,6 +13,8 @@ export const DECISIONES_DE_SOLICITUD_DE_COMPRA = ['aprobar', 'rechazar'] as cons
 export const MAXIMO_DE_LINEAS_DE_SOLICITUD = 100;
 
 export const MONEDAS_DE_FACTURA = ['PEN', 'USD', 'EUR'] as const;
+/** Los documentos que se registran en Compras; las notas de crédito y de débito se anotan en Comprobantes. */
+export const TIPOS_DE_DOCUMENTO_DE_COMPRA = ['01', '03', '12', '14', '00'] as const satisfies readonly TipoDeComprobante[];
 export const FILTROS_DE_FACTURAS = ['vigentes', 'anuladas', 'todas'] as const;
 export const ESTADOS_DE_CONCILIACION = ['sin_orden', 'coincide', 'difiere', 'otra_moneda'] as const;
 /** Diferencia máxima, en céntimos, que se acepta entre la factura y la orden por redondeos del proveedor. */
@@ -106,6 +109,11 @@ export const facturaSchema = z.strictObject({
   proveedorNombre: z.string(),
   ordenId: z.string().nullable(),
   ordenCodigo: z.string().nullable(),
+  /** Código SUNAT: factura, boleta, ticket, recibo de servicios u otro. */
+  tipo: z.enum(TIPOS_DE_DOCUMENTO_DE_COMPRA),
+  /** ¿Salió con el RUC de la empresa? Nulo = nadie lo anotó. */
+  conRucDelComprador: z.boolean().nullable(),
+  proveedorEsNuevoRus: z.boolean(),
   serie: z.string(),
   numero: z.string(),
   /** «F001-123». */
@@ -124,9 +132,15 @@ export const facturaSchema = z.strictObject({
 });
 export type FacturaDto = z.infer<typeof facturaSchema>;
 
+/** Lo que el registro de compras necesita de un documento de Compras: sirve igual el de la lista y el que lee el servidor. */
+export type DocumentoDeCompras = Pick<FacturaDto, 'id' | 'proveedorId' | 'proveedorNombre' | 'proveedorEsNuevoRus' | 'tipo' | 'conRucDelComprador' | 'serie' | 'numero' | 'comprobante' | 'fecha' | 'moneda' | 'subtotalCentimos' | 'igvCentimos' | 'totalCentimos' | 'anuladoEn'>;
+
 export const registrarFacturaSchema = z.strictObject({
   proveedorId: id,
   ordenId: id.optional(),
+  /** Sin él, se deduce de la serie con las costumbres del mercado (F… factura, B… boleta); si no se reconoce, factura. */
+  tipo: z.enum(TIPOS_DE_DOCUMENTO_DE_COMPRA, { error: 'Ese tipo de documento no se registra en Compras.' }).optional(),
+  conRucDelComprador: z.boolean().optional(),
   serie: texto(20).min(1, { error: 'La serie es obligatoria.' }),
   numero: texto(30).min(1, { error: 'El número es obligatorio.' }),
   fecha: dia.optional(),

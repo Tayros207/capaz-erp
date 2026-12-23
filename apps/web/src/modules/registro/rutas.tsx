@@ -16,6 +16,7 @@ export const rutas: RouteObject[] = [
   { path: 'mostrador', lazy: perezosa(p, (m) => <m.PantallaMostrador />) },
   { path: 'contador', lazy: perezosa(p, (m) => <m.PantallaContador />) },
   { path: 'comprobantes', lazy: perezosa(p, (m) => <m.PantallaComprobantes />) },
+  { path: 'tributos', lazy: perezosa(p, (m) => <m.PantallaTributos />) },
   {
     path: 'm/registro',
     lazy: perezosa(p, (m) => <m.MarcoDeRegistro />),

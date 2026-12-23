@@ -4,10 +4,12 @@ import { RegistroDeConsumidores } from '../../../core/eventos/registro-de-consum
 import { EjecutorDeHerramientas } from '../../../core/herramientas/ejecutor.js';
 import { RegistroDeHerramientas } from '../../../core/herramientas/registro.js';
 import { Invocador } from '../../../core/intercambio/invocador.js';
+import { RegistroDePedidosDelPeriodo } from '../../../core/pedidos-del-periodo/registro-de-pedidos.js';
 import { RegistroDeTrabajos } from '../../../core/trabajos/registro-de-trabajos.js';
 import { CONFIG, type Config } from '../../../infra/config/config.js';
 import { CONSUMIDORES_DE_ORDENES } from '../consumidores.js';
 import { entregaVence } from '../fuentes.js';
+import { PEDIDOS_DEL_PERIODO } from '../pedidos-del-periodo.js';
 import { trabajoDelPedido } from '../trabajo.js';
 import { pedidoAnotar, pedidoCrear, pedidoEditar } from './pedidos-escritura.js';
 import { pedidoEditarDatos } from './pedidos-datos.js';
@@ -34,6 +36,7 @@ export class HerramientasDeOrdenes implements OnModuleInit {
     @Inject(EjecutorDeHerramientas) private readonly ejecutor: EjecutorDeHerramientas,
     @Inject(CONFIG) private readonly config: Pick<Config, 'BETTER_AUTH_URL'>,
     @Inject(RegistroDeTrabajos) private readonly trabajos: RegistroDeTrabajos,
+    @Inject(RegistroDePedidosDelPeriodo) private readonly pedidosDelPeriodo: RegistroDePedidosDelPeriodo,
   ) {}
 
   onModuleInit(): void {
@@ -43,5 +46,6 @@ export class HerramientasDeOrdenes implements OnModuleInit {
     this.consumidores.agregar(CONSUMIDORES_DE_ORDENES);
     this.fuentes.agregar([entregaVence]);
     this.trabajos.agregar(trabajoDelPedido);
+    this.pedidosDelPeriodo.agregar(PEDIDOS_DEL_PERIODO);
   }
 }

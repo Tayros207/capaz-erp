@@ -36,7 +36,7 @@ describe('pantallaDesdeRuta', () => {
   });
 
   it('Comprobantes, Para tu contador y Mostrador usan las herramientas de Finanzas, y la Agenda (que junta varios módulos) ninguna', () => {
-    for (const ruta of ['/comprobantes', '/contador', '/mostrador']) {
+    for (const ruta of ['/comprobantes', '/contador', '/tributos', '/mostrador']) {
       expect(pantallaDesdeRuta(ruta)).toEqual({ ruta, modulo: 'registro', entidad: null });
     }
     expect(pantallaDesdeRuta('/agenda').modulo).toBeNull();

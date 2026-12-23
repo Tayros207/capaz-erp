@@ -8,7 +8,7 @@ import { ListaDelPeriodo } from './lista-del-periodo.tsx';
 const fila = (c: Partial<FilaDeRegistro>): FilaDeRegistro => ({
   id: 'c1', fecha: '2026-11-10', periodo: '2026-11', tipo: '01', serie: 'F008', numero: '100', contactoId: null, contacto: 'Papelera Sur', documentoTipo: null, documentoNumero: null,
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, suma: true, anulado: false,
-  fuente: 'comprobante', origenTipo: null, origenId: null, modifica: '', ...c,
+  fuente: 'comprobante', origenTipo: null, origenId: null, modifica: '', conRucDelComprador: null, proveedorEsNuevoRus: false, ...c,
 });
 const comprobante = (id: string) => ({ id, fechaEmision: '2026-11-10', moneda: 'PEN', baseCentimos: 0, igvCentimos: 0, noGravadoCentimos: 0, totalCentimos: 0, tipoCambioMilesimas: null }) as ComprobanteDto;
 const factura = (id: string, extra: Partial<FacturaDto> = {}) => ({ id, ordenId: null, ordenCodigo: null, ...extra }) as FacturaDto;

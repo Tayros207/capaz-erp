@@ -1,4 +1,4 @@
-import { codigoDeDocumento, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, type ComprobanteDto, type FacturaDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
+import { codigoDeDocumento, completitudDelMes, ingresosHastaElMes, SELLO_DE_ESTIMADO, NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, type Completitud, type ComprobanteDto, type FacturaDto, type MovimientoDto, type PedidoDeListaDto, type Regimen } from '@capaz/shared';
 import type { Hoja } from '../../../../shared/formato/xlsx/libro.ts';
 import { alertasFiscales, type AlertaFiscal } from './alertas.ts';
 import { liquidar, type Liquidacion } from './liquidacion.ts';
@@ -24,17 +24,20 @@ export type EntradaDeDeclaracion = {
   opciones: OpcionesDeDeclaracion;
 };
 
-export type Declaracion = { ventas: FilaDeRegistro[]; compras: FilaDeRegistro[]; liquidacion: Liquidacion; alertas: AlertaFiscal[] };
+export type Declaracion = { ventas: FilaDeRegistro[]; compras: FilaDeRegistro[]; liquidacion: Liquidacion; alertas: AlertaFiscal[]; completitud: Completitud };
 
 export const AVISO_DE_BORRADOR = 'Borrador para revisar con tu contador: no está presentado a SUNAT ni reemplaza al SIRE.';
 
 export function armarDeclaracion(e: EntradaDeDeclaracion): Declaracion {
   const ventas = registroDeVentas(e.comprobantes, e.rango);
   const compras = registroDeComprasDe({ comprobantes: e.comprobantes, facturas: e.facturas, documentos: e.documentos }, e.rango);
+  // Lo vendido desde enero: pasadas las 300 UIT la renta del MYPE Tributario cambia. Es la misma cuenta que «Tributos del mes».
+  const acumulado = { ingresosCentimos: ingresosHastaElMes(e.comprobantes, e.mes), anio: Number(e.mes.slice(0, 4)) };
   return {
     ventas,
     compras,
-    liquidacion: liquidar(ventas, compras, e.opciones.regimen, e.opciones.saldoAFavorCentimos, e.opciones.tasaDeRentaMilesimas ?? null),
+    completitud: completitudDelMes({ ventas, compras, comprobantes: e.comprobantes, pedidos: e.pedidos }),
+    liquidacion: liquidar(ventas, compras, e.opciones.regimen, e.opciones.saldoAFavorCentimos, e.opciones.tasaDeRentaMilesimas ?? null, acumulado),
     alertas: alertasFiscales({ ventas, compras, pedidos: e.pedidos ?? [], comprobantes: e.comprobantes, movimientos: e.movimientos, regimen: e.opciones.regimen, fiscal: e.fiscal, facturasAnuladas: e.facturasAnuladas }),
   };
 }
@@ -72,7 +75,7 @@ function hojaDeRegistro(nombre: string, titulo: string, tercero: string, filas: 
 
 const porcentaje = (milesimas: number) => `${(milesimas / 1000).toLocaleString('es-PE', { maximumFractionDigits: 2 })} %`;
 
-function hojaDeLiquidacion(l: Liquidacion, notas: string[]): Hoja {
+function hojaDeLiquidacion(l: Liquidacion, completitud: Completitud, notas: string[]): Hoja {
   const renta = l.tasaDeRentaMilesimas === null ? 'No se calcula: el Nuevo RUS paga una cuota fija.' : `${porcentaje(l.tasaDeRentaMilesimas)} de los ingresos netos. Si no la cambiaste, es la de referencia de ${NOMBRES_DE_REGIMEN[l.regimen]}: confírmala con tu contador (el coeficiente puede ser otro).`;
   const filas: Array<[string, number | null, string]> = [
     ['Ventas: base gravada', l.ventasBaseCentimos, 'Suma del registro de ventas, con las notas de crédito restando.'],
@@ -91,7 +94,7 @@ function hojaDeLiquidacion(l: Liquidacion, notas: string[]): Hoja {
   return {
     nombre: 'Liquidación IGV-Renta',
     titulo: `Cuánto toca pagar · ${NOMBRES_DE_REGIMEN[l.regimen]}`,
-    notas: [...notas, AVISO_DE_BORRADOR, ...(l.filasSinSumar > 0 ? [`${l.filasSinSumar} comprobante(s) en otra moneda sin tipo de cambio no están sumados.`] : [])],
+    notas: [...notas, ...(completitud.completo ? [] : [`INCOMPLETO, no uses este total: ${completitud.falta.join(' ')}`]), SELLO_DE_ESTIMADO, AVISO_DE_BORRADOR, ...(l.filasSinSumar > 0 ? [`${l.filasSinSumar} comprobante(s) en otra moneda sin tipo de cambio no están sumados.`] : [])],
     columnas: [{ titulo: 'Concepto', tipo: 'texto', ancho: 48 }, { titulo: 'Importe', tipo: 'soles', ancho: 16 }, { titulo: 'Cómo sale', tipo: 'texto', ancho: 80 }],
     filas,
     sinFiltro: true,
@@ -115,6 +118,6 @@ export const hojasDeDeclaracion = (d: Declaracion, notas: string[]): Hoja[] => [
   hojaDeRegistro('Registro de compras', 'Registro de compras del mes', 'Proveedor', d.compras, notas, d.compras.some((f) => f.fuente === 'compras')
       ? 'Comprobantes anotados más las facturas registradas en Compras (una factura anotada de las dos formas cuenta una vez).'
       : 'Son los comprobantes anotados en Capaz, en el mes en que se declaran.'),
-  hojaDeLiquidacion(d.liquidacion, notas),
+  hojaDeLiquidacion(d.liquidacion, d.completitud, notas),
   hojaDeRevision(d.alertas, notas),
 ];

@@ -24,6 +24,7 @@ type Formulario = {
   sitioWeb: string;
   agenteRetencion: boolean;
   sujetoDetraccion: boolean;
+  esNuevoRus: boolean;
   banco: string;
   cuentaBancaria: string;
   cci: string;
@@ -39,6 +40,7 @@ const desde = (c: ClienteComercialDto): Formulario => ({
   sitioWeb: c.sitioWeb ?? '',
   agenteRetencion: c.agenteRetencion,
   sujetoDetraccion: c.sujetoDetraccion,
+  esNuevoRus: c.esNuevoRus,
   banco: c.banco ?? '',
   cuentaBancaria: c.cuentaBancaria ?? '',
   cci: c.cci ?? '',
@@ -79,6 +81,7 @@ function Formulario({ inicial, alGuardar, alCancelar }: { inicial: ClienteComerc
       <div className="flex flex-col gap-2 justify-center">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.agenteRetencion} onChange={(e) => cambiar({ agenteRetencion: e.target.checked })} /> Agente de retención</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.sujetoDetraccion} onChange={(e) => cambiar({ sujetoDetraccion: e.target.checked })} /> Sujeto a detracción</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.esNuevoRus} onChange={(e) => cambiar({ esNuevoRus: e.target.checked })} /> Es del Nuevo RUS (solo da boletas)</label>
       </div>
       <div className="sm:col-span-2">
         <Campo etiqueta="Notas comerciales" value={f.notasComerciales} onChange={(e) => cambiar({ notasComerciales: e.target.value })} />
@@ -121,6 +124,7 @@ export function SeccionComercial({ clienteId, puedeEditar }: { clienteId: string
       sitioWeb: vacioANulo(f.sitioWeb),
       agenteRetencion: f.agenteRetencion,
       sujetoDetraccion: f.sujetoDetraccion,
+      esNuevoRus: f.esNuevoRus,
       banco: vacioANulo(f.banco),
       cuentaBancaria: vacioANulo(f.cuentaBancaria),
       cci: vacioANulo(f.cci),
@@ -145,7 +149,7 @@ export function SeccionComercial({ clienteId, puedeEditar }: { clienteId: string
         <Dato etiqueta="Sitio web" valor={c.sitioWeb ?? ''} />
         <Dato etiqueta="Banco" valor={[c.banco, c.cuentaBancaria].filter(Boolean).join(' · ')} />
         <Dato etiqueta="CCI" valor={c.cci ?? ''} />
-        <Dato etiqueta="Retención y detracción" valor={[c.agenteRetencion ? 'Agente de retención' : '', c.sujetoDetraccion ? 'Sujeto a detracción' : ''].filter(Boolean).join(' · ')} />
+        <Dato etiqueta="Condición tributaria" valor={[c.agenteRetencion ? 'Agente de retención' : '', c.sujetoDetraccion ? 'Sujeto a detracción' : '', c.esNuevoRus ? 'Nuevo RUS (solo da boletas)' : ''].filter(Boolean).join(' · ')} />
         <Dato etiqueta="Notas comerciales" valor={c.notasComerciales ?? ''} />
       </dl>
       {puedeEditar ? <div><Boton onClick={() => setEditando(true)}>Editar condiciones</Boton></div> : null}

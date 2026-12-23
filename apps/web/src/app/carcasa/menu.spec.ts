@@ -149,6 +149,12 @@ describe('pantallas que aprovechan los módulos (Mostrador, Agenda, contador)', 
     expect(claves(m, 'finanzas')).toEqual(['modulo-registro', 'comprobantes', 'contador']);
   });
 
+  it('Tributos solo sale a quien puede ver los reportes de Finanzas', () => {
+    const yo = yoCon([modulo('registro', 'finanzas', 'activo')]);
+    expect(claves(menuDesdeYo({ ...yo, permisos: [...yo.permisos, 'registro:reportes'] }), 'finanzas')).toEqual(['modulo-registro', 'comprobantes', 'tributos', 'contador']);
+    expect(claves(menuDesdeYo({ ...yo, permisos: [] }), 'finanzas')).not.toContain('tributos');
+  });
+
   it('en solo lectura no se vende, pero sí se descarga para el contador', () => {
     const m = menuDesdeYo(yoCon([modulo('registro', 'finanzas', 'suspendido')]));
     expect(claves(m, 'ventas')).toEqual([]);

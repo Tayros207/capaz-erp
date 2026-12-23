@@ -23,6 +23,8 @@ function Formulario({ c, alAnular, alCerrar }: { c: ComprobanteDto; alAnular: ()
     setAnulando(false);
     if (r.ok && 'datos' in r) {
       notificar('Comprobante eliminado.', 'exito');
+      // Su pago y lo que entró al almacén no se anulan solos: el servidor lo recuerda.
+      for (const a of r.avisos) notificar(a.mensaje, 'info');
       alAnular();
       alCerrar();
     } else if ('error' in r) setError(mensajeDeRechazo(r.error.codigo, r.error.mensaje));

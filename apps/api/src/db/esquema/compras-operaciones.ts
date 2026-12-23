@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, check, date, foreignKey, index, integer, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, date, foreignKey, index, integer, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { clientes, productos } from './core-maestros.js';
 import { compras, comprasOrdenes } from './compras.js';
 
@@ -71,6 +71,10 @@ export const comprasFacturas = compras.table(
     tenantId: text('tenant_id').notNull(),
     proveedorId: uuid('proveedor_id').notNull(),
     ordenId: uuid('orden_id'),
+    /** Código SUNAT del documento (0057): factura, boleta, ticket, recibo de servicios u otro. */
+    tipo: text('tipo').notNull().default('01'),
+    /** ¿Salió con el RUC de la empresa? Nulo = no se sabe (0057). Una boleta sin él no sustenta gasto. */
+    conRucDelComprador: boolean('con_ruc_del_comprador'),
     serie: text('serie').notNull(),
     numero: text('numero').notNull(),
     fecha: date('fecha', { mode: 'string' }).notNull(),
@@ -91,6 +95,7 @@ export const comprasFacturas = compras.table(
     unique('compras_facturas_empresa_id').on(t.tenantId, t.id),
     foreignKey({ name: 'facturas_proveedor_fk', columns: [t.tenantId, t.proveedorId], foreignColumns: [clientes.tenantId, clientes.id] }),
     foreignKey({ name: 'facturas_orden_fk', columns: [t.tenantId, t.ordenId], foreignColumns: [comprasOrdenes.tenantId, comprasOrdenes.id] }),
+    check('factura_tipo', sql`${t.tipo} in ('01', '03', '12', '14', '00')`),
     check('factura_moneda', sql`${t.moneda} in ('PEN', 'USD', 'EUR')`),
     check('factura_montos', sql`${t.subtotalCentimos} >= 0 and ${t.igvCentimos} >= 0`),
     check('factura_total', sql`${t.totalCentimos} = ${t.subtotalCentimos} + ${t.igvCentimos}`),

@@ -9,10 +9,11 @@ export const URGENCIAS_DE_MI_DIA = ['atrasado', 'hoy', 'manana', 'pronto', 'info
 export type UrgenciaDeMiDia = (typeof URGENCIAS_DE_MI_DIA)[number];
 
 /** De qué se trata la tarjeta (para el icono y para que el núcleo decida dónde cae). */
-export const GRUPOS_DE_TARJETA = ['entrega', 'adelanto', 'cobro', 'seguimiento', 'inventario', 'aprobacion', 'recompra', 'mantenimiento', 'pago_personal'] as const;
+export const GRUPOS_DE_TARJETA = ['entrega', 'adelanto', 'cobro', 'seguimiento', 'inventario', 'aprobacion', 'recompra', 'mantenimiento', 'pago_personal', 'tributo'] as const;
 export type GrupoDeTarjeta = (typeof GRUPOS_DE_TARJETA)[number];
 
-export const TIPOS_DE_ENTIDAD_DE_MI_DIA = ['pedido', 'orden_trabajo', 'cotizacion', 'cliente', 'articulo', 'oportunidad', 'deuda', 'borrador', 'maquina', 'pagos_personal'] as const;
+/** `tributo` no es una ficha: su id dice qué pantalla lo resuelve (`mes:2026-12`, `ventas:2026-12`, `compras:2026-12` o `empresa`). */
+export const TIPOS_DE_ENTIDAD_DE_MI_DIA = ['pedido', 'orden_trabajo', 'cotizacion', 'cliente', 'articulo', 'oportunidad', 'deuda', 'borrador', 'maquina', 'pagos_personal', 'movimiento', 'tributo'] as const;
 export type TipoDeEntidadDeMiDia = (typeof TIPOS_DE_ENTIDAD_DE_MI_DIA)[number];
 
 export const TONOS_DE_NOTA = ['neutro', 'exito', 'aviso', 'peligro', 'info'] as const;

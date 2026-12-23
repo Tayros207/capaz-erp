@@ -36,10 +36,8 @@ export const NOMBRES_DE_REGIMEN: Record<Regimen, string> = {
  */
 export const TASAS_DE_PAGO_A_CUENTA: Record<Regimen, number | null> = { nrus: null, rer: 1500, rmt: 1000, general: 1500 };
 
-/** IGV de 2026: 18 % (15.5 % de IGV y 2.5 % de IPM). Se usa para avisar, no para recalcular el comprobante. */
+/** IGV: 18 % en total (2026: 15.5 % de IGV y 2.5 % municipal; 2027: 15 % y 3 %). La tasa reducida, que cambia con la fecha, está en `tributos/parametros.ts`. Se usa para avisar, no para recalcular el comprobante. */
 export const TASA_IGV_EN_MILESIMAS = 180;
-/** Tasa reducida de 2026 de las MYPE de restaurantes y hoteles (8 % de IGV y 2.5 % de IPM): le llega a cualquiera como compra. */
-export const TASA_IGV_REDUCIDA_EN_MILESIMAS = 105;
 
 const PESOS_RUC = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2] as const;
 

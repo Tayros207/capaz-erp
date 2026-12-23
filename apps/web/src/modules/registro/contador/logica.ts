@@ -6,10 +6,7 @@ import { ETIQUETA_DE_MEDIO } from '../logica.ts';
 export type Parte = { nombre: string; centimos: number };
 export type Resumen = { ingresosCentimos: number; egresosCentimos: number; resultadoCentimos: number; ingresos: Parte[]; egresos: Parte[]; medios: Parte[] };
 
-export function rangoDelMes(mes: string): { desde: string; hasta: string } {
-  const [a, m] = mes.split('-').map(Number) as [number, number];
-  return { desde: `${mes}-01`, hasta: new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10) };
-}
+export { rangoDelMes } from '@capaz/shared';
 
 /** El primer día del mes que queda `n` meses antes del mes de un día `AAAA-MM-DD`. */
 export function primerDiaMesesAntes(dia: string, n: number): string {

@@ -7,7 +7,7 @@ import { formularioVacio, tiposDelSentido, type FormularioDeComprobante } from '
 /** `otro_mes`: se propone el mes siguiente. `tipo_de_cambio`: se queda en su mes y pide el tipo de cambio. */
 export type AccionDeFactura = 'otro_mes' | 'tipo_de_cambio';
 
-type DatosDeFactura = Pick<FacturaDto, 'id' | 'proveedorId' | 'proveedorNombre' | 'serie' | 'numero' | 'comprobante' | 'fecha' | 'moneda' | 'subtotalCentimos' | 'igvCentimos' | 'totalCentimos' | 'ordenCodigo'>;
+type DatosDeFactura = Pick<FacturaDto, 'id' | 'proveedorId' | 'proveedorNombre' | 'serie' | 'numero' | 'comprobante' | 'tipo' | 'conRucDelComprador' | 'fecha' | 'moneda' | 'subtotalCentimos' | 'igvCentimos' | 'totalCentimos' | 'ordenCodigo'>;
 type Entrada = {
   /** «RUC 20…» del proveedor, si se leyó. */
   documento: string | undefined;
@@ -34,7 +34,9 @@ export function formularioDeFactura(f: DatosDeFactura, e: Entrada): FormularioDe
   const noGravado = f.totalCentimos - f.subtotalCentimos - f.igvCentimos;
   return {
     ...formularioVacio('compra', f.fecha),
-    tipo: sugerido && tiposDelSentido('compra').includes(sugerido) ? sugerido : '01',
+    // El tipo con que se registró en Compras. Antes de la 0057 todo quedó como factura: en ese caso la serie puede decir otra cosa.
+    tipo: f.tipo === '01' && sugerido && tiposDelSentido('compra').includes(sugerido) ? sugerido : f.tipo,
+    conRuc: f.conRucDelComprador,
     serie,
     numero: f.numero.trim(),
     contacto: { id: f.proveedorId, nombre: f.proveedorNombre, ...(e.documento && { detalle: e.documento }) },

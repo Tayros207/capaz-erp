@@ -1,6 +1,6 @@
 import type { TonoDeInsignia } from './insignia.tsx';
 
-export type TipoDeEntidad = 'cliente' | 'pedido' | 'deuda' | 'movimiento' | 'producto' | 'cotizacion' | 'orden_trabajo' | 'articulo' | 'oportunidad' | 'borrador' | 'maquina' | 'pagos_personal';
+export type TipoDeEntidad = 'cliente' | 'pedido' | 'deuda' | 'movimiento' | 'producto' | 'cotizacion' | 'orden_trabajo' | 'articulo' | 'oportunidad' | 'borrador' | 'maquina' | 'pagos_personal' | 'tributo';
 
 // Rutas verificadas en `core/clientes/rutas.tsx`, `modules/ordenes/rutas.tsx` y `modules/registro/rutas.tsx`, `core/productos/rutas.tsx` y `modules/cotizador/rutas.tsx`.
 // Un solo lugar: si una ficha cambia de dirección, cambia aquí y todos los enlaces del sistema la siguen.
@@ -18,7 +18,18 @@ const RUTAS: Record<TipoDeEntidad, (id: string) => string> = {
   maquina: (id) => `/m/produccion/maquinas?ver=${id}`,
   // No es una ficha: la tarjeta «toca pagar al personal» de Mi día lleva a la lista de a quién pagar.
   pagos_personal: () => '/m/personal/pagos',
+  tributo: (id) => rutaDeTributo(id),
 };
+
+/** Dónde se resuelve un aviso de tributos: anotar las ventas o las compras de un mes, el RUC de la empresa o ver la estimación. */
+function rutaDeTributo(id: string): string {
+  const [que, mes = ''] = id.split(':');
+  const m = encodeURIComponent(mes);
+  if (que === 'ventas') return `/comprobantes?ver=ventas&mes=${m}`;
+  if (que === 'compras') return `/comprobantes?mes=${m}`;
+  if (que === 'empresa') return '/ajustes/empresa';
+  return mes ? `/tributos?mes=${m}` : '/tributos';
+}
 
 export const rutaDeEntidad = (tipo: TipoDeEntidad, id: string): string => RUTAS[tipo](id);
 

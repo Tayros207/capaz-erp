@@ -17,7 +17,7 @@ import { anularFactura, listarFacturas, POR_PAGINA_DE_OPERACIONES } from './api-
 import { CLAVE_COMPRAS } from './claves.ts';
 import { HojaDeDecision } from './hoja-decision.tsx';
 import { HojaDeFactura } from './hoja-factura.tsx';
-import { ETIQUETA_DE_CONCILIACION, TONO_DE_CONCILIACION, textoDeDiferencia } from './logica-operaciones.ts';
+import { ETIQUETA_DE_CONCILIACION, TONO_DE_CONCILIACION, nombreDeDocumento, textoDeDiferencia } from './logica-operaciones.ts';
 import { mensajeDeRechazo } from './logica.ts';
 import { Cargando } from './marco.tsx';
 
@@ -46,7 +46,7 @@ async function aplicar(llamada: Promise<Respuesta<unknown>>, mensajeOk: string):
   return false;
 }
 
-/** Facturas de proveedores, comparadas con su orden de compra y con lo recibido. */
+/** Facturas y boletas de proveedores, comparadas con su orden de compra y con lo recibido. */
 export function PantallaFacturas() {
   const { editar } = usePermisosDeCompras();
   const [filtro, setFiltro] = useState<Filtro>('vigentes');
@@ -60,7 +60,7 @@ export function PantallaFacturas() {
   });
   const filas = lista.data?.pages.flatMap((p) => p.items) ?? [];
   const columnas: Array<Columna<FacturaDto>> = [
-    { id: 'comprobante', titulo: 'Comprobante', principal: true, celda: (f) => f.comprobante },
+    { id: 'comprobante', titulo: 'Comprobante', principal: true, celda: (f) => `${nombreDeDocumento(f.tipo)} ${f.comprobante}` },
     { id: 'proveedor', titulo: 'Proveedor', celda: (f) => f.proveedorNombre },
     { id: 'fecha', titulo: 'Fecha', celda: (f) => f.fecha },
     { id: 'orden', titulo: 'Orden', celda: (f) => f.ordenCodigo ?? '—' },
@@ -68,34 +68,34 @@ export function PantallaFacturas() {
     { id: 'conciliacion', titulo: 'Conciliación', celda: (f) => <Conciliacion f={f} /> },
     ...(editar ? [{ id: 'acciones', titulo: '', alinear: 'derecha' as const, celda: (f: FacturaDto) => (f.anuladoEn ? null : <Boton variante="fantasma" onClick={() => setAAnular(f)}>Anular</Boton>) }] : []),
   ];
-  const nueva = editar ? <Boton variante="primario" icono="mas" onClick={() => setHoja(true)}>Registrar factura</Boton> : undefined;
+  const nueva = editar ? <Boton variante="primario" icono="mas" onClick={() => setHoja(true)}>Registrar factura o boleta</Boton> : undefined;
   return (
     <div className="flex flex-col gap-4">
-      <EncabezadoDePagina titulo="Facturas de proveedores" accionPrincipal={nueva} />
+      <EncabezadoDePagina titulo="Facturas y boletas de proveedores" accionPrincipal={nueva} />
       <div className="grid gap-3 sm:grid-cols-[14rem]">
         <CampoSelect etiqueta="Mostrar" value={filtro} onChange={(e) => setFiltro(e.target.value as Filtro)}>
           {Object.entries(FILTROS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </CampoSelect>
       </div>
       {lista.isPending ? (
-        <Cargando etiqueta="Cargando facturas" />
+        <Cargando etiqueta="Cargando facturas y boletas" />
       ) : lista.isError ? (
-        <EstadoVacio titulo="No pudimos cargar las facturas" descripcion={lista.error.message} icono="caja" accion={<Boton onClick={() => void lista.refetch()}>Reintentar</Boton>} />
+        <EstadoVacio titulo="No pudimos cargar las facturas y boletas" descripcion={lista.error.message} icono="caja" accion={<Boton onClick={() => void lista.refetch()}>Reintentar</Boton>} />
       ) : (
         <>
-          <Lista etiqueta="Facturas de proveedores" columnas={columnas} filas={filas} clave={(f) => f.id} vacio={<EstadoVacio titulo="No hay facturas con ese estado" descripcion="Registra la factura de un proveedor y se compara sola con su orden de compra." icono="caja" accion={nueva} />} />
+          <Lista etiqueta="Facturas y boletas de proveedores" columnas={columnas} filas={filas} clave={(f) => f.id} vacio={<EstadoVacio titulo="No hay facturas ni boletas con ese estado" descripcion="Registra la factura o la boleta de un proveedor y se compara sola con su orden de compra." icono="caja" accion={nueva} />} />
           <CargarMas cursor={lista.hasNextPage ? (lista.data?.pages.at(-1)?.siguiente ?? null) : null} cargando={lista.isFetchingNextPage} onCargar={() => void lista.fetchNextPage()} resumen={`Mostrando ${filas.length}`} />
         </>
       )}
       <HojaDeFactura abierto={hoja} alCerrar={() => setHoja(false)} />
       <HojaDeDecision
         abierto={aAnular !== null}
-        titulo={`Anular factura ${aAnular?.comprobante ?? ''}`}
+        titulo={aAnular ? `Anular ${nombreDeDocumento(aAnular.tipo).toLowerCase()} ${aAnular.comprobante}` : 'Anular'}
         etiqueta="Motivo de la anulación"
-        textoBoton="Anular factura"
+        textoBoton="Anular"
         peligro
         alCerrar={() => setAAnular(null)}
-        alEnviar={(motivo) => aplicar(anularFactura({ id: aAnular!.id, motivo }), 'Factura anulada.')}
+        alEnviar={(motivo) => aplicar(anularFactura({ id: aAnular!.id, motivo }), 'Documento anulado.')}
       />
     </div>
   );

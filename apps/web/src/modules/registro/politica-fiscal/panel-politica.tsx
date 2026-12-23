@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, REGIMENES, REGLAS_DE_SERIE_BASE, TASAS_DE_PAGO_A_CUENTA, TIPOS_DE_COMPROBANTE, type PoliticaFiscal, type Regimen, type TipoDeComprobante } from '@capaz/shared';
+import { NOMBRES_DE_COMPROBANTE, NOMBRES_DE_REGIMEN, REGIMENES, REGLAS_DE_SERIE_BASE, tasaIgvReducida, TASAS_DE_PAGO_A_CUENTA, textoDeTasaIgv, TIPOS_DE_COMPROBANTE, type PoliticaFiscal, type Regimen, type TipoDeComprobante } from '@capaz/shared';
 import { clienteDeConsultas } from '../../../shared/api/cliente-de-consultas.ts';
 import { llamar } from '../../../shared/api/herramientas.ts';
 import { Boton } from '../../../shared/ui/boton.tsx';
@@ -44,6 +44,7 @@ export function PanelDePoliticaFiscal({ puedeConfigurar }: { puedeConfigurar: bo
   const { consulta, politica: guardada } = usePoliticaFiscal();
   const [borrador, setBorrador] = useState<PoliticaFiscal | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [reducida] = useState(() => tasaIgvReducida(new Date().toLocaleDateString('en-CA')));
   useEffect(() => { if (consulta.data) setBorrador(null); }, [consulta.data]);
   if (consulta.isPending) return <div aria-busy="true" aria-label="Cargando la política" className="flex flex-col gap-2"><Esqueleto className="h-12" /><Esqueleto className="h-12" /></div>;
   if (consulta.isError) return <EstadoVacio titulo="No pudimos cargar la política" descripcion={consulta.error.message} icono="caja" accion={<Boton onClick={() => void consulta.refetch()}>Reintentar</Boton>} />;
@@ -74,7 +75,7 @@ export function PanelDePoliticaFiscal({ puedeConfigurar }: { puedeConfigurar: bo
         {p.regimen === 'nrus' ? <span /> : (
           <CampoPorcentaje etiqueta="Pago a cuenta de renta" valor={p.tasaDeRentaMilesimas} placeholder={delRegimen === null ? '' : String(delRegimen / 1000)} disabled={!puedeConfigurar} ayuda="Vacío usa el del régimen. Tu contador puede darte otro (coeficiente, 0.8 %, 0 %…)." alCambiar={(v) => cambiar({ ...p, tasaDeRentaMilesimas: v })} />
         )}
-        <CampoPorcentaje etiqueta="Tasa de IGV" valor={p.tasaIgvMilesimas} disabled={!puedeConfigurar} ayuda="18 % es lo normal; 10.5 % para restaurantes y hoteles MYPE." alCambiar={(v) => cambiar({ ...p, tasaIgvMilesimas: v ?? 0 })} />
+        <CampoPorcentaje etiqueta="Tasa de IGV" valor={p.tasaIgvMilesimas} disabled={!puedeConfigurar} ayuda={`18 % es lo normal${reducida === null ? '' : `; ${textoDeTasaIgv(reducida)} para restaurantes y hoteles MYPE este año`}.`} alCambiar={(v) => cambiar({ ...p, tasaIgvMilesimas: v ?? 0 })} />
         <Campo etiqueta="Meses para declarar una compra" type="number" min={1} max={12} value={String(p.mesesParaUsarCredito)} disabled={!puedeConfigurar} ayuda="Cuántos meses después de emitida se puede usar su crédito fiscal. SUNAT da hasta 12." onChange={(e) => cambiar({ ...p, mesesParaUsarCredito: Number(e.target.value) })} />
       </div>
       <ReglasDeSerie politica={p} editable={puedeConfigurar} alCambiar={cambiar} />

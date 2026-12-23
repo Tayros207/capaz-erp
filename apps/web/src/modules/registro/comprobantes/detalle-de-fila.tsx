@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatearSoles, type ComprobanteDto, type FacturaDto } from '@capaz/shared';
+import { formatearSoles, pideRucDelComprador, sustentoDeCompra, textoDeSustento, type ComprobanteDto, type FacturaDto } from '@capaz/shared';
 import { comprobanteDe, type FilaDeRegistro } from '../contador/declaracion/registros.ts';
 import { importeEnMoneda } from './logica.ts';
 
@@ -44,15 +44,26 @@ function datosDeFactura(x: FacturaDto, f: FilaDeRegistro): Dato[] {
   ];
 }
 
+const RUC: Record<'true' | 'false' | 'null', string> = { true: 'Sí', false: 'No', null: 'Sin dato' };
+
+/** Solo en boletas y tickets de compra: si salió con el RUC de la empresa y qué vale. */
+function datosDeSustento(f: FilaDeRegistro, esCompra: boolean): Dato[] {
+  if (!esCompra || !pideRucDelComprador(f.tipo)) return [];
+  const s = sustentoDeCompra({ tipo: f.tipo, conRucDelComprador: f.conRucDelComprador, proveedorEsNuevoRus: f.proveedorEsNuevoRus });
+  return [['Salió con mi RUC', RUC[`${f.conRucDelComprador}`]], ['Qué vale', textoDeSustento(s, null)]];
+}
+
+const A_TODO_LO_ANCHO: readonly string[] = ['Descripción', 'Qué vale'];
+
 export function DetalleDeFila({ f, comprobante, factura }: { f: FilaDeRegistro; comprobante: ComprobanteDto | undefined; factura: FacturaDto | undefined }) {
   const propios = f.fuente === 'compras' ? factura && datosDeFactura(factura, f) : comprobante && datosDeComprobante(comprobante, f);
   if (!propios) return null;
   const documento = f.documentoNumero ? `${f.documentoTipo?.toUpperCase() ?? ''} ${f.documentoNumero}`.trim() : '';
-  const datos: Dato[] = [['Serie y número', comprobanteDe(f)], ...(documento ? [['Documento', documento] as const] : []), ...propios];
+  const datos: Dato[] = [['Serie y número', comprobanteDe(f)], ...(documento ? [['Documento', documento] as const] : []), ...propios, ...datosDeSustento(f, f.fuente === 'compras' || comprobante?.sentido === 'compra')];
   return (
     <dl className="m-0 mt-2 grid grid-cols-2 gap-x-4 gap-y-2 rounded-control border border-borde p-3 sm:grid-cols-4">
       {datos.map(([etiqueta, valor]) => (
-        <div key={etiqueta} className={etiqueta === 'Descripción' ? 'col-span-full min-w-0' : 'min-w-0'}>
+        <div key={etiqueta} className={A_TODO_LO_ANCHO.includes(etiqueta) ? 'col-span-full min-w-0' : 'min-w-0'}>
           <dt className="text-texto-suave">{etiqueta}</dt>
           <dd className="m-0 break-words tabular-nums text-texto">{valor}</dd>
         </div>

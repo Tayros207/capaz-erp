@@ -13,6 +13,7 @@ import { existeSucursal } from '../repositories/cuentas.repository.js';
 import { bloquearDeuda, guardarAbonado, verDeuda } from '../repositories/deudas.repository.js';
 import { anularMovimiento, bloquearMovimiento, existeContacto, verMovimiento } from '../repositories/movimientos.repository.js';
 import { ID_DE_EJEMPLO, MODULO, propietarioDe, rechazoDe } from './comun.js';
+import { avisosDeBancarizacion, revisarEgresoDeCompra } from './enlaces-de-compra.js';
 import { guardarMovimiento, resolverCuenta } from './guardar-movimiento.js';
 import { aMovimientoDto, codigoDe, codigoDeLaDeuda } from './mapeo.js';
 import { conLineas, montoDeLasLineas, prepararLineas } from './movimientos-lineas.js';
@@ -42,17 +43,20 @@ export const movimientoRegistrar = definirHerramienta('movimiento_registrar', {
       { nombre: 'contactoId', queSeAnota: 'Cliente o proveedor (opcional).', ejemplo: ID_DE_EJEMPLO },
       { nombre: 'medioDePago', queSeAnota: 'efectivo, transferencia, yape, plin, tarjeta u otro.', ejemplo: 'yape' },
       { nombre: 'descripcion', queSeAnota: 'Nota breve (opcional).', ejemplo: 'Tinta para plotter' },
+      { nombre: 'origenRef', queSeAnota: 'Si es el pago de una compra anotada en Comprobantes: comprobante: y el primeroId de esa compra (opcional). Así no se paga dos veces.', ejemplo: `comprobante:${ID_DE_EJEMPLO}` },
       { nombre: 'lineas', queSeAnota: 'Productos con cantidad y precio (opcional, hasta 50): cada uno con productoId del catálogo o descripcion libre, cantidadMilesimas y precioUnitarioMilesimas. El monto debe ser la suma de sus subtotales.', ejemplo: '[{"descripcion":"Etiquetas","unidad":"millar","cantidadMilesimas":2000,"precioUnitarioMilesimas":65000}]' },
     ],
     ejemploTecleado: 'egreso de 45.50 por tinta para plotter, pagado con yape',
     ejemploHablado: 'anota un gasto de cuarenta y cinco soles con cincuenta en tinta, lo pagué por yape',
-    erroresComunes: ['La fecha no puede ser futura.', 'La categoría es del otro tipo de movimiento.', 'La cuenta está archivada.', 'El monto no coincide con la suma de los productos.'],
+    erroresComunes: ['La fecha no puede ser futura.', 'La categoría es del otro tipo de movimiento.', 'La cuenta está archivada.', 'El monto no coincide con la suma de los productos.', 'Esa compra ya tiene su pago anotado.'],
     relacionadas: ['movimientos_listar', 'cuentas_listar', 'categorias_listar', 'deuda_abonar'],
   },
   auditar: (_a, d) => ({ entidadTipo: 'movimiento', entidadId: d?.id, resumen: d ? { codigo: d.codigo, tipo: d.tipo, montoCentimos: d.montoCentimos } : undefined }),
   async ejecutar(args, ctx, tx) {
     if (args.origenRef?.startsWith(PREFIJO_DE_TRANSFERENCIA)) return rechazo('argumentos_invalidos', MENSAJE_DE_ORIGEN_RESERVADO);
     if (esOrigenReservado(args.origenRef)) return rechazo('argumentos_invalidos', MENSAJE_DE_ORIGEN_DE_CORRECCION);
+    const compra = await revisarEgresoDeCompra(tx, ctx, args.origenRef, args.tipo);
+    if (compra) return compra;
     await asegurarCatalogos(tx, ctx);
     const hoy = await hoyDeLaEmpresa(tx);
     const fecha = fechaDeMovimiento(args.fecha, hoy.dia);
@@ -86,7 +90,7 @@ export const movimientoRegistrar = definirHerramienta('movimiento_registrar', {
       origenRef: args.origenRef || null,
       lineas: productos.lineas,
     });
-    return exito((await conLineas(tx, ctx, [aMovimientoDto(r.movimiento)]))[0]!, { avisos: r.avisos });
+    return exito((await conLineas(tx, ctx, [aMovimientoDto(r.movimiento)]))[0]!, { avisos: [...r.avisos, ...avisosDeBancarizacion(args.origenRef, args.medioDePago, args.montoCentimos)] });
   },
 });
 

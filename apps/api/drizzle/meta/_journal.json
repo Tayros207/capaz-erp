@@ -400,6 +400,13 @@
       "when": 1797967449423,
       "tag": "0056_pagos_de_personal_fase_2",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798038131751,
+      "tag": "0057_compras_boletas_y_enlaces",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,8 @@ export const clienteComercial = core.table(
     sitioWeb: text('sitio_web'),
     agenteRetencion: boolean('agente_retencion').notNull().default(false),
     sujetoDetraccion: boolean('sujeto_detraccion').notNull().default(false),
+    /** Proveedor del Nuevo RUS: solo da boletas (0057). Una boleta suya con el RUC de la empresa sustenta gasto con tope. */
+    esNuevoRus: boolean('es_nuevo_rus').notNull().default(false),
     banco: text('banco'),
     cuentaBancaria: text('cuenta_bancaria'),
     cci: text('cci'),

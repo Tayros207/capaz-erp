@@ -11,6 +11,7 @@ import { verCuenta } from '../repositories/cuentas.repository.js';
 import { bloquearDeuda, guardarAbonado, verDeuda } from '../repositories/deudas.repository.js';
 import { bloquearFamiliaDeCorreccion, restaurarMovimiento, verMovimiento, vigenteDeFamilia, type MovimientoConNombres } from '../repositories/movimientos.repository.js';
 import { ID_DE_EJEMPLO, MODULO, propietarioDe, rechazoDe } from './comun.js';
+import { revisarRestauracionDeEgreso } from './enlaces-de-compra.js';
 import { aMovimientoDto, codigoDe, codigoDeLaDeuda } from './mapeo.js';
 import { conLineas } from './movimientos-lineas.js';
 
@@ -42,6 +43,10 @@ async function prepararRestauracion(tx: Transaccion, ctx: ContextoDeHerramienta,
   const vigente = await vigenteDeFamilia(tx, ctx, raiz);
   const regla = puedeRestaurarse(previo, vigente ? { codigo: codigoDe(vigente) } : null);
   if (!regla.ok) return rechazoDe(regla);
+  // Si era el pago de una compra y mientras tanto se anotó otro, restaurarlo la pagaría dos veces.
+  const origen = raiz === previo.id ? previo.origenRef : ((await verMovimiento(tx, ctx, raiz, null))?.origenRef ?? null);
+  const compra = await revisarRestauracionDeEgreso(tx, ctx, origen);
+  if (compra) return compra;
   const cuenta = await verCuenta(tx, ctx, previo.cuentaId);
   if (!cuenta) return rechazo('no_encontrado', 'No existe la cuenta de ese movimiento.');
   const cuentaOk = cuentaUtilizable(cuenta);

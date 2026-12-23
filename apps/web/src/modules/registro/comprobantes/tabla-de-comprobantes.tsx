@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { formatearSoles, NOMBRES_DE_COMPROBANTE, type ComprobanteDto, type PoliticaFiscal, type TipoDeComprobante } from '@capaz/shared';
+import { formatearSoles, NOMBRES_DE_COMPROBANTE, pideRucDelComprador, type ComprobanteDto, type PoliticaFiscal, type Regimen, type TipoDeComprobante } from '@capaz/shared';
 import { crearCliente } from '../../../core/clientes/api.ts';
+import { CasillaDeRuc, LineaDeSustento } from '../../../core/sustento/linea-de-sustento.tsx';
+import { esProveedorNuevoRus, useProveedorNuevoRus } from '../../../core/sustento/nuevo-rus.ts';
 import { llamar } from '../../../shared/api/herramientas.ts';
 import { Boton } from '../../../shared/ui/boton.tsx';
 import { Campo } from '../../../shared/ui/campo.tsx';
@@ -32,7 +34,8 @@ type Props = {
   politica: PoliticaFiscal;
   /** Día con que arranca la primera fila. */
   fechaInicial: string;
-  alAnotar: () => void;
+  /** Con lo que se acaba de anotar: si es una sola compra, la pantalla sigue con su almacén y su pago. */
+  alAnotar: (anotados: readonly ComprobanteDto[]) => void;
 };
 
 const TEXTOS = {
@@ -40,16 +43,19 @@ const TEXTOS = {
   venta: { titulo: 'Anotar las ventas del mes', tercero: 'Cliente', crear: 'Crear cliente', unidad: 'venta', unidades: 'ventas', placeholderDeTercero: 'Escribe el nombre', sinResultados: 'Ninguno se parece: créalo con el nombre.' },
 } as const;
 
-type Resultado = { guardadas: Set<number>; fallos: Map<number, string>; ultimo: Grupo | null };
+type Resultado = { guardadas: Set<number>; fallos: Map<number, string>; ultimo: Grupo | null; anotados: ComprobanteDto[] };
 
 /** Uno por uno y en orden: el que falla no frena a los demás. Los fallos se marcan en todas las filas del comprobante. */
 async function anotarGrupos(grupos: readonly Grupo[], contexto: { sentido: SentidoDeFila; mes: string; tasaIgv: number }): Promise<Resultado> {
-  const resultado: Resultado = { guardadas: new Set(), fallos: new Map(), ultimo: null };
+  const resultado: Resultado = { guardadas: new Set(), fallos: new Map(), ultimo: null, anotados: [] };
   for (const g of grupos) {
-    const r = await llamar('comprobante_registrar', argumentosDeGrupo(g, contexto));
+    // La boleta de un proveedor del Nuevo RUS no lleva IGV: todo el total es costo.
+    const sinIgv = contexto.sentido === 'compra' && pideRucDelComprador(g.tipo) && (await esProveedorNuevoRus(g.tercero?.id));
+    const r = await llamar('comprobante_registrar', argumentosDeGrupo(g, sinIgv ? { ...contexto, tasaIgv: 0 } : contexto));
     if (r.ok && 'datos' in r) {
       for (const f of g.filas) resultado.guardadas.add(f.id);
       resultado.ultimo = g;
+      resultado.anotados.push(r.datos);
     } else if ('error' in r) for (const f of g.filas) resultado.fallos.set(f.id, mensajeDeRechazo(r.error.codigo, r.error.mensaje));
   }
   return resultado;
@@ -60,6 +66,7 @@ type PropsDeFila = {
   fila: FilaRapida;
   errores: ErroresDeFila;
   tasaIgv: number;
+  regimen: Regimen;
   esUltima: boolean;
   alCambiar: (cambio: Partial<FilaRapida>) => void;
   alQuitar: () => void;
@@ -74,9 +81,11 @@ function AvisoDeParecida({ parecida }: { parecida: FacturaParecida | null }) {
   return <p role="status" className={`rounded-control border p-2 text-sm ${tono === 'aviso' ? 'border-aviso/25 bg-aviso/10 text-aviso' : 'border-borde text-texto-suave'}`}>{texto}</p>;
 }
 
-function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar, alQuitar, alAgregar, parecida }: PropsDeFila) {
+function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, regimen, esUltima, alCambiar, alQuitar, alAgregar, parecida }: PropsDeFila) {
   const t = TEXTOS[sentido];
-  const reparto = f.total !== null && f.total > 0 ? repartoDeTotal(f.total, tasaIgv) : null;
+  const pideRuc = sentido === 'compra' && pideRucDelComprador(f.tipo);
+  const nuevoRus = useProveedorNuevoRus(f.tercero?.id, pideRuc);
+  const reparto = f.total !== null && f.total > 0 ? repartoDeTotal(f.total, pideRuc && nuevoRus ? 0 : tasaIgv) : null;
   const crear = async (nombre: string) => {
     const r = await crearCliente({ nombre, tipo: sentido === 'compra' ? 'proveedor' : 'cliente' });
     if (r.ok && 'datos' in r) alCambiar({ tercero: { id: r.datos.id, nombre: r.datos.nombre }, fallo: '' });
@@ -102,6 +111,12 @@ function TarjetaDeFila({ sentido, fila: f, errores, tasaIgv, esUltima, alCambiar
         />
       </div>
       <AvisoDeParecida parecida={parecida} />
+      {pideRuc ? (
+        <div className="flex flex-col gap-2">
+          <CasillaDeRuc marcada={f.conRuc} alCambiar={(conRuc) => alCambiar({ conRuc })} />
+          <LineaDeSustento tipo={f.tipo} conRucDelComprador={f.conRuc} proveedorEsNuevoRus={nuevoRus} regimen={regimen} />
+        </div>
+      ) : null}
       <Campo etiqueta="Descripción (opcional)" value={f.descripcion} maxLength={500} placeholder={sentido === 'venta' ? '01 millar de etiquetas adhesivas' : '260 pliegos de papel bond'} onChange={(e) => alCambiar({ descripcion: e.target.value })} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-texto-suave">{reparto ? `Base ${formatearSoles(reparto.base)} · IGV ${formatearSoles(reparto.igv)}` : 'Escribe el total y Capaz separa la base y el IGV.'}</p>
@@ -166,7 +181,7 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
     const listos = gruposParaAnotar(llenas, revisadas, sentido);
     if (listos.length === 0) return;
     setGuardando(true);
-    const { guardadas, fallos, ultimo } = await anotarGrupos(listos, { sentido, mes, tasaIgv });
+    const { guardadas, fallos, ultimo, anotados: nuevos } = await anotarGrupos(listos, { sentido, mes, tasaIgv });
     setGuardando(false);
     setFilas((prev) => {
       const resto = prev.filter((f) => !guardadas.has(f.id)).map((f) => ({ ...f, fallo: fallos.get(f.id) ?? f.fallo }));
@@ -182,7 +197,7 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
         const parecida = facturaParecida({ comprobante: `${g.serie}-${g.numero}`, tercero: g.tercero }, registro);
         if (parecida?.mismoProveedor) notificar(avisoDeReemplazo(parecida.factura), 'info');
       }
-      alAnotar();
+      alAnotar(nuevos);
     }
   }
 
@@ -199,7 +214,7 @@ export function TablaDeComprobantes({ sentido, mes, registro, anotados, politica
       </details>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {filas.map((f, i) => (
-          <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} parecida={facturaParecida(f, registro)} />
+          <TarjetaDeFila key={f.id} sentido={sentido} fila={f} errores={errores[f.id] ?? {}} tasaIgv={tasaIgv} regimen={politica.regimen} esUltima={i === filas.length - 1} alCambiar={(c) => cambiar(f.id, c)} alQuitar={() => quitar(f.id)} alAgregar={agregar} parecida={facturaParecida(f, registro)} />
         ))}
       </ul>
       <AvisoDeAgrupadas grupos={grupos} />

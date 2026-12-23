@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { POLITICA_FISCAL_POR_DEFECTO } from '@capaz/shared';
@@ -6,7 +7,7 @@ import { TablaDeComprobantes } from './tabla-de-comprobantes.tsx';
 
 const venta = (serie: string, numero: string, fechaEmision: string) => ({ sentido: 'venta' as const, tipo: '01' as const, serie, numero, fechaEmision }) as never;
 const pintar = (sentido: 'compra' | 'venta', filas: readonly FilaDeRegistro[], anotados: readonly never[] = []) =>
-  renderToStaticMarkup(<TablaDeComprobantes sentido={sentido} mes="2026-11" registro={filas} anotados={anotados} politica={POLITICA_FISCAL_POR_DEFECTO} fechaInicial="2026-11-30" alAnotar={() => undefined} />);
+  renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><TablaDeComprobantes sentido={sentido} mes="2026-11" registro={filas} anotados={anotados} politica={POLITICA_FISCAL_POR_DEFECTO} fechaInicial="2026-11-30" alAnotar={() => undefined} /></QueryClientProvider>);
 
 describe('TablaDeComprobantes · compras', () => {
   it('abre con una fila vacía con los campos de su hoja y la tasa de IGV de la política, sin poder cambiarla', () => {

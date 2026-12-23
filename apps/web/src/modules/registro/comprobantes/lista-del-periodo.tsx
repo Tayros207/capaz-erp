@@ -26,12 +26,13 @@ export function ListaDelPeriodo({ registro, comprobantes, facturas, repetidas, .
   const [todas, setTodas] = useState(false);
   const [buscado, setBuscado] = useState('');
   const vivas = registro.filter((f) => !f.anulado).reverse();
+  const sonCompras = [...comprobantes.values()].some((c) => c.sentido === 'compra');
   if (vivas.length === 0) return <p className="rounded-tarjeta border border-borde p-4 text-center text-sm text-texto-suave">Todavía no hay nada anotado en este mes.</p>;
   const halladas = vivas.filter((f) => coincide(buscado, [f.contacto, comprobanteDe(f), (f.totalCentimos / 100).toFixed(2)]));
   return (
     <section aria-label="En el registro del mes" className="flex flex-col gap-2">
       <h3 className="text-base font-semibold text-texto">Lo registrado este mes</h3>
-      <p className="text-sm text-texto-suave">Toca una fila para ver su detalle, editarla o eliminarla.</p>
+      <p className="text-sm text-texto-suave">Toca una fila para ver su detalle, editarla o eliminarla{sonCompras ? ', y para dar entrada al almacén o anotar su pago' : ''}.</p>
       {vivas.length >= MINIMO_PARA_BUSCAR ? <Campo etiqueta="Buscar" type="search" value={buscado} placeholder="Nombre, serie y número o importe" onChange={(e) => setBuscado(e.target.value)} /> : null}
       {halladas.length === 0 ? <p role="status" className="text-sm text-texto-suave">Nada coincide con «{buscado}».</p> : (
         <ul className="m-0 flex list-none flex-col divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-superficie p-0">

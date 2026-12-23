@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { POLITICA_FISCAL_POR_DEFECTO, type PoliticaFiscal, type PoliticaFiscalDto, type ReglaDeSerie, type Regimen } from '@capaz/shared';
 import { registroPoliticaFiscal } from '../../../db/esquema/registro.js';
 import type { ContextoDeEmpresa, Transaccion } from '../../../infra/database/con-empresa.js';
@@ -32,4 +32,10 @@ export async function guardarPoliticaFiscal(tx: Transaccion, ctx: ContextoDeEmpr
     .returning();
   if (!fila) throw new Error('No se pudo guardar la política fiscal.');
   return aDto(fila);
+}
+
+/** La razón social y el RUC de la empresa (la sesión solo ve la suya). */
+export async function datosFiscalesDeLaEmpresa(tx: Transaccion): Promise<{ razonSocial: string | null; ruc: string | null }> {
+  const r = await tx.execute<{ razon_social: string | null; ruc: string | null }>(sql`select razon_social, ruc from core.empresa_config limit 1`);
+  return { razonSocial: r.rows[0]?.razon_social?.trim() || null, ruc: r.rows[0]?.ruc?.trim() || null };
 }

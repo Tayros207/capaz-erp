@@ -25,7 +25,7 @@ type Props = {
   puedeAnular: boolean;
   alAbrirHoja: (f: FormularioDeComprobante) => void;
   alAnular: (c: ComprobanteDto) => void;
-  alAnotar: () => void;
+  alAnotar: (anotados: readonly ComprobanteDto[]) => void;
 };
 
 export function PestanaDeVentas({ mes, extras, politica, puedeEditar, puedeAnular, alAbrirHoja, alAnular, alAnotar }: Props) {

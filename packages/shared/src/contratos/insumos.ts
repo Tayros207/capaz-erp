@@ -179,12 +179,17 @@ export const ajustarExistenciaSchema = z.strictObject({
   motivo: texto(300).min(1, { error: 'Indica el motivo del ajuste.' }),
 });
 
-export const listarMovimientosDeInsumosSchema = z.strictObject({
-  ...paginaSchema.shape,
-  articuloId: z.uuid().optional(),
-  sucursalId: z.uuid().optional(),
-  tipo: z.enum(TIPOS_DE_MOVIMIENTO_DE_INSUMO).optional(),
-});
+export const listarMovimientosDeInsumosSchema = z
+  .strictObject({
+    ...paginaSchema.shape,
+    articuloId: z.uuid().optional(),
+    sucursalId: z.uuid().optional(),
+    tipo: z.enum(TIPOS_DE_MOVIMIENTO_DE_INSUMO).optional(),
+    /** Solo lo que entró por ese documento (p. ej. `comprobante` + id): los dos o ninguno. */
+    origenTipo: texto(40).min(1).optional(),
+    origenId: texto(100).min(1).optional(),
+  })
+  .refine((v) => (v.origenTipo === undefined) === (v.origenId === undefined), { error: 'El origen lleva tipo e identificador, los dos o ninguno.' });
 
 const soloId = z.strictObject({ id: z.uuid() });
 const periodo = z.strictObject({ desde: z.iso.date(), hasta: z.iso.date() }).refine((v) => v.desde <= v.hasta, { error: 'El período empieza antes de terminar.' });

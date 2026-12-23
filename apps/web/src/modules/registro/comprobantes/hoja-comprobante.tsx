@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAXIMO_DE_MESES_PARA_CREDITO, NOMBRES_DE_COMPROBANTE, ORIGEN_FACTURA_DE_PROVEEDOR, type ComprobanteDto } from '@capaz/shared';
+import { MAXIMO_DE_MESES_PARA_CREDITO, NOMBRES_DE_COMPROBANTE, ORIGEN_FACTURA_DE_PROVEEDOR, type ComprobanteDto, type Regimen } from '@capaz/shared';
 import { llamar } from '../../../shared/api/herramientas.ts';
 import { Boton } from '../../../shared/ui/boton.tsx';
 import { Campo } from '../../../shared/ui/campo.tsx';
@@ -12,18 +12,20 @@ import { SelectorDeRegistro } from '../../../shared/ui/selector-de-registro.tsx'
 import { buscarContactos } from '../api.ts';
 import { mensajeDeRechazo } from '../logica.ts';
 import { ayudaDelTipo } from '../contador/declaracion/explicacion.ts';
-import { CampoDeMesDeDeclaracion, TextoDeOrigen } from './hoja-comprobante-partes.tsx';
-import { argumentosDeComprobante, esNota, igvConTasa, importesDeTotal, revisionDeImportes, TASA_IGV_POR_DEFECTO, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
+import { CampoDeMesDeDeclaracion, SustentoDeLaCompra, TextoDeOrigen } from './hoja-comprobante-partes.tsx';
+import { argumentosDeComprobante, ayudaDeLaTasa, esNota, igvConTasa, importesDeTotal, revisionDeImportes, TASA_IGV_POR_DEFECTO, tiposDelSentido, validarComprobante, type ErroresDeComprobante, type FormularioDeComprobante } from './formulario-comprobante.ts';
 
 type Props = {
   inicial: FormularioDeComprobante | null;
   /** Cuántos meses después de la emisión se puede declarar una compra (de la política de la empresa). */
   mesesParaUsarCredito?: number;
+  /** El régimen de la empresa: en algunos el gasto no cambia la renta. */
+  regimen?: Regimen | null;
   alCerrar: () => void;
   alGuardar: (c: ComprobanteDto) => void;
 };
 
-function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Required<Omit<Props, 'inicial'>> & { inicial: FormularioDeComprobante }) {
+function Formulario({ inicial, mesesParaUsarCredito, regimen, alCerrar, alGuardar }: Required<Omit<Props, 'inicial'>> & { inicial: FormularioDeComprobante }) {
   const [form, setForm] = useState(inicial);
   const [errores, setErrores] = useState<ErroresDeComprobante>({});
   const [fallo, setFallo] = useState<string | undefined>();
@@ -62,6 +64,7 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
         <Campo etiqueta="Número" inputMode="numeric" value={form.numero} error={errores.numero} maxLength={20} onChange={(e) => cambiar({ numero: e.target.value })} />
       </div>
       <CampoDeMesDeDeclaracion form={form} error={errores.periodo} mesesParaUsarCredito={mesesParaUsarCredito} alCambiar={(periodo) => cambiar({ periodo })} />
+      <SustentoDeLaCompra form={form} regimen={regimen} alCambiar={(conRuc) => cambiar({ conRuc })} />
       {esNota(form.tipo) ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <CampoSelect etiqueta="Corrige un(a)" value={form.modificaTipo} onChange={(e) => cambiar({ modificaTipo: e.target.value as FormularioDeComprobante['tipo'] })}>
@@ -73,7 +76,7 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {!form.origen ? <CampoMonto etiqueta="Total con IGV (opcional)" valor={null} ayuda="Escríbelo y Capaz separa la base y el IGV con la tasa de al lado." alCambiar={(total) => total !== null && cambiar(importesDeTotal(total, form.tasaIgv ?? TASA_IGV_POR_DEFECTO))} /> : null}
-        <CampoPorcentaje etiqueta="Tasa de IGV" valor={form.tasaIgv} ayuda="18 % es lo normal. 10.5 % si el proveedor es un restaurante u hotel MYPE. Vacío: el IGV lo escribes tú." alCambiar={(tasaIgv) => cambiar({ tasaIgv, ...(tasaIgv !== null && form.base !== null && { igv: igvConTasa(form.base, tasaIgv) }) })} />
+        <CampoPorcentaje etiqueta="Tasa de IGV" valor={form.tasaIgv} ayuda={ayudaDeLaTasa(form.fecha)} alCambiar={(tasaIgv) => cambiar({ tasaIgv, ...(tasaIgv !== null && form.base !== null && { igv: igvConTasa(form.base, tasaIgv) }) })} />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <CampoMonto etiqueta="Base sin IGV" valor={form.base} error={errores.base} alCambiar={(base) => cambiar({ base, ...(base !== null && form.tasaIgv !== null && { igv: igvConTasa(base, form.tasaIgv) }) })} />
@@ -100,11 +103,11 @@ function Formulario({ inicial, mesesParaUsarCredito, alCerrar, alGuardar }: Requ
 }
 
 /** Hoja «Anotar comprobante»: el formulario se monta al abrir, así empieza limpio cada vez. */
-export function HojaDeComprobante({ inicial, mesesParaUsarCredito = MAXIMO_DE_MESES_PARA_CREDITO, alCerrar, alGuardar }: Props) {
-  const titulo = inicial?.corrige ? 'Corregir comprobante' : inicial?.origen?.tipo === ORIGEN_FACTURA_DE_PROVEEDOR ? 'Anotar una factura de Compras' : inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta';
+export function HojaDeComprobante({ inicial, mesesParaUsarCredito = MAXIMO_DE_MESES_PARA_CREDITO, regimen = null, alCerrar, alGuardar }: Props) {
+  const titulo = inicial?.corrige ? 'Corregir comprobante' : inicial?.origen?.tipo === ORIGEN_FACTURA_DE_PROVEEDOR ? 'Anotar un documento de Compras' : inicial?.sentido === 'compra' ? 'Anotar comprobante de compra' : 'Anotar comprobante de venta';
   return (
     <HojaInferior abierto={inicial !== null} alCerrar={alCerrar} titulo={titulo}>
-      {inicial ? <Formulario inicial={inicial} mesesParaUsarCredito={mesesParaUsarCredito} alCerrar={alCerrar} alGuardar={alGuardar} /> : null}
+      {inicial ? <Formulario inicial={inicial} mesesParaUsarCredito={mesesParaUsarCredito} regimen={regimen} alCerrar={alCerrar} alGuardar={alGuardar} /> : null}
     </HojaInferior>
   );
 }

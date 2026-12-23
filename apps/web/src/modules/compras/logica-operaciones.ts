@@ -1,4 +1,4 @@
-import type { Centimos, ConciliacionDto, EntradaDe, EstadoDeSolicitudDeCompra } from '@capaz/shared';
+import { daCreditoFiscal, NOMBRES_DE_COMPROBANTE, pideRucDelComprador, separarTotalConIgv, TIPOS_DE_DOCUMENTO_DE_COMPRA, tipoPorSerie, type Centimos, type ConciliacionDto, type EntradaDe, type EstadoDeSolicitudDeCompra, type FacturaDto } from '@capaz/shared';
 import type { Opcion as OpcionDeRegistro } from '../../shared/ui/selector-de-registro.tsx';
 import type { TonoDeInsignia } from '../../shared/ui/insignia.tsx';
 
@@ -91,11 +91,27 @@ export function argumentosDeSolicitud(f: FormularioDeSolicitud): EntradaDe<'soli
   };
 }
 
-// --- Factura nueva ---
+// --- Factura o boleta nueva ---
+
+export type TipoDeDocumento = FacturaDto['tipo'];
+export const nombreDeDocumento = (tipo: TipoDeDocumento): string => NOMBRES_DE_COMPROBANTE[tipo];
+/** La factura y el recibo de servicios traen el IGV aparte; en lo demás el papel dice un solo total. */
+export const pideSoloElTotal = (tipo: TipoDeDocumento): boolean => !daCreditoFiscal(tipo);
+/** El tipo que dice la serie («B001» es boleta), mientras la persona no elija otro. */
+export function tipoPorLaSerie(f: Pick<FormularioDeFactura, 'serie' | 'tipo' | 'tipoElegido'>): TipoDeDocumento {
+  if (f.tipoElegido) return f.tipo;
+  const sugerido = tipoPorSerie(f.serie);
+  return TIPOS_DE_DOCUMENTO_DE_COMPRA.find((t) => t === sugerido) ?? f.tipo;
+}
 
 export type FormularioDeFactura = {
   proveedor: OpcionDeRegistro | null;
   ordenId: string;
+  tipo: TipoDeDocumento;
+  /** `true` si la persona eligió el tipo: desde ahí la serie ya no lo cambia. */
+  tipoElegido: boolean;
+  /** «Salió con mi RUC»: solo se pregunta en boletas y tickets. */
+  conRuc: boolean;
   serie: string;
   numero: string;
   fecha: string;
@@ -103,31 +119,44 @@ export type FormularioDeFactura = {
   moneda: 'PEN' | 'USD' | 'EUR';
   subtotal: Centimos | null;
   igv: Centimos | null;
+  /** Lo que dice la boleta, con todo incluido. */
+  total: Centimos | null;
   notas: string;
 };
-export type ErroresDeFactura = Partial<Record<'proveedor' | 'serie' | 'numero' | 'subtotal' | 'venceEl', string>>;
+export type ErroresDeFactura = Partial<Record<'proveedor' | 'serie' | 'numero' | 'subtotal' | 'total' | 'venceEl', string>>;
 
 export function validarFactura(f: FormularioDeFactura): ErroresDeFactura {
   const e: ErroresDeFactura = {};
   if (!f.proveedor) e.proveedor = 'Elige el proveedor.';
   if (!f.serie.trim()) e.serie = 'Escribe la serie.';
   if (!f.numero.trim()) e.numero = 'Escribe el número.';
-  if (f.subtotal === null) e.subtotal = 'Escribe la base sin IGV.';
+  if (pideSoloElTotal(f.tipo)) {
+    if (f.total === null || f.total <= 0) e.total = 'Escribe el total que dice el papel.';
+  } else if (f.subtotal === null) e.subtotal = 'Escribe la base sin IGV.';
   if (f.venceEl && f.fecha && f.venceEl < f.fecha) e.venceEl = 'El vencimiento no puede ser anterior a la fecha.';
   return e;
 }
 
-export function argumentosDeFactura(f: FormularioDeFactura): EntradaDe<'factura_registrar'> {
+/** Base e IGV que se guardan. Un proveedor del Nuevo RUS no cobra IGV y un «otro» no lo separa: todo el total va como base. */
+function importesDeFactura(f: FormularioDeFactura, proveedorEsNuevoRus: boolean): { subtotalCentimos: number; igvCentimos: number } {
+  if (!pideSoloElTotal(f.tipo)) return { subtotalCentimos: f.subtotal ?? 0, igvCentimos: f.igv ?? 0 };
+  if (proveedorEsNuevoRus || !pideRucDelComprador(f.tipo)) return { subtotalCentimos: f.total ?? 0, igvCentimos: 0 };
+  const r = separarTotalConIgv(f.total ?? 0);
+  return { subtotalCentimos: r.baseCentimos, igvCentimos: r.igvCentimos };
+}
+
+export function argumentosDeFactura(f: FormularioDeFactura, proveedorEsNuevoRus = false): EntradaDe<'factura_registrar'> {
   return {
     proveedorId: f.proveedor!.id,
     ...(f.ordenId && { ordenId: f.ordenId }),
+    tipo: f.tipo,
+    ...(pideRucDelComprador(f.tipo) && { conRucDelComprador: f.conRuc }),
     serie: f.serie.trim(),
     numero: f.numero.trim(),
     ...(f.fecha && { fecha: f.fecha }),
     ...(f.venceEl && { venceEl: f.venceEl }),
     moneda: f.moneda,
-    subtotalCentimos: f.subtotal ?? 0,
-    igvCentimos: f.igv ?? 0,
+    ...importesDeFactura(f, proveedorEsNuevoRus),
     ...(f.notas.trim() && { notas: f.notas.trim() }),
   };
 }

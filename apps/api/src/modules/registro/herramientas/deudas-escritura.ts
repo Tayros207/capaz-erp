@@ -10,6 +10,7 @@ import { anularDeuda, bloquearDeuda, deudaVivaPorOrigen, editarDeuda, verDeuda, 
 import { contarAbonosVivos, existeContacto } from '../repositories/movimientos.repository.js';
 import { ID_DE_EJEMPLO, MODULO, propietarioDe, rechazoDe } from './comun.js';
 import { conflictoDeOrigen, crearDeudaYEmitir } from './deudas-comun.js';
+import { revisarDeudaDeCompra } from './enlaces-de-compra.js';
 import { aDeudaDto, codigoDeLaDeuda } from './mapeo.js';
 
 // Escrituras de deudas: crear, corregir y anular (crítica). Abonar está en `deudas-abonar.ts`.
@@ -49,6 +50,7 @@ export const deudaCrear = definirHerramienta('deuda_crear', {
       { nombre: 'concepto', queSeAnota: 'Por qué se debe.', ejemplo: 'Banner 3x2 con instalación' },
       { nombre: 'totalCentimos', queSeAnota: 'Total en céntimos, mayor que cero.', ejemplo: '35000' },
       { nombre: 'venceEn', queSeAnota: 'Día en que vence (AAAA-MM-DD, opcional).', ejemplo: '2026-03-25' },
+      { nombre: 'origenTipo y origenId', queSeAnota: 'De qué documento nace (opcional). Una compra al crédito anotada en Comprobantes: comprobante y su primeroId.', ejemplo: 'comprobante' },
       { nombre: 'fijo', queSeAnota: 'true si es un pago fijo de cada mes (solo por pagar, opcional).', ejemplo: 'false' },
     ],
     ejemploTecleado: 'José Pérez me debe 350 por un banner, vence el 25 de marzo',
@@ -69,6 +71,8 @@ export const deudaCrear = definirHerramienta('deuda_crear', {
     if (args.fijo === true && alcanceDe(ctx, MODULO) === 'propios') return rechazo('sin_permiso', FIJO_SOLO_CON_TODOS);
     if (args.origenTipo === 'pago_fijo') return rechazo('argumentos_invalidos', ORIGEN_RESERVADO);
     const origen = args.origenTipo && args.origenId ? { tipo: args.origenTipo, id: args.origenId } : null;
+    const compra = await revisarDeudaDeCompra(tx, ctx, { tipo: origen?.tipo, id: origen?.id }, args.tipo);
+    if (compra) return compra;
     const viva = origen ? await deudaVivaPorOrigen(tx, ctx, origen.tipo, origen.id) : null;
     if (viva) return yaTieneDeuda(viva);
     const creada = await crearDeudaYEmitir(tx, ctx, hoy, {

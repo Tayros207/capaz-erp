@@ -94,4 +94,17 @@ describe('formularioDeCorreccion', () => {
     expect(formularioDeCorreccion({ ...anotado, igvCentimos: 1_050 }).tasaIgv).toBe(10_500);
     expect(formularioDeCorreccion({ ...anotado, igvCentimos: 500 }).tasaIgv).toBeNull();
   });
+
+  it('la tasa reducida es la del día del comprobante: 15 % desde enero de 2027', () => {
+    const de2027 = { ...anotado, fechaEmision: '2027-01-10', periodo: '2027-01' };
+    expect(formularioDeCorreccion({ ...de2027, igvCentimos: 1_500 }).tasaIgv).toBe(15_000);
+    expect(formularioDeCorreccion({ ...de2027, igvCentimos: 1_050 }).tasaIgv).toBeNull();
+  });
+
+  it('una boleta conserva si salió con el RUC; si nadie lo anotó, sigue sin dato', () => {
+    const boleta = { ...anotado, tipo: '03' as const };
+    expect(argumentosDeComprobante(formularioDeCorreccion({ ...boleta, conRucDelComprador: true }))).toMatchObject({ conRucDelComprador: true });
+    expect(argumentosDeComprobante(formularioDeCorreccion({ ...boleta, conRucDelComprador: null }))).not.toHaveProperty('conRucDelComprador');
+    expect(argumentosDeComprobante(formularioDeCorreccion({ ...anotado, conRucDelComprador: true }))).not.toHaveProperty('conRucDelComprador');
+  });
 });

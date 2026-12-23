@@ -1,4 +1,4 @@
-import { centimosSchema, formatearSoles, igvEsperado, MAXIMO_DE_MESES_PARA_CREDITO, mesesEntre, ORIGEN_FACTURA_DE_PROVEEDOR, rucEsValido, separarTotalConIgv, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type ComprobanteDto, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, formatearSoles, igvEsperado, MAXIMO_DE_MESES_PARA_CREDITO, mesesEntre, ORIGEN_FACTURA_DE_PROVEEDOR, pideRucDelComprador, rucEsValido, separarTotalConIgv, tasaIgvReducida, TIPOS_DE_COMPRA, TIPOS_DE_COMPRA_CON_PROVEEDOR, TIPOS_DE_VENTA, type Centimos, type EntradaDe, type ComprobanteDto, type PedidoDeListaDto, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
 import { TOLERANCIA_DE_IGV_CENTIMOS } from '../contador/declaracion/alertas.ts';
 
@@ -28,20 +28,22 @@ export type FormularioDeComprobante = {
   corrige?: string;
   /** Mes en que se declara (`AAAA-MM`), solo en compras; vacío = el mes de la emisión. */
   periodo: string;
+  /** «Salió con mi RUC», en boletas y tickets de compra. `null` = nadie lo anotó. */
+  conRuc: boolean | null;
   notas: string;
   /** Algo que revisar de lo precargado (por ejemplo, un pedido con productos con y sin IGV). */
   aviso: string;
 };
 export type ErroresDeComprobante = Partial<Record<'contacto' | 'serie' | 'numero' | 'fecha' | 'periodo' | 'base' | 'igv' | 'tipoCambio' | 'modificaSerie' | 'modificaNumero', string>>;
 
-/** El IGV de 2026: 18 %. */
+/** El IGV: 18 %. */
 export const TASA_IGV_POR_DEFECTO = 18_000;
 
 export const tiposDelSentido = (sentido: FormularioDeComprobante['sentido']): readonly TipoDeComprobante[] => (sentido === 'venta' ? TIPOS_DE_VENTA : TIPOS_DE_COMPRA);
 export const esNota = (tipo: string): boolean => tipo === '07' || tipo === '08';
 
 export function formularioVacio(sentido: FormularioDeComprobante['sentido'], hoy: string): FormularioDeComprobante {
-  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, tasaIgv: TASA_IGV_POR_DEFECTO, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, periodo: '', notas: '', aviso: '' };
+  return { sentido, tipo: '01', serie: '', numero: '', fecha: hoy, contacto: null, base: null, igv: null, tasaIgv: TASA_IGV_POR_DEFECTO, noGravado: null, moneda: 'PEN', tipoCambio: '', modificaTipo: '01', modificaSerie: '', modificaNumero: '', origen: null, periodo: '', conRuc: sentido === 'compra' ? false : null, notas: '', aviso: '' };
 }
 
 /** Diferencia de IGV que se tolera al repartir un pedido en base gravada y no gravada: S/ 0.10. */
@@ -78,6 +80,18 @@ export function formularioDePedido(p: Pick<PedidoDeListaDto, 'id' | 'codigo' | '
 /** La tasa del formulario (milésimas de punto) como milésimas del total, que es como la cuenta el IGV: 18 % = 180. */
 const sobreMil = (tasaIgv: number) => Math.round(tasaIgv / 100);
 
+/** La tasa reducida de restaurantes y hoteles MYPE que regía en la fecha del comprobante, en milésimas de punto (10.5 % = 10500); `null` si no había. */
+export function tasaReducidaEn(fecha: string): number | null {
+  const t = tasaIgvReducida(fecha);
+  return t === null ? null : t * 100;
+}
+
+/** La tasa reducida cambia con el año: la ayuda dice la que regía en la fecha del comprobante. */
+export function ayudaDeLaTasa(fecha: string): string {
+  const reducida = tasaReducidaEn(fecha);
+  return `18 % es lo normal.${reducida === null ? '' : ` ${reducida / 1000} % si el proveedor es un restaurante u hotel MYPE.`} Vacío: el IGV lo escribes tú.`;
+}
+
 /** El IGV que corresponde a una base con esa tasa, al céntimo. */
 export const igvConTasa = (base: number, tasaIgv: number): Centimos => centimosSchema.parse(igvEsperado(base, sobreMil(tasaIgv)));
 
@@ -102,7 +116,7 @@ export function revisionDeImportes(f: Pick<FormularioDeComprobante, 'base' | 'ig
 
 /** El formulario lleno con lo anotado. La tasa solo se propone si cuadra con su IGV: así no se recalcula por sorpresa. */
 export function formularioDeCorreccion(c: ComprobanteDto): FormularioDeComprobante {
-  const tasaIgv = [TASA_IGV_POR_DEFECTO, 10_500].find((t) => Math.abs(igvConTasa(c.baseCentimos, t) - c.igvCentimos) <= TOLERANCIA_DE_IGV_CENTIMOS) ?? null;
+  const tasaIgv = [TASA_IGV_POR_DEFECTO, tasaReducidaEn(c.fechaEmision) ?? TASA_IGV_POR_DEFECTO].find((t) => Math.abs(igvConTasa(c.baseCentimos, t) - c.igvCentimos) <= TOLERANCIA_DE_IGV_CENTIMOS) ?? null;
   return {
     ...formularioVacio(c.sentido, c.fechaEmision),
     corrige: c.id,
@@ -120,6 +134,7 @@ export function formularioDeCorreccion(c: ComprobanteDto): FormularioDeComproban
     modificaSerie: c.modificaSerie ?? '',
     modificaNumero: c.modificaNumero ?? '',
     periodo: c.periodo > c.fechaEmision.slice(0, 7) ? c.periodo : '',
+    conRuc: c.conRucDelComprador,
     notas: c.notas ?? '',
   };
 }
@@ -177,6 +192,7 @@ export function argumentosDeComprobante(f: FormularioDeComprobante): EntradaDe<'
     ...(tipoCambio !== null && { tipoCambioMilesimas: tipoCambio }),
     ...(nota && { modificaTipo: f.modificaTipo, modificaSerie: f.modificaSerie.trim().toUpperCase(), modificaNumero: f.modificaNumero.trim() }),
     ...(f.origen && { origenTipo: f.origen.tipo, origenId: f.origen.id }),
+    ...(f.sentido === 'compra' && f.conRuc !== null && pideRucDelComprador(f.tipo) && { conRucDelComprador: f.conRuc }),
     ...(f.notas.trim() && { notas: f.notas.trim() }),
   };
 }

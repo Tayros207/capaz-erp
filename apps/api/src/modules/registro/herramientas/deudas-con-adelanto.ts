@@ -7,6 +7,7 @@ import { asegurarCatalogos } from '../repositories/catalogos.repository.js';
 import { existeSucursal } from '../repositories/cuentas.repository.js';
 import { verDeuda } from '../repositories/deudas.repository.js';
 import { existeContacto } from '../repositories/movimientos.repository.js';
+import { revisarDeudaDeCompra } from './enlaces-de-compra.js';
 import { ID_DE_EJEMPLO, MODULO, rechazoDe } from './comun.js';
 import { conflictoDeOrigen, crearDeudaYEmitir, registrarAbono } from './deudas-comun.js';
 import { resolverCuenta } from './guardar-movimiento.js';
@@ -58,6 +59,8 @@ export const deudaCrearConAdelanto = definirHerramienta('deuda_crear_con_adelant
     const cuenta = await resolverCuenta(tx, ctx, args.cuentaId);
     if (!cuenta.ok) return cuenta;
 
+    const compra = await revisarDeudaDeCompra(tx, ctx, { tipo: args.origenTipo, id: args.origenId }, args.tipo);
+    if (compra) return compra;
     const creada = await crearDeudaYEmitir(tx, ctx, hoy, {
       tipo: args.tipo,
       contactoId: args.contactoId,

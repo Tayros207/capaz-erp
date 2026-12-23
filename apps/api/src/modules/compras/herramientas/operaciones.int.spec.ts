@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { abrirSesion, agregarMiembro, crearEmpresa, type Sesion } from '../../../core/herramientas/http-de-pruebas.js';
 import { levantarApp, type AppDePruebas } from '../../../pruebas/app-de-pruebas.js';
-import { abrirPool } from '../../../pruebas/base-de-pruebas.js';
+import { abrirPool, comoEmpresa } from '../../../pruebas/base-de-pruebas.js';
 import { activarCompras, codigo, crearEnviada, crearProducto, crearProveedor, datos, eventosDe, linea, mensaje, recibir } from './pruebas-de-compras.js';
 
 // Compras · operaciones (0026) por HTTP real: solicitudes de compra con aprobación y facturas del proveedor conciliadas.
@@ -159,5 +159,25 @@ describe('facturas del proveedor', () => {
     expect(codigo(await ajeno.herramienta('factura_ver', { id }))).toBe('no_encontrado');
     expect(codigo(await ajeno.herramienta('factura_anular', { id, motivo: 'x' }))).toBe('no_encontrado');
     expect(datos(await ajeno.herramienta('facturas_listar', {})).items).toEqual([]);
+  });
+
+  it('una boleta se guarda como boleta: el tipo sale de la serie o se indica, y dice si salió con el RUC de la empresa', async () => {
+    const porSerie = datos(await factura({ serie: 'b001', numero: '70', conRucDelComprador: true }));
+    expect(porSerie).toMatchObject({ tipo: '03', conRucDelComprador: true, proveedorEsNuevoRus: false, comprobante: 'B001-70' });
+    expect(datos(await factura({ serie: '0001', numero: '71', tipo: '12' }))).toMatchObject({ tipo: '12', conRucDelComprador: null });
+    expect(datos(await factura({ numero: '72' }))).toMatchObject({ tipo: '01', conRucDelComprador: null });
+    expect(codigo(await factura({ numero: '73', tipo: '07' }))).toBe('argumentos_invalidos');
+    datos(await dueno.herramienta('clientes_comercial_guardar', { clienteId: proveedor, esNuevoRus: true }));
+    expect(datos(await dueno.herramienta('factura_ver', { id: porSerie.id })).proveedorEsNuevoRus).toBe(true);
+    datos(await dueno.herramienta('clientes_comercial_guardar', { clienteId: proveedor, esNuevoRus: false }));
+  });
+
+  it('0057: una fila escrita como antes de la migración (sin tipo) es factura y queda sin dato del RUC; un tipo ajeno no entra', async () => {
+    const insertar = (columna: string, valor: string, numero: string) =>
+      comoEmpresa(appPool, empresaA, (c) =>
+        c.query(`insert into compras.facturas (tenant_id, proveedor_id, serie, numero, fecha, subtotal_centimos, igv_centimos, total_centimos, creado_por${columna}) values ($1, $2, 'F900', $3, '2026-03-01', 100, 18, 118, 'prueba'${valor}) returning tipo, con_ruc_del_comprador, total_centimos::int as total`, [empresaA, proveedor, numero]),
+      );
+    expect((await insertar('', '', '1')).rows[0]).toEqual({ tipo: '01', con_ruc_del_comprador: null, total: 118 });
+    await expect(insertar(', tipo', `, '07'`, '2')).rejects.toThrow(/factura_tipo/);
   });
 });

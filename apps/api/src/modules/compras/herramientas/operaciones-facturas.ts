@@ -1,4 +1,4 @@
-import { exito, rechazo, type FacturaDto, type Respuesta } from '@capaz/shared';
+import { exito, NOMBRES_DE_COMPROBANTE, rechazo, TIPOS_DE_DOCUMENTO_DE_COMPRA, tipoPorSerie, type FacturaDto, type Respuesta } from '@capaz/shared';
 import { hoyDeLaEmpresa } from '../../../core/empresas/hoy.js';
 import { emitir } from '../../../core/eventos/emisor.js';
 import { definirHerramienta, type ContextoDeHerramienta } from '../../../core/herramientas/tipos.js';
@@ -7,6 +7,13 @@ import { verCompra } from '../repositories/compras.repository.js';
 import { anularFactura, crearFactura, listarFacturas, totalesParaConciliar, verFactura, type Factura } from '../repositories/operaciones.repository.js';
 import { MODULO, comprobarReferencias } from './comunes.js';
 import { aFacturaDto } from './operaciones-mapeo.js';
+
+/** El que se indicó o, si no, el que dice la serie («B001» es boleta). Lo que no se reconoce queda como factura. */
+function tipoDelDocumento(args: { tipo?: FacturaDto['tipo'] | undefined; serie: string }): FacturaDto['tipo'] {
+  if (args.tipo) return args.tipo;
+  const sugerido = tipoPorSerie(args.serie);
+  return TIPOS_DE_DOCUMENTO_DE_COMPRA.find((t) => t === sugerido) ?? '01';
+}
 
 const ID = { nombre: 'id', queSeAnota: 'Identificador de la factura del proveedor.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000070' };
 const NO_EXISTE = 'No existe esa factura.';
@@ -22,7 +29,7 @@ async function responder(tx: Transaccion, ctx: ContextoDeHerramienta, id: string
 const auditarFactura = (_a: unknown, d: FacturaDto | null) => ({
   entidadTipo: 'factura_de_proveedor',
   entidadId: d?.id,
-  ...(d && { resumen: { comprobante: d.comprobante, totalCentimos: d.totalCentimos, conciliacion: d.conciliacion.estado } }),
+  ...(d && { resumen: { tipo: d.tipo, comprobante: d.comprobante, totalCentimos: d.totalCentimos, conciliacion: d.conciliacion.estado } }),
 });
 
 export const facturaRegistrar = definirHerramienta('factura_registrar', {
@@ -31,15 +38,17 @@ export const facturaRegistrar = definirHerramienta('factura_registrar', {
   criticidad: 'normal',
   idempotente: true,
   ayuda: {
-    titulo: 'Registrar la factura de un proveedor',
-    paraQueSirve: 'Anota el comprobante que mandó el proveedor y lo compara con la orden de compra y con lo que ya se recibió: te dice si cuadra o por cuánto difiere. No mueve inventario ni dinero.',
-    cuandoUsarla: 'Cuando llega la factura de un proveedor, antes de pagarla.',
+    titulo: 'Registrar la factura o boleta de un proveedor',
+    paraQueSirve: 'Anota la factura, boleta, ticket o recibo que dio el proveedor y lo compara con la orden de compra y con lo que ya se recibió: te dice si cuadra o por cuánto difiere. No mueve inventario ni dinero.',
+    cuandoUsarla: 'Cuando llega la factura o la boleta de un proveedor, antes de pagarla. Una boleta no descuenta IGV; sirve como gasto, con tope, solo si el proveedor es del Nuevo RUS y salió con el RUC de la empresa.',
     campos: [
       { nombre: 'proveedorId', queSeAnota: 'Proveedor que emitió la factura.', ejemplo: '0192f0c4-7b1e-7000-8000-000000000001' },
       { nombre: 'ordenId', queSeAnota: 'Orden de compra a la que corresponde (opcional; sin ella no se concilia).', ejemplo: '0192f0c4-7b1e-7000-8000-000000000020' },
+      { nombre: 'tipo', queSeAnota: 'Código SUNAT: 01 factura, 03 boleta, 12 ticket, 14 recibo de servicios, 00 otro. Si no va, sale de la serie (F… factura, B… boleta).', ejemplo: '03' },
+      { nombre: 'conRucDelComprador', queSeAnota: 'true si la boleta salió con el RUC de tu empresa, false si no. No lo supongas: si no se sabe, no lo mandes.', ejemplo: 'true' },
       { nombre: 'serie', queSeAnota: 'Serie del comprobante.', ejemplo: 'F001' },
       { nombre: 'numero', queSeAnota: 'Número del comprobante.', ejemplo: '1234' },
-      { nombre: 'subtotalCentimos', queSeAnota: 'Base sin IGV, en céntimos.', ejemplo: '10000' },
+      { nombre: 'subtotalCentimos', queSeAnota: 'Base sin IGV, en céntimos. En una boleta sin IGV separado, su total.', ejemplo: '10000' },
       { nombre: 'igvCentimos', queSeAnota: 'IGV, en céntimos.', ejemplo: '1800' },
     ],
     ejemploTecleado: 'factura F001-1234 de Papelera Andina por 118.00 contra la orden OC-PRI-2026-0001',
@@ -62,6 +71,8 @@ export const facturaRegistrar = definirHerramienta('factura_registrar', {
     const id = await crearFactura(tx, ctx, {
       proveedorId: args.proveedorId,
       ordenId: args.ordenId ?? null,
+      tipo: tipoDelDocumento(args),
+      conRucDelComprador: args.conRucDelComprador ?? null,
       serie: args.serie.toUpperCase(),
       numero: args.numero,
       fecha,
@@ -72,7 +83,7 @@ export const facturaRegistrar = definirHerramienta('factura_registrar', {
       totalCentimos: args.subtotalCentimos + args.igvCentimos,
       notas: args.notas || null,
     });
-    if (!id) return rechazo('conflicto', 'Ya registraste ese comprobante de ese proveedor.');
+    if (!id) return rechazo('conflicto', `Ya registraste ${NOMBRES_DE_COMPROBANTE[tipoDelDocumento(args)].toLowerCase()} ${args.serie.toUpperCase()}-${args.numero} de ese proveedor.`);
     const r = await responder(tx, ctx, id);
     if (r.ok && 'datos' in r) await emitir(tx, 'factura.registrada', { id, proveedorId: args.proveedorId, totalCentimos: r.datos.totalCentimos, conciliacion: r.datos.conciliacion.estado });
     return r;
@@ -127,8 +138,8 @@ export const facturasListar = definirHerramienta('facturas_listar', {
   permiso: 'compras:ver',
   criticidad: 'lectura',
   ayuda: {
-    titulo: 'Listar las facturas de proveedores',
-    paraQueSirve: 'Muestra las facturas registradas, las más recientes primero, con su conciliación. Se puede filtrar por proveedor u orden.',
+    titulo: 'Listar las facturas y boletas de proveedores',
+    paraQueSirve: 'Muestra las facturas, boletas y otros comprobantes registrados, las más recientes primero, con su conciliación. Se puede filtrar por proveedor u orden.',
     cuandoUsarla: 'Para revisar qué se facturó y qué difiere de lo pedido o recibido.',
     campos: [{ nombre: 'proveedorId', queSeAnota: 'Solo de este proveedor (opcional).', ejemplo: '0192f0c4-7b1e-7000-8000-000000000001' }, { nombre: 'ordenId', queSeAnota: 'Solo de esta orden (opcional).', ejemplo: '0192f0c4-7b1e-7000-8000-000000000020' }, { nombre: 'estado', queSeAnota: 'vigentes, anuladas o todas.', ejemplo: 'vigentes' }],
     ejemploTecleado: 'facturas de Papelera Andina',

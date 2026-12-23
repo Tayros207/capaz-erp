@@ -1,4 +1,4 @@
-import { centimosSchema, mesesEntre, tipoPorSerie, TIPOS_DE_COMPRA_CON_PROVEEDOR, type Centimos, type ComprobanteDto, type EntradaDe, type ReglaDeSerie, type TipoDeComprobante } from '@capaz/shared';
+import { centimosSchema, mesesEntre, pideRucDelComprador, tipoPorSerie, TIPOS_DE_COMPRA_CON_PROVEEDOR, type Centimos, type ComprobanteDto, type EntradaDe, type ReglaDeSerie, type TipoDeComprobante } from '@capaz/shared';
 import type { Opcion } from '../../../shared/ui/selector-de-registro.tsx';
 import { importesDeTotal } from './formulario-comprobante.ts';
 import type { FilaDeRegistro } from '../contador/declaracion/registros.ts';
@@ -23,6 +23,8 @@ export type FilaRapida = {
   descripcion: string;
   /** Total con IGV, que es lo que dice el comprobante. */
   total: Centimos | null;
+  /** «Salió con mi RUC»: solo se pregunta en boletas y tickets de compra. */
+  conRuc: boolean;
   /** El número que se le puso de entrada (en ventas, el que sigue): mientras no cambie ni se escriba nada más, la fila cuenta como vacía. */
   sugerido: string;
   /** Por qué no se pudo anotar la última vez; vacío si no se ha intentado. */
@@ -36,7 +38,7 @@ export const TIPOS_EN_TABLA: Record<SentidoDeFila, readonly TipoDeComprobante[]>
   venta: ['01', '03', '12'],
 };
 
-export const filaNueva = (id: number, fecha: string, tipo: TipoDeComprobante = '01', comprobante = ''): FilaRapida => ({ id, fecha, tipo, tipoElegido: false, comprobante, tercero: null, descripcion: '', total: null, sugerido: comprobante, fallo: '' });
+export const filaNueva = (id: number, fecha: string, tipo: TipoDeComprobante = '01', comprobante = ''): FilaRapida => ({ id, fecha, tipo, tipoElegido: false, comprobante, tercero: null, descripcion: '', total: null, conRuc: false, sugerido: comprobante, fallo: '' });
 
 /**
  * «F001-1234», «F001 1234» y «FCC1 N° 00315872» → serie y número. `null` si no se distinguen las dos partes.
@@ -113,7 +115,7 @@ export function repartoDeTotal(total: Centimos, tasaIgv: number | null): { base:
 }
 
 /** Un comprobante ya listo para anotar: lo que puede venir en varias filas, una por cada producto de la misma factura. */
-export type Grupo = { filas: FilaRapida[]; tipo: TipoDeComprobante; serie: string; numero: string; fecha: string; tercero: Opcion | null; total: Centimos; descripcion: string };
+export type Grupo = { filas: FilaRapida[]; tipo: TipoDeComprobante; serie: string; numero: string; fecha: string; tercero: Opcion | null; total: Centimos; descripcion: string; conRuc: boolean };
 
 const sinCeros = (n: string) => n.replace(/^0+(?=\d)/, '');
 
@@ -146,6 +148,7 @@ export function agruparPorComprobante(filas: readonly FilaRapida[], sentido: Sen
       fecha: primera.fecha,
       tercero: lista.find((f) => f.tercero)?.tercero ?? null,
       total: centimosSchema.parse(lista.reduce((s, f) => s + (f.total ?? 0), 0)),
+      conRuc: lista.some((f) => f.conRuc),
       descripcion: [...new Set(lista.map((f) => f.descripcion.trim()).filter(Boolean))].join(' · ').slice(0, 500),
     };
   });
@@ -204,6 +207,7 @@ export function argumentosDeGrupo(g: Grupo, c: { sentido: SentidoDeFila; mes: st
     moneda: 'PEN',
     ...(g.fecha.slice(0, 7) !== c.mes && { periodo: c.mes }),
     ...(g.tercero && { contactoId: g.tercero.id }),
+    ...(c.sentido === 'compra' && pideRucDelComprador(g.tipo) && { conRucDelComprador: g.conRuc }),
     ...(g.descripcion && { notas: g.descripcion }),
   };
 }

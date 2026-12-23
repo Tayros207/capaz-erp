@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { centimosSchema } from '@capaz/shared';
-import { accionesDeSolicitud, argumentosDeFactura, argumentosDeSolicitud, textoDeDiferencia, validarFactura, validarSolicitud, type FormularioDeFactura, type FormularioDeSolicitud } from './logica-operaciones.ts';
+import { accionesDeSolicitud, argumentosDeFactura, argumentosDeSolicitud, textoDeDiferencia, tipoPorLaSerie, validarFactura, validarSolicitud, type FormularioDeFactura, type FormularioDeSolicitud } from './logica-operaciones.ts';
 
 const soles = (c: number) => `S/ ${(c / 100).toFixed(2)}`;
 const solicitud = (c: Partial<FormularioDeSolicitud> = {}): FormularioDeSolicitud => ({ area: '', necesariaEl: '', motivo: '', lineas: [{ clave: 1, producto: null, descripcion: 'Papel', cantidad: 1000 }], ...c });
 const factura = (c: Partial<FormularioDeFactura> = {}): FormularioDeFactura => ({
-  proveedor: { id: 'p', nombre: 'Papelera' }, ordenId: '', serie: 'F001', numero: '1', fecha: '2026-03-01', venceEl: '', moneda: 'PEN', subtotal: centimosSchema.parse(10_000), igv: centimosSchema.parse(1_800), notas: '', ...c,
+  proveedor: { id: 'p', nombre: 'Papelera' }, ordenId: '', tipo: '01', tipoElegido: false, conRuc: false, total: null, serie: 'F001', numero: '1', fecha: '2026-03-01', venceEl: '', moneda: 'PEN', subtotal: centimosSchema.parse(10_000), igv: centimosSchema.parse(1_800), notas: '', ...c,
 });
 
 describe('accionesDeSolicitud', () => {
@@ -43,7 +43,7 @@ describe('validarFactura', () => {
     expect(validarFactura(factura({ venceEl: '2026-02-01' })).venceEl).toBeDefined();
   });
   it('arma los argumentos: el IGV vacío es cero y la orden solo si se eligió', () => {
-    expect(argumentosDeFactura(factura({ igv: null }))).toEqual({ proveedorId: 'p', serie: 'F001', numero: '1', fecha: '2026-03-01', moneda: 'PEN', subtotalCentimos: 10_000, igvCentimos: 0 });
+    expect(argumentosDeFactura(factura({ igv: null }))).toEqual({ proveedorId: 'p', tipo: '01', serie: 'F001', numero: '1', fecha: '2026-03-01', moneda: 'PEN', subtotalCentimos: 10_000, igvCentimos: 0 });
     expect(argumentosDeFactura(factura({ ordenId: 'o', notas: ' ok ' }))).toMatchObject({ ordenId: 'o', notas: 'ok' });
   });
 });
@@ -54,5 +54,30 @@ describe('textoDeDiferencia', () => {
     expect(textoDeDiferencia(-500, soles)).toBe('S/ 5.00 de menos');
     expect(textoDeDiferencia(0, soles)).toBeNull();
     expect(textoDeDiferencia(null, soles)).toBeNull();
+  });
+});
+
+describe('la boleta de un proveedor', () => {
+  const boleta = (c: Partial<FormularioDeFactura> = {}) => factura({ tipo: '03', serie: 'B001', subtotal: null, igv: null, total: centimosSchema.parse(11_800), conRuc: true, ...c });
+
+  it('el tipo sale de la serie hasta que la persona elige otro', () => {
+    expect(tipoPorLaSerie(factura({ serie: 'b001' }))).toBe('03');
+    expect(tipoPorLaSerie(factura({ serie: 'EB01' }))).toBe('03');
+    expect(tipoPorLaSerie(factura({ serie: 'F001', tipo: '03' }))).toBe('01');
+    expect(tipoPorLaSerie(factura({ serie: 'B001', tipo: '12', tipoElegido: true }))).toBe('12');
+    expect(tipoPorLaSerie(factura({ serie: '0001', tipo: '03' }))).toBe('03');
+  });
+  it('pide el total y no la base', () => {
+    expect(validarFactura(boleta())).toEqual({});
+    expect(Object.keys(validarFactura(boleta({ total: null })))).toEqual(['total']);
+  });
+  it('envía el tipo, si salió con el RUC y el total repartido; no deja que pase como factura', () => {
+    expect(argumentosDeFactura(boleta())).toMatchObject({ tipo: '03', conRucDelComprador: true, subtotalCentimos: 10_000, igvCentimos: 1_800 });
+    expect(argumentosDeFactura(boleta({ conRuc: false }))).toMatchObject({ conRucDelComprador: false });
+    expect(argumentosDeFactura(factura())).not.toHaveProperty('conRucDelComprador');
+  });
+  it('la de un proveedor del Nuevo RUS no lleva IGV: todo el total es costo', () => {
+    expect(argumentosDeFactura(boleta(), true)).toMatchObject({ subtotalCentimos: 11_800, igvCentimos: 0 });
+    expect(argumentosDeFactura(boleta({ tipo: '00' }))).toMatchObject({ subtotalCentimos: 11_800, igvCentimos: 0 });
   });
 });

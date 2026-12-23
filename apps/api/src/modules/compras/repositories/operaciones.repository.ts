@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { EstadoDeSolicitudDeCompra } from '@capaz/shared';
+import { clienteComercial } from '../../../db/esquema/core-maestros-ampliados.js';
 import { clientes } from '../../../db/esquema/core-maestros.js';
 import { comprasOrdenLineas, comprasOrdenes } from '../../../db/esquema/compras.js';
 import { comprasFacturas, comprasSolicitudLineas, comprasSolicitudes } from '../../../db/esquema/compras-operaciones.js';
@@ -11,7 +12,7 @@ import { codificarCursor, decodificarCursor } from '../domain/cursor.js';
 
 export type Solicitud = typeof comprasSolicitudes.$inferSelect;
 export type LineaDeSolicitud = typeof comprasSolicitudLineas.$inferSelect;
-export type Factura = typeof comprasFacturas.$inferSelect & { proveedorNombre: string; ordenSerie: string | null; ordenAnio: number | null; ordenNumero: number | null };
+export type Factura = typeof comprasFacturas.$inferSelect & { proveedorNombre: string; proveedorEsNuevoRus: boolean; ordenSerie: string | null; ordenAnio: number | null; ordenNumero: number | null };
 
 const sDe = (ctx: ContextoDeEmpresa) => eq(comprasSolicitudes.tenantId, ctx.empresaId);
 const fDe = (ctx: ContextoDeEmpresa) => eq(comprasFacturas.tenantId, ctx.empresaId);
@@ -95,6 +96,7 @@ export async function listarSolicitudes(
 const COLUMNAS_DE_FACTURA = {
   f: comprasFacturas,
   proveedorNombre: clientes.nombre,
+  proveedorEsNuevoRus: sql<boolean>`coalesce(${clienteComercial.esNuevoRus}, false)`,
   ordenSerie: comprasOrdenes.serie,
   ordenAnio: comprasOrdenes.anio,
   ordenNumero: comprasOrdenes.numero,
@@ -106,11 +108,12 @@ function consultaDeFacturas(tx: Transaccion) {
     .select(COLUMNAS_DE_FACTURA)
     .from(comprasFacturas)
     .innerJoin(clientes, and(eq(clientes.tenantId, comprasFacturas.tenantId), eq(clientes.id, comprasFacturas.proveedorId)))
+    .leftJoin(clienteComercial, and(eq(clienteComercial.tenantId, comprasFacturas.tenantId), eq(clienteComercial.clienteId, comprasFacturas.proveedorId)))
     .leftJoin(comprasOrdenes, and(eq(comprasOrdenes.tenantId, comprasFacturas.tenantId), eq(comprasOrdenes.id, comprasFacturas.ordenId)));
 }
 
 type FilaDeFactura = Awaited<ReturnType<ReturnType<typeof consultaDeFacturas>['limit']>>[number];
-const aFactura = (r: FilaDeFactura): Factura => ({ ...r.f, proveedorNombre: r.proveedorNombre, ordenSerie: r.ordenSerie, ordenAnio: r.ordenAnio, ordenNumero: r.ordenNumero });
+const aFactura = (r: FilaDeFactura): Factura => ({ ...r.f, proveedorNombre: r.proveedorNombre, proveedorEsNuevoRus: r.proveedorEsNuevoRus, ordenSerie: r.ordenSerie, ordenAnio: r.ordenAnio, ordenNumero: r.ordenNumero });
 
 export async function verFactura(tx: Transaccion, ctx: ContextoDeEmpresa, id: string, opciones: { bloquear?: boolean } = {}): Promise<Factura | null> {
   if (opciones.bloquear) await tx.select({ id: comprasFacturas.id }).from(comprasFacturas).where(and(fDe(ctx), eq(comprasFacturas.id, id))).for('update');
@@ -121,6 +124,8 @@ export async function verFactura(tx: Transaccion, ctx: ContextoDeEmpresa, id: st
 export type DatosDeFactura = {
   proveedorId: string;
   ordenId: string | null;
+  tipo: string;
+  conRucDelComprador: boolean | null;
   serie: string;
   numero: string;
   fecha: string;
@@ -168,6 +173,14 @@ export async function listarFacturas(
   const pagina = hayMas ? filas.slice(0, o.limite) : filas;
   const ultimo = pagina.at(-1);
   return { items: pagina.map(aFactura), siguiente: hayMas && ultimo ? codificarCursor(ultimo.instante, ultimo.f.id) : null };
+}
+
+/** Las de un rango de fechas, anuladas incluidas (su estado viaja con ellas), de la más antigua a la más reciente. */
+export async function facturasEntre(tx: Transaccion, ctx: ContextoDeEmpresa, rango: { desde: string; hasta: string }): Promise<Factura[]> {
+  const filas = await consultaDeFacturas(tx)
+    .where(and(fDe(ctx), gte(comprasFacturas.fecha, rango.desde), lte(comprasFacturas.fecha, rango.hasta)))
+    .orderBy(asc(comprasFacturas.fecha), asc(comprasFacturas.id));
+  return filas.map(aFactura);
 }
 
 /** El total de la orden y el valor de lo recibido (IGV incluido): lo que la factura debe cuadrar. */

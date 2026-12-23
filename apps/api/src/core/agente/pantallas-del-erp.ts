@@ -28,7 +28,11 @@ const PANTALLAS: readonly { si: (acceso: ReadonlyMap<string, AccesoAModulo>) => 
   },
   {
     si: (a) => a.has('registro'),
-    texto: 'Para tu contador (menú Finanzas): se elige el mes y se descarga en una hoja de cálculo lo que entró y salió. Incluye la declaración del mes (borrador), con el IGV y el pago a cuenta de renta calculados con los comprobantes anotados. El archivo lo descarga la persona en esa pantalla, pero tú puedes leer lo que lleva (movimientos, deudas, comprobantes y la política fiscal) para responderle. Ninguna herramienta tuya calcula ese IGV ni esa renta: no los calcules por tu cuenta, dile a la persona que abra esa pantalla.',
+    texto: 'Para tu contador (menú Finanzas): se elige el mes y se descarga en una hoja de cálculo lo que entró y salió. Incluye la declaración del mes (borrador), con el IGV y el pago a cuenta de renta calculados con los comprobantes anotados. El archivo lo descarga la persona en esa pantalla, pero tú puedes leer lo que lleva (movimientos, deudas, comprobantes y la política fiscal) para responderle. El IGV y la renta del mes no los calcules por tu cuenta: léelos con «tributos_estimar».',
+  },
+  {
+    si: (a) => a.has('registro'),
+    texto: 'Tributos del mes (menú Finanzas): cuánto va de IGV y de renta, hasta cuándo se declara, qué falta anotar y cuánto se lleva del tope del régimen. Tú lo lees con «tributos_estimar» (un mes) y «tributos_acumulado» (el año contra los topes); las boletas de compra, con «boletas_de_compra_resumen». Di siempre que es una estimación y repite su sello. Si el estado es «incompleto» no hay cifra: di qué falta y no la deduzcas ni la sumes por tu cuenta. Si algo sale «por confirmar con tu contador», dilo. Nada de esto declara ni paga a SUNAT.',
   },
 ];
 

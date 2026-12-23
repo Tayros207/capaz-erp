@@ -282,6 +282,10 @@ export const registroComprobantes = registro.table(
     modificaNumero: text('modifica_numero'),
     origenTipo: text('origen_tipo'),
     origenId: text('origen_id'),
+    /** ¿La compra salió con el RUC de la empresa? Nulo = no se sabe (0057). */
+    conRucDelComprador: boolean('con_ruc_del_comprador'),
+    /** El primer comprobante de una cadena de correcciones (0057): corregir crea una fila nueva y sus enlaces (almacén, pago, deuda) no se pierden. Nulo = es el primero. */
+    primeroId: uuid('primero_id'),
     notas: text('notas'),
     estado: text('estado').notNull().default('vigente'),
     anuladoPor: text('anulado_por'),
@@ -296,6 +300,7 @@ export const registroComprobantes = registro.table(
   (t) => [
     unique('registro_comprobantes_empresa_id').on(t.tenantId, t.id),
     foreignKey({ name: 'comprobantes_contacto_fk', columns: [t.tenantId, t.contactoId], foreignColumns: [clientes.tenantId, clientes.id] }),
+    foreignKey({ name: 'comprobantes_primero_fk', columns: [t.tenantId, t.primeroId], foreignColumns: [t.tenantId, t.id] }),
     check('comprobante_sentido', sql`${t.sentido} in ('venta', 'compra')`),
     check('comprobante_tipo', sql`${t.tipo} in ('01', '03', '07', '08', '12', '14', '00')`),
     check('comprobante_serie', sql`length(${t.serie}) between 1 and 20`),

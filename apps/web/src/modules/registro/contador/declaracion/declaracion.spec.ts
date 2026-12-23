@@ -11,10 +11,10 @@ const RUC_VALIDO = '20100070970';
 const comp = (c: Partial<ComprobanteDto>): ComprobanteDto => ({
   id: 'c1', sentido: 'venta', tipo: '01', serie: 'F001', numero: '1', fechaEmision: '2026-11-10', fechaVencimiento: null, contactoId: 'k1', contactoNombre: 'Cliente SAC', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: RUC_VALIDO,
   baseCentimos: 10_000, igvCentimos: 1_800, noGravadoCentimos: 0, totalCentimos: 11_800, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
-  origenTipo: null, origenId: null, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', periodo: (c.fechaEmision ?? '2026-11-10').slice(0, 7), ...c,
+  origenTipo: null, origenId: null, conRucDelComprador: null, contactoEsNuevoRus: false, primeroId: 'c1', notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-10T10:00:00.000Z', periodo: (c.fechaEmision ?? '2026-11-10').slice(0, 7), ...c,
 });
 const factura = (c: Partial<FacturaDto>): FacturaDto => ({
-  id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
+  id: 'f1', proveedorId: 'p1', proveedorNombre: 'Papelera', ordenId: null, ordenCodigo: null, tipo: '01', conRucDelComprador: null, proveedorEsNuevoRus: false, serie: 'E001', numero: '77', comprobante: 'E001-77', fecha: '2026-11-05', venceEl: null, moneda: 'PEN',
   subtotalCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, notas: null, anuladoEn: null, motivoAnulacion: null, conciliacion: { estado: 'sin_orden' }, creadoEn: '2026-11-05T10:00:00.000Z', ...c,
 } as FacturaDto);
 const pedido = (c: Partial<PedidoDeListaDto>) => ({ id: 'p-1', codigo: 'PED-1', fecha: '2026-11-05', clienteNombre: 'Cliente SAC', totalCentimos: 11_800, igvCentimos: 1_800, subtotalCentimos: 10_000, ...c }) as PedidoDeListaDto;
@@ -197,7 +197,7 @@ describe('alertas', () => {
     const a = alertasFiscales({ ...base, ventas });
     expect(textos(a).filter((t) => t.startsWith('bloqueante'))).toEqual([
       expect.stringContaining('Facturas de venta sin RUC válido'),
-      expect.stringContaining('Boletas de S/ 700 o más'),
+      expect.stringContaining('Boletas de más de S/ 700'),
       expect.stringContaining('El IGV no es el 18 %'),
     ]);
   });

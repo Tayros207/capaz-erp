@@ -74,7 +74,7 @@ export async function movimientosDeOrigen(tx: Transaccion, ctx: ContextoDeEmpres
   return filas.map(sinInstante);
 }
 
-export type FiltrosDeMovimientos = { limite: number; cursor?: string; articuloId?: string; sucursalId?: string; tipo?: TipoDeMovimiento };
+export type FiltrosDeMovimientos = { limite: number; cursor?: string; articuloId?: string; sucursalId?: string; tipo?: TipoDeMovimiento; origenTipo?: string; origenId?: string };
 
 const deAlcance = (ctx: ContextoDeEmpresa, alcance: Alcance): SQL | undefined => (alcance === 'propios' ? eq(insumosMovimientos.creadoPor, ctx.usuarioId) : undefined);
 
@@ -95,6 +95,8 @@ export async function listarMovimientos(
         f.articuloId ? eq(insumosMovimientos.articuloId, f.articuloId) : undefined,
         f.sucursalId ? eq(insumosMovimientos.sucursalId, f.sucursalId) : undefined,
         f.tipo ? eq(insumosMovimientos.tipo, f.tipo) : undefined,
+        f.origenTipo ? eq(insumosMovimientos.origenTipo, f.origenTipo) : undefined,
+        f.origenId ? eq(insumosMovimientos.origenId, f.origenId) : undefined,
         pos ? sql`(${insumosMovimientos.creadoEn}, ${insumosMovimientos.id}) < (${pos.instante}::timestamptz, ${pos.id}::uuid)` : undefined,
       ),
     )

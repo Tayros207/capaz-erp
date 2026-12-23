@@ -52,6 +52,12 @@ export const comprobanteSchema = z.strictObject({
   modificaNumero: z.string().nullable(),
   origenTipo: z.string().nullable(),
   origenId: z.string().nullable(),
+  /** ¿La compra salió con el RUC de la empresa? Nulo = nadie lo anotó. Decide si una boleta sirve como gasto. */
+  conRucDelComprador: z.boolean().nullable(),
+  /** El proveedor está marcado como Nuevo RUS en su ficha. */
+  contactoEsNuevoRus: z.boolean(),
+  /** El primer comprobante de su cadena de correcciones (él mismo si nunca se corrigió): con él se enlazan el almacén, el pago y la deuda. */
+  primeroId: z.string(),
   notas: z.string().nullable(),
   estado: z.enum(ESTADOS_DE_COMPROBANTE),
   motivoAnulacion: z.string().nullable(),
@@ -82,6 +88,8 @@ export const registrarComprobanteSchema = z
     modificaNumero: numero.optional(),
     origenTipo: z.enum(ORIGENES_DE_COMPROBANTE).optional(),
     origenId: texto(100).min(1).optional(),
+    /** Solo en compras: si el comprobante salió con el RUC de la empresa. Sin él queda «sin dato». */
+    conRucDelComprador: z.boolean().optional(),
     notas: texto(500).optional(),
   })
   .superRefine((v, ctx) => {
@@ -91,6 +99,7 @@ export const registrarComprobanteSchema = z
     if (!esNota && (v.modificaTipo || v.modificaSerie || v.modificaNumero)) aviso('modificaTipo', 'Solo las notas de crédito y de débito modifican otro comprobante.');
     if (v.moneda === 'PEN' && v.tipoCambioMilesimas !== undefined) aviso('tipoCambioMilesimas', 'El tipo de cambio solo se anota si el comprobante no está en soles.');
     if (v.sentido === 'compra' && !v.contactoId && (TIPOS_DE_COMPRA_CON_PROVEEDOR as readonly string[]).includes(v.tipo)) aviso('contactoId', 'Una compra con factura o nota lleva el proveedor.');
+    if (v.sentido === 'venta' && v.conRucDelComprador !== undefined) aviso('conRucDelComprador', 'Si salió con tu RUC solo se anota en las compras.');
     if (v.fechaVencimiento && v.fechaVencimiento < v.fechaEmision) aviso('fechaVencimiento', 'El vencimiento no puede ser anterior a la emisión.');
     if (v.periodo !== undefined && v.periodo < v.fechaEmision.slice(0, 7)) aviso('periodo', 'No se puede declarar en un mes anterior al de la emisión.');
     if ((v.origenTipo === undefined) !== (v.origenId === undefined)) aviso('origenId', 'Indica de dónde viene el comprobante: tipo e identificador, o ninguno.');

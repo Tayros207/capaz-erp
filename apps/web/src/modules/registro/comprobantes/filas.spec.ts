@@ -196,3 +196,16 @@ describe('filas iguales dentro de una misma factura', () => {
     expect(gruposConFilasIguales(grupos)).toEqual([]);
   });
 });
+
+describe('una boleta de compra en la tabla rápida', () => {
+  const boleta = (c: Partial<FilaRapida> = {}) => agruparPorComprobante([fila({ tipo: '03', comprobante: 'B001-7', total: monto(11_800), ...c })], 'compra')[0]!;
+  it('dice si salió con el RUC de la empresa; la factura no lo pregunta', () => {
+    expect(argumentosDeGrupo(boleta({ conRuc: true }), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 })).toMatchObject({ tipo: '03', conRucDelComprador: true });
+    expect(argumentosDeGrupo(boleta(), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 })).toMatchObject({ conRucDelComprador: false });
+    expect(argumentosDeGrupo(boleta({ tipo: '01', conRuc: true }), { sentido: 'compra', mes: '2026-11', tasaIgv: 18_000 })).not.toHaveProperty('conRucDelComprador');
+    expect(argumentosDeGrupo(boleta({ conRuc: true }), { sentido: 'venta', mes: '2026-11', tasaIgv: 18_000 })).not.toHaveProperty('conRucDelComprador');
+  });
+  it('con tasa 0 (proveedor del Nuevo RUS) todo el total es base', () => {
+    expect(argumentosDeGrupo(boleta(), { sentido: 'compra', mes: '2026-11', tasaIgv: 0 })).toMatchObject({ baseCentimos: 11_800, igvCentimos: 0 });
+  });
+});

@@ -25,6 +25,8 @@ const camposComerciales = {
   sitioWeb: texto(200).nullable(),
   agenteRetencion: z.boolean(),
   sujetoDetraccion: z.boolean(),
+  /** Proveedor del Nuevo RUS: solo da boletas. */
+  esNuevoRus: z.boolean(),
   banco: texto(80).nullable(),
   cuentaBancaria: texto(40).nullable(),
   cci: texto(40).nullable(),

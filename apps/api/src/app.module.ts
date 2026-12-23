@@ -21,6 +21,8 @@ import { PlataformaModule } from './core/plataforma/plataforma.module.js';
 import { ConectoresModule } from './core/conectores/conectores.module.js';
 import { AutomatizacionesModule } from './core/automatizaciones/automatizaciones.module.js';
 import { TrabajosModule } from './core/trabajos/trabajos.module.js';
+import { DocumentosDeCompraModule } from './core/documentos-de-compra/documentos-de-compra.module.js';
+import { PedidosDelPeriodoModule } from './core/pedidos-del-periodo/pedidos-del-periodo.module.js';
 import { IntercambioModule } from './core/intercambio/intercambio.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { manifiestoCrm } from './modules/crm/crm.manifest.js';
@@ -85,6 +87,8 @@ import { McpModule } from './modules/mcp/mcp.module.js';
     ConectoresModule,
     AutomatizacionesModule,
     TrabajosModule,
+    DocumentosDeCompraModule,
+    PedidosDelPeriodoModule,
     IntercambioModule,
     RegistroModule,
     CrmModule,

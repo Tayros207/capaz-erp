@@ -211,7 +211,7 @@ describe('armarPrompt · pantallas', () => {
     const textos = pantallasPara([{ codigo: 'registro', puedeEscribir: false }]).join(' ');
     expect(textos).toContain('Comprobantes (menú Finanzas)');
     expect(textos).toContain('Ajustes › Comprobantes');
-    // El IGV y la renta del mes los calcula la pantalla, no una herramienta: el asistente no debe calcularlos.
+    // El IGV y la renta del mes los calcula el sistema: el asistente los lee, no los saca por su cuenta.
     expect(textos).toContain('no los calcules por tu cuenta');
     expect(pantallasPara([{ codigo: 'ordenes', puedeEscribir: true }]).join(' ')).not.toContain('Comprobantes (menú Finanzas)');
   });
@@ -269,6 +269,11 @@ describe('armarPrompt · lo que el asistente puede operar de las pantallas', () 
     const t = textoDe('Para tu contador');
     expect(t).toContain('lo descarga la persona');
     expect(t).toContain('no los calcules por tu cuenta');
+  });
+
+  it('los tributos: los lee con su herramienta, repite el sello y sin ventas completas no da cifra', () => {
+    const t = textoDe('Tributos del mes');
+    for (const n of ['«tributos_estimar»', '«tributos_acumulado»', '«boletas_de_compra_resumen»', '«incompleto» no hay cifra', 'repite su sello', 'declara ni paga']) expect(t).toContain(n);
   });
 
   it('las herramientas que el texto manda usar existen con ese nombre en el contrato compartido', async () => {

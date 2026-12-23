@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import type { ComprobanteDto } from '@capaz/shared';
 import { accesoA } from '../../../shared/sesion/acceso.ts';
 import { puede } from '../../../shared/sesion/sesion.ts';
@@ -16,6 +16,8 @@ import { describirPolitica } from '../politica-fiscal/logica.ts';
 import { usePoliticaFiscal } from '../politica-fiscal/usar-politica.ts';
 import { cargarComprobantes } from './cargar.ts';
 import { claveDeComprobantes, refrescarComprobantes } from './claves.ts';
+import { HojaDeLaCompra } from './compra/hoja-de-la-compra.tsx';
+import { admiteEnlaces } from './compra/logica-de-la-compra.ts';
 import { DialogoDeAnulacion } from './dialogo-anular.tsx';
 import type { FormularioDeComprobante } from './formulario-comprobante.ts';
 import { HojaDeComprobante } from './hoja-comprobante.tsx';
@@ -32,15 +34,24 @@ export function PantallaComprobantes() {
   const puedeEditar = usePuedeEditar();
   const puedeAnular = usePuedeEditar('registro:anular');
   const { politica } = usePoliticaFiscal();
-  const [mes, setMes] = useState(mesDeHoy);
-  const [activa, setActiva] = useState('compras');
+  // Un aviso puede abrir la pantalla en un mes y una pestaña: `?mes=2026-12&ver=ventas`.
+  const [pedido] = useSearchParams();
+  const [mes, setMes] = useState(() => (mesValido(pedido.get('mes') ?? '') ? pedido.get('mes')! : mesDeHoy()));
+  const [activa, setActiva] = useState(pedido.get('ver') === 'ventas' ? 'ventas' : 'compras');
   const [hoja, setHoja] = useState<FormularioDeComprobante | null>(null);
   const [porAnular, setPorAnular] = useState<ComprobanteDto | null>(null);
+  const [compra, setCompra] = useState<ComprobanteDto | null>(null);
   const q = useQuery({ queryKey: claveDeComprobantes(mes), queryFn: () => cargarComprobantes(mes, yo!), enabled: ve && !!yo && mesValido(mes) });
   if (!ve) return <EstadoVacio titulo="No tienes acceso a Finanzas" descripcion="Pide a quien administra tu empresa el permiso." icono="aviso" />;
   const extras = q.data;
   const refrescar = () => void refrescarComprobantes();
-  const comun = { mes, politica, puedeEditar, puedeAnular: puedeAnular && !!yo && puede(yo, 'registro:anular'), alAbrirHoja: setHoja, alAnular: setPorAnular, alAnotar: refrescar };
+  /** Tras anotar una sola compra se sigue con su almacén y su pago; con varias, cada una se completa desde la lista. */
+  const seguir = (anotados: readonly ComprobanteDto[]) => {
+    refrescar();
+    const [unica] = anotados;
+    if (anotados.length === 1 && unica && admiteEnlaces(unica)) setCompra(unica);
+  };
+  const comun = { mes, politica, puedeEditar, puedeAnular: puedeAnular && !!yo && puede(yo, 'registro:anular'), alAbrirHoja: setHoja, alAnular: setPorAnular, alAnotar: seguir };
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
       <EncabezadoDePagina titulo="Comprobantes" />
@@ -60,9 +71,10 @@ export function PantallaComprobantes() {
           ]}
         />
       ) : null}
-      <p className="text-sm text-texto-suave">¿Quieres ver cuánto IGV y renta toca pagar? Mira <Link to="/contador" className="font-medium text-accion underline">Para tu contador</Link>: ahí se calcula con lo que anotes aquí.</p>
+      <p className="text-sm text-texto-suave">¿Quieres ver cuánto va de IGV y renta? Mira <Link to={`/tributos?mes=${mes}`} className="font-medium text-accion underline">Tributos</Link>. El Excel para tu contador se descarga en <Link to="/contador" className="font-medium text-accion underline">Para tu contador</Link>.</p>
       <DialogoDeAnulacion comprobante={porAnular} alAnular={refrescar} alCerrar={() => setPorAnular(null)} />
-      <HojaDeComprobante inicial={hoja} mesesParaUsarCredito={politica.mesesParaUsarCredito} alCerrar={() => setHoja(null)} alGuardar={() => { setHoja(null); refrescar(); }} />
+      <HojaDeComprobante inicial={hoja} mesesParaUsarCredito={politica.mesesParaUsarCredito} regimen={politica.regimen} alCerrar={() => setHoja(null)} alGuardar={(c) => { setHoja(null); seguir([c]); }} />
+      <HojaDeLaCompra comprobante={compra} alCerrar={() => setCompra(null)} />
     </div>
   );
 }

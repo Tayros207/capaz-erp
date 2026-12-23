@@ -109,7 +109,7 @@ describe('lo que pide el contador', () => {
     const anotada = (id: string, n: string, periodo: string, extra: Partial<ComprobanteDto> = {}): ComprobanteDto => ({
       id, sentido: 'compra', tipo: '01', serie: 'E001', numero: n, fechaEmision: '2026-11-08', fechaVencimiento: null, contactoId: 'p', contactoNombre: 'Papelera', contactoDocumentoTipo: 'ruc', contactoDocumentoNumero: '20100070970',
       baseCentimos: 500, igvCentimos: 90, noGravadoCentimos: 0, totalCentimos: 590, moneda: 'PEN', tipoCambioMilesimas: null, modificaTipo: null, modificaSerie: null, modificaNumero: null,
-      origenTipo: 'factura_de_proveedor', origenId: `f${n}`, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-08T10:00:00.000Z', periodo, ...extra,
+      origenTipo: 'factura_de_proveedor', origenId: `f${n}`, conRucDelComprador: null, contactoEsNuevoRus: false, primeroId: id, notas: null, estado: 'vigente', motivoAnulacion: null, anulacion: null, creadoEn: '2026-11-08T10:00:00.000Z', periodo, ...extra,
     });
     const facturas = ['1', '2', '3'].map((n) => factura({ id: `f${n}`, serie: 'E001', numero: n, comprobante: `E001-${n}` }));
     const conPeriodos = { ...extras, facturas, comprobantes: [anotada('c1', '1', '2026-12'), anotada('c2', '2', '2026-11'), anotada('c3', '3', '2026-12', { estado: 'anulado', anulacion: 'baja' })] };

@@ -5,7 +5,7 @@ import { formularioDeFactura, mesSiguiente } from './formulario-de-factura.ts';
 
 const factura = (c: Partial<FacturaDto> = {}) => ({
   id: '0192f0c4-7b1e-7000-8000-0000000000a1', proveedorId: 'p1', proveedorNombre: 'Papelera Sur', serie: 'e001', numero: '00077', comprobante: 'E001-77', fecha: '2026-11-05', moneda: 'PEN',
-  subtotalCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, ordenCodigo: null, ...c,
+  subtotalCentimos: 5_000, igvCentimos: 900, totalCentimos: 5_900, ordenCodigo: null, tipo: '01', conRucDelComprador: null, ...c,
 }) as FacturaDto;
 const politica = POLITICA_FISCAL_POR_DEFECTO;
 const desde = (f: FacturaDto, accion: 'otro_mes' | 'tipo_de_cambio' = 'otro_mes', p = politica) => formularioDeFactura(f, { documento: 'RUC 20100070970', accion, politica: p });
@@ -34,6 +34,12 @@ describe('anotar como comprobante una factura de Compras', () => {
     expect(desde(factura({ serie: 'B001' })).tipo).toBe('03');
     expect(desde(factura({ serie: 'XYZ9' })).tipo).toBe('01');
     expect(desde(factura({ serie: 'XYZ9' }), 'otro_mes', { ...politica, reglasDeSerie: [{ prefijo: 'XYZ', tipo: '12' }] }).tipo).toBe('12');
+  });
+
+  it('una boleta de Compras se anota como boleta, con lo que se dijo del RUC, aunque la serie parezca de factura', () => {
+    const f = desde(factura({ tipo: '03', conRucDelComprador: true }));
+    expect(f).toMatchObject({ tipo: '03', conRuc: true });
+    expect(argumentosDeComprobante(f)).toMatchObject({ tipo: '03', conRucDelComprador: true });
   });
 
   it('en dólares avisa que falta el tipo de cambio y se queda en su mes', () => {

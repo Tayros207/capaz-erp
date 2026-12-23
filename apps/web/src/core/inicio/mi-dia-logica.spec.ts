@@ -121,6 +121,12 @@ describe('filtros de «Mi día»', () => {
     expect(filtrosDisponibles(dia).map((f) => [f.clave, f.cuantas])).toEqual([['todo', 3], ['entregas', 1], ['dinero', 1], ['aprobar', 1]]);
   });
 
+  it('los avisos de tributos tienen su propio filtro', () => {
+    const conTributos = { grupos: [{ clave: 'mas_adelante', tarjetas: [tarjeta('a', 'entrega'), tarjeta('b', 'tributo')] }] } as unknown as Parameters<typeof gruposFiltrados>[0];
+    expect(filtrosDisponibles(conTributos).map((f) => f.clave)).toEqual(['todo', 'entregas', 'tributos']);
+    expect(gruposFiltrados(conTributos, 'tributos').flatMap((g) => g.tarjetas.map((t) => t.clave))).toEqual(['b']);
+  });
+
   it('«Por aprobar» cuenta propuestas, también las sumadas a la tarjeta de un trabajo', () => {
     const conSumadas = {
       grupos: [

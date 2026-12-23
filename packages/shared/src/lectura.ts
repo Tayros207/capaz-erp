@@ -14,8 +14,11 @@ const SUELTAS = new Set([
   'guia_preparar',
   'lista_precio_historial',
   'pagos_historial',
+  'pagos_personal_periodo',
   'registro_cobertura_del_mes',
   'semana_revisar',
+  'tributos_acumulado',
+  'tributos_estimar',
   'venta_calcular',
 ]);
 
