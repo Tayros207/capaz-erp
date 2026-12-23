@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // R19: la captura y los intérpretes solo leen y proponen; nunca ejecutan ni escriben.
 
-const RAIZ = new URL('../../', import.meta.url).pathname; // src/
+const RAIZ = join(import.meta.dirname, '..', '..'); // src/
 const PROHIBIDO = ['EjecutorDeHerramientas', 'ejecutarDentro', 'emitir(', '.insert(', '.update(', '.delete('];
 
 function archivos(dir: string): string[] {

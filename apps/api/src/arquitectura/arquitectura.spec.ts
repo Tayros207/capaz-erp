@@ -20,14 +20,17 @@ function leer(raiz: string): Archivo[] {
 
 const ejemplo = (ruta: string, texto: string): Archivo => ({ ruta, texto });
 
+/** Leen y analizan cientos de archivos: en Windows pasan de los 5 s que da Vitest por defecto. */
+const LIMITE_MS = 30_000;
+
 describe('el código real respeta las reglas', () => {
   it('servidor (apps/api/src)', () => {
     expect(analizarServidor(leer(join(import.meta.dirname, '..')))).toEqual([]);
-  });
+  }, LIMITE_MS);
 
   it('web (apps/web/src)', () => {
     expect(analizarWeb(leer(join(import.meta.dirname, '../../../web/src')))).toEqual([]);
-  });
+  }, LIMITE_MS);
 });
 
 describe('las reglas detectan violaciones de ejemplo', () => {

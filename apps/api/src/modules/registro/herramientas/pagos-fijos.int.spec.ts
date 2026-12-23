@@ -43,10 +43,10 @@ describe('fijo en deuda_crear y deuda_editar', () => {
     expect((await datosDe(dueno, 'deuda_ver', { id: d.id })).fijo).toBe(true);
   });
   it('una deuda por cobrar fija se rechaza al crear y al editar', async () => {
-    const r = await dueno.herramienta('deuda_crear', { tipo: 'por_cobrar', contactoId: cliente, concepto: 'Venta', totalCentimos: 5_000, venceEn: '2027-01-20', fijo: true });
+    const r = await dueno.herramienta('deuda_crear', { tipo: 'por_cobrar', contactoId: cliente, concepto: 'Venta', totalCentimos: 5_000, fecha: '2027-01-01', venceEn: '2027-01-20', fijo: true });
     expect(codigoDe(r)).toBe('argumentos_invalidos');
     expect(r.cuerpo.error.mensaje).toBe('Solo una deuda por pagar puede ser un pago fijo.');
-    const cobrar = await datosDe(dueno, 'deuda_crear', { tipo: 'por_cobrar', contactoId: cliente, concepto: 'Venta 2', totalCentimos: 5_000 });
+    const cobrar = await datosDe(dueno, 'deuda_crear', { tipo: 'por_cobrar', contactoId: cliente, concepto: 'Venta 2', totalCentimos: 5_000, fecha: '2027-01-01' });
     expect(codigoDe(await dueno.herramienta('deuda_editar', { id: cobrar.id, fijo: true, venceEn: '2027-01-20' }))).toBe('argumentos_invalidos');
     expect((await datosDe(dueno, 'deuda_editar', { id: cobrar.id, fijo: false })).fijo).toBe(false);
   });
@@ -61,13 +61,13 @@ describe('reglas de un pago fijo', () => {
     const e = await dueno.herramienta('deuda_editar', { id: suelta.id, fijo: true });
     expect(codigoDe(e)).toBe('argumentos_invalidos');
     expect(e.cuerpo.error.mensaje).toBe('Un pago fijo necesita fecha de vencimiento.');
-    const fija = await crear({ contactoId: alquiler, concepto: 'Con vencimiento', venceEn: '2026-12-20', fijo: true });
+    const fija = await crear({ contactoId: alquiler, concepto: 'Con vencimiento', fecha: '2026-12-01', venceEn: '2026-12-20', fijo: true });
     expect(codigoDe(await dueno.herramienta('deuda_editar', { id: fija.id, venceEn: null }))).toBe('argumentos_invalidos');
   });
   it('solo quien tiene alcance «todos» marca un pago fijo', async () => {
-    const r = await propio.herramienta('deuda_crear', { tipo: 'por_pagar', contactoId: alquiler, concepto: 'Fijo de otro', totalCentimos: 5_000, venceEn: '2026-12-20', fijo: true });
+    const r = await propio.herramienta('deuda_crear', { tipo: 'por_pagar', contactoId: alquiler, concepto: 'Fijo de otro', totalCentimos: 5_000, fecha: '2026-12-01', venceEn: '2026-12-20', fijo: true });
     expect(codigoDe(r)).toBe('sin_permiso');
-    const suya = await datosDe(propio, 'deuda_crear', { tipo: 'por_pagar', contactoId: alquiler, concepto: 'Suya', totalCentimos: 5_000, venceEn: '2026-12-20' });
+    const suya = await datosDe(propio, 'deuda_crear', { tipo: 'por_pagar', contactoId: alquiler, concepto: 'Suya', totalCentimos: 5_000, fecha: '2026-12-01', venceEn: '2026-12-20' });
     expect(codigoDe(await propio.herramienta('deuda_editar', { id: suya.id, fijo: true }))).toBe('sin_permiso');
   });
   it('el origen «pago_fijo» solo lo pone la copia automática', async () => {
