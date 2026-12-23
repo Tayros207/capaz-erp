@@ -183,3 +183,13 @@ export function MarcoDeGrafico({ etiqueta, children }: { etiqueta: string; child
 }
 
 export const MARGEN = { izq: 48, der: 12, arr: 10, abajo: 30 } as const;
+
+/** Las líneas horizontales del eje con su valor a la izquierda; la del cero, más marcada. */
+export function RejillaDelEje({ marcas, y, ancho, formato }: { marcas: readonly number[]; y: (n: number) => number; ancho: number; formato: (n: number) => string }) {
+  return marcas.map((m) => (
+    <g key={m}>
+      <line x1={0} x2={ancho} y1={y(m)} y2={y(m)} stroke={m === 0 ? 'var(--color-borde-fuerte)' : 'var(--color-borde)'} strokeWidth={1} />
+      <text x={-8} y={y(m)} textAnchor="end" dominantBaseline="middle" fontSize="12" fill="var(--color-texto-suave)" className="tabular-nums">{formato(m)}</text>
+    </g>
+  ));
+}

@@ -6,7 +6,7 @@ export const AYUDA_DE_PANTALLA: Record<string, string> = {
   '/agenda': 'Tu día: lo atrasado, lo de hoy y lo que anotaste. Escribe un apunte y pulsa Enter; márcalo hecho con un toque. «Semana» y «Mes» te muestran más días.',
   '/m/ordenes/etapas': 'Las etapas son las columnas del tablero de Producción. Cada una pertenece a un estado del pedido, que no se puede cambiar después.',
   '/contador': 'Elige el mes y descarga lo que entró y salió para tu contador.',
-  '/tributos': 'Cuánto va de IGV y de renta en el mes, hasta cuándo se declara y qué falta anotar. Es una estimación: no declara ni paga nada.',
+  '/tributos': 'Cuánto te toca pagar de IGV y renta, hasta cuándo, tres escenarios, gráficos y un simulador. Son estimaciones y proyecciones: no declara ni paga nada.',
   '/m/produccion/maquinas': 'Anota tus máquinas y cada cuánto les toca mantenimiento. Cuando toque, sale en «Mi día».',
   '/bandeja': 'Aquí espera lo que el sistema preparó por ti (un cobro, un gasto, una entrada de material). Ábrelo, revísalo y aprueba o descarta: nada se aplica solo.',
   '/clientes': 'Las personas y empresas a las que vendes o compras. Toca una para ver sus datos, sus pedidos y lo que te debe.',

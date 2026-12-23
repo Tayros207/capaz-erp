@@ -11,6 +11,7 @@ import { Boton } from '../../shared/ui/boton.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
 import { unir } from '../../shared/ui/unir.ts';
 import { AccionesDeInicio } from './acciones-de-inicio.tsx';
+import { CuantoMeTocaPagar } from './cuanto-me-toca-pagar.tsx';
 import { CuentaloAlAsistente } from './cuentalo-al-asistente.tsx';
 import { LoQueViene } from './lo-que-viene.tsx';
 import { PantallaMiDia } from './pantalla-mi-dia.tsx';
@@ -55,6 +56,7 @@ export function PantallaInicio() {
       <PantallaMiDia empresa={yo.empresa.nombre} saludo={`Hola, ${primerNombre}`} trasCifras={accesoA(yo, 'registro') ? <LoQueViene /> : null}>
         <PrimerosPasos key={yo.empresa.id} yo={yo} />
         {puedeDictar(yo) ? <CuentaloAlAsistente /> : null}
+        <CuantoMeTocaPagar yo={yo} />
         {/* «Dictar» ya está en la caja de arriba. */}
         <AccionesDeInicio yo={yo} sin={puedeDictar(yo) ? ['dictar'] : []} />
       </PantallaMiDia>

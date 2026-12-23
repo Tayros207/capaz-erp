@@ -273,7 +273,7 @@ describe('armarPrompt · lo que el asistente puede operar de las pantallas', () 
 
   it('los tributos: los lee con su herramienta, repite el sello y sin ventas completas no da cifra', () => {
     const t = textoDe('Tributos del mes');
-    for (const n of ['«tributos_estimar»', '«tributos_acumulado»', '«boletas_de_compra_resumen»', '«incompleto» no hay cifra', 'repite su sello', 'declara ni paga']) expect(t).toContain(n);
+    for (const n of ['«tributos_analizar»', '«tributos_simular»', 'rótulo «Proyección» no es lo que se declara', '«tributos_estimar»', '«tributos_acumulado»', '«boletas_de_compra_resumen»', '«incompleto» no hay cifra', 'repite su sello', 'declara ni paga']) expect(t).toContain(n);
   });
 
   it('las herramientas que el texto manda usar existen con ese nombre en el contrato compartido', async () => {

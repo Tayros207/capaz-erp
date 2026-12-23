@@ -26,7 +26,7 @@ export const crearTributosEstimar = (documentos: RegistroDeDocumentosDeCompra, p
       ejemploTecleado: 'cuánto va de IGV en diciembre',
       ejemploHablado: 'cuánto me tocaría pagar de impuestos este mes',
       erroresComunes: ['Si el estado es «incompleto» no hay cifra: anota las ventas que faltan en Comprobantes.', 'La cifra lleva siempre su sello «Estimado»: la oficial es la del formulario de SUNAT.', 'Tu acceso es solo a tus propios registros: esta cuenta suma lo de toda la empresa.'],
-      relacionadas: ['tributos_acumulado', 'boletas_de_compra_resumen', 'comprobantes_listar', 'politica_fiscal_ver'],
+      relacionadas: ['tributos_analizar', 'tributos_acumulado', 'boletas_de_compra_resumen', 'comprobantes_listar', 'politica_fiscal_ver'],
     },
     auditar: (a, d) => ({ entidadTipo: 'tributos', resumen: { mes: d?.mes ?? a.mes ?? null, estado: d?.estado ?? null } }),
     async ejecutar(args, ctx, tx) {

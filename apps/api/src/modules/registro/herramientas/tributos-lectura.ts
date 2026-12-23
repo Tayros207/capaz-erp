@@ -1,4 +1,7 @@
-import { acumularAnio, avisoDeUit, estimarMes, rangoDelMes, SELLO_DE_ESTIMADO, type PoliticaFiscalDto, type TributosAcumuladosDto, type TributosEstimadosDto } from '@capaz/shared';
+import {
+  acumularAnio, avisoDeUit, estimarMes, mesesAntes, MESES_DEL_ANALISIS, rangoDelMes, SELLO_DE_ESTIMADO,
+  type EntradaDelAnalisis, type EntradaDelMes, type PoliticaFiscalDto, type TributosAcumuladosDto, type TributosEstimadosDto,
+} from '@capaz/shared';
 import type { ContextoDeHerramienta } from '../../../core/herramientas/tipos.js';
 import type { RegistroDePedidosDelPeriodo } from '../../../core/pedidos-del-periodo/registro-de-pedidos.js';
 import type { Transaccion } from '../../../infra/database/con-empresa.js';
@@ -14,14 +17,13 @@ export type DatosTributarios = { libros: Libros; politica: PoliticaFiscalDto; ho
 const avisoDePedidos = (p: { pedidos: unknown; sinModulo: boolean }): string[] =>
   p.pedidos === null && !p.sinModulo ? ['No puedes ver los pedidos de toda la empresa: no se sabe si queda alguno sin comprobante.'] : [];
 
-export async function estimarElMes(
-  tx: Transaccion, ctx: ContextoDeHerramienta, pedidos: RegistroDePedidosDelPeriodo, { libros, politica, hoy }: DatosTributarios, opciones: { mes: string; saldoAFavorCentimos: number },
-): Promise<TributosEstimadosDto> {
-  const { mes, saldoAFavorCentimos } = opciones;
+type Vendidos = Awaited<ReturnType<RegistroDePedidosDelPeriodo['leer']>>;
+export type OpcionesDelMes = { mes: string; saldoAFavorCentimos: number };
+
+async function entradaDelMes(tx: Transaccion, ctx: ContextoDeHerramienta, vendidos: Vendidos, { libros, politica, hoy }: DatosTributarios, { mes, saldoAFavorCentimos }: OpcionesDelMes): Promise<EntradaDelMes> {
   const rango = rangoDelMes(mes);
-  const vendidos = await pedidos.leer(tx, ctx, rango);
   const salidas = (await totalesPorCategoria(tx, ctx, rango.desde, rango.hasta)).filter((t) => t.tipo === 'egreso');
-  return estimarMes({
+  return {
     mes,
     hoy,
     ventas: libros.ventasDe(mes),
@@ -35,7 +37,19 @@ export async function estimarElMes(
     lectura: libros.compras,
     facturasAnuladas: new Map(libros.documentos.filter((d) => d.anuladoEn).map((d) => [d.id, d.comprobante])),
     avisos: [...avisosDeLibros(libros), ...avisoDePedidos(vendidos)],
-  });
+  };
+}
+
+export const estimarElMes = async (tx: Transaccion, ctx: ContextoDeHerramienta, pedidos: RegistroDePedidosDelPeriodo, d: DatosTributarios, o: OpcionesDelMes): Promise<TributosEstimadosDto> =>
+  estimarMes(await entradaDelMes(tx, ctx, await pedidos.leer(tx, ctx, rangoDelMes(o.mes)), d, o));
+
+/** Lo mismo que estima el mes, más los pedidos de los doce meses que mira el análisis. */
+export async function entradaDelAnalisis(
+  tx: Transaccion, ctx: ContextoDeHerramienta, pedidos: RegistroDePedidosDelPeriodo, d: DatosTributarios, o: OpcionesDelMes & { conDias: boolean },
+): Promise<EntradaDelAnalisis> {
+  const { pedidos: todos, sinModulo } = await pedidos.leer(tx, ctx, { desde: `${mesesAntes(o.mes, MESES_DEL_ANALISIS - 1)}-01`, hasta: rangoDelMes(o.mes).hasta });
+  const delMes = await entradaDelMes(tx, ctx, { pedidos: todos && todos.filter((p) => p.fecha.startsWith(o.mes)), sinModulo }, d, o);
+  return { delMes, ventasDe: d.libros.ventasDe, comprasDe: d.libros.comprasDe, pedidos: todos, sinModuloDePedidos: sinModulo, conDias: o.conDias };
 }
 
 /** Tope de ventas de un mes en la categoría más alta del Nuevo RUS. */

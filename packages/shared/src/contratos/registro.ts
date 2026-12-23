@@ -6,6 +6,7 @@ import { contratosDeRegistroCierre } from './registro-cierre.js';
 import { contratosDeRegistroComprobantes } from './registro-comprobantes.js';
 import { contratosDeRegistroPolitica } from './registro-politica.js';
 import { contratosDeRegistroEnlaces } from './registro-enlaces.js';
+import { contratosDeAnalisisDeTributos } from './registro-analisis-tributos.js';
 import { contratosDeRegistroTributos } from './registro-tributos.js';
 import { calcularVentaSchema, lineaDeMovimientoSchema, lineasDeMovimientoEntradaSchema, ventaCalculadaSchema } from './registro-lineas.js';
 
@@ -13,6 +14,7 @@ export * from './registro-cierre.js';
 export * from './registro-comprobantes.js';
 export * from './registro-enlaces.js';
 export * from './registro-politica.js';
+export * from './registro-analisis-tributos.js';
 export * from './registro-tributos.js';
 export * from './fiscal.js';
 export * from './registro-lineas.js';
@@ -433,6 +435,7 @@ export const contratosDeRegistro = {
   ...contratosDeRegistroPolitica,
   ...contratosDeRegistroEnlaces,
   ...contratosDeRegistroTributos,
+  ...contratosDeAnalisisDeTributos,
   registro_iniciar: contrato(z.strictObject({}), z.strictObject({ cuentasCreadas: z.number().int(), categoriasCreadas: z.number().int() })),
   cuentas_listar: contrato(z.strictObject({ incluirArchivadas: z.boolean().default(false) }), listadoSchema(cuentaSchema)),
   cuenta_crear: contrato(crearCuentaSchema, cuentaSchema),

@@ -51,6 +51,7 @@ import { pagoComprobanteSubir, pagoComprobantesVer } from './pago-comprobantes.j
 import { pagoMarcarFallido } from './pago-marcar-fallido.js';
 import { pagoMarcarPagado } from './pago-marcar-pagado.js';
 import { pagosHistorial, pagosResumen } from './pagos-resumen-herramientas.js';
+import { crearTributosAnalizar, crearTributosSimular } from './tributos-analisis.js';
 import { crearTributosAcumulado, crearTributosEstimar } from './tributos-herramientas.js';
 import { ventaCalcular } from './venta-calcular.js';
 
@@ -145,6 +146,8 @@ export class HerramientasDeRegistro implements OnModuleInit {
       crearRegistroPendientes({ documentos: this.documentos, pedidos: this.pedidos }),
       crearTributosEstimar(this.documentos, this.pedidos),
       crearTributosAcumulado(this.documentos),
+      crearTributosAnalizar(this.documentos, this.pedidos),
+      crearTributosSimular(this.documentos, this.pedidos),
       ...crearHerramientasDeCuentasDeProveedor(this.cifrador ?? null),
       crearLoteExportar(this.cifrador ?? null),
     ]);

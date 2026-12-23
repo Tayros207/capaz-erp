@@ -1,11 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { estimarMes, rangoDelMes, registroDeCompras, registroDeVentas, SELLO_DE_ESTIMADO, type ComprobanteDto, type TributosAcumuladosDto, type TributosEstimadosDto } from '@capaz/shared';
 import { armarDeclaracion } from '../contador/declaracion/hojas-de-declaracion.ts';
 import { FichaDelAnio } from './ficha-del-anio.tsx';
-import { FichaDelMes } from './ficha-del-mes.tsx';
-import { textoDelVencimiento, tonoDelTope } from './logica-de-tributos.ts';
+import { tonoDelTope } from './logica-de-tributos.ts';
+import { PorRevisar } from './por-revisar.tsx';
 
 const FISCAL = { razonSocial: 'Imprenta de prueba', ruc: '20600000001' };
 const comprobante = (c: Partial<ComprobanteDto>): ComprobanteDto => ({
@@ -30,7 +29,6 @@ function delServidor(mes: string, comprobantes = TRES_MESES): TributosEstimadosD
     politica: { regimen: 'rmt', tasaDeRentaMilesimas: null, personalizada: false }, fiscal: FISCAL, saldoAFavorCentimos: 12_345, lectura: 'sin_modulo', facturasAnuladas: null, avisos: [],
   });
 }
-const pintar = (t: TributosEstimadosDto) => renderToStaticMarkup(<MemoryRouter><FichaDelMes t={t} hoy="2026-12-23" /></MemoryRouter>);
 
 describe('la estimación y la «Declaración del mes»', () => {
   it('dan la misma cifra al céntimo en tres meses, también al pasar las 300 UIT', () => {
@@ -46,20 +44,13 @@ describe('la estimación y la «Declaración del mes»', () => {
   });
 });
 
-describe('FichaDelMes', () => {
-  it('con cifra muestra el total, el sello y hasta cuándo se declara', () => {
-    const h = pintar(delServidor('2026-12'));
-    for (const t of ['Total estimado', 'Estimado', SELLO_DE_ESTIMADO, 'En curso', 'vence en 27 días', '19 de enero de 2027', '18 de enero de 2027', 'Ventas completas', '¿Cómo salió este cálculo?', 'por confirmar']) expect(h, t).toContain(t);
-  });
+describe('PorRevisar', () => {
+  const pintar = (t: TributosEstimadosDto) => renderToStaticMarkup(<PorRevisar t={t} />);
 
-  it('sin ventas anotadas no muestra ninguna cifra: dice qué falta y lleva a anotarlas', () => {
-    const h = pintar(delServidor('2026-12', TRES_MESES.filter((c) => c.sentido === 'compra')));
-    for (const t of ['Todavía no se puede estimar', 'No hay ninguna venta anotada', '/comprobantes?ver=ventas&amp;mes=2026-12', 'Faltan ventas']) expect(h, t).toContain(t);
-    for (const t of ['Total estimado', '¿Cómo salió']) expect(h, t).not.toContain(t);
-  });
-
-  it('sin el cronograma del año lo dice en vez de callar la fecha', () => {
-    expect(textoDelVencimiento(delServidor('2027-01'), '2027-02-01')).toMatchObject({ titulo: 'No sabemos hasta cuándo se declara', detalle: expect.stringContaining('2027') });
+  it('explica la cuenta solo si hay cifra, y dice qué falta confirmar', () => {
+    const con = pintar(delServidor('2026-12'));
+    for (const t of ['¿Cómo salió este cálculo?', 'por confirmar']) expect(con, t).toContain(t);
+    expect(pintar(delServidor('2026-12', TRES_MESES.filter((c) => c.sentido === 'compra')))).not.toContain('¿Cómo salió');
   });
 });
 

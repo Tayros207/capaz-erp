@@ -18,7 +18,9 @@ const SUELTAS = new Set([
   'registro_cobertura_del_mes',
   'semana_revisar',
   'tributos_acumulado',
+  'tributos_analizar',
   'tributos_estimar',
+  'tributos_simular',
   'venta_calcular',
 ]);
 

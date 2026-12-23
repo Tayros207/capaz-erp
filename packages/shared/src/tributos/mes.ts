@@ -30,7 +30,7 @@ export type EntradaDelMes = {
   avisos: readonly string[];
 };
 
-const cifraDe = (l: Liquidacion): NonNullable<TributosEstimadosDto['cifra']> => ({
+export const cifraDe = (l: Liquidacion): NonNullable<TributosEstimadosDto['cifra']> => ({
   igvDeVentasCentimos: l.igvDeVentasCentimos,
   igvDeComprasCentimos: l.igvDeComprasCentimos,
   saldoAFavorAnteriorCentimos: l.saldoAFavorAnteriorCentimos,

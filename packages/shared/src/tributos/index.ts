@@ -8,3 +8,7 @@ export * from './entrada-de-compra.js';
 export * from './estimacion.js';
 export * from './cronograma.js';
 export * from './mes.js';
+export * from './proyeccion.js';
+export * from './escenarios.js';
+export * from './lecturas.js';
+export * from './analisis.js';

@@ -1,4 +1,4 @@
-import { textoDelPlazo, type TributosAcumuladosDto, type TributosEstimadosDto, type BoletasDeCompraResumenDto } from '@capaz/shared';
+import type { TributosAcumuladosDto, BoletasDeCompraResumenDto } from '@capaz/shared';
 import type { TonoDeInsignia } from '../../../shared/ui/insignia.tsx';
 
 // Textos y colores de «Tributos». Las cifras vienen hechas del servidor: aquí no se calcula nada.
@@ -9,14 +9,6 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 export function diaEnPalabras(dia: string): string {
   const [a, m, d] = dia.split('-').map(Number) as [number, number, number];
   return `${d} de ${MESES[m - 1]} de ${a}`;
-}
-
-/** Hasta cuándo se declara, con cuánto falta; si no se sabe, por qué. */
-export function textoDelVencimiento(t: Pick<TributosEstimadosDto, 'vencimiento' | 'sinVencimiento'>, hoy: string): { titulo: string; detalle: string } {
-  if (!t.vencimiento) return { titulo: 'No sabemos hasta cuándo se declara', detalle: t.sinVencimiento ?? '' };
-  const { declaracion, registros } = t.vencimiento;
-  const plazo = textoDelPlazo(declaracion, hoy);
-  return { titulo: `Declaración: ${plazo}`, detalle: `Hasta el ${diaEnPalabras(declaracion)}. Los registros de ventas y compras (SIRE) van hasta el ${diaEnPalabras(registros)}.` };
 }
 
 /** Desde qué parte del tope se avisa: la misma que usa «Mi día». */

@@ -109,12 +109,10 @@ export const tributosAcumuladosSchema = z.strictObject({
 });
 export type TributosAcumuladosDto = z.infer<typeof tributosAcumuladosSchema>;
 
-const mesDeclarado = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, { error: 'El mes va como AAAA-MM.' });
-export const estimarTributosSchema = z.strictObject({
-  mes: mesDeclarado.optional(),
-  /** El saldo a favor de IGV de la declaración anterior; Capaz no lo conoce. */
-  saldoAFavorCentimos: entero.min(0).max(1_000_000_000_000).default(0),
-});
+export const mesDeclarado = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, { error: 'El mes va como AAAA-MM.' });
+/** El saldo a favor de IGV de la declaración anterior; Capaz no lo conoce. */
+export const saldoAFavor = entero.min(0).max(1_000_000_000_000).default(0);
+export const estimarTributosSchema = z.strictObject({ mes: mesDeclarado.optional(), saldoAFavorCentimos: saldoAFavor });
 
 export const contratosDeRegistroTributos = {
   tributos_estimar: contrato(estimarTributosSchema, tributosEstimadosSchema),

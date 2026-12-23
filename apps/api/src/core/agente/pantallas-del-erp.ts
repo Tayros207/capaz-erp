@@ -32,7 +32,7 @@ const PANTALLAS: readonly { si: (acceso: ReadonlyMap<string, AccesoAModulo>) => 
   },
   {
     si: (a) => a.has('registro'),
-    texto: 'Tributos del mes (menú Finanzas): cuánto va de IGV y de renta, hasta cuándo se declara, qué falta anotar y cuánto se lleva del tope del régimen. Tú lo lees con «tributos_estimar» (un mes) y «tributos_acumulado» (el año contra los topes); las boletas de compra, con «boletas_de_compra_resumen». Di siempre que es una estimación y repite su sello. Si el estado es «incompleto» no hay cifra: di qué falta y no la deduzcas ni la sumes por tu cuenta. Si algo sale «por confirmar con tu contador», dilo. Nada de esto declara ni paga a SUNAT.',
+    texto: 'Tributos del mes (menú Finanzas): cuánto va de IGV y de renta, hasta cuándo se declara, qué falta anotar, tres escenarios, gráficos, un simulador y cuánto se lleva del tope del régimen. Para «cuánto me toca pagar» o una proyección lee «tributos_analizar»; para «si vendo o compro tanto», «tributos_simular»; solo lo anotado de un mes, «tributos_estimar»; el año contra los topes, «tributos_acumulado»; las boletas de compra, «boletas_de_compra_resumen». Di siempre que es una estimación y repite su sello. Un escenario con rótulo «Proyección» no es lo que se declara: dilo, con su base y su confianza, y no lo mezcles con «Con lo anotado». Si el estado es «incompleto» no hay cifra: di qué falta y no la deduzcas ni la sumes por tu cuenta. Si algo sale «por confirmar con tu contador», dilo. Nada de esto declara ni paga a SUNAT.',
   },
 ];
 
