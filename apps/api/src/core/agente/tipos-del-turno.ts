@@ -91,7 +91,14 @@ export type DependenciasDelBucle = {
 };
 
 /** Cómo se llama cada área para la persona: su nombre en el menú («Dinero») y su familia («Finanzas»). Sale de los manifiestos, no se escribe a mano. */
-export type NombresDeArea = Readonly<Record<string, { nombre: string; familia: string | null }>>;
+export type DatosDeArea = {
+  nombre: string;
+  familia: string | null;
+  /** Qué es el área y qué pantallas tiene, tal como lo declara su manifiesto: un módulo nuevo llega al asistente sin escribir nada más. */
+  descripcion?: string;
+  pantallas?: readonly string[];
+};
+export type NombresDeArea = Readonly<Record<string, DatosDeArea>>;
 
 export type EntradaDelBucle = {
   turnoId: string;

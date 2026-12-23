@@ -7,8 +7,10 @@ import { abrirSesion, crearEmpresa } from '../../herramientas/http-de-pruebas.js
 import { RegistroDeHerramientas } from '../../herramientas/registro.js';
 import type { ContextoDeHerramienta } from '../../herramientas/tipos.js';
 import { ServicioDeAcceso } from '../../modulos/acceso.service.js';
+import { CatalogoDeModulos } from '../../modulos/catalogo.js';
 import { correrTurno } from '../bucle.js';
 import { ModeloDeOpenRouter } from '../modelo-de-openrouter.js';
+import { pantallasPara } from '../pantallas-del-erp.js';
 import { armarPrompt } from '../prompt.js';
 import type { ModeloDeChat } from '../modelo-de-chat.js';
 import type { DependenciasDelBucle } from '../tipos-del-turno.js';
@@ -18,12 +20,15 @@ import { CLIENTES, ESCENARIOS, type Escenario, type Llamada } from './escenarios
 // mismo esquema del sistema, anota la llamada y devuelve datos inventados. No toca datos de nadie.
 
 // Cuántas veces se repite cada escenario con cada modelo. Sube las repeticiones si quieres un resultado más firme (cuesta más).
-const MODELOS: readonly { id: string; veces: number }[] = [
+const TODOS: readonly { id: string; veces: number }[] = [
   { id: 'anthropic/claude-sonnet-5.5', veces: 1 },
   { id: 'anthropic/claude-haiku-5.5', veces: 1 },
   { id: 'deepseek/deepseek-v4.1-flash-1017', veces: 1 },
   { id: 'deepseek/deepseek-v4-pro-0813', veces: 1 },
 ];
+// `EVAL_MODELO=haiku` corre solo los modelos cuyo id lo contenga (lo pasa `vitest.eval.config.ts`: aquí no se lee el entorno).
+declare const __EVAL_MODELO__: string;
+const MODELOS = TODOS.filter((m) => m.id.includes(__EVAL_MODELO__));
 /** Tope de gasto de UNA corrida: al llegar no se llama más al modelo. Una corrida completa costó ~US$ 0.30 (2026-11-26). */
 const TOPE_MICROUSD = 600_000;
 /** Los resultados completos (con lo que cada modelo mandó en crudo) quedan aquí, fuera de git. */
@@ -108,9 +113,12 @@ async function correr(e: Escenario, modelo: string) {
   const config = app.obtener<Config>(CONFIG);
   const llamadas: Llamada[] = [];
   const crudos: string[] = [];
-  const prompt = armarPrompt({ empresa: 'Imprenta de evaluación', moneda: 'PEN', zona: 'America/Lima', modulos: ctx.modulos.filter((m) => m.codigo !== 'core').map((m) => ({ nombre: m.codigo, puedeEscribir: true })), modo: 'directa', ahora: new Date(), rol: 'owner', pantalla: e.pantalla ? { nombreDeModulo: e.pantalla.modulo, entidad: null } : null, internet: false });
+  // Los nombres, las pantallas y lo que es cada área salen de los manifiestos, como en un turno de verdad.
+  const areas = app.obtener(CatalogoDeModulos).contratables();
+  const nombresDeArea = Object.fromEntries(areas.map((m) => [m.codigo, { nombre: m.nombre, familia: m.familia, descripcion: m.descripcion, pantallas: m.secciones.filter((s) => s.construida).map((s) => s.nombre) }]));
+  const prompt = armarPrompt({ empresa: 'Imprenta de evaluación', moneda: 'PEN', zona: 'America/Lima', pantallas: pantallasPara(ctx.modulos), modulos: ctx.modulos.filter((m) => m.codigo !== 'core').map((m) => ({ nombre: nombresDeArea[m.codigo]?.nombre ?? m.codigo, codigo: m.codigo, puedeEscribir: true })), modo: 'directa', ahora: new Date(), rol: 'owner', pantalla: e.pantalla ? { nombreDeModulo: e.pantalla.modulo, entidad: null } : null, internet: false });
   const r = await correrTurno(dependencias(e, llamadas, crudos, config), {
-    turnoId: crypto.randomUUID(), ctx, modelo, modo: 'directa', pantalla: e.pantalla ?? null, origen: 'texto', prompt, historial: [], mensaje: e.mensaje, maxRondas: 12, senal: AbortSignal.timeout(150_000), sesion: `eval-${e.id}`,
+    turnoId: crypto.randomUUID(), ctx, modelo, modo: 'directa', pantalla: e.pantalla ?? null, origen: 'texto', prompt, nombresDeArea, historial: [], mensaje: e.mensaje, maxRondas: 12, senal: AbortSignal.timeout(150_000), sesion: `eval-${e.id}`,
   });
   gasto += r.uso.costoMicrousd;
   const juicio = e.fallo({ llamadas, texto: r.texto });
@@ -141,6 +149,7 @@ async function correrModelo(m: (typeof MODELOS)[number]): Promise<void> {
 }
 
 it('banco del asistente', async () => {
+  expect(MODELOS.length, `ningún modelo coincide con «${__EVAL_MODELO__}»`).toBeGreaterThan(0);
   await Promise.all(MODELOS.map(correrModelo));
   console.log(`Gasto de esta corrida: US$ ${(gasto / 1e6).toFixed(4)}`);
 });

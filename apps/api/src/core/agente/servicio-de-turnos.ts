@@ -283,9 +283,11 @@ export class ServicioDeTurnos {
     this.anunciarFin(resultado, marcha, modelo, emitir);
   }
 
-  /** Los nombres con que la persona conoce cada área, sacados de los manifiestos (para que «dinero» llegue a «registro»). */
+  /** Lo que los manifiestos dicen de cada área: el nombre con que la conoce la persona (para que «dinero» llegue a «registro»), qué es y sus pantallas. */
   private nombresDeArea(): NombresDeArea {
-    return Object.fromEntries(this.catalogo.contratables().map((m) => [m.codigo, { nombre: m.nombre, familia: m.familia ?? null }]));
+    return Object.fromEntries(this.catalogo.contratables().map((m) => [m.codigo, {
+      nombre: m.nombre, familia: m.familia ?? null, descripcion: m.descripcion, pantallas: m.secciones.filter((s) => s.construida).map((s) => s.nombre),
+    }]));
   }
 
   private dependencias(c: ContextoDeHerramienta, marcha: Marcha, turnoId: string, modelo: string, emitir: Emitir, limites: Limites): DependenciasDelBucle {

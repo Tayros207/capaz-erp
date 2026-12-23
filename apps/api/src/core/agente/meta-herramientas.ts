@@ -45,7 +45,7 @@ export const DEFINICIONES_DE_META: readonly unknown[] = [
     function: {
       name: META_SOFTWARE_MAPA,
       description:
-        'Lista lo que puedes hacer en el sistema. Sin argumentos: cada área con los nombres de sus herramientas. Con «modulo»: cada herramienta de esa área con una línea de lo que hace.',
+        'Lista lo que puedes hacer en el sistema. Sin argumentos: cada área, qué es y sus herramientas (si son demasiadas, cuántas tiene). Con «modulo»: sus pantallas y los nombres y para qué sirve cada herramienta. El área «core» trae las pantallas generales (clientes, ajustes…).',
       parameters: { type: 'object', properties: { modulo: { type: 'string', description: 'El área: su código («ordenes», «registro») o el nombre que ve la persona («Pedidos», «Dinero»).' } }, additionalProperties: false },
     },
   },
