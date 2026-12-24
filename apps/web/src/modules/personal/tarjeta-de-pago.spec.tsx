@@ -15,8 +15,12 @@ describe('tarjeta de pago', () => {
     const h = html(fila());
     expect(h).toContain('Rosa Mamani');
     expect(h).toContain('Del 14 al 20 dic');
+    expect(h).toContain('Se le paga el dom 20 dic');
     expect(h).toContain('S/ 350.00');
     expect(h).not.toContain('Período incompleto');
+  });
+  it('si está atrasado dice cuándo debió pagarse', () => {
+    expect(html(fila({ situacion: 'atrasado', periodo: { desde: '2026-12-07', hasta: '2026-12-13' } }))).toContain('Debió pagarse el dom 13 dic');
   });
   it('con el período incompleto avisa y no muestra el monto del acuerdo', () => {
     const h = html(fila({ periodoRecortado: true, propuesta: null, periodo: { desde: '2026-12-16', hasta: '2026-12-20' } }));

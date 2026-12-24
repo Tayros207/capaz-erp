@@ -1,19 +1,21 @@
 import { formatearSoles, type FilaDePagoDto } from '@capaz/shared';
 import { Boton } from '../../shared/ui/boton.tsx';
 import { Insignia } from '../../shared/ui/insignia.tsx';
-import { aPagarDeFila, cuentaCorta, faltaElMonto, insigniaDeFila, textoDePeriodo, TONO_DE_SITUACION } from './logica-pagos.ts';
+import { aPagarDeFila, cuentaCorta, faltaElMonto, insigniaDeFila, textoDeFechaDePago, textoDePeriodo, TONO_DE_SITUACION } from './logica-pagos.ts';
 
 const CAJA = 'flex w-full flex-col gap-2 rounded-tarjeta border bg-superficie p-4 text-left shadow-tarjeta';
 
 function Contenido({ fila }: { fila: FilaDePagoDto }) {
   const aPagar = aPagarDeFila(fila);
   const cuenta = cuentaCorta(fila);
+  const fechaDePago = textoDeFechaDePago(fila);
   return (
     <>
       <span className="flex items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-texto">{fila.colaboradorNombre}</span>
           <span className="text-sm text-texto-suave">{fila.periodo ? `Del ${textoDePeriodo(fila.periodo)}` : (fila.cargo ?? 'Sin cargo')}</span>
+          {fechaDePago ? <span className="text-sm font-medium text-texto">{fechaDePago}</span> : null}
         </span>
         <Insignia tono={TONO_DE_SITUACION[fila.situacion]}>{insigniaDeFila(fila)}</Insignia>
       </span>

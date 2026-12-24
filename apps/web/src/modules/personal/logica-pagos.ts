@@ -37,6 +37,20 @@ export function textoDePeriodo(p: Periodo): string {
 
 const diaCorto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] as const;
+/** «dom 20 dic». */
+const diaConNombre = (dia: string): string => `${DIAS[new Date(`${dia}T00:00:00Z`).getUTCDay()]} ${textoDePeriodo({ desde: dia, hasta: dia })}`;
+
+/**
+ * Cuándo se paga (o se pagó) esa fila. Sin pagar, la fecha es el último día de su período: pasado ese día está atrasado.
+ * Vacío si todavía no se sabe de qué período es.
+ */
+export function textoDeFechaDePago(f: Pick<FilaDePagoDto, 'situacion' | 'pago' | 'periodo'>): string {
+  if (f.situacion === 'pagado') return f.pago?.pagadoEl ? `Se le pagó el ${diaConNombre(f.pago.pagadoEl)}` : '';
+  if (!f.periodo) return '';
+  return `${f.situacion === 'atrasado' ? 'Debió pagarse el' : 'Se le paga el'} ${diaConNombre(f.periodo.hasta)}`;
+}
+
 // --- La lista de a quién pagar ---
 
 export type SituacionDeFila = FilaDePagoDto['situacion'];

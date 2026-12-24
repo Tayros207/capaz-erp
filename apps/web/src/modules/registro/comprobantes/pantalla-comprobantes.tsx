@@ -16,6 +16,7 @@ import { describirPolitica } from '../politica-fiscal/logica.ts';
 import { usePoliticaFiscal } from '../politica-fiscal/usar-politica.ts';
 import { cargarComprobantes } from './cargar.ts';
 import { claveDeComprobantes, refrescarComprobantes } from './claves.ts';
+import { ComparacionDelMes } from './comparacion-del-mes.tsx';
 import { HojaDeLaCompra } from './compra/hoja-de-la-compra.tsx';
 import { admiteEnlaces } from './compra/logica-de-la-compra.ts';
 import { DialogoDeAnulacion } from './dialogo-anular.tsx';
@@ -53,7 +54,7 @@ export function PantallaComprobantes() {
   };
   const comun = { mes, politica, puedeEditar, puedeAnular: puedeAnular && !!yo && puede(yo, 'registro:anular'), alAbrirHoja: setHoja, alAnular: setPorAnular, alAnotar: seguir };
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4">
+    <div className="@container mx-auto flex max-w-7xl flex-col gap-4">
       <EncabezadoDePagina titulo="Comprobantes" />
       <p className="text-sm text-texto-suave">Anota aquí las facturas y boletas de tu hoja. Capaz no emite nada: el comprobante ya existe en tu facturador o en SUNAT. {describirPolitica(politica)}.{' '}
         <Link to="/m/registro/ajustes" className="font-medium text-accion underline">Cambiar cómo declara tu empresa</Link>
@@ -63,13 +64,20 @@ export function PantallaComprobantes() {
       {q.isError ? <EstadoVacio titulo="No pudimos cargar los comprobantes" descripcion={q.error.message} icono="caja" accion={<Boton onClick={() => void q.refetch()}>Reintentar</Boton>} /> : null}
       {extras && !extras.comprobantes ? <p role="alert" className="text-sm text-aviso">No se pudieron leer los comprobantes. {extras.avisos.join(' ')}</p> : null}
       {extras?.comprobantes ? (
-        <Pestanas
-          etiqueta="Comprobantes" activa={activa} onCambio={setActiva}
-          pestanas={[
-            { id: 'compras', etiqueta: 'Compras', contenido: <PestanaDeCompras {...comun} extras={extras} facturas={estadoDeFacturasDeCompras(yo, extras.facturas)} /> },
-            { id: 'ventas', etiqueta: 'Ventas', contenido: <PestanaDeVentas {...comun} extras={extras} /> },
-          ]}
-        />
+        <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:items-start">
+          <div className="min-w-0">
+            <Pestanas
+              etiqueta="Comprobantes" activa={activa} onCambio={setActiva}
+              pestanas={[
+                { id: 'compras', etiqueta: 'Compras', contenido: <PestanaDeCompras {...comun} extras={extras} facturas={estadoDeFacturasDeCompras(yo, extras.facturas)} /> },
+                { id: 'ventas', etiqueta: 'Ventas', contenido: <PestanaDeVentas {...comun} extras={extras} /> },
+              ]}
+            />
+          </div>
+          <div className="order-first @4xl:order-none @4xl:sticky @4xl:top-4">
+            <ComparacionDelMes mes={mes} extras={extras} facturas={estadoDeFacturasDeCompras(yo, extras.facturas)} />
+          </div>
+        </div>
       ) : null}
       <p className="text-sm text-texto-suave">¿Quieres ver cuánto va de IGV y renta? Mira <Link to={`/tributos?mes=${mes}`} className="font-medium text-accion underline">Tributos</Link>. El Excel para tu contador se descarga en <Link to="/contador" className="font-medium text-accion underline">Para tu contador</Link>.</p>
       <DialogoDeAnulacion comprobante={porAnular} alAnular={refrescar} alCerrar={() => setPorAnular(null)} />
